@@ -1,0 +1,327 @@
+=== beta 0.12  11:03:21
+
+[curve_b0.12] EvTTC CCRs-1-low-100%: 44 M events, 16.9 s, gt_offset=0.0
+    spiking  first-alarm TTC 4.122697287500002  early 3  total onsets 12  cpu 3.8 ms/packet
+[curve_b0.12] EvTTC CCRs-1-medium-100%: 49 M events, 18.5 s, gt_offset=0.0
+    spiking  first-alarm TTC 2.6303573134000007  early 3  total onsets 14  cpu 3.6 ms/packet
+[curve_b0.12] EvTTC CCRs-2-low-100%: 62 M events, 19.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 3.0973774339000006  early 0  total onsets 8  cpu 3.9 ms/packet
+[curve_b0.12] EvTTC CCRs-3-low-100%: 131 M events, 18.1 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.957060454500002  early 7  total onsets 23  cpu 11.6 ms/packet
+[curve_b0.12] EvTTC CCRs-1-low-0%: 42 M events, 26.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.313039202500001  early 1  total onsets 15  cpu 2.1 ms/packet
+[curve_b0.12] EvTTC CCRs-side-low: 59 M events, 24.4 s, gt_offset=0.0
+    spiking  first-alarm TTC 3.236195879200001  early 3  total onsets 15  cpu 3.5 ms/packet
+[curve_b0.12] EvTTC CPNA-low: 141 M events, 27.5 s, gt_offset=0.0
+    spiking  first-alarm TTC 3.9171270702999985  early 16  total onsets 48  cpu 7.5 ms/packet
+[curve_b0.12] EvTTC CCRs-1-low-50%: 46 M events, 25.8 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.067026880000003  early 3  total onsets 16  cpu 2.3 ms/packet
+[curve_b0.12] EvTTC CCRs-2-medium-100%: 96 M events, 20.7 s, gt_offset=0.0
+    spiking  first-alarm TTC 1.8655344335999997  early 0  total onsets 3  cpu 5.9 ms/packet
+[curve_b0.12] EvTTC CCRm-low-100%: 192 M events, 20.3 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.2389243165  early 13  total onsets 35  cpu 14.1 ms/packet
+[curve_b0.12] EvTTC CPLA-low: 144 M events, 27.9 s, gt_offset=0.0
+    spiking  first-alarm TTC 4.007185563500001  early 24  total onsets 50  cpu 7.6 ms/packet
+[curve_b0.12] EvTTC CCRs-side-medium: 54 M events, 23.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 2.1718977311999996  early 1  total onsets 14  cpu 3.3 ms/packet
+[curve_b0.12] MVSEC indoor_flying1: 14 M events, 70.3 s
+    spiking  {"onsets_total": 8, "false_per_min": 5.976095599689318, "alarm_share_in_near": 0.017857142857142856}
+[curve_b0.12] MVSEC indoor_flying2: 25 M events, 84.9 s
+    spiking  {"onsets_total": 8, "false_per_min": 5.651713171113946, "alarm_share_in_near": 0.005973715651135006}
+[curve_b0.12] MVSEC indoor_flying3: 24 M events, 94.0 s
+    spiking  {"onsets_total": 23, "false_per_min": 11.486917679420289, "alarm_share_in_near": 0.042279411764705885}
+[curve_b0.12] MVSEC indoor_flying4: 8 M events, 19.8 s
+    spiking  {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": 0.0}
+=== beta 0.14  11:06:45
+[curve_b0.14] EvTTC CCRs-1-low-100%: 44 M events, 16.9 s, gt_offset=0.0
+    spiking  first-alarm TTC 3.8978295549999995  early 3  total onsets 16  cpu 4.4 ms/packet
+[curve_b0.14] EvTTC CCRs-1-medium-100%: 49 M events, 18.5 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.431107429800001  early 2  total onsets 14  cpu 4.4 ms/packet
+[curve_b0.14] EvTTC CCRs-2-low-100%: 62 M events, 19.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 3.060249779500001  early 1  total onsets 14  cpu 5.2 ms/packet
+[curve_b0.14] EvTTC CCRs-3-low-100%: 131 M events, 18.1 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.920763193600002  early 5  total onsets 19  cpu 14.4 ms/packet
+[curve_b0.14] EvTTC CCRs-1-low-0%: 42 M events, 26.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 2.9098608865  early 4  total onsets 13  cpu 2.6 ms/packet
+[curve_b0.14] EvTTC CCRs-side-low: 59 M events, 24.4 s, gt_offset=0.0
+    spiking  first-alarm TTC 4.279999345799999  early 2  total onsets 15  cpu 4.3 ms/packet
+[curve_b0.14] EvTTC CPNA-low: 141 M events, 27.5 s, gt_offset=0.0
+    spiking  first-alarm TTC 3.5143516713000027  early 16  total onsets 32  cpu 9.1 ms/packet
+[curve_b0.14] EvTTC CCRs-1-low-50%: 46 M events, 25.8 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.046596860799999  early 3  total onsets 17  cpu 2.8 ms/packet
+[curve_b0.14] EvTTC CCRs-2-medium-100%: 96 M events, 20.7 s, gt_offset=0.0
+    spiking  first-alarm TTC 1.846825639400002  early 0  total onsets 6  cpu 7.3 ms/packet
+[curve_b0.14] EvTTC CCRm-low-100%: 192 M events, 20.3 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.121994589999999  early 6  total onsets 22  cpu 16.1 ms/packet
+[curve_b0.14] EvTTC CPLA-low: 144 M events, 27.9 s, gt_offset=0.0
+    spiking  first-alarm TTC 3.108913777500001  early 11  total onsets 30  cpu 7.6 ms/packet
+[curve_b0.14] EvTTC CCRs-side-medium: 54 M events, 23.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 1.3669195552999998  early 2  total onsets 9  cpu 3.4 ms/packet
+[curve_b0.14] MVSEC indoor_flying1: 14 M events, 70.3 s
+    spiking  {"onsets_total": 6, "false_per_min": 4.268639714063799, "alarm_share_in_near": 0.0035714285714285713}
+[curve_b0.14] MVSEC indoor_flying2: 25 M events, 84.9 s
+    spiking  {"onsets_total": 9, "false_per_min": 5.651713171113946, "alarm_share_in_near": 0.0047789725209080045}
+[curve_b0.14] MVSEC indoor_flying3: 24 M events, 94.0 s
+    spiking  {"onsets_total": 21, "false_per_min": 12.763241866022543, "alarm_share_in_near": 0.014705882352941176}
+[curve_b0.14] MVSEC indoor_flying4: 8 M events, 19.8 s
+    spiking  {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": 0.0}
+=== beta 0.18  11:10:38
+[curve_b0.18] EvTTC CCRs-1-low-100%: 44 M events, 16.9 s, gt_offset=0.0
+    spiking  first-alarm TTC 4.7032176575  early 4  total onsets 19  cpu 4.6 ms/packet
+[curve_b0.18] EvTTC CCRs-1-medium-100%: 49 M events, 18.5 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.5574274783  early 4  total onsets 13  cpu 4.6 ms/packet
+[curve_b0.18] EvTTC CCRs-2-low-100%: 62 M events, 19.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 2.439119617500002  early 0  total onsets 7  cpu 5.0 ms/packet
+[curve_b0.18] EvTTC CCRs-3-low-100%: 131 M events, 18.1 s, gt_offset=0.0
+    spiking  first-alarm TTC 4.314635789600001  early 0  total onsets 3  cpu 13.6 ms/packet
+[curve_b0.18] EvTTC CCRs-1-low-0%: 42 M events, 26.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 2.4620972070000002  early 5  total onsets 9  cpu 2.6 ms/packet
+[curve_b0.18] EvTTC CCRs-side-low: 59 M events, 24.4 s, gt_offset=0.0
+    spiking  first-alarm TTC 4.695108740199999  early 7  total onsets 23  cpu 4.2 ms/packet
+[curve_b0.18] EvTTC CPNA-low: 141 M events, 27.5 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 2  total onsets 2  cpu 8.7 ms/packet
+[curve_b0.18] EvTTC CCRs-1-low-50%: 46 M events, 25.8 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.665533251200001  early 4  total onsets 24  cpu 2.7 ms/packet
+[curve_b0.18] EvTTC CCRs-2-medium-100%: 96 M events, 20.7 s, gt_offset=0.0
+    spiking  first-alarm TTC 1.8359109364000006  early 0  total onsets 8  cpu 7.0 ms/packet
+[curve_b0.18] EvTTC CCRm-low-100%: 192 M events, 20.3 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.110478433  early 3  total onsets 6  cpu 16.5 ms/packet
+[curve_b0.18] EvTTC CPLA-low: 144 M events, 27.9 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 5  total onsets 5  cpu 8.8 ms/packet
+[curve_b0.18] EvTTC CCRs-side-medium: 54 M events, 23.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.935977254199999  early 4  total onsets 11  cpu 3.9 ms/packet
+[curve_b0.18] MVSEC indoor_flying1: 14 M events, 70.3 s
+    spiking  {"onsets_total": 3, "false_per_min": 2.561183828438279, "alarm_share_in_near": 0.0}
+[curve_b0.18] MVSEC indoor_flying2: 25 M events, 84.9 s
+    spiking  {"onsets_total": 5, "false_per_min": 3.5323207319462164, "alarm_share_in_near": 0.0}
+[curve_b0.18] MVSEC indoor_flying3: 24 M events, 94.0 s
+    spiking  {"onsets_total": 5, "false_per_min": 3.190810466505636, "alarm_share_in_near": 0.0}
+[curve_b0.18] MVSEC indoor_flying4: 8 M events, 19.8 s
+    spiking  {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": 0.0}
+=== beta 0.2  11:14:37
+[curve_b0.2] EvTTC CCRs-1-low-100%: 44 M events, 16.9 s, gt_offset=0.0
+    spiking  first-alarm TTC 4.7031017475  early 3  total onsets 20  cpu 4.0 ms/packet
+[curve_b0.2] EvTTC CCRs-1-medium-100%: 49 M events, 18.5 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.3260474788000005  early 2  total onsets 10  cpu 4.2 ms/packet
+[curve_b0.2] EvTTC CCRs-2-low-100%: 62 M events, 19.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 2.3240715718000007  early 0  total onsets 10  cpu 4.8 ms/packet
+[curve_b0.2] EvTTC CCRs-3-low-100%: 131 M events, 18.1 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 13.2 ms/packet
+[curve_b0.2] EvTTC CCRs-1-low-0%: 42 M events, 26.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 2.3992099715000004  early 7  total onsets 10  cpu 2.6 ms/packet
+[curve_b0.2] EvTTC CCRs-side-low: 59 M events, 24.4 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.780783041600002  early 5  total onsets 22  cpu 4.2 ms/packet
+[curve_b0.2] EvTTC CPNA-low: 141 M events, 27.5 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 1  total onsets 1  cpu 8.6 ms/packet
+[curve_b0.2] EvTTC CCRs-1-low-50%: 46 M events, 25.8 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.4907342336000005  early 1  total onsets 12  cpu 2.7 ms/packet
+[curve_b0.2] EvTTC CCRs-2-medium-100%: 96 M events, 20.7 s, gt_offset=0.0
+    spiking  first-alarm TTC 1.805627624800001  early 0  total onsets 5  cpu 6.9 ms/packet
+[curve_b0.2] EvTTC CCRm-low-100%: 192 M events, 20.3 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.015042654500001  early 2  total onsets 3  cpu 15.7 ms/packet
+[curve_b0.2] EvTTC CPLA-low: 144 M events, 27.9 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 2  total onsets 2  cpu 7.4 ms/packet
+[curve_b0.2] EvTTC CCRs-side-medium: 54 M events, 23.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.9097733483000034  early 3  total onsets 14  cpu 3.2 ms/packet
+[curve_b0.2] MVSEC indoor_flying1: 14 M events, 70.3 s
+    spiking  {"onsets_total": 4, "false_per_min": 3.414911771251039, "alarm_share_in_near": 0.0}
+[curve_b0.2] MVSEC indoor_flying2: 25 M events, 84.9 s
+    spiking  {"onsets_total": 1, "false_per_min": 0.7064641463892433, "alarm_share_in_near": 0.0}
+[curve_b0.2] MVSEC indoor_flying3: 24 M events, 94.0 s
+    spiking  {"onsets_total": 2, "false_per_min": 1.2763241866022543, "alarm_share_in_near": 0.0}
+[curve_b0.2] MVSEC indoor_flying4: 8 M events, 19.8 s
+    spiking  {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": 0.0}
+=== beta 0.22  11:18:20
+[curve_b0.22] EvTTC CCRs-1-low-100%: 44 M events, 16.9 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.446476592500001  early 3  total onsets 19  cpu 4.5 ms/packet
+[curve_b0.22] EvTTC CCRs-1-medium-100%: 49 M events, 18.5 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.8355675144  early 2  total onsets 14  cpu 5.0 ms/packet
+[curve_b0.22] EvTTC CCRs-2-low-100%: 62 M events, 19.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 2.439119617500002  early 0  total onsets 8  cpu 5.4 ms/packet
+[curve_b0.22] EvTTC CCRs-3-low-100%: 131 M events, 18.1 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 15.2 ms/packet
+[curve_b0.22] EvTTC CCRs-1-low-0%: 42 M events, 26.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 2.329866557000004  early 7  total onsets 10  cpu 2.8 ms/packet
+[curve_b0.22] EvTTC CCRs-side-low: 59 M events, 24.4 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.7999875682  early 4  total onsets 11  cpu 4.7 ms/packet
+[curve_b0.22] EvTTC CPNA-low: 141 M events, 27.5 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 9.7 ms/packet
+[curve_b0.22] EvTTC CCRs-1-low-50%: 46 M events, 25.8 s, gt_offset=0.0
+    spiking  first-alarm TTC 2.2015118000000005  early 4  total onsets 11  cpu 3.1 ms/packet
+[curve_b0.22] EvTTC CCRs-2-medium-100%: 96 M events, 20.7 s, gt_offset=0.0
+    spiking  first-alarm TTC 1.805627624800001  early 0  total onsets 7  cpu 8.0 ms/packet
+[curve_b0.22] EvTTC CCRm-low-100%: 192 M events, 20.3 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.040669392499999  early 5  total onsets 7  cpu 17.3 ms/packet
+[curve_b0.22] EvTTC CPLA-low: 144 M events, 27.9 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 2  total onsets 2  cpu 9.1 ms/packet
+[curve_b0.22] EvTTC CCRs-side-medium: 54 M events, 23.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.876544555000005  early 2  total onsets 13  cpu 3.9 ms/packet
+[curve_b0.22] MVSEC indoor_flying1: 14 M events, 70.3 s
+    spiking  {"onsets_total": 2, "false_per_min": 1.7074558856255195, "alarm_share_in_near": 0.0}
+[curve_b0.22] MVSEC indoor_flying2: 25 M events, 84.9 s
+    spiking  {"onsets_total": 2, "false_per_min": 1.4129282927784865, "alarm_share_in_near": 0.0}
+[curve_b0.22] MVSEC indoor_flying3: 24 M events, 94.0 s
+    spiking  {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": 0.0}
+[curve_b0.22] MVSEC indoor_flying4: 8 M events, 19.8 s
+    spiking  {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": 0.0}
+=== beta 0.4  11:22:35
+[curve_b0.4] EvTTC CCRs-1-low-100%: 44 M events, 16.9 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.9384536225  early 0  total onsets 8  cpu 3.8 ms/packet
+[curve_b0.4] EvTTC CCRs-1-medium-100%: 49 M events, 18.5 s, gt_offset=0.0
+    spiking  first-alarm TTC 4.254885248100001  early 0  total onsets 1  cpu 3.8 ms/packet
+[curve_b0.4] EvTTC CCRs-2-low-100%: 62 M events, 19.6 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 4.3 ms/packet
+[curve_b0.4] EvTTC CCRs-3-low-100%: 131 M events, 18.1 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 12.5 ms/packet
+[curve_b0.4] EvTTC CCRs-1-low-0%: 42 M events, 26.6 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 6  total onsets 6  cpu 2.2 ms/packet
+[curve_b0.4] EvTTC CCRs-side-low: 59 M events, 24.4 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 14  total onsets 14  cpu 3.6 ms/packet
+[curve_b0.4] EvTTC CPNA-low: 141 M events, 27.5 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 7.8 ms/packet
+[curve_b0.4] EvTTC CCRs-1-low-50%: 46 M events, 25.8 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 14  total onsets 14  cpu 2.3 ms/packet
+[curve_b0.4] EvTTC CCRs-2-medium-100%: 96 M events, 20.7 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 6.0 ms/packet
+[curve_b0.4] EvTTC CCRm-low-100%: 192 M events, 20.3 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 14.9 ms/packet
+[curve_b0.4] EvTTC CPLA-low: 144 M events, 27.9 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 8.0 ms/packet
+[curve_b0.4] EvTTC CCRs-side-medium: 54 M events, 23.6 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 3.5 ms/packet
+[curve_b0.4] MVSEC indoor_flying1: 14 M events, 70.3 s
+    spiking  {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": 0.0}
+[curve_b0.4] MVSEC indoor_flying2: 25 M events, 84.9 s
+    spiking  {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": 0.0}
+[curve_b0.4] MVSEC indoor_flying3: 24 M events, 94.0 s
+    spiking  {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": 0.0}
+[curve_b0.4] MVSEC indoor_flying4: 8 M events, 19.8 s
+    spiking  {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": 0.0}
+=== cross-validated beta  11:26:07
+held out CCRm-low-100%        (collision ) beta 0.22  hit True  TTC 5.040669392499999 early 5
+held out CCRs-1-low-0%        (near miss ) beta 0.25  hit True  TTC 2.2544064329999998 early 11
+held out CCRs-1-low-100%      (collision ) beta 0.25  hit True  TTC 5.429356202499999 early 8
+held out CCRs-1-low-50%       (collision ) beta 0.22  hit True  TTC 2.2015118000000005 early 4
+held out CCRs-1-medium-100%   (collision ) beta 0.2   hit True  TTC 5.3260474788000005 early 2
+held out CCRs-2-low-100%      (collision ) beta 0.2   hit True  TTC 2.3240715718000007 early 0
+held out CCRs-2-medium-100%   (collision ) beta 0.2   hit True  TTC 1.805627624800001 early 0
+held out CCRs-3-low-100%      (collision ) beta 0.2   hit False TTC None early 0
+held out CCRs-side-low        (collision ) beta 0.2   hit True  TTC 5.780783041600002 early 5
+held out CCRs-side-medium     (collision ) beta 0.2   hit True  TTC 5.9097733483000034 early 3
+held out CPLA-low             (pedestrian) beta 0.2   hit False TTC None early 2
+held out CPNA-low             (pedestrian) beta 0.2   hit False TTC None early 1
+{"collision_hits": "8/9", "pedestrian_hits": "0/2", "near_miss_alarmed": "1/1", "early_onsets_total": 41, "median_first_alarm_ttc_s": 5.3260474788000005} {"beta": 0.2, "false_per_min": 1.5610481312107554, "minutes": 4.484166669845581} {"0.22": 2, "0.25": 2, "0.2": 8}
+=== alarm onsets vs ego motion  11:26:07
+== b0.12 (12 sequences, spiking): phases {'before_gt': 33, 'ttc_gt_6': 41, 'ttc_le_6': 165, 'after_gt': 14}
+   early onsets while still   :    2 in 0.97 min -> 2.1 per min
+   early onsets while moving  :   72 in 1.31 min -> 54.8 per min
+   early onsets while turning :    0 in 0.00 min -> 0.0 per min
+   early onsets while straight:   74 in 2.29 min -> 32.4 per min
+== b0.14 (12 sequences, spiking): phases {'before_gt': 13, 'ttc_gt_6': 42, 'ttc_le_6': 145, 'after_gt': 7}
+   early onsets while still   :    1 in 0.97 min -> 1.0 per min
+   early onsets while moving  :   54 in 1.31 min -> 41.1 per min
+   early onsets while turning :    0 in 0.00 min -> 0.0 per min
+   early onsets while straight:   55 in 2.29 min -> 24.0 per min
+== b0.18 (12 sequences, spiking): phases {'before_gt': 3, 'ttc_le_6': 87, 'ttc_gt_6': 35, 'after_gt': 5}
+   early onsets while still   :    1 in 0.97 min -> 1.0 per min
+   early onsets while moving  :   37 in 1.31 min -> 28.2 per min
+   early onsets while turning :    0 in 0.00 min -> 0.0 per min
+   early onsets while straight:   38 in 2.29 min -> 16.6 per min
+== b0.22 (12 sequences, spiking): phases {'before_gt': 5, 'ttc_le_6': 65, 'ttc_gt_6': 24, 'after_gt': 8}
+   early onsets while still   :    0 in 0.97 min -> 0.0 per min
+   early onsets while moving  :   29 in 1.31 min -> 22.1 per min
+   early onsets while turning :    0 in 0.00 min -> 0.0 per min
+   early onsets while straight:   29 in 2.29 min -> 12.7 per min
+== b0.2 (12 sequences, spiking): phases {'before_gt': 2, 'ttc_le_6': 77, 'ttc_gt_6': 24, 'after_gt': 6}
+   early onsets while still   :    0 in 0.97 min -> 0.0 per min
+   early onsets while moving  :   26 in 1.31 min -> 19.8 per min
+   early onsets while turning :    0 in 0.00 min -> 0.0 per min
+   early onsets while straight:   26 in 2.29 min -> 11.4 per min
+== b0.4 (12 sequences, spiking): phases {'ttc_gt_6': 34, 'ttc_le_6': 9}
+   early onsets while still   :    0 in 0.97 min -> 0.0 per min
+   early onsets while moving  :   34 in 1.31 min -> 25.9 per min
+   early onsets while turning :    0 in 0.00 min -> 0.0 per min
+   early onsets while straight:   34 in 2.29 min -> 14.9 per min
+== . (12 sequences, hybrid): phases {'before_gt': 86, 'after_gt': 36}
+   early onsets while still   :   58 in 0.97 min -> 59.6 per min
+   early onsets while moving  :   28 in 1.31 min -> 21.3 per min
+   early onsets while turning :    0 in 0.00 min -> 0.0 per min
+   early onsets while straight:   86 in 2.29 min -> 37.6 per min
+=== lower event rate: one event per binned pixel and polarity per 1000 us (beta 0.2; hybrid theta 4)  11:26:09
+[run] EvTTC CCRs-1-low-100%: 44 M events, 16.9 s, gt_offset=0.0
+    spiking  first-alarm TTC 4.9289253975  early 4  total onsets 27  cpu 3.2 ms/packet
+    hybrid   first-alarm TTC None  early 3  total onsets 4  cpu 1.6 ms/packet
+[run] EvTTC CCRs-1-medium-100%: 49 M events, 18.5 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.242812539100001  early 3  total onsets 15  cpu 3.2 ms/packet
+    hybrid   first-alarm TTC None  early 5  total onsets 8  cpu 1.6 ms/packet
+[run] EvTTC CCRs-2-low-100%: 62 M events, 19.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 2.0089935058999995  early 0  total onsets 6  cpu 4.1 ms/packet
+    hybrid   first-alarm TTC None  early 4  total onsets 7  cpu 2.0 ms/packet
+[run] EvTTC CCRs-3-low-100%: 131 M events, 18.1 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 8.2 ms/packet
+    hybrid   first-alarm TTC None  early 8  total onsets 10  cpu 4.4 ms/packet
+[run] EvTTC CCRs-1-low-0%: 42 M events, 26.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 2.3992099715000004  early 5  total onsets 7  cpu 2.2 ms/packet
+    hybrid   first-alarm TTC None  early 6  total onsets 8  cpu 1.0 ms/packet
+[run] EvTTC CCRs-side-low: 59 M events, 24.4 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.8372345232  early 5  total onsets 15  cpu 2.8 ms/packet
+    hybrid   first-alarm TTC None  early 4  total onsets 9  cpu 1.4 ms/packet
+[run] EvTTC CPNA-low: 141 M events, 27.5 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 5.9 ms/packet
+    hybrid   first-alarm TTC None  early 8  total onsets 8  cpu 3.1 ms/packet
+[run] EvTTC CCRs-1-low-50%: 46 M events, 25.8 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.4257804960000025  early 3  total onsets 12  cpu 2.3 ms/packet
+    hybrid   first-alarm TTC None  early 10  total onsets 10  cpu 1.1 ms/packet
+[run] EvTTC CCRs-2-medium-100%: 96 M events, 20.7 s, gt_offset=0.0
+    spiking  first-alarm TTC 1.805627624800001  early 0  total onsets 14  cpu 5.3 ms/packet
+    hybrid   first-alarm TTC None  early 6  total onsets 29  cpu 2.7 ms/packet
+[run] EvTTC CCRm-low-100%: 192 M events, 20.3 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.0132248750000015  early 3  total onsets 4  cpu 9.9 ms/packet
+    hybrid   first-alarm TTC None  early 9  total onsets 9  cpu 5.5 ms/packet
+[run] EvTTC CPLA-low: 144 M events, 27.9 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 5.9 ms/packet
+    hybrid   first-alarm TTC None  early 14  total onsets 15  cpu 3.1 ms/packet
+[run] EvTTC CCRs-side-medium: 54 M events, 23.6 s, gt_offset=0.0
+    spiking  first-alarm TTC 5.716185400499999  early 0  total onsets 17  cpu 2.7 ms/packet
+    hybrid   first-alarm TTC None  early 5  total onsets 7  cpu 1.3 ms/packet
+=== lower event rate: one event per binned pixel and polarity per 5000 us (beta 0.2; hybrid theta 4)  11:31:17
+[run] EvTTC CCRs-1-low-100%: 44 M events, 16.9 s, gt_offset=0.0
+    spiking   first-alarm TTC 5.4582795525000005  early 12  total onsets 23  cpu 2.0 ms/packet
+    hybrid    first-alarm TTC None  early 3  total onsets 4  cpu 1.0 ms/packet
+[run] EvTTC CCRs-1-medium-100%: 49 M events, 18.5 s, gt_offset=0.0
+    spiking   first-alarm TTC 5.914103386600002  early 0  total onsets 19  cpu 1.9 ms/packet
+    hybrid    first-alarm TTC None  early 4  total onsets 7  cpu 0.9 ms/packet
+[run] EvTTC CCRs-2-low-100%: 62 M events, 19.6 s, gt_offset=0.0
+    spiking   first-alarm TTC None  early 0  total onsets 0  cpu 2.7 ms/packet
+    hybrid    first-alarm TTC None  early 2  total onsets 2  cpu 1.4 ms/packet
+[run] EvTTC CCRs-3-low-100%: 131 M events, 18.1 s, gt_offset=0.0
+    spiking   first-alarm TTC None  early 0  total onsets 0  cpu 4.5 ms/packet
+    hybrid    first-alarm TTC None  early 7  total onsets 9  cpu 2.3 ms/packet
+[run] EvTTC CCRs-1-low-0%: 42 M events, 26.6 s, gt_offset=0.0
+    spiking   first-alarm TTC 5.837031904  early 4  total onsets 8  cpu 1.5 ms/packet
+    hybrid    first-alarm TTC None  early 4  total onsets 6  cpu 0.7 ms/packet
+[run] EvTTC CCRs-side-low: 59 M events, 24.4 s, gt_offset=0.0
+    spiking   first-alarm TTC 5.587087294000002  early 6  total onsets 13  cpu 1.7 ms/packet
+    hybrid    first-alarm TTC None  early 5  total onsets 8  cpu 0.8 ms/packet
+[run] EvTTC CPNA-low: 141 M events, 27.5 s, gt_offset=0.0
+    spiking   first-alarm TTC None  early 0  total onsets 0  cpu 3.7 ms/packet
+    hybrid    first-alarm TTC None  early 8  total onsets 10  cpu 1.8 ms/packet
+[run] EvTTC CCRs-1-low-50%: 46 M events, 25.8 s, gt_offset=0.0
+    spiking   first-alarm TTC 2.2015118000000005  early 5  total onsets 8  cpu 1.6 ms/packet
+    hybrid    first-alarm TTC None  early 11  total onsets 11  cpu 0.7 ms/packet
+[run] EvTTC CCRs-2-medium-100%: 96 M events, 20.7 s, gt_offset=0.0
+    spiking   first-alarm TTC 1.6664075843  early 0  total onsets 9  cpu 2.9 ms/packet
+    hybrid    first-alarm TTC None  early 6  total onsets 23  cpu 1.4 ms/packet
+[run] EvTTC CCRm-low-100%: 192 M events, 20.3 s, gt_offset=0.0
+    spiking   first-alarm TTC 4.895571727000003  early 3  total onsets 4  cpu 4.5 ms/packet
+    hybrid    first-alarm TTC None  early 12  total onsets 12  cpu 2.2 ms/packet
+[run] EvTTC CPLA-low: 144 M events, 27.9 s, gt_offset=0.0
+    spiking   first-alarm TTC None  early 0  total onsets 0  cpu 3.1 ms/packet
+    hybrid    first-alarm TTC None  early 13  total onsets 15  cpu 1.5 ms/packet
+[run] EvTTC CCRs-side-medium: 54 M events, 23.6 s, gt_offset=0.0
+    spiking   first-alarm TTC 5.716185400499999  early 0  total onsets 9  cpu 1.3 ms/packet
+    hybrid    first-alarm TTC None  early 5  total onsets 6  cpu 0.6 ms/packet
+=== report  11:35:04
+=== done  11:35:04
+
+

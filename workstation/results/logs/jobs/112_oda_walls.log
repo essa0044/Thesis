@@ -1,0 +1,6 @@
+9 passed in 0.73s
+=== arena bounds  Mi 21:36:10
+arena (x, z): [-2853.71, 3612.95, -3355.49, 3141.56] from 1329 trials
+=== spiking  Mi 21:36:14
+
+1332 trials x 9 settings, impl ['spiking']

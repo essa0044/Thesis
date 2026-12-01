@@ -1,0 +1,89 @@
+17 EvTTC recordings with events: ['CCRm-low-100%', 'CCRs-1-high-0%', 'CCRs-1-low-0%', 'CCRs-1-low-100%', 'CCRs-1-low-50%', 'CCRs-1-medium-100%', 'CCRs-2-high-100%', 'CCRs-2-low-100%', 'CCRs-2-medium-100%', 'CCRs-3-low-100%', 'CCRs-side-high', 'CCRs-side-low', 'CCRs-side-medium', 'CPLA-low', 'CPLA-medium', 'CPNA-low', 'CPNAO-high']
+=== ground truth of every sequence  Sa 07:31:26
+
+    t 11.00..20.99 s  ttc 1.71..24.1 s  distance 3.1..49.2 m  velocity 0.6..6.1 m/s  -> near miss (target in next lane)
+    t 7.41..16.60 s  ttc 3.22..21.3 s  distance 6.0..40.8 m  velocity 0.4..5.4 m/s  -> collision course
+    t 8.31..17.20 s  ttc 2.88..20.1 s  distance 6.2..42.2 m  velocity 0.3..5.8 m/s  -> collision course
+    t 10.00..17.99 s  ttc 0.60..22.3 s  distance 4.4..72.4 m  velocity 3.3..10.7 m/s  -> near miss (target in next 
+lane)
+    t 16.10..23.99 s  ttc 2.00..20.6 s  distance 7.2..62.6 m  velocity 0.7..10.3 m/s  -> collision course
+    t 7.51..16.50 s  ttc 2.26..18.7 s  distance 6.7..68.6 m  velocity 0.6..10.4 m/s  -> collision course
+    t 6.71..19.49 s  ttc 0.94..20.6 s  distance 7.2..183.2 m  velocity 7.7..18.3 m/s  -> near miss (target in next 
+lane)
+    t 11.01..22.50 s  ttc 1.07..15.8 s  distance 3.6..163.9 m  velocity 1.3..18.0 m/s  -> collision course
+    t 8.50..20.99 s  ttc 0.96..16.5 s  distance 2.5..170.9 m  velocity 1.7..17.9 m/s  -> collision course
+    t 10.00..19.75 s  ttc 1.49..15.6 s  distance 7.2..56.9 m  velocity 3.7..5.6 m/s  -> near miss (target in next lane)
+    t 4.01..13.00 s  ttc 1.20..11.7 s  distance 3.4..53.3 m  velocity 1.6..6.3 m/s  -> collision course
+    t 10.01..19.75 s  ttc 1.04..13.5 s  distance 2.6..54.4 m  velocity 0.9..6.0 m/s  -> collision course
+    t 8.61..15.50 s  ttc 1.10..17.1 s  distance 5.6..60.7 m  velocity 3.6..9.7 m/s  -> near miss (target in next lane)
+    t 7.50..14.99 s  ttc 0.84..13.6 s  distance 2.2..58.4 m  velocity 1.1..9.3 m/s  -> collision course
+    t 10.01..16.76 s  ttc 1.07..12.5 s  distance 3.5..56.9 m  velocity 2.2..9.8 m/s  -> collision course
+    t 6.01..18.80 s  ttc 1.55..20.8 s  distance 4.3..158.7 m  velocity 0.7..16.1 m/s  -> collision course
+    t 5.01..14.60 s  ttc 1.52..17.4 s  distance 2.4..45.8 m  velocity 0.3..6.1 m/s  -> collision course
+    t 4.00..13.39 s  ttc 1.40..16.0 s  distance 2.9..78.3 m  velocity 0.5..11.3 m/s  -> collision course
+    t 7.50..14.99 s  ttc 2.08..10.4 s  distance 4.3..41.8 m  velocity 1.0..7.1 m/s  -> collision course
+    t 5.01..12.50 s  ttc 1.62..11.7 s  distance 4.0..60.4 m  velocity 0.4..11.5 m/s  -> collision course
+    t 6.50..17.26 s  ttc 1.28..14.9 s  distance 3.5..138.6 m  velocity 0.7..17.2 m/s  -> collision course
+    t 9.00..17.99 s  ttc 1.02..10.5 s  distance 2.9..52.3 m  velocity 1.1..6.0 m/s  -> collision course
+    t 10.00..17.25 s  ttc 1.15..15.4 s  distance 3.6..59.1 m  velocity 1.1..9.8 m/s  -> collision course
+    t 7.50..19.41 s  ttc 0.92..17.0 s  distance 2.4..158.2 m  velocity 1.5..17.1 m/s  -> pedestrian dummy
+    t 10.01..24.00 s  ttc 0.81..15.7 s  distance 2.0..87.4 m  velocity 1.3..6.8 m/s  -> pedestrian dummy
+    t 7.51..19.00 s  ttc 0.47..16.5 s  distance 1.8..118.6 m  velocity 3.8..11.5 m/s  -> pedestrian dummy
+    t 15.00..22.55 s  ttc 1.08..7.3 s  distance 3.4..109.2 m  velocity 1.9..17.1 m/s  -> pedestrian dummy
+    t 12.51..24.00 s  ttc 1.06..11.3 s  distance 4.7..74.4 m  velocity 4.4..6.7 m/s  -> pedestrian dummy
+    t 8.01..20.00 s  ttc 0.94..18.9 s  distance 3.3..120.7 m  velocity 1.5..10.9 m/s  -> pedestrian dummy
+    t 10.00..17.99 s  ttc 1.87..7.1 s  distance 6.3..98.1 m  velocity 1.6..15.4 m/s  -> pedestrian dummy
+    t 18.00..25.50 s  ttc 1.12..7.3 s  distance 4.2..46.5 m  velocity 3.7..6.4 m/s  -> pedestrian dummy
+    t 16.01..20.15 s  ttc 0.78..3.8 s  distance 3.1..41.9 m  velocity 3.9..10.9 m/s  -> pedestrian dummy
+=== tests  Sa 07:31:27
+................                                                         [100%]
+16 passed in 23.43s
+=== 2a. spiking detector, 10 beta values, all sequences  Sa 07:31:52
+--- beta 0.12  Sa 07:31:52
+--- beta 0.14  Sa 07:33:24
+--- beta 0.16  Sa 07:34:50
+--- beta 0.18  Sa 07:36:03
+--- beta 0.2  Sa 07:37:39
+--- beta 0.22  Sa 07:38:52
+--- beta 0.25  Sa 07:40:26
+--- beta 0.3  Sa 07:41:46
+--- beta 0.35  Sa 07:43:22
+--- beta 0.4  Sa 07:44:52
+=== 2b. classical baseline, TTC thresholds 1-12 s  Sa 07:46:25
+=== 2c. hybrid baseline, theta 4  Sa 07:47:26
+=== 3. cross-validated settings  Sa 07:48:07
+{"collision_hits": "9/11", "pedestrian_hits": "2/4", "near_miss_alarmed": "2/2", "early_onsets_total": 43, "median_first_alarm_ttc_s": 4.7032176575, "median_first_alarm_ttc_s_true": 4.7032176575, "pedestrian_median_first_alarm_ttc_s": 5.1286046553} {"beta": 0.18, "false_per_min": 2.8990893865342597, "minutes": 4.484166669845581} {"0.18": 15, "0.25": 2}
+{"collision_hits": "11/11", "pedestrian_hits": "2/4", "near_miss_alarmed": "2/2", "early_onsets_total": 43, "median_first_alarm_ttc_s": 4.695108740199999, "median_first_alarm_ttc_s_true": 4.695108740199999, "pedestrian_median_first_alarm_ttc_s": 5.1286046553} {"beta": 0.18, "false_per_min": 2.8990893865342597, "minutes": 4.484166669845581} {"0.18": 17}
+{"collision_hits": "10/11", "pedestrian_hits": "4/4", "near_miss_alarmed": "2/2", "early_onsets_total": 46, "median_first_alarm_ttc_s": 4.348990942000001, "median_first_alarm_ttc_s_true": 4.209253408500002, "pedestrian_median_first_alarm_ttc_s": 5.6549952362500004} {"beta": 4.0, "false_per_min": 10.927336918475287, "minutes": 4.484166669845581} {"4.0": 17}
+{"collision_hits": "10/11", "pedestrian_hits": "4/4", "near_miss_alarmed": "2/2", "early_onsets_total": 46, "median_first_alarm_ttc_s": 4.348990942000001, "median_first_alarm_ttc_s_true": 4.209253408500002, "pedestrian_median_first_alarm_ttc_s": 5.6549952362500004} {"beta": 4.0, "false_per_min": 10.927336918475287, "minutes": 4.484166669845581} {"4.0": 17}
+=== onsets vs ego motion  Sa 07:48:08
+== b0.12 (17 sequences, spiking): phases {'before_gt': 50, 'ttc_gt_6': 65, 'ttc_le_6': 223, 'after_gt': 39}
+== b0.14 (17 sequences, spiking): phases {'before_gt': 18, 'ttc_gt_6': 50, 'ttc_le_6': 175, 'after_gt': 37}
+== b0.16 (17 sequences, spiking): phases {'before_gt': 11, 'ttc_gt_6': 39, 'ttc_le_6': 143, 'after_gt': 38}
+== b0.18 (17 sequences, spiking): phases {'before_gt': 8, 'ttc_le_6': 104, 'ttc_gt_6': 35, 'after_gt': 10}
+== b0.22 (17 sequences, spiking): phases {'before_gt': 16, 'ttc_le_6': 74, 'ttc_gt_6': 24, 'after_gt': 12}
+== b0.25 (17 sequences, spiking): phases {'before_gt': 3, 'ttc_le_6': 62, 'ttc_gt_6': 27, 'after_gt': 9}
+== b0.2 (17 sequences, spiking): phases {'before_gt': 12, 'ttc_le_6': 88, 'ttc_gt_6': 24, 'after_gt': 17}
+== b0.35 (17 sequences, spiking): phases {'before_gt': 1, 'ttc_gt_6': 42, 'ttc_le_6': 18}
+== b0.3 (17 sequences, spiking): phases {'before_gt': 2, 'ttc_le_6': 24, 'ttc_gt_6': 37}
+== b0.4 (17 sequences, spiking): phases {'ttc_gt_6': 34, 'ttc_le_6': 9}
+== . (17 sequences, hybrid): phases {'before_gt': 108, 'after_gt': 67}
+=== 4a. lower event rate  Sa 07:48:11
+--- one event per binned pixel and polarity per 1000 us  Sa 07:48:11
+--- one event per binned pixel and polarity per 5000 us  Sa 07:50:20
+=== 4b. 2x binning (640x360), spiking 10 betas + classical  Sa 07:52:13
+{"collision_hits": "9/11", "pedestrian_hits": "4/4", "near_miss_alarmed": "2/2", "early_onsets_total": 34, "median_first_alarm_ttc_s": 4.8763084838, "median_first_alarm_ttc_s_true": 4.8763084838, "pedestrian_median_first_alarm_ttc_s": 3.863812553050001} {"beta": 0.2, "false_per_min": null, "minutes": 0} {"0.2": 14, "0.25": 2, "0.22": 1}
+{"collision_hits": "9/11", "pedestrian_hits": "4/4", "near_miss_alarmed": "2/2", "early_onsets_total": 77, "median_first_alarm_ttc_s": 4.125125126800004, "median_first_alarm_ttc_s_true": 4.125125126800004, "pedestrian_median_first_alarm_ttc_s": 4.9791971601} {"beta": 6.0, "false_per_min": null, "minutes": 0} {"5.0": 2, "6.0": 15}
+=== CPU queue main part finished  Sa 08:08:02
+=== 5. waiting for the GPU queue to finish before the timing run  Sa 08:08:02
+--- other python processes still running: 0
+--- timing spiking, 426x240 + MVSEC  Sa 08:10:02
+--- timing classical, 426x240 + MVSEC  Sa 08:12:01
+--- timing hybrid, 426x240 + MVSEC  Sa 08:14:12
+--- timing spiking, 640x360  Sa 08:15:18
+--- timing spiking, 1280x720 (full sensor)  Sa 08:17:16
+--- timing classical, 640x360  Sa 08:17:55
+--- timing classical, 1280x720 (full sensor)  Sa 08:20:05
+=== weekend CPU queue finished  Sa 08:21:11
+
+

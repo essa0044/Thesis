@@ -1,0 +1,36 @@
+sent size (644, 420) jpeg bytes 6699
+==================== qwen3-vl:2b-instruct
+ native text   (500, '{"error":"model runner has unexpectedly stopped, this may be due to resource limitations or an internal error, check ollama server logs for details"}', 3.050978183746338)
+ native image  (500, '{"error":"model runner has unexpectedly stopped, this may be due to resource limitations or an internal error, check ollama server logs for details"}', 7.7768754959106445)
+ v1 image      (500, '{"error":{"message":"model runner has unexpectedly stopped, this may be due to resource limitations or an internal error, check ollama server logs for details","type":"api_error","param":null,"code":null}}\n', 7.718773365020752)
+ v1 drone      (500, '{"error":{"message":"model runner has unexpectedly stopped, this may be due to resource limitations or an internal error, check ollama server logs for details","type":"api_error","param":null,"code":null}}\n', 7.989330530166626)
+Select-String : Das Laufwerk wurde nicht gefunden. Ein Laufwerk mit dem Namen "######## 024_newengine  server" ist 
+nicht vorhanden.
+In C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\day\jobs\039_engine_probe.ps1:23 Zeichen:1
++ Select-String -Path $log -Pattern "GGML_ASSERT|error|vulkan|Vulkan|ru ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (######## 024_newengine  server:String) [Select-String], DriveNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : DriveNotFound,Microsoft.PowerShell.Commands.SelectStringCommand
+ 
+sent size (644, 420) jpeg bytes 6699
+==================== qwen3-vl:2b-instruct
+ native text   (200, '{"model":"qwen3-vl:2b-instruct","created_at":"2026-10-29T13:54:56.250677Z","message":{"role":"assistant","content":"OK."},"done":true,"done_reason":"stop","total_duration":9120612000,"load_duration":8490483200,"prompt_eval_count":11,"prompt_eval_cached_count":0,"prompt_eval_duration":447205000,"eval_count":3,"eval_duration":179640000}', 9.165510892868042)
+ native image  (200, '{"model":"qwen3-vl:2b-instruct","created_at":"2026-10-29T13:54:59.4929063Z","message":{"role":"assistant","content":"[306, 229, 624, 716]"},"done":true,"done_reason":"stop","total_duration":3220651100,"load_duration":4375900,"prompt_eval_count":1062,"prompt_eval_cached_count":3,"prompt_eval_duration":3020693000,"eval_count":21,"eval_duration":114688000}', 3.2418103218078613)
+ v1 image      (200, '{"id":"chatcmpl-89","object":"chat.completion","created":1793282099,"model":"qwen3-vl:2b-instruct","system_fingerprint":"fp_ollama","choices":[{"index":0,"message":{"role":"assistant","content":"The red square is located in the center of the image, set against a black background."},"finish_reason":"stop"}],"usage":{"prompt_tokens":1061,"prompt_tokens_details":{"cached_tokens":1045},"completion_tok', 0.10776519775390625)
+ v1 drone      (200, '{"id":"chatcmpl-747","object":"chat.completion","created":1793282099,"model":"qwen3-vl:2b-instruct","system_fingerprint":"fp_ollama","choices":[{"index":0,"message":{"role":"assistant","content":"{\\"found\\": true, \\"box\\": [305, 225, 630, 725]}"},"finish_reason":"stop"}],"usage":{"prompt_tokens":1181,"prompt_tokens_details":{"cached_tokens":1},"completion_tokens":29,"total_tokens":1210}}\n', 0.38039278984069824)
+==================== qwen2.5vl:3b
+ native text   (200, '{"model":"qwen2.5vl:3b","created_at":"2026-10-29T13:55:13.1388639Z","message":{"role":"assistant","content":"Okay."},"done":true,"done_reason":"stop","total_duration":13132760900,"load_duration":12610331300,"prompt_eval_count":22,"prompt_eval_cached_count":0,"prompt_eval_duration":316672000,"eval_count":3,"eval_duration":202533000}', 13.157285928726196)
+ native image  (200, '{"model":"qwen2.5vl:3b","created_at":"2026-10-29T13:55:16.986447Z","message":{"role":"assistant","content":"```json\\n[\\n\\t{\\"bbox_2d\\": [344, 172, 697, 523], \\"label\\": \\"red square\\"}\\n]\\n```"},"done":true,"done_reason":"stop","total_duration":3822885300,"load_duration":4738100,"prompt_eval_count":1073,"prompt_eval_cached_count":14,"prompt_eval_duration":3628632000,"eval_count":41,"eval_duration"', 3.8475069999694824)
+ v1 image      (200, '{"id":"chatcmpl-846","object":"chat.completion","created":1793282117,"model":"qwen2.5vl:3b","system_fingerprint":"fp_ollama","choices":[{"index":0,"message":{"role":"assistant","content":"The red square is located in the center of the image."},"finish_reason":"stop"}],"usage":{"prompt_tokens":1068,"prompt_tokens_details":{"cached_tokens":1056},"completion_tokens":13,"total_tokens":1081}}\n', 0.1279301643371582)
+ v1 drone      (200, '{"id":"chatcmpl-726","object":"chat.completion","created":1793282117,"model":"qwen2.5vl:3b","system_fingerprint":"fp_ollama","choices":[{"index":0,"message":{"role":"assistant","content":"{\\"found\\": true, \\"box\\": [344, 171, 697, 524]}"},"finish_reason":"stop"}],"usage":{"prompt_tokens":1177,"prompt_tokens_details":{"cached_tokens":5},"completion_tokens":29,"total_tokens":1206}}\n', 0.48241257667541504)
+Select-String : Das Laufwerk wurde nicht gefunden. Ein Laufwerk mit dem Namen "######## 040_vulkan  server" ist nicht 
+vorhanden.
+In C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\day\jobs\039_engine_probe.ps1:27 Zeichen:1
++ Select-String -Path $log -Pattern "GGML_ASSERT|error|vulkan|Vulkan|ru ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (######## 040_vulkan  server:String) [Select-String], DriveNotFoundExcep 
+   tion
+    + FullyQualifiedErrorId : DriveNotFound,Microsoft.PowerShell.Commands.SelectStringCommand
+ 
+left Ollama 0.24 (CUDA) running

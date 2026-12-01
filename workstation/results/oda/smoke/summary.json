@@ -1,0 +1,32 @@
+{
+ "classical cl_tau_alarm_s=2.0": {
+  "trials": 20,
+  "threats": 13,
+  "hits": 10,
+  "hit_rate": 0.7692307692307693,
+  "median_first_alarm_ttc_s": 4.935173296810781,
+  "false_per_min": 26.26077867781552,
+  "false_per_min_turning": 31.438660439685613,
+  "false_per_min_straight": 19.298514320722926
+ },
+ "classical cl_tau_alarm_s=4.0": {
+  "trials": 20,
+  "threats": 13,
+  "hits": 12,
+  "hit_rate": 0.9230769230769231,
+  "median_first_alarm_ttc_s": 4.935173296810781,
+  "false_per_min": 35.667624771361375,
+  "false_per_min_turning": 37.5897026996241,
+  "false_per_min_straight": 33.08316740695359
+ },
+ "spiking": {
+  "trials": 20,
+  "threats": 13,
+  "hits": 7,
+  "hit_rate": 0.5384615384615384,
+  "median_first_alarm_ttc_s": 3.883406205615772,
+  "false_per_min": 38.80324013587666,
+  "false_per_min_turning": 45.791092379542086,
+  "false_per_min_straight": 29.40725991729208
+ }
+}

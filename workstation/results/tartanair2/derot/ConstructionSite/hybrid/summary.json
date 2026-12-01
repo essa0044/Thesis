@@ -1,0 +1,30 @@
+{
+ "hybrid hy_theta=16": {
+  "trials": 10,
+  "threats": 10,
+  "hits": 10,
+  "hit_rate": 1.0,
+  "median_first_alarm_ttc_s": 0.22338820783921878,
+  "false_per_min": 123.86445736755456,
+  "false_per_min_turning": 126.28589460397603,
+  "false_per_min_straight": 116.57403448767275,
+  "alarm_on_share_clear": 0.2417832312776113,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 123.86445736755456
+ },
+ "hybrid hy_theta=32": {
+  "trials": 10,
+  "threats": 10,
+  "hits": 10,
+  "hit_rate": 1.0,
+  "median_first_alarm_ttc_s": 0.5928942925810656,
+  "false_per_min": 56.14051710864493,
+  "false_per_min_turning": 53.86557273587883,
+  "false_per_min_straight": 62.98988171583295,
+  "alarm_on_share_clear": 0.04009190936978124,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 56.14051710864493
+ }
+}

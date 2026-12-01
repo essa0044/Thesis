@@ -1,0 +1,114 @@
+4 passed in 6.31s
+=== spiking, 12 settings  Do 07:40:04
+
+AbandonedFactory: 9 trajectories x 12 settings, impl ['spiking'], scale 2, dedup 1000 us
+done in 2129 s; 108 rows
+=== spiking, one distance (3 px), 4 settings  Do 08:15:33
+AbandonedFactory: 9 trajectories x 4 settings, impl ['spiking'], scale 2, dedup 1000 us
+done in 665 s; 36 rows
+=== classical  Do 08:26:39
+AbandonedFactory: 9 trajectories x 1 settings, impl ['classical'], scale 2, dedup 1000 us
+done in 427 s; 9 rows
+=== hybrid  Do 08:33:46
+AbandonedFactory: 9 trajectories x 3 settings, impl ['hybrid'], scale 2, dedup 1000 us
+done in 616 s; 27 rows
+=== score spiking, on course = within 0.3 m  Do 08:44:02
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.08), ('sp_theta0', 24))": 2, "(('hold_ms', 250.0), ('sp_beta', 
+0.08), ('sp_theta0', 24))": 1}, "held_out": {"trajectories": 9, "episodes": 88, "hits": 33, "hit_rate": 0.375, 
+"median_first_alarm_ttc_s": 0.9745221203064335, "share_alarm_ttc_ge_1s": 0.48484848484848486, "false_per_min": 
+5.985527530448765, "false_per_min_turning": 4.894439373045623, "false_per_min_straight": 9.569377990430619, 
+"alarm_on_share_clear": 0.0803877192460022, "clear_minutes": 11.193666666666667, "threat_minutes": 1.6048333333333333}}
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.08), ('sp_theta0', 24))": 2, "(('hold_ms', 250.0), ('sp_beta', 
+0.08), ('sp_theta0', 24))": 1}, "held_out": {"trajectories": 9, "episodes": 88, "hits": 33, "hit_rate": 0.375, 
+"median_first_alarm_ttc_s": 0.9745221203064335, "share_alarm_ttc_ge_1s": 0.48484848484848486, "false_per_min": 
+5.985527530448765, "false_per_min_turning": 4.894439373045623, "false_per_min_straight": 9.569377990430619, 
+"alarm_on_share_clear": 0.0803877192460022, "clear_minutes": 11.193666666666667, "threat_minutes": 1.6048333333333333}}
+=== score spiking_delta, on course = within 0.3 m  Do 08:46:42
+spiking {"chosen": {"(('hold_ms', 500.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 2, 
+"(('hold_ms', 250.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 
+9, "episodes": 88, "hits": 27, "hit_rate": 0.3068181818181818, "median_first_alarm_ttc_s": 1.0134866307882426, 
+"share_alarm_ttc_ge_1s": 0.5555555555555556, "false_per_min": 4.645484053482624, "false_per_min_turning": 
+3.0298910404568145, "false_per_min_straight": 9.952153110047844, "alarm_on_share_clear": 0.06094219945802686, 
+"clear_minutes": 11.193666666666667, "threat_minutes": 1.6048333333333333}}
+spiking {"chosen": {"(('hold_ms', 500.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 2, 
+"(('hold_ms', 250.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 
+9, "episodes": 88, "hits": 27, "hit_rate": 0.3068181818181818, "median_first_alarm_ttc_s": 1.0134866307882426, 
+"share_alarm_ttc_ge_1s": 0.5555555555555556, "false_per_min": 4.645484053482624, "false_per_min_turning": 
+3.0298910404568145, "false_per_min_straight": 9.952153110047844, "alarm_on_share_clear": 0.06094219945802686, 
+"clear_minutes": 11.193666666666667, "threat_minutes": 1.6048333333333333}}
+=== score classical, on course = within 0.3 m  Do 08:49:33
+classical {"chosen": {"(('cl_tau_alarm_s', 10.0), ('hold_ms', 0.0))": 1, "(('cl_tau_alarm_s', 10.0), ('hold_ms', 
+500.0))": 1, "(('cl_tau_alarm_s', 10.0), ('hold_ms', 250.0))": 1}, "held_out": {"trajectories": 9, "episodes": 88, 
+"hits": 75, "hit_rate": 0.8522727272727273, "median_first_alarm_ttc_s": 0.6550864203084417, "share_alarm_ttc_ge_1s": 
+0.3333333333333333, "false_per_min": 46.00815937583752, "false_per_min_turning": 48.82785945966943, 
+"false_per_min_straight": 36.74641148325358, "alarm_on_share_clear": 0.47836574253298, "clear_minutes": 
+11.193666666666667, "threat_minutes": 1.6048333333333333}}
+classical {"chosen": {"(('cl_tau_alarm_s', 8.0), ('hold_ms', 0.0))": 2, "(('cl_tau_alarm_s', 10.0), ('hold_ms', 
+0.0))": 1}, "held_out": {"trajectories": 9, "episodes": 88, "hits": 68, "hit_rate": 0.7727272727272727, 
+"median_first_alarm_ttc_s": 0.777069989874647, "share_alarm_ttc_ge_1s": 0.35294117647058826, "false_per_min": 
+58.693904291117, "false_per_min_turning": 61.53009497543069, "false_per_min_straight": 49.377990430622, 
+"alarm_on_share_clear": 0.23449271909710848, "clear_minutes": 11.193666666666667, "threat_minutes": 
+1.6048333333333333}}
+=== score hybrid, on course = within 0.3 m  Do 08:52:21
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 8))": 3}, "held_out": {"trajectories": 9, "episodes": 88, "hits": 
+86, "hit_rate": 0.9772727272727273, "median_first_alarm_ttc_s": 0.8986935473472515, "share_alarm_ttc_ge_1s": 
+0.4186046511627907, "false_per_min": 86.74548107560823, "false_per_min_turning": 95.44156777438965, 
+"false_per_min_straight": 58.181818181818166, "alarm_on_share_clear": 0.446636490872815, "clear_minutes": 
+11.193666666666667, "threat_minutes": 1.6048333333333333}}
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 8))": 3}, "held_out": {"trajectories": 9, "episodes": 88, "hits": 
+86, "hit_rate": 0.9772727272727273, "median_first_alarm_ttc_s": 0.8986935473472515, "share_alarm_ttc_ge_1s": 
+0.4186046511627907, "false_per_min": 86.74548107560823, "false_per_min_turning": 95.44156777438965, 
+"false_per_min_straight": 58.181818181818166, "alarm_on_share_clear": 0.446636490872815, "clear_minutes": 
+11.193666666666667, "threat_minutes": 1.6048333333333333}}
+=== score spiking, on course = within 0.5 m  Do 08:55:29
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.08), ('sp_theta0', 24))": 2, "(('hold_ms', 500.0), ('sp_beta', 
+0.08), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 9, "episodes": 93, "hits": 33, "hit_rate": 
+0.3548387096774194, "median_first_alarm_ttc_s": 0.9287314374760223, "share_alarm_ttc_ge_1s": 0.48484848484848486, 
+"false_per_min": 4.355429438743524, "false_per_min_turning": 3.7375950509086224, "false_per_min_straight": 
+6.401137980085345, "alarm_on_share_clear": 0.08100438842511631, "clear_minutes": 10.102333333333334, "threat_minutes": 
+2.8911666666666664}}
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.08), ('sp_theta0', 24))": 2, "(('hold_ms', 500.0), ('sp_beta', 
+0.08), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 9, "episodes": 93, "hits": 33, "hit_rate": 
+0.3548387096774194, "median_first_alarm_ttc_s": 0.9287314374760223, "share_alarm_ttc_ge_1s": 0.48484848484848486, 
+"false_per_min": 4.355429438743524, "false_per_min_turning": 3.7375950509086224, "false_per_min_straight": 
+6.401137980085345, "alarm_on_share_clear": 0.08100438842511631, "clear_minutes": 10.102333333333334, "threat_minutes": 
+2.8911666666666664}}
+=== score spiking_delta, on course = within 0.5 m  Do 08:58:04
+spiking {"chosen": {"(('hold_ms', 500.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 2, 
+"(('hold_ms', 250.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 
+9, "episodes": 93, "hits": 29, "hit_rate": 0.3118279569892473, "median_first_alarm_ttc_s": 0.9653711384604049, 
+"share_alarm_ttc_ge_1s": 0.4827586206896552, "false_per_min": 4.256442406044807, "false_per_min_turning": 
+3.093182111096791, "false_per_min_straight": 8.108108108108103, "alarm_on_share_clear": 0.05835285577589336, 
+"clear_minutes": 10.102333333333334, "threat_minutes": 2.8911666666666664}}
+spiking {"chosen": {"(('hold_ms', 500.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 2, 
+"(('hold_ms', 250.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 
+9, "episodes": 93, "hits": 29, "hit_rate": 0.3118279569892473, "median_first_alarm_ttc_s": 0.9653711384604049, 
+"share_alarm_ttc_ge_1s": 0.4827586206896552, "false_per_min": 4.256442406044807, "false_per_min_turning": 
+3.093182111096791, "false_per_min_straight": 8.108108108108103, "alarm_on_share_clear": 0.05835285577589336, 
+"clear_minutes": 10.102333333333334, "threat_minutes": 2.8911666666666664}}
+=== score classical, on course = within 0.5 m  Do 09:00:39
+classical {"chosen": {"(('cl_tau_alarm_s', 10.0), ('hold_ms', 0.0))": 1, "(('cl_tau_alarm_s', 10.0), ('hold_ms', 
+250.0))": 2}, "held_out": {"trajectories": 9, "episodes": 93, "hits": 79, "hit_rate": 0.8494623655913979, 
+"median_first_alarm_ttc_s": 0.5884883255622287, "share_alarm_ttc_ge_1s": 0.3291139240506329, "false_per_min": 
+53.65097172270432, "false_per_min_turning": 56.83722129140354, "false_per_min_straight": 43.10099573257466, 
+"alarm_on_share_clear": 0.42201471607219454, "clear_minutes": 10.102333333333334, "threat_minutes": 
+2.8911666666666664}}
+classical {"chosen": {"(('cl_tau_alarm_s', 8.0), ('hold_ms', 0.0))": 3}, "held_out": {"trajectories": 9, "episodes": 
+93, "hits": 71, "hit_rate": 0.7634408602150538, "median_first_alarm_ttc_s": 0.7203134174454152, 
+"share_alarm_ttc_ge_1s": 0.323943661971831, "false_per_min": 54.93780314778763, "false_per_min_turning": 
+58.25492975898956, "false_per_min_straight": 43.95448079658603, "alarm_on_share_clear": 0.2159567096710331, 
+"clear_minutes": 10.102333333333334, "threat_minutes": 2.8911666666666664}}
+=== score hybrid, on course = within 0.5 m  Do 09:03:17
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 8))": 3}, "held_out": {"trajectories": 9, "episodes": 93, "hits": 
+91, "hit_rate": 0.978494623655914, "median_first_alarm_ttc_s": 0.7203134174454152, "share_alarm_ttc_ge_1s": 
+0.4065934065934066, "false_per_min": 87.99947206915894, "false_per_min_turning": 98.07964943936075, 
+"false_per_min_straight": 54.62304409672828, "alarm_on_share_clear": 0.42726102880522654, "clear_minutes": 
+10.102333333333334, "threat_minutes": 2.8911666666666664}}
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 8))": 3}, "held_out": {"trajectories": 9, "episodes": 93, "hits": 
+91, "hit_rate": 0.978494623655914, "median_first_alarm_ttc_s": 0.7203134174454152, "share_alarm_ttc_ge_1s": 
+0.4065934065934066, "false_per_min": 87.99947206915894, "false_per_min_turning": 98.07964943936075, 
+"false_per_min_straight": 54.62304409672828, "alarm_on_share_clear": 0.42726102880522654, "clear_minutes": 
+10.102333333333334, "threat_minutes": 2.8911666666666664}}
+=== job 122 finished  Do 09:05:53
+
+

@@ -1,0 +1,37 @@
+14:31:07 Ollama not reachable yet: URLError(ConnectionRefusedError(10061, 'Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindun
+14:31:39 Ollama not reachable yet: URLError(ConnectionRefusedError(10061, 'Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindun
+14:32:11 Ollama not reachable yet: URLError(ConnectionRefusedError(10061, 'Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindun
+14:32:43 Ollama not reachable yet: URLError(ConnectionRefusedError(10061, 'Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindun
+14:33:13 still missing: qwen3-vl:2b, qwen3-vl:4b, qwen2.5vl:3b, qwen3-vl:8b, qwen2.5vl:3b-fp16
+14:33:43 still missing: qwen3-vl:2b, qwen3-vl:4b, qwen2.5vl:3b, qwen3-vl:8b, qwen2.5vl:3b-fp16
+14:34:13 still missing: qwen3-vl:2b, qwen3-vl:4b, qwen2.5vl:3b, qwen3-vl:8b, qwen2.5vl:3b-fp16
+14:34:43 still missing: qwen3-vl:2b, qwen3-vl:4b, qwen2.5vl:3b, qwen3-vl:8b, qwen2.5vl:3b-fp16
+=== smoke test: 20 scored + 10 calibration samples per task, all models
+refcoco:testA: 30 samples loaded in 1s
+  qwen3-vl:2b refcoco:testA: 25/30
+== qwen3-vl:2b            refcoco:testA  acc@0.5=0.0 no-target-ok=None valid=0.00 lat=nans coords=norm1000
+  qwen3-vl:4b refcoco:testA: 25/30
+== qwen3-vl:4b            refcoco:testA  acc@0.5=0.0 no-target-ok=None valid=0.00 lat=nans coords=norm1000
+  qwen2.5vl:3b refcoco:testA: 25/30
+== qwen2.5vl:3b           refcoco:testA  acc@0.5=0.0 no-target-ok=None valid=0.00 lat=nans coords=norm1000
+  qwen3-vl:8b refcoco:testA: 25/30
+== qwen3-vl:8b            refcoco:testA  acc@0.5=0.0 no-target-ok=None valid=0.00 lat=nans coords=norm1000
+  qwen2.5vl:3b-fp16 refcoco:testA: 25/30
+== qwen2.5vl:3b-fp16      refcoco:testA  acc@0.5=0.0 no-target-ok=None valid=0.00 lat=nans coords=norm1000
+grefcoco:val: 15 samples loaded in 3s
+== qwen3-vl:2b            grefcoco:val   acc@0.5=None no-target-ok=0.0 valid=0.00 lat=nans coords=norm1000
+== qwen3-vl:4b            grefcoco:val   acc@0.5=None no-target-ok=0.0 valid=0.00 lat=nans coords=norm1000
+== qwen2.5vl:3b           grefcoco:val   acc@0.5=None no-target-ok=0.0 valid=0.00 lat=nans coords=norm1000
+== qwen3-vl:8b            grefcoco:val   acc@0.5=None no-target-ok=0.0 valid=0.00 lat=nans coords=norm1000
+== qwen2.5vl:3b-fp16      grefcoco:val   acc@0.5=None no-target-ok=0.0 valid=0.00 lat=nans coords=norm1000
+refdrone:test: 40 samples loaded in 2s
+  qwen3-vl:2b refdrone:test: 25/40
+== qwen3-vl:2b            refdrone:test  acc@0.5=0.0 no-target-ok=0.0 valid=0.00 lat=nans coords=norm1000
+  qwen3-vl:4b refdrone:test: 25/40
+== qwen3-vl:4b            refdrone:test  acc@0.5=0.0 no-target-ok=0.0 valid=0.00 lat=nans coords=norm1000
+  qwen2.5vl:3b refdrone:test: 25/40
+== qwen2.5vl:3b           refdrone:test  acc@0.5=0.0 no-target-ok=0.0 valid=0.00 lat=nans coords=norm1000
+  qwen3-vl:8b refdrone:test: 25/40
+== qwen3-vl:8b            refdrone:test  acc@0.5=0.0 no-target-ok=0.0 valid=0.00 lat=nans coords=norm1000
+  qwen2.5vl:3b-fp16 refdrone:test: 25/40
+== qwen2.5vl:3b-fp16      refdrone:test  acc@0.5=0.0 no-target-ok=0.0 valid=0.00 lat=nans coords=norm1000

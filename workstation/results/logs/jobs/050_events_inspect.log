@@ -1,0 +1,291 @@
+=== inspect  14:48:18
+EvTTC CCRm-low-0% gt_ttc.csv: 999 rows; first: 1149	11.01106	49.186515	2.088182	23.554706; last: 2147	20.99106	3.050829	0.563516	5.413916
+    t 11.00..20.99 s  ttc 1.71..24.1 s  distance 3.1..49.2 m  velocity 0.6..6.1 m/s  -> near miss (target in next lane)
+EvTTC CCRm-low-100% gt_ttc.csv: 919 rows; first: 791	7.416869	40.784762	1.952364	20.889935; last: 1709	16.596869	5.993956	0.425252	14.09508
+    t 7.41..16.60 s  ttc 3.22..21.3 s  distance 6.0..40.8 m  velocity 0.4..5.4 m/s  -> collision course
+EvTTC CCRm-low-50% gt_ttc.csv: 889 rows; first: 879	8.319603	42.195221	2.203175	19.152007; last: 1767	17.199603	6.188724	0.308279	20.075072
+    t 8.31..17.20 s  ttc 2.88..20.1 s  distance 6.2..42.2 m  velocity 0.3..5.8 m/s  -> collision course
+EvTTC CCRm-medium-0% gt_ttc.csv: 799 rows; first: 1050	10.014076	72.394718	3.280902	22.065495; last: 1848	17.994076	4.366269	7.308721	0.597405
+    t 10.00..17.99 s  ttc 0.60..22.3 s  distance 4.4..72.4 m  velocity 3.3..10.7 m/s  -> near miss (target in next lane)
+EvTTC CCRm-medium-100% gt_ttc.csv: 789 rows; first: 1657	16.114961	62.542431	3.049772	20.507245; last: 2445	23.994961	7.151776	0.685869	10.427324
+    t 16.10..23.99 s  ttc 2.00..20.6 s  distance 7.2..62.6 m  velocity 0.7..10.3 m/s  -> collision course
+EvTTC CCRm-medium-50% gt_ttc.csv: 899 rows; first: 799	7.515339	68.598228	3.68975	18.591564; last: 1697	16.495339	6.715467	0.613562	10.945048
+    t 7.51..16.50 s  ttc 2.26..18.7 s  distance 6.7..68.6 m  velocity 0.6..10.4 m/s  -> collision course
+EvTTC CCRs-1-high-0% gt_ttc.csv: 1278 rows; first: 720	6.717137	183.192661	8.919204	20.539128; last: 1997	19.487137	7.17767	7.656717	0.937434
+    t 6.71..19.49 s  ttc 0.94..20.6 s  distance 7.2..183.2 m  velocity 7.7..18.3 m/s  -> near miss (target in next lane)
+EvTTC CCRs-1-high-100% gt_ttc.csv: 1149 rows; first: 1148	11.016073	163.779692	10.346917	15.82884; last: 2296	22.496073	3.567634	1.31558	2.711833
+    t 11.01..22.50 s  ttc 1.07..15.8 s  distance 3.6..163.9 m  velocity 1.3..18.0 m/s  -> collision course
+EvTTC CCRs-1-high-50% gt_ttc.csv: 1249 rows; first: 899	8.513826	170.833462	10.378738	16.459945; last: 2147	20.993826	2.513359	1.732441	1.450762
+    t 8.50..20.99 s  ttc 0.96..16.5 s  distance 2.5..170.9 m  velocity 1.7..17.9 m/s  -> collision course
+EvTTC CCRs-1-low-0% gt_ttc.csv: 975 rows; first: 1045	10.011804	56.852422	3.650488	15.573925; last: 2019	19.751804	7.224576	4.851064	1.489277
+    t 10.00..19.75 s  ttc 1.49..15.6 s  distance 7.2..56.9 m  velocity 3.7..5.6 m/s  -> near miss (target in next lane)
+EvTTC CCRs-1-low-100% gt_ttc.csv: 899 rows; first: 447	4.016007	53.259261	4.568615	11.657637; last: 1345	12.996007	3.396868	1.560581	2.176668
+    t 4.01..13.00 s  ttc 1.20..11.7 s  distance 3.4..53.3 m  velocity 1.6..6.3 m/s  -> collision course
+EvTTC CCRs-1-low-100% hdf5 (3.45 GB):
+  base_timestamp/time  shape=(1,) dtype=float64 = [1.721e+09]
+  blackflys/left/calib/camera_model  shape=() dtype=object = [b'pinhole']
+  blackflys/left/calib/distortion_coeffs  shape=(4,) dtype=float64 = [-0.1999  0.1331  0.001   0.0005]
+  blackflys/left/calib/distortion_model  shape=() dtype=object = [b'radtan']
+  blackflys/left/calib/intrinsics  shape=(4,) dtype=float64 = [1779.0816 1778.2373  951.7191  611.0659]
+  blackflys/left/calib/left_exposure_time  shape=(1,) dtype=int64 = [400]
+  blackflys/left/calib/resolution  shape=(2,) dtype=int64 = [1920 1200]
+  blackflys/left/data  shape=(338, 1200, 1920, 3) dtype=uint8 first=[255 175 123 255] last=[255 174 126 255]
+  blackflys/left/prophesee_event_cam_left_ms_map_idx  shape=(338,) dtype=uint64 first=[6] last=[43998137]
+  blackflys/left/ts  shape=(338,) dtype=int64 first=[205] last=[16850640]
+  blackflys/right/calib/camera_model  shape=() dtype=object = [b'pinhole']
+  blackflys/right/calib/distortion_coeffs  shape=(4,) dtype=float64 = [-0.0212  0.3472  0.0009  0.0017]
+  blackflys/right/calib/distortion_model  shape=() dtype=object = [b'radtan']
+  blackflys/right/calib/intrinsics  shape=(4,) dtype=float64 = [4687.0343 4683.7197  972.7479  591.2941]
+  blackflys/right/calib/resolution  shape=(2,) dtype=int64 = [1920 1200]
+  blackflys/right/calib/right_exposure_time  shape=(1,) dtype=int64 = [50]
+  blackflys/right/data  shape=(338, 1200, 1920, 3) dtype=uint8 first=[222 180 168 221] last=[13 15 15 13]
+  blackflys/right/prophesee_event_cam_right_ms_map_idx  shape=(338,) dtype=uint64 first=[14] last=[110980168]
+  blackflys/right/ts  shape=(338,) dtype=int64 first=[25] last=[16850455]
+  integratedNavigation/data/attitude  shape=(1734, 3) dtype=float64 first=[-8.05079331e-01  1.36354990e-01  2.34467668e+02] last=[-5.17686424e-01  9.81120800e-03  2.34159596e+02]
+  integratedNavigation/data/calib/T_to_lidar  shape=(4, 4) dtype=float64 = [ 0.     1.     0.    -0.211 -1.     0.     0.     0.     0.     0.
+  1.     0.009  0.     0.     0.     1.   ]
+  integratedNavigation/data/position  shape=(1734, 3) dtype=float64 first=[ 28.12506497 112.85983827  53.1825    ] last=[ 28.12474943 112.8593441   53.1037    ]
+  integratedNavigation/data/ts  shape=(1734,) dtype=int64 first=[-453992] last=[16876007]
+  integratedNavigation/data/velocity  shape=(1734, 3) dtype=float64 first=[ 0.0016 -0.0051 -0.0019] last=[-0.0105  0.0004  0.0177]
+  livox/imu/angular_vel  shape=(3521, 3) dtype=float64 first=[ 0.00270648 -0.00429181  0.0104867 ] last=[-0.01114196 -0.00216128 -0.00868806]
+  livox/imu/calib/T_to_left_cam  shape=(4, 4) dtype=float64 = [ 5.5142e-04 -9.9998e-01 -5.8134e-03  8.1915e-02 -2.4058e-03  5.8121e-03
+ -9.9998e-01 -1.2424e-01  1.0000e+00  5.6539e-04 -2.4025e-03 -4.0465e-02
+  0.0000e+00  0.0000e+00  0.0000e+00  1.0000e+00]
+  livox/imu/calib/T_to_right_cam  shape=(4, 4) dtype=float64 = [-9.5636e-03 -9.9995e-01 -1.7423e-03  2.0002e-02  8.2699e-04  1.7344e-03
+ -1.0000e+00 -1.1960e-01  9.9995e-01 -9.5650e-03  8.1036e-04 -2.8598e-02
+  0.0000e+00  0.0000e+00  0.0000e+00  1.0000e+00]
+  livox/imu/linear_accel  shape=(3521, 3) dtype=float64 first=[ 0.07913839 -0.01440069  0.94715893] last=[ 0.0876528  -0.00982305  0.97544873]
+  livox/imu/ts  shape=(3521,) dtype=int64 first=[-450110] last=[16883928]
+  livox/lidar/calib/T_to_left_cam  shape=(4, 4) dtype=float64 = [ 0.0083 -1.     -0.0014  0.035  -0.0078  0.0013 -1.     -0.08    0.9999
+  0.0084 -0.0078 -0.015   0.      0.      0.      1.    ]
+  livox/lidar/calib/T_to_right_cam  shape=(4, 4) dtype=float64 = [-1.5177e-03 -1.0000e+00  0.0000e+00 -3.5000e-02 -3.7183e-03  5.6432e-06
+ -9.9999e-01 -8.0000e-02  9.9999e-01 -1.5177e-03 -3.7183e-03 -1.5000e-02
+  0.0000e+00  0.0000e+00  0.0000e+00  1.0000e+00]
+  livox/lidar/ms_map_idx  shape=(16856,) dtype=uint64 first=[223417] last=[7846828]
+  livox/lidar/points/t  shape=(7847346,) dtype=int64 first=[-493815808] last=[16856216320]
+  livox/lidar/points/x  shape=(7847346,) dtype=float32 first=[8.22] last=[50.647]
+  livox/lidar/points/y  shape=(7847346,) dtype=float32 first=[4.275] last=[37.93]
+  livox/lidar/points/z  shape=(7847346,) dtype=float32 first=[-1.401] last=[-0.609]
+  prophesee/event_cam_left/calib/T_to_left_bfs  shape=(4, 4) dtype=float64 = [ 9.9995e-01  6.7754e-03 -6.8034e-03 -4.0525e-04 -6.7457e-03  9.9997e-01
+  4.3757e-03  3.9581e-02  6.8328e-03 -4.3296e-03  9.9997e-01  3.2817e-03
+  0.0000e+00  0.0000e+00  0.0000e+00  1.0000e+00]
+  prophesee/event_cam_left/calib/camera_model  shape=() dtype=object = [b'pinhole']
+  prophesee/event_cam_left/calib/distortion_coeffs  shape=(4,) dtype=float64 = [-0.1984  0.1273  0.0008  0.0006]
+  prophesee/event_cam_left/calib/distortion_model  shape=() dtype=object = [b'radtan']
+  prophesee/event_cam_left/calib/intrinsics  shape=(4,) dtype=float64 = [1263.2417 1262.5947  614.2413  365.4984]
+  prophesee/event_cam_left/calib/resolution  shape=(2,) dtype=int64 = [1280  720]
+  prophesee/event_cam_left/ms_map_idx  shape=(16886,) dtype=uint64 first=[0] last=[44005472]
+  prophesee/event_cam_left/p  shape=(44005484,) dtype=int8 first=[0] last=[1]
+  prophesee/event_cam_left/t  shape=(44005484,) dtype=int64 first=[32] last=[16886353]
+  prophesee/event_cam_left/x  shape=(44005484,) dtype=uint16 first=[1124] last=[1187]
+  prophesee/event_cam_left/y  shape=(44005484,) dtype=uint16 first=[694] last=[385]
+  prophesee/event_cam_right/calib/T_to_right_bfs  shape=(4, 4) dtype=float64 = [ 9.9991e-01  1.3468e-02 -1.8480e-03 -4.2676e-05 -1.3454e-02  9.9988e-01
+  7.5206e-03  3.9073e-02  1.9491e-03 -7.4950e-03  9.9997e-01 -4.2066e-04
+  0.0000e+00  0.0000e+00  0.0000e+00  1.0000e+00]
+  prophesee/event_cam_right/calib/camera_model  shape=() dtype=object = [b'pinhole']
+  prophesee/event_cam_right/calib/distortion_coeffs  shape=(4,) dtype=float64 = [ 3.9246e-03 -2.3464e-01 -2.5285e-05  2.6366e-03]
+  prophesee/event_cam_right/calib/distortion_model  shape=() dtype=object = [b'radtan']
+  prophesee/event_cam_right/calib/intrinsics  shape=(4,) dtype=float64 = [3318.5626 3316.1739  651.5482  329.8003]
+  prophesee/event_cam_right/calib/resolution  shape=(2,) dtype=int64 = [1280  720]
+  prophesee/event_cam_right/ms_map_idx  shape=(16884,) dtype=uint64 first=[0] last=[111020856]
+  prophesee/event_cam_right/p  shape=(111020980,) dtype=int8 first=[1] last=[0]
+  prophesee/event_cam_right/t  shape=(111020980,) dtype=int64 first=[4] last=[16884031]
+  prophesee/event_cam_right/x  shape=(111020980,) dtype=uint16 first=[285] last=[304]
+  prophesee/event_cam_right/y  shape=(111020980,) dtype=uint16 first=[361] last=[251]
+    info: {"name": "CCRs-1-low-100%", "events": 44005484, "duration_s": 16.886321, "res": [1280, 720], "scaled": [426, 240], "intrinsics": [1263.2416804265802, 1262.5946501376516, 614.2413086401032, 365.4983767180256], "base": 1721026426.4439929, "gt_rows": 900, "gt_t0": 4.006007, "gt_offset": 0.0, "ttc_min": 1.199107}
+EvTTC CCRs-1-low-50% gt_ttc.csv: 974 rows; first: 1049	10.016757	54.338198	4.020232	13.516185; last: 2022	19.746757	2.640175	0.934214	2.826092
+    t 10.01..19.75 s  ttc 1.04..13.5 s  distance 2.6..54.4 m  velocity 0.9..6.0 m/s  -> collision course
+EvTTC CCRs-1-medium-0% gt_ttc.csv: 689 rows; first: 909	8.619395	60.631563	3.582501	16.924366; last: 1597	15.499395	5.597877	5.082873	1.101321
+    t 8.61..15.50 s  ttc 1.10..17.1 s  distance 5.6..60.7 m  velocity 3.6..9.7 m/s  -> near miss (target in next lane)
+EvTTC CCRs-1-medium-100% gt_ttc.csv: 749 rows; first: 797	7.51173	58.389156	4.315813	13.529121; last: 1545	14.99173	2.154858	1.090104	1.976745
+    t 7.50..14.99 s  ttc 0.84..13.6 s  distance 2.2..58.4 m  velocity 1.1..9.3 m/s  -> collision course
+EvTTC CCRs-1-medium-100% hdf5 (3.85 GB):
+  base_timestamp/time  shape=(1,) dtype=float64 = [1.721e+09]
+  blackflys/left/calib/camera_model  shape=() dtype=object = [b'pinhole']
+  blackflys/left/calib/distortion_coeffs  shape=(4,) dtype=float64 = [-0.1999  0.1331  0.001   0.0005]
+  blackflys/left/calib/distortion_model  shape=() dtype=object = [b'radtan']
+  blackflys/left/calib/intrinsics  shape=(4,) dtype=float64 = [1779.0816 1778.2373  951.7191  611.0659]
+  blackflys/left/calib/left_exposure_time  shape=(1,) dtype=int64 = [400]
+  blackflys/left/calib/resolution  shape=(2,) dtype=int64 = [1920 1200]
+  blackflys/left/data  shape=(369, 1200, 1920, 3) dtype=uint8 first=[255 183 131 255] last=[248 183 139 247]
+  blackflys/left/prophesee_event_cam_left_ms_map_idx  shape=(369,) dtype=uint64 first=[0] last=[49469964]
+  blackflys/left/ts  shape=(369,) dtype=int64 first=[201] last=[18400677]
+  blackflys/right/calib/camera_model  shape=() dtype=object = [b'pinhole']
+  blackflys/right/calib/distortion_coeffs  shape=(4,) dtype=float64 = [-0.0212  0.3472  0.0009  0.0017]
+  blackflys/right/calib/distortion_model  shape=() dtype=object = [b'radtan']
+  blackflys/right/calib/intrinsics  shape=(4,) dtype=float64 = [4687.0343 4683.7197  972.7479  591.2941]
+  blackflys/right/calib/resolution  shape=(2,) dtype=int64 = [1920 1200]
+  blackflys/right/calib/right_exposure_time  shape=(1,) dtype=int64 = [50]
+  blackflys/right/data  shape=(369, 1200, 1920, 3) dtype=uint8 first=[90 81 72 90] last=[16 14 13 16]
+  blackflys/right/prophesee_event_cam_right_ms_map_idx  shape=(369,) dtype=uint64 first=[10] last=[125500281]
+  blackflys/right/ts  shape=(369,) dtype=int64 first=[25] last=[18400497]
+  integratedNavigation/data/attitude  shape=(1893, 3) dtype=float64 first=[ -0.74821388   0.27577229 233.45338164] last=[-4.57845382e-01  1.18838557e-01  2.34273871e+02]
+  integratedNavigation/data/calib/T_to_lidar  shape=(4, 4) dtype=float64 = [ 0.     1.     0.    -0.211 -1.     0.     0.     0.     0.     0.
+  1.     0.009  0.     0.     0.     1.   ]
+  integratedNavigation/data/position  shape=(1893, 3) dtype=float64 first=[ 28.12506839 112.85984261  53.15      ] last=[ 28.12474339 112.85933505  53.0484    ]
+  integratedNavigation/data/ts  shape=(1893,) dtype=int64 first=[-458269] last=[18461730]
+  integratedNavigation/data/velocity  shape=(1893, 3) dtype=float64 first=[ 0.0054 -0.0029 -0.0155] last=[-0.0017 -0.0234 -0.0185]
+  livox/imu/angular_vel  shape=(3843, 3) dtype=float64 first=[-0.00048932 -0.01068339  0.01368249] last=[-0.01220723 -0.00216128 -0.00975332]
+  livox/imu/calib/T_to_left_cam  shape=(4, 4) dtype=float64 = [ 5.5142e-04 -9.9998e-01 -5.8134e-03  8.1915e-02 -2.4058e-03  5.8121e-03
+ -9.9998e-01 -1.2424e-01  1.0000e+00  5.6539e-04 -2.4025e-03 -4.0465e-02
+  0.0000e+00  0.0000e+00  0.0000e+00  1.0000e+00]
+  livox/imu/calib/T_to_right_cam  shape=(4, 4) dtype=float64 = [-9.5636e-03 -9.9995e-01 -1.7423e-03  2.0002e-02  8.2699e-04  1.7344e-03
+ -1.0000e+00 -1.1960e-01  9.9995e-01 -9.5650e-03  8.1036e-04 -2.8598e-02
+  0.0000e+00  0.0000e+00  0.0000e+00  1.0000e+00]
+  livox/imu/linear_accel  shape=(3843, 3) dtype=float64 first=[3.68289766e-05 1.17833950e-02 1.03669751e+00] last=[-0.06102885 -0.03152105  1.06443799]
+  livox/imu/ts  shape=(3843,) dtype=int64 first=[-452086] last=[18474372]
+  livox/lidar/calib/T_to_left_cam  shape=(4, 4) dtype=float64 = [ 0.0083 -1.     -0.0014  0.035  -0.0078  0.0013 -1.     -0.08    0.9999
+  0.0084 -0.0078 -0.015   0.      0.      0.      1.    ]
+  livox/lidar/calib/T_to_right_cam  shape=(4, 4) dtype=float64 = [-1.5177e-03 -1.0000e+00  0.0000e+00 -3.5000e-02 -3.7183e-03  5.6432e-06
+ -9.9999e-01 -8.0000e-02  9.9999e-01 -1.5177e-03 -3.7183e-03 -1.5000e-02
+  0.0000e+00  0.0000e+00  0.0000e+00  1.0000e+00]
+  livox/lidar/ms_map_idx  shape=(18451,) dtype=uint64 first=[225342] last=[8570099]
+  livox/lidar/points/t  shape=(8570892,) dtype=int64 first=[-498255104] last=[18451863552]
+  livox/lidar/points/x  shape=(8570892,) dtype=float32 first=[0.] last=[0.]
+  livox/lidar/points/y  shape=(8570892,) dtype=float32 first=[0.] last=[0.]
+  livox/lidar/points/z  shape=(8570892,) dtype=float32 first=[0.] last=[0.]
+  prophesee/event_cam_left/calib/T_to_left_bfs  shape=(4, 4) dtype=float64 = [ 9.9995e-01  6.7754e-03 -6.8034e-03 -4.0525e-04 -6.7457e-03  9.9997e-01
+  4.3757e-03  3.9581e-02  6.8328e-03 -4.3296e-03  9.9997e-01  3.2817e-03
+  0.0000e+00  0.0000e+00  0.0000e+00  1.0000e+00]
+  prophesee/event_cam_left/calib/camera_model  shape=() dtype=object = [b'pinhole']
+  prophesee/event_cam_left/calib/distortion_coeffs  shape=(4,) dtype=float64 = [-0.1984  0.1273  0.0008  0.0006]
+  prophesee/event_cam_left/calib/distortion_model  shape=() dtype=object = [b'radtan']
+  prophesee/event_cam_left/calib/intrinsics  shape=(4,) dtype=float64 = [1263.2417 1262.5947  614.2413  365.4984]
+  prophesee/event_cam_left/calib/resolution  shape=(2,) dtype=int64 = [1280  720]
+  prophesee/event_cam_left/ms_map_idx  shape=(18475,) dtype=uint64 first=[0] last=[49470491]
+  prophesee/event_cam_left/p  shape=(49470495,) dtype=int8 first=[0] last=[0]
+  prophesee/event_cam_left/t  shape=(49470495,) dtype=int64 first=[221] last=[18475436]
+  prophesee/event_cam_left/x  shape=(49470495,) dtype=uint16 first=[195] last=[427]
+  prophesee/event_cam_left/y  shape=(49470495,) dtype=uint16 first=[272] last=[239]
+  prophesee/event_cam_right/calib/T_to_right_bfs  shape=(4, 4) dtype=float64 = [ 9.9991e-01  1.3468e-02 -1.8480e-03 -4.2676e-05 -1.3454e-02  9.9988e-01
+  7.5206e-03  3.9073e-02  1.9491e-03 -7.4950e-03  9.9997e-01 -4.2066e-04
+  0.0000e+00  0.0000e+00  0.0000e+00  1.0000e+00]
+  prophesee/event_cam_right/calib/camera_model  shape=() dtype=object = [b'pinhole']
+  prophesee/event_cam_right/calib/distortion_coeffs  shape=(4,) dtype=float64 = [ 3.9246e-03 -2.3464e-01 -2.5285e-05  2.6366e-03]
+  prophesee/event_cam_right/calib/distortion_model  shape=() dtype=object = [b'radtan']
+  prophesee/event_cam_right/calib/intrinsics  shape=(4,) dtype=float64 = [3318.5626 3316.1739  651.5482  329.8003]
+  prophesee/event_cam_right/calib/resolution  shape=(2,) dtype=int64 = [1280  720]
+  prophesee/event_cam_right/ms_map_idx  shape=(18473,) dtype=uint64 first=[0] last=[125513325]
+  prophesee/event_cam_right/p  shape=(125513363,) dtype=int8 first=[0] last=[0]
+  prophesee/event_cam_right/t  shape=(125513363,) dtype=int64 first=[2] last=[18473411]
+  prophesee/event_cam_right/x  shape=(125513363,) dtype=uint16 first=[1020] last=[996]
+  prophesee/event_cam_right/y  shape=(125513363,) dtype=uint16 first=[430] last=[25]
+    info: {"name": "CCRs-1-medium-100%", "events": 49470495, "duration_s": 18.475215, "res": [1280, 720], "scaled": [426, 240], "intrinsics": [1263.2416804265802, 1262.5946501376516, 614.2413086401032, 365.4983767180256], "base": 1721026594.5482697, "gt_rows": 750, "gt_t0": 7.50173, "gt_offset": 0.0, "ttc_min": 0.840111}
+EvTTC CCRs-1-medium-50% gt_ttc.csv: 675 rows; first: 1046	10.015079	56.855653	4.56797	12.446591; last: 1720	16.755079	3.468712	2.221315	1.561558
+    t 10.01..16.76 s  ttc 1.07..12.5 s  distance 3.5..56.9 m  velocity 2.2..9.8 m/s  -> collision course
+EvTTC CCRs-2-high-100% gt_ttc.csv: 1279 rows; first: 649	6.017739	158.631284	7.642244	20.757162; last: 1927	18.797739	4.275654	0.691251	6.185389
+    t 6.01..18.80 s  ttc 1.55..20.8 s  distance 4.3..158.7 m  velocity 0.7..16.1 m/s  -> collision course
+EvTTC CCRs-2-low-100% gt_ttc.csv: 959 rows; first: 547	5.016371	45.751035	2.641742	17.318509; last: 1505	14.596371	2.373143	0.291607	8.138149
+    t 5.01..14.60 s  ttc 1.52..17.4 s  distance 2.4..45.8 m  velocity 0.3..6.1 m/s  -> collision course
+EvTTC CCRs-2-medium-100% gt_ttc.csv: 939 rows; first: 448	4.01299	78.240631	4.894961	15.983912; last: 1386	13.39299	2.906253	0.530874	5.474471
+    t 4.00..13.39 s  ttc 1.40..16.0 s  distance 2.9..78.3 m  velocity 0.5..11.3 m/s  -> collision course
+EvTTC CCRs-3-low-100% gt_ttc.csv: 749 rows; first: 795	7.511007	41.75926	4.039709	10.337195; last: 1543	14.991007	4.299275	1.016533	4.229349
+    t 7.50..14.99 s  ttc 2.08..10.4 s  distance 4.3..41.8 m  velocity 1.0..7.1 m/s  -> collision course
+EvTTC CCRs-3-medium-100% gt_ttc.csv: 749 rows; first: 550	5.01826	60.318553	5.17981	11.644936; last: 1298	12.49826	4.028046	0.389906	10.330817
+    t 5.01..12.50 s  ttc 1.62..11.7 s  distance 4.0..60.4 m  velocity 0.4..11.5 m/s  -> collision course
+EvTTC CCRs-side-high gt_ttc.csv: 1076 rows; first: 696	6.512809	138.531723	9.299902	14.896042; last: 1771	17.262809	3.453328	0.734267	4.703097
+    t 6.50..17.26 s  ttc 1.28..14.9 s  distance 3.5..138.6 m  velocity 0.7..17.2 m/s  -> collision course
+EvTTC CCRs-side-low gt_ttc.csv: 899 rows; first: 946	9.013231	52.213076	4.995752	10.451495; last: 1844	17.993231	2.933682	1.074414	2.730495
+    t 9.00..17.99 s  ttc 1.02..10.5 s  distance 2.9..52.3 m  velocity 1.1..6.0 m/s  -> collision course
+EvTTC CCRs-side-medium gt_ttc.csv: 725 rows; first: 1049	10.010875	59.096617	3.855667	15.327212; last: 1773	17.250875	3.648015	1.050759	3.47179
+    t 10.00..17.25 s  ttc 1.15..15.4 s  distance 3.6..59.1 m  velocity 1.1..9.8 m/s  -> collision course
+EvTTC CPLA-high gt_ttc.csv: 1191 rows; first: 824	7.513361	158.114975	9.368225	16.877794; last: 2014	19.413361	2.440852	1.487517	1.64089
+    t 7.50..19.41 s  ttc 0.92..17.0 s  distance 2.4..158.2 m  velocity 1.5..17.1 m/s  -> pedestrian dummy
+EvTTC CPLA-low gt_ttc.csv: 1399 rows; first: 1048	10.018905	87.35814	5.598124	15.604896; last: 2446	23.998905	2.008987	1.34451	1.494214
+    t 10.01..24.00 s  ttc 0.81..15.7 s  distance 2.0..87.4 m  velocity 1.3..6.8 m/s  -> pedestrian dummy
+EvTTC CPLA-medium gt_ttc.csv: 1149 rows; first: 798	7.517319	118.562041	7.234033	16.389481; last: 1946	18.997319	1.776699	3.757408	0.472852
+    t 7.51..19.00 s  ttc 0.47..16.5 s  distance 1.8..118.6 m  velocity 3.8..11.5 m/s  -> pedestrian dummy
+EvTTC CPNA-high gt_ttc.csv: 755 rows; first: 1548	15.014803	109.037259	14.99988	7.269209; last: 2302	22.554803	3.409513	1.931593	1.76513
+    t 15.00..22.55 s  ttc 1.08..7.3 s  distance 3.4..109.2 m  velocity 1.9..17.1 m/s  -> pedestrian dummy
+EvTTC CPNA-low gt_ttc.csv: 1149 rows; first: 1297	12.51902	74.359032	6.578657	11.303073; last: 2445	23.99902	4.727539	4.423469	1.06874
+    t 12.51..24.00 s  ttc 1.06..11.3 s  distance 4.7..74.4 m  velocity 4.4..6.7 m/s  -> pedestrian dummy
+EvTTC CPNA-medium gt_ttc.csv: 1199 rows; first: 848	8.016825	120.63034	6.374651	18.923444; last: 2046	19.996825	3.292744	1.470487	2.239221
+    t 8.01..20.00 s  ttc 0.94..18.9 s  distance 3.3..120.7 m  velocity 1.5..10.9 m/s  -> pedestrian dummy
+EvTTC CPNAO-high gt_ttc.csv: 799 rows; first: 1045	10.012036	97.992171	13.805042	7.098288; last: 1843	17.992036	6.348023	1.616824	3.926229
+    t 10.00..17.99 s  ttc 1.87..7.1 s  distance 6.3..98.1 m  velocity 1.6..15.4 m/s  -> pedestrian dummy
+EvTTC CPNAO-low gt_ttc.csv: 750 rows; first: 1845	18.011521	46.459255	6.38556	7.275674; last: 2594	25.501521	4.158554	3.693184	1.126008
+    t 18.00..25.50 s  ttc 1.12..7.3 s  distance 4.2..46.5 m  velocity 3.7..6.4 m/s  -> pedestrian dummy
+EvTTC CPNAO-medium gt_ttc.csv: 414 rows; first: 1650	16.016941	41.818435	10.903301	3.835392; last: 2063	20.146941	3.145116	3.876107	0.811411
+    t 16.01..20.15 s  ttc 0.78..3.8 s  distance 3.1..41.9 m  velocity 3.9..10.9 m/s  -> pedestrian dummy
+MVSEC indoor_flying1_data.hdf5 (1.70 GB):
+  davis/left/events  shape=(14071304, 4) dtype=float64 first=[3.36000000e+02 1.26000000e+02 1.50464518e+09 1.00000000e+00] last=[ 2.55000000e+02  1.18000000e+02  1.50464525e+09 -1.00000000e+00]
+  davis/left/image_raw  shape=(2206, 260, 346) dtype=uint8 first=[0 0 0 0] last=[0 0 0 0]
+  davis/left/image_raw_event_inds  shape=(2206,) dtype=int64 first=[126] last=[14071222]
+  davis/left/image_raw_ts  shape=(2206,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+  davis/left/imu  shape=(70355, 6) dtype=float64 first=[ 0.27303223 -8.53105957 -2.0357666  -0.02024002] last=[ 0.36883301 -8.51668945 -2.13156738 -0.0181095 ]
+  davis/left/imu_ts  shape=(70355,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+  davis/right/events  shape=(12005558, 4) dtype=float64 first=[2.74000000e+02 2.13000000e+02 1.50464518e+09 1.00000000e+00] last=[ 3.45000000e+02  1.32000000e+02  1.50464525e+09 -1.00000000e+00]
+  davis/right/image_raw  shape=(2206, 260, 346) dtype=uint8 first=[0 0 0 0] last=[0 0 0 0]
+  davis/right/image_raw_event_inds  shape=(2206,) dtype=int64 first=[190] last=[12005557]
+  davis/right/image_raw_ts  shape=(2206,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+  davis/right/imu  shape=(70139, 6) dtype=float64 first=[ 2.96982422e-01 -8.42088867e+00 -3.02730469e+00 -2.13052874e-03] last=[ 4.50263672e-01 -9.03880371e+00 -3.33386719e+00  1.06526437e-03]
+  davis/right/imu_ts  shape=(70139,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+  velodyne/scans  shape=(1406, 22640, 4) dtype=float32 first=[ 0.2470645  -0.70562357 -0.20032594  1.        ] last=[ 0.38538158 -0.39050394 -0.14700922  1.        ]
+  velodyne/scans_ts  shape=(1406,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+MVSEC indoor_flying1_gt.hdf5 (3.37 GB):
+  davis/left/blended_image_rect  shape=(1399, 260, 346, 3) dtype=uint8 first=[150   0   0 150] last=[60  0  0 60]
+  davis/left/blended_image_rect_ts  shape=(1399,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+  davis/left/depth_image_raw  shape=(1399, 260, 346) dtype=float32 first=[1.6638237 1.6955057 1.7206876 1.717713 ] last=[2.198341  2.2495675 2.265016  2.2881324]
+  davis/left/depth_image_raw_ts  shape=(1399,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+  davis/left/depth_image_rect  shape=(1399, 260, 346) dtype=float32 first=[3.728185  3.7406967 3.7837133 3.7837133] last=[1.8381094 1.8248131 1.8656257 1.8656257]
+  davis/left/depth_image_rect_ts  shape=(1399,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+  davis/left/flow_dist  shape=(1399, 2, 260, 346) dtype=float64 first=[-0.19884833 -0.20013587 -0.20095357 -0.20085043] last=[0.1250123  0.12431204 0.12560379 0.12644882]
+  davis/left/flow_dist_ts  shape=(1399,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+  davis/left/odometry  shape=(1401, 4, 4) dtype=float64 first=[1.00000000e+00 7.72056985e-19 1.15244454e-18 6.93889390e-18] last=[ 0.99964518  0.02116349 -0.01617493 -0.66058931]
+  davis/left/odometry_ts  shape=(1401,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+  davis/left/pose  shape=(5695, 4, 4) dtype=float64 first=[ 1.00000000e+00 -1.87550935e-18  2.34164007e-18  5.55111512e-17] last=[ 0.99818505  0.01906539 -0.05712366 -0.75990926]
+  davis/left/pose_ts  shape=(5695,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+  davis/right/blended_image_rect  shape=(1399, 260, 346, 3) dtype=uint8 first=[153   0   0 153] last=[2 0 0 2]
+  davis/right/blended_image_rect_ts  shape=(1399,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+  davis/right/depth_image_raw  shape=(1399, 260, 346) dtype=float32 first=[1.7724869 1.8121575 2.7793767 2.8513906] last=[0.4434624  0.4276294  0.42027298 0.40121114]
+  davis/right/depth_image_raw_ts  shape=(1399,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+  davis/right/depth_image_rect  shape=(1399, 260, 346) dtype=float32 first=[3.834539  3.834539  0.0504013       nan] last=[0.05114448 0.05114448 0.03824294 0.03306651]
+  davis/right/depth_image_rect_ts  shape=(1399,) dtype=float64 first=[1.50464518e+09] last=[1.50464525e+09]
+MVSEC indoor_flying2_data.hdf5 (2.53 GB):
+  davis/left/events  shape=(25043556, 4) dtype=float64 first=[2.55000000e+02 1.18000000e+02 1.50464527e+09 1.00000000e+00] last=[1.57000000e+02 1.74000000e+02 1.50464535e+09 1.00000000e+00]
+  davis/left/image_raw  shape=(2665, 260, 346) dtype=uint8 first=[0 0 0 0] last=[0 0 0 0]
+  davis/left/image_raw_event_inds  shape=(2665,) dtype=int64 first=[105] last=[25043339]
+  davis/left/image_raw_ts  shape=(2665,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+  davis/left/imu  shape=(84963, 6) dtype=float64 first=[ 0.29219238 -8.34903809 -2.0357666  -0.0149137 ] last=[ 0.43110352 -8.50710938 -2.09324707 -0.00958738]
+  davis/left/imu_ts  shape=(84963,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+  davis/right/events  shape=(21431349, 4) dtype=float64 first=[1.30000000e+02 7.80000000e+01 1.50464527e+09 1.00000000e+00] last=[ 2.79000000e+02  8.90000000e+01  1.50464535e+09 -1.00000000e+00]
+  davis/right/image_raw  shape=(2664, 260, 346) dtype=uint8 first=[0 0 0 0] last=[0 0 0 0]
+  davis/right/image_raw_event_inds  shape=(2664,) dtype=int64 first=[206] last=[21431114]
+  davis/right/image_raw_ts  shape=(2664,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+  davis/right/imu  shape=(84730, 6) dtype=float64 first=[ 0.2203418  -8.13348633 -2.94108398 -0.        ] last=[ 3.54462891e-01 -8.70829102e+00 -3.02730469e+00 -1.06526437e-03]
+  davis/right/imu_ts  shape=(84730,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+  velodyne/scans  shape=(1698, 22682, 4) dtype=float32 first=[ 0.24730222 -0.6973467  -0.19825539  1.        ] last=[ 0.35954705 -0.40928417 -0.14597394  1.        ]
+  velodyne/scans_ts  shape=(1698,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+MVSEC indoor_flying2_gt.hdf5 (4.28 GB):
+  davis/left/blended_image_rect  shape=(1691, 260, 346, 3) dtype=uint8 first=[92  0  0 93] last=[0 0 0 0]
+  davis/left/blended_image_rect_ts  shape=(1691,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+  davis/left/depth_image_raw  shape=(1691, 260, 346) dtype=float32 first=[2.03766   2.0607824 2.0986974 2.1313264] last=[nan nan nan nan]
+  davis/left/depth_image_raw_ts  shape=(1691,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+  davis/left/depth_image_rect  shape=(1691, 260, 346) dtype=float32 first=[1.9264041 1.9497429 1.9208413 1.9208413] last=[nan nan nan nan]
+  davis/left/depth_image_rect_ts  shape=(1691,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+  davis/left/flow_dist  shape=(1691, 2, 260, 346) dtype=float64 first=[ 0.          0.         -0.30819839 -0.30778131] last=[0. 0. 0. 0.]
+  davis/left/flow_dist_ts  shape=(1691,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+  davis/left/odometry  shape=(1693, 4, 4) dtype=float64 first=[1.00000000e+00 7.72056985e-19 1.15244454e-18 6.93889390e-18] last=[ 0.99580169 -0.01853382  0.08964086  0.53864461]
+  davis/left/odometry_ts  shape=(1693,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+  davis/left/pose  shape=(7052, 4, 4) dtype=float64 first=[ 1.00000000e+00  6.04832678e-18 -1.98856016e-17  2.77555756e-17] last=[ 0.99874954 -0.01051932  0.04887439  0.39116765]
+  davis/left/pose_ts  shape=(7052,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+  davis/right/blended_image_rect  shape=(1691, 260, 346, 3) dtype=uint8 first=[94  0  0 94] last=[0 0 0 0]
+  davis/right/blended_image_rect_ts  shape=(1691,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+  davis/right/depth_image_raw  shape=(1691, 260, 346) dtype=float32 first=[0.49378625 0.50174624 0.47721046        nan] last=[nan nan nan nan]
+  davis/right/depth_image_raw_ts  shape=(1691,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+  davis/right/depth_image_rect  shape=(1691, 260, 346) dtype=float32 first=[1.9231129  1.9231129  0.04007489 0.02980825] last=[nan nan nan nan]
+  davis/right/depth_image_rect_ts  shape=(1691,) dtype=float64 first=[1.50464527e+09] last=[1.50464535e+09]
+=== timing run, 300 packets (3 s) per recording  14:48:20
+[run] EvTTC CCRs-1-low-100%: 44 M events, 16.9 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 1  total onsets 1  cpu 1.1 ms/packet
+    hybrid   first-alarm TTC None  early 4  total onsets 4  cpu 0.5 ms/packet
+[run] EvTTC CCRs-1-medium-100%: 49 M events, 18.5 s, gt_offset=0.0
+    spiking  first-alarm TTC None  early 0  total onsets 0  cpu 0.3 ms/packet
+    hybrid   first-alarm TTC None  early 0  total onsets 0  cpu 0.1 ms/packet
+[run] MVSEC indoor_flying1: 14 M events, 70.3 s
+    spiking  {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": null}
+    hybrid   {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": null}
+[run] MVSEC indoor_flying2: 25 M events, 84.9 s
+    spiking  {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": null}
+    hybrid   {"onsets_total": 0, "false_per_min": 0.0, "alarm_share_in_near": null}
+=== done  14:48:23

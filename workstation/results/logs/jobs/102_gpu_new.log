@@ -1,0 +1,39 @@
+=== job 102 starts  Mi 12:32:02
+.......                                                                  [100%]
+7 passed in 48.36s
+=== qwen3.5:4b  Mi 12:32:52
+
+  qwen3.5:4b refcoco:testA: GIVING UP, the first 10 requests failed, e.g. <HTTPError 500: 'Internal Server Error 
+{"error":"llama-server process has terminated: exit status 0xc0000409: The system detected an overrun of a stack-based 
+buffer in this application. This overrun could potentially allow a malicious user to gain control of this 
+application.: CUDA error: device ker
+== qwen3.5:4b             refcoco:testA  acc@0.5=0.0 no-target-ok=None valid=0.00 lat=nans coords=norm1000
+
+
+    answer: '' | error: <HTTPError 500: 'Internal Server Error {"error":"llama-server process has terminated: exit status 0xc0000409: The system detected an overrun of a stack-based buffer in this application. This overrun c | thinking chars: None
+    answer: '' | error: <HTTPError 500: 'Internal Server Error {"error":"llama-server process has terminated: exit status 0xc0000409: The system detected an overrun of a stack-based buffer in this application. This overrun c | thinking chars: None
+    answer: '' | error: <HTTPError 500: 'Internal Server Error {"error":"llama-server process has terminated: exit status 0xc0000409: The system detected an overrun of a stack-based buffer in this application. This overrun c | thinking chars: None
+--- qwen3.5:4b: median latency NaN s on the speed check
+=== pass 1  qwen3.5:4b  refdrone:test  --full  Mi 12:33:51
+
+refdrone:test: 1304 samples loaded in 4s
+  qwen3.5:4b refdrone:test: GIVING UP, the first 10 requests failed, e.g. <HTTPError 500: 'Internal Server Error 
+{"error":"llama-server process has terminated: exit status 0xc0000409: The system detected an overrun of a stack-based 
+buffer in this application. This overrun could potentially allow a malicious user to gain control of this 
+application.: CUDA error: device ker
+== qwen3.5:4b             refdrone:test  acc@0.5=None no-target-ok=None valid=0.00 lat=nans coords=norm1000
+=== pass 2  qwen3.5:4b  refdrone:test  --full  Mi 12:34:50
+refdrone:test: 1304 samples loaded in 4s
+  qwen3.5:4b refdrone:test: GIVING UP, the first 10 requests failed, e.g. <HTTPError 500: 'Internal Server Error 
+{"error":"llama-server process has terminated: exit status 0xc0000409: The system detected an overrun of a stack-based 
+buffer in this application. This overrun could potentially allow a malicious user to gain control of this 
+application.: CUDA error: device ker
+== qwen3.5:4b             refdrone:test  acc@0.5=None no-target-ok=None valid=0.00 lat=nans coords=norm1000
+=== pass 1  qwen3.5:4b  refcoco:testA refcoco:testB grefcoco:val    Mi 12:35:33
+refcoco:testA: 550 samples loaded in 1s
+  qwen3.5:4b refcoco:testA: GIVING UP, the first 10 requests failed, e.g. <HTTPError 500: 'Internal Server Error 
+{"error":"llama-server process has terminated: exit status 0xc0000409: The system detected an overrun of a stack-based 
+buffer in this application. This overrun could potentially allow a malicious user to gain control of this 
+application.: CUDA error: device ker
+== qwen3.5:4b             refcoco:testA  acc@0.5=None no-target-ok=None valid=0.00 lat=nans coords=norm1000
+refcoco:testB: 550 samples loaded in 0s

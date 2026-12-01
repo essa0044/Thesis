@@ -1,0 +1,58 @@
+{
+ "spiking sn_deltas_px=(3,) sp_beta=0.08 sp_theta0=24": {
+  "trials": 10,
+  "threats": 10,
+  "hits": 9,
+  "hit_rate": 0.9,
+  "median_first_alarm_ttc_s": 0.25056403566392943,
+  "false_per_min": 6.822138787885966,
+  "false_per_min_turning": 5.869359419375198,
+  "false_per_min_straight": 9.69075103320507,
+  "alarm_on_share_clear": 0.018334497992443535,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 6.822138787885966
+ },
+ "spiking sn_deltas_px=(3,) sp_beta=0.08 sp_theta0=48": {
+  "trials": 10,
+  "threats": 10,
+  "hits": 9,
+  "hit_rate": 0.9,
+  "median_first_alarm_ttc_s": 0.25056403566392943,
+  "false_per_min": 6.395755113643093,
+  "false_per_min_turning": 5.301356894919533,
+  "false_per_min_straight": 9.69075103320507,
+  "alarm_on_share_clear": 0.01712641091542206,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 6.395755113643093
+ },
+ "spiking sn_deltas_px=(3,) sp_beta=0.08 sp_theta0=96": {
+  "trials": 10,
+  "threats": 10,
+  "hits": 9,
+  "hit_rate": 0.9,
+  "median_first_alarm_ttc_s": 0.8049995751862108,
+  "false_per_min": 6.395755113643093,
+  "false_per_min_turning": 5.680025244556643,
+  "false_per_min_straight": 8.550662676357414,
+  "alarm_on_share_clear": 0.015112932453719606,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 6.395755113643093
+ },
+ "spiking sn_deltas_px=(3,) sp_beta=0.08 sp_theta0=384": {
+  "trials": 10,
+  "threats": 10,
+  "hits": 8,
+  "hit_rate": 0.8,
+  "median_first_alarm_ttc_s": 0.8129619436636126,
+  "false_per_min": 3.3400054482358374,
+  "false_per_min_turning": 3.4080151467339856,
+  "false_per_min_straight": 3.135242981331052,
+  "alarm_on_share_clear": 0.006905046724544303,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 3.3400054482358374
+ }
+}

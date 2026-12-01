@@ -1,0 +1,39 @@
+h5py 3.16.0
+unpacked data\tartanair2\AbandonedFactory\Data_easy\P009\events_lcam_front.h5 1804821061
+unpacked data\tartanair2\AbandonedFactory\Data_easy\P009\pose_lcam_front.txt 12803856
+  group events
+python.exe : Traceback (most recent call last):
+In C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\day\jobs\118_ta_inspect.ps1:8 Zeichen:1
++ & $py day\jobs\inspect_tartanair.py 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\day\jobs\inspect_tartanair.py", line 32, in <module>
+    h.visititems(show)
+    ~~~~~~~~~~~~^^^^^^
+  File "C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\.venv\Lib\site-packages\h5py\_hl\group.py", line 771, in 
+visititems
+    return h5o.visit(self.id, proxy)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "h5py/h5o.pyx", line 420, in h5py.h5o.visit
+  File "h5py/h5o.pyx", line 367, in h5py.h5o.cb_obj_simple
+  File "C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\.venv\Lib\site-packages\h5py\_hl\group.py", line 770, in 
+proxy
+    return func(name, self[name])
+  File "C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\day\jobs\inspect_tartanair.py", line 23, in show
+    first = o[:5] if o.ndim else o[()]
+            ~^^^^
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\.venv\Lib\site-packages\h5py\_hl\dataset.py", line 872, in 
+__getitem__
+    return self._fast_reader.read(args)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "h5py/_selector.pyx", line 393, in h5py._selector.Reader.read
+OSError: Can't synchronously read data (can't open directory)
+=== job 118 finished  Mi 22:54:28

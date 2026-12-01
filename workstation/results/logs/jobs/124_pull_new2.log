@@ -1,0 +1,69 @@
+Ollama {"version":"0.40.13"}
+qwen3-vl:4b-instruct-q8_0: present
+qwen3-vl:2b-instruct-q8_0: present
+lfm3-vl:2b: pull, attempt 1  Thu 12:50:52
+  lfm3-vl:2b: 0 % of 1.1 GB
+  lfm3-vl:2b: 11 % of 1.1 GB
+  lfm3-vl:2b: 21 % of 1.1 GB
+  lfm3-vl:2b: 31 % of 1.1 GB
+  lfm3-vl:2b: 41 % of 1.1 GB
+  lfm3-vl:2b: 51 % of 1.1 GB
+  lfm3-vl:2b: 62 % of 1.1 GB
+  lfm3-vl:2b: 72 % of 1.1 GB
+  lfm3-vl:2b: 82 % of 1.1 GB
+  lfm3-vl:2b: 93 % of 1.1 GB
+  lfm3-vl:2b: verifying sha256 digest
+  lfm3-vl:2b: writing manifest
+  lfm3-vl:2b: success
+lfm3-vl:2b: pulled in 30 s
+lfm3-vl:2b: present
+bonsai-2:2b: pull, attempt 1  Thu 12:51:22
+  bonsai-2:2b: 0 % of 0.5 GB
+  bonsai-2:2b: 11 % of 0.5 GB
+  bonsai-2:2b: 22 % of 0.5 GB
+  bonsai-2:2b: 32 % of 0.5 GB
+  bonsai-2:2b: 43 % of 0.5 GB
+  bonsai-2:2b: 54 % of 0.5 GB
+  bonsai-2:2b: 65 % of 0.5 GB
+  bonsai-2:2b: 76 % of 0.5 GB
+  bonsai-2:2b: 86 % of 0.5 GB
+  bonsai-2:2b: 96 % of 0.5 GB
+  bonsai-2:2b: verifying sha256 digest
+  bonsai-2:2b: writing manifest
+  bonsai-2:2b: success
+bonsai-2:2b: pulled in 15 s
+bonsai-2:2b: present
+bonsai-2:4b: pull, attempt 1  Thu 12:51:37
+  bonsai-2:4b: 0 % of 1.2 GB
+  bonsai-2:4b: 10 % of 1.2 GB
+  bonsai-2:4b: 20 % of 1.2 GB
+  bonsai-2:4b: 31 % of 1.2 GB
+  bonsai-2:4b: 41 % of 1.2 GB
+  bonsai-2:4b: 51 % of 1.2 GB
+  bonsai-2:4b: 61 % of 1.2 GB
+  bonsai-2:4b: 71 % of 1.2 GB
+  bonsai-2:4b: 81 % of 1.2 GB
+  bonsai-2:4b: 92 % of 1.2 GB
+  bonsai-2:4b: verifying sha256 digest
+  bonsai-2:4b: writing manifest
+  bonsai-2:4b: success
+bonsai-2:4b: pulled in 23 s
+bonsai-2:4b: present
+nemotron-3.5-bolt:e4b: pull, attempt 1  Thu 12:52:01
+  nemotron-3.5-bolt:e4b: 0 % of 6.2 GB
+  nemotron-3.5-bolt:e4b: 10 % of 6.2 GB
+  nemotron-3.5-bolt:e4b: 20 % of 6.2 GB
+  nemotron-3.5-bolt:e4b: 30 % of 6.2 GB
+  nemotron-3.5-bolt:e4b: 40 % of 6.2 GB
+  nemotron-3.5-bolt:e4b: 50 % of 6.2 GB
+  nemotron-3.5-bolt:e4b: 60 % of 6.2 GB
+  nemotron-3.5-bolt:e4b: 70 % of 6.2 GB
+  nemotron-3.5-bolt:e4b: 80 % of 6.2 GB
+  nemotron-3.5-bolt:e4b: 90 % of 6.2 GB
+  nemotron-3.5-bolt:e4b: verifying sha256 digest
+  nemotron-3.5-bolt:e4b: writing manifest
+  nemotron-3.5-bolt:e4b: success
+nemotron-3.5-bolt:e4b: pulled in 106 s
+nemotron-3.5-bolt:e4b: present
+not pulled: []
+=== pulls finished  Do 12:53:47

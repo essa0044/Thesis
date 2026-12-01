@@ -1,0 +1,156 @@
+{
+ "impl": "classical",
+ "param": "cl_tau_alarm_s",
+ "rule": "min hit rate 0.85 on training collision approaches, then fewest early onsets, ties -> the less sensitive cl_tau_alarm_s (lower)",
+ "betas_tested": [
+  0.5,
+  1.0,
+  1.5,
+  2.0,
+  2.5,
+  3.0,
+  4.0,
+  5.0,
+  6.0,
+  8.0
+ ],
+ "sequences": [
+  "CCRm-low-100%",
+  "CCRs-1-low-0%",
+  "CCRs-1-low-100%",
+  "CCRs-1-low-50%",
+  "CCRs-1-medium-100%",
+  "CCRs-2-low-100%",
+  "CCRs-2-medium-100%",
+  "CCRs-3-low-100%",
+  "CCRs-side-low",
+  "CCRs-side-medium",
+  "CPLA-low",
+  "CPNA-low"
+ ],
+ "folds": [
+  {
+   "held_out": "CCRm-low-100%",
+   "category": "collision course",
+   "beta": 0.5,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 0,
+   "onsets_total": 0
+  },
+  {
+   "held_out": "CCRs-1-low-0%",
+   "category": "near miss (target in next lane)",
+   "beta": 0.5,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 0,
+   "onsets_total": 0
+  },
+  {
+   "held_out": "CCRs-1-low-100%",
+   "category": "collision course",
+   "beta": 0.5,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 0,
+   "onsets_total": 0
+  },
+  {
+   "held_out": "CCRs-1-low-50%",
+   "category": "collision course",
+   "beta": 0.5,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 0,
+   "onsets_total": 0
+  },
+  {
+   "held_out": "CCRs-1-medium-100%",
+   "category": "collision course",
+   "beta": 0.5,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 0,
+   "onsets_total": 0
+  },
+  {
+   "held_out": "CCRs-2-low-100%",
+   "category": "collision course",
+   "beta": 0.5,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 0,
+   "onsets_total": 0
+  },
+  {
+   "held_out": "CCRs-2-medium-100%",
+   "category": "collision course",
+   "beta": 0.5,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 0,
+   "onsets_total": 0
+  },
+  {
+   "held_out": "CCRs-3-low-100%",
+   "category": "collision course",
+   "beta": 0.5,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 0,
+   "onsets_total": 0
+  },
+  {
+   "held_out": "CCRs-side-low",
+   "category": "collision course",
+   "beta": 0.5,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 0,
+   "onsets_total": 0
+  },
+  {
+   "held_out": "CCRs-side-medium",
+   "category": "collision course",
+   "beta": 0.5,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 0,
+   "onsets_total": 0
+  },
+  {
+   "held_out": "CPLA-low",
+   "category": "pedestrian dummy",
+   "beta": 0.5,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 1,
+   "onsets_total": 1
+  },
+  {
+   "held_out": "CPNA-low",
+   "category": "pedestrian dummy",
+   "beta": 0.5,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 0,
+   "onsets_total": 0
+  }
+ ],
+ "beta_chosen_counts": {
+  "0.5": 12
+ },
+ "held_out": {
+  "collision_hits": "0/9",
+  "pedestrian_hits": "0/2",
+  "near_miss_alarmed": "0/1",
+  "early_onsets_total": 1,
+  "median_first_alarm_ttc_s": null
+ },
+ "mvsec_at_most_chosen_beta": {
+  "beta": 0.5,
+  "false_per_min": 0.0,
+  "minutes": 4.484166669845581
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "hybrid": {
+  "hy_theta": 6,
+  "qualified": false
+ },
+ "spiking": {
+  "sp_theta0": 6,
+  "sp_beta": 0.2,
+  "qualified": false
+ }
+}

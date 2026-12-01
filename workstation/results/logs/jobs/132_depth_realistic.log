@@ -1,0 +1,108 @@
+=== waiting for job 129  Fr 07:59:45
+AbandonedFactory : 27 realistic traces
+OldTownSummer : 9 realistic traces
+ConstructionSite : 30 realistic traces
+=== score AbandonedFactory depth (RealSense-like), on course = within 0.3 m  Fr 08:22:45
+
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 1.0), ('hold_ms', 0.0))": 2, "(('dp_noise', 0.01), 
+('dp_r', 0.3), ('dp_tau_s', 1.5), ('hold_ms', 0.0))": 1}, "held_out": {"trajectories": 9, "episodes": 73, "hits": 64, 
+"hit_rate": 0.8767123287671232, "median_first_alarm_ttc_s": 0.6384459684761531, "share_alarm_ttc_ge_1s": 0.171875, 
+"false_per_min": 1.875837427422957, "false_per_min_turning": 1.752677702044791, "false_per_min_straight": 
+2.275600505689001, "alarm_on_share_clear": 0.00416852761649546, "clear_minutes": 11.194999999999999, "threat_minutes": 
+1.605}}
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 1.0), ('hold_ms', 0.0))": 2, "(('dp_noise', 0.01), 
+('dp_r', 0.3), ('dp_tau_s', 0.75), ('hold_ms', 0.0))": 1}, "held_out": {"trajectories": 9, "episodes": 73, "hits": 54, 
+"hit_rate": 0.7397260273972602, "median_first_alarm_ttc_s": 0.5094701594069198, "share_alarm_ttc_ge_1s": 
+0.018518518518518517, "false_per_min": 0.6252791424743189, "false_per_min_turning": 0.584225900681597, 
+"false_per_min_straight": 0.7585335018963337, "alarm_on_share_clear": 0.0013398838767306833, "clear_minutes": 
+11.194999999999999, "threat_minutes": 1.605}}
+=== score AbandonedFactory depth (RealSense-like), on course = within 0.5 m  Fr 08:26:13
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 3.0), ('hold_ms', 0.0))": 2, "(('dp_noise', 0.01), 
+('dp_r', 0.3), ('dp_tau_s', 2.0), ('hold_ms', 0.0))": 1}, "held_out": {"trajectories": 9, "episodes": 78, "hits": 64, 
+"hit_rate": 0.8205128205128205, "median_first_alarm_ttc_s": 0.8592958771069532, "share_alarm_ttc_ge_1s": 0.453125, 
+"false_per_min": 0.6928406466512702, "false_per_min_turning": 0.516795865633075, "false_per_min_straight": 
+1.269393511988716, "alarm_on_share_clear": 0.0014846585285384361, "clear_minutes": 10.103333333333333, 
+"threat_minutes": 2.8916666666666666}}
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 1.5), ('hold_ms', 0.0))": 2, "(('dp_noise', 0.01), 
+('dp_r', 0.3), ('dp_tau_s', 1.0), ('hold_ms', 0.0))": 1}, "held_out": {"trajectories": 9, "episodes": 78, "hits": 59, 
+"hit_rate": 0.7564102564102564, "median_first_alarm_ttc_s": 0.6906163968955744, "share_alarm_ttc_ge_1s": 
+0.22033898305084745, "false_per_min": 0.09897723523589574, "false_per_min_turning": 0.12919896640826875, 
+"false_per_min_straight": 0.0, "alarm_on_share_clear": 0.0003299241174529858, "clear_minutes": 10.103333333333333, 
+"threat_minutes": 2.8916666666666666}}
+=== score OldTownSummer depth (RealSense-like), on course = within 0.3 m  Fr 08:29:48
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 1.5), ('hold_ms', 0.0))": 1, "(('dp_noise', 0.01), 
+('dp_r', 0.3), ('dp_tau_s', 1.0), ('hold_ms', 0.0))": 1, "(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 2.0), 
+('hold_ms', 0.0))": 1}, "held_out": {"trajectories": 3, "episodes": 36, "hits": 31, "hit_rate": 0.8611111111111112, 
+"median_first_alarm_ttc_s": 0.8602531959460683, "share_alarm_ttc_ge_1s": 0.3548387096774194, "false_per_min": 
+3.037974683544304, "false_per_min_turning": 3.6687048360200114, "false_per_min_straight": 1.0507880910683012, 
+"alarm_on_share_clear": 0.006751054852320675, "clear_minutes": 3.9499999999999997, "threat_minutes": 
+0.6649999999999999}}
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 1.0), ('hold_ms', 0.0))": 3}, "held_out": 
+{"trajectories": 3, "episodes": 36, "hits": 28, "hit_rate": 0.7777777777777778, "median_first_alarm_ttc_s": 
+0.7241630214931816, "share_alarm_ttc_ge_1s": 0.0, "false_per_min": 0.5063291139240507, "false_per_min_turning": 
+0.6670372429127294, "false_per_min_straight": 0.0, "alarm_on_share_clear": 0.002109704641350211, "clear_minutes": 
+3.9499999999999997, "threat_minutes": 0.6649999999999999}}
+=== score OldTownSummer depth (RealSense-like), on course = within 0.5 m  Fr 08:31:08
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 2.0), ('hold_ms', 0.0))": 2, "(('dp_noise', 0.01), 
+('dp_r', 0.3), ('dp_tau_s', 1.5), ('hold_ms', 0.0))": 1}, "held_out": {"trajectories": 3, "episodes": 31, "hits": 26, 
+"hit_rate": 0.8387096774193549, "median_first_alarm_ttc_s": 0.9798223779901521, "share_alarm_ttc_ge_1s": 
+0.46153846153846156, "false_per_min": 0.28929604628736744, "false_per_min_turning": 0.38192234245703377, 
+"false_per_min_straight": 0.0, "alarm_on_share_clear": 0.00048216007714561236, "clear_minutes": 3.456666666666666, 
+"threat_minutes": 1.2633333333333332}}
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 1.5), ('hold_ms', 0.0))": 3}, "held_out": 
+{"trajectories": 3, "episodes": 31, "hits": 26, "hit_rate": 0.8387096774193549, "median_first_alarm_ttc_s": 
+0.8237683813134977, "share_alarm_ttc_ge_1s": 0.38461538461538464, "false_per_min": 0.28929604628736744, 
+"false_per_min_turning": 0.38192234245703377, "false_per_min_straight": 0.0, "alarm_on_share_clear": 
+0.00048216007714561236, "clear_minutes": 3.456666666666666, "threat_minutes": 1.2633333333333332}}
+=== score ConstructionSite depth (RealSense-like), on course = within 0.3 m  Fr 08:32:15
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.5), ('dp_tau_s', 0.5), ('hold_ms', 0.0))": 1, "(('dp_noise', 0.01), 
+('dp_r', 0.5), ('dp_tau_s', 1.5), ('hold_ms', 0.0))": 2}, "held_out": {"trajectories": 10, "episodes": 109, "hits": 
+87, "hit_rate": 0.7981651376146789, "median_first_alarm_ttc_s": 0.3744817086437237, "share_alarm_ttc_ge_1s": 
+0.25287356321839083, "false_per_min": 14.921837991473236, "false_per_min_turning": 14.12545425817665, 
+"false_per_min_straight": 17.30496453900709, "alarm_on_share_clear": 0.10279488394126006, "clear_minutes": 
+14.073333333333332, "threat_minutes": 3.09}}
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 0.75), ('hold_ms', 0.0))": 1, "(('dp_noise', 
+0.01), ('dp_r', 0.3), ('dp_tau_s', 1.5), ('hold_ms', 0.0))": 2}, "held_out": {"trajectories": 10, "episodes": 109, 
+"hits": 75, "hit_rate": 0.6880733944954128, "median_first_alarm_ttc_s": 0.48784240969591564, "share_alarm_ttc_ge_1s": 
+0.21333333333333335, "false_per_min": 2.8422548555187115, "false_per_min_turning": 2.2752409543371783, 
+"false_per_min_straight": 4.539007092198581, "alarm_on_share_clear": 0.005329227854097584, "clear_minutes": 
+14.073333333333332, "threat_minutes": 3.09}}
+=== score ConstructionSite depth (RealSense-like), on course = within 0.5 m  Fr 08:36:21
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.5), ('dp_tau_s', 1.5), ('hold_ms', 0.0))": 3}, "held_out": 
+{"trajectories": 10, "episodes": 115, "hits": 102, "hit_rate": 0.8869565217391304, "median_first_alarm_ttc_s": 
+0.20535377302930227, "share_alarm_ttc_ge_1s": 0.24509803921568626, "false_per_min": 5.775488069414317, 
+"false_per_min_turning": 5.3039870106440565, "false_per_min_straight": 7.2013093289689, "alarm_on_share_clear": 
+0.017760303687635575, "clear_minutes": 12.293333333333333, "threat_minutes": 5.086666666666666}}
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.5), ('dp_tau_s', 0.5), ('hold_ms', 0.0))": 3}, "held_out": 
+{"trajectories": 10, "episodes": 115, "hits": 91, "hit_rate": 0.7913043478260869, "median_first_alarm_ttc_s": 
+0.1371508338380514, "share_alarm_ttc_ge_1s": 0.01098901098901099, "false_per_min": 3.7418655097613884, 
+"false_per_min_turning": 3.247338986108606, "false_per_min_straight": 5.237315875613746, "alarm_on_share_clear": 
+0.01220173535791757, "clear_minutes": 12.293333333333333, "threat_minutes": 5.086666666666666}}
+=== score ALL depth (RealSense-like), on course = within 0.3 m  Fr 08:40:29
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.5), ('dp_tau_s', 1.5), ('hold_ms', 0.0))": 1, "(('dp_noise', 0.01), 
+('dp_r', 0.3), ('dp_tau_s', 2.0), ('hold_ms', 500.0))": 1, "(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 1.5), 
+('hold_ms', 0.0))": 1}, "held_out": {"trajectories": 22, "episodes": 218, "hits": 189, "hit_rate": 0.8669724770642202, 
+"median_first_alarm_ttc_s": 0.8912763663543763, "share_alarm_ttc_ge_1s": 0.4126984126984127, "false_per_min": 
+7.05036791968513, "false_per_min_turning": 6.423885998642842, "false_per_min_straight": 8.997188378631678, 
+"alarm_on_share_clear": 0.06057840397011009, "clear_minutes": 29.21833333333333, "threat_minutes": 5.359999999999999}}
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 1.0), ('hold_ms', 0.0))": 3}, "held_out": 
+{"trajectories": 22, "episodes": 218, "hits": 165, "hit_rate": 0.7568807339449541, "median_first_alarm_ttc_s": 
+0.6436611416019333, "share_alarm_ttc_ge_1s": 0.04242424242424243, "false_per_min": 1.2321031315954596, 
+"false_per_min_turning": 1.1309658448314863, "false_per_min_straight": 1.5463917525773196, "alarm_on_share_clear": 
+0.0025098397125092693, "clear_minutes": 29.21833333333333, "threat_minutes": 5.359999999999999}}
+=== score ALL depth (RealSense-like), on course = within 0.5 m  Fr 08:49:48
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.5), ('dp_tau_s', 1.5), ('hold_ms', 0.0))": 1, "(('dp_noise', 0.01), 
+('dp_r', 0.5), ('dp_tau_s', 1.0), ('hold_ms', 0.0))": 2}, "held_out": {"trajectories": 22, "episodes": 224, "hits": 
+195, "hit_rate": 0.8705357142857143, "median_first_alarm_ttc_s": 0.41940893187224954, "share_alarm_ttc_ge_1s": 
+0.11794871794871795, "false_per_min": 4.409489427539969, "false_per_min_turning": 4.33747235924477, 
+"false_per_min_straight": 4.6350559403303135, "alarm_on_share_clear": 0.012699845281072718, "clear_minutes": 
+25.85333333333333, "threat_minutes": 9.241666666666665}}
+depth {"chosen": {"(('dp_noise', 0.01), ('dp_r', 0.3), ('dp_tau_s', 2.0), ('hold_ms', 0.0))": 2, "(('dp_noise', 0.01), 
+('dp_r', 0.3), ('dp_tau_s', 1.5), ('hold_ms', 0.0))": 1}, "held_out": {"trajectories": 22, "episodes": 224, "hits": 
+162, "hit_rate": 0.7232142857142857, "median_first_alarm_ttc_s": 0.7601332303527779, "share_alarm_ttc_ge_1s": 
+0.38271604938271603, "false_per_min": 0.46415678184631254, "false_per_min_turning": 0.4592617792141521, 
+"false_per_min_straight": 0.47948854555141174, "alarm_on_share_clear": 0.0009669932955131511, "clear_minutes": 
+25.85333333333333, "threat_minutes": 9.241666666666665}}
+=== job 132 finished  Fr 08:58:46
+
+

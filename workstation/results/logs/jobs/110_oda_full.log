@@ -1,0 +1,43 @@
+8 passed in 0.29s
+=== spiking, 42 settings  Mi 15:53:38
+
+1332 trials x 42 settings, impl ['spiking']
+done in 3637 s; 55818 rows, 3 skipped
+  skipped 1306 UnicodeDecodeError('utf-8', 
+b"\xd6N8\xa76I\xc8\xa49\xfc)\xb0CT`\xf3O\xe8A\xed@\xfaPT\x93\xd3\x8a\x00\x8c\xee'\xa9#\xde\x
+  skipped 1321 ReaderError('Header could not be read from file.')
+  skipped 1344 UnicodeDecodeError('utf-8', b'\x89PNG\r\n', 0, 1, 'invalid start byte')
+=== spiking, one distance only, 18 settings  Mi 16:54:16
+1332 trials x 18 settings, impl ['spiking']
+done in 1257 s; 23922 rows, 3 skipped
+  skipped 1306 UnicodeDecodeError('utf-8', 
+b"\xd6N8\xa76I\xc8\xa49\xfc)\xb0CT`\xf3O\xe8A\xed@\xfaPT\x93\xd3\x8a\x00\x8c\xee'\xa9#\xde\x
+  skipped 1321 ReaderError('Header could not be read from file.')
+  skipped 1344 UnicodeDecodeError('utf-8', b'\x89PNG\r\n', 0, 1, 'invalid start byte')
+=== classical, 10 thresholds  Mi 17:15:14
+1332 trials x 1 settings, impl ['classical']
+done in 122 s; 13290 rows, 3 skipped
+  skipped 1306 UnicodeDecodeError('utf-8', 
+b"\xd6N8\xa76I\xc8\xa49\xfc)\xb0CT`\xf3O\xe8A\xed@\xfaPT\x93\xd3\x8a\x00\x8c\xee'\xa9#\xde\x
+  skipped 1321 ReaderError('Header could not be read from file.')
+  skipped 1344 UnicodeDecodeError('utf-8', b'\x89PNG\r\n', 0, 1, 'invalid start byte')
+=== hybrid, 7 thresholds  Mi 17:17:17
+1332 trials x 7 settings, impl ['hybrid']
+done in 206 s; 9303 rows, 3 skipped
+  skipped 1306 UnicodeDecodeError('utf-8', 
+b"\xd6N8\xa76I\xc8\xa49\xfc)\xb0CT`\xf3O\xe8A\xed@\xfaPT\x93\xd3\x8a\x00\x8c\xee'\xa9#\xde\x
+  skipped 1321 ReaderError('Header could not be read from file.')
+  skipped 1344 UnicodeDecodeError('utf-8', b'\x89PNG\r\n', 0, 1, 'invalid start byte')
+=== cross-validated settings (rule: hit rate >= 0.85 on the training folds, then fewest false alarms)  Mi 17:20:43
+{"trials": 1329, "threats": 976, "hits": 859, "hit_rate": 0.8801229508196722, "median_first_alarm_ttc_s": 6.4847926493795605, "false_per_min": 50.52596519470426, "false_per_min_turning": 54.09364657370734, "false_per_min_straight": 47.08310335725085, "alarm_on_share_clear": 0.4009436842543507} {"(6, 0.04)": 3, "(6, 0.08)": 1, "(12, 0.04)": 1}
+{"trials": 1329, "threats": 976, "hits": 861, "hit_rate": 0.882172131147541, "median_first_alarm_ttc_s": 6.214078116723514, "false_per_min": 49.11376946348774, "false_per_min_turning": 51.44864630242526, "false_per_min_straight": 46.86058104502586, "alarm_on_share_clear": 0.39618973604596297} {"((2,), 6, 0.04)": 5}
+{"trials": 1329, "threats": 976, "hits": 862, "hit_rate": 0.8831967213114754, "median_first_alarm_ttc_s": 5.6490018896295355, "false_per_min": 52.49771017791224, "false_per_min_turning": 55.61282621670012, "false_per_min_straight": 49.49158014839184, "alarm_on_share_clear": 0.3703827472313969} {"(4.0,)": 5}
+{"trials": 1329, "threats": 976, "hits": 857, "hit_rate": 0.8780737704918032, "median_first_alarm_ttc_s": 5.904175705763257, "false_per_min": 58.805961864053955, "false_per_min_turning": 62.01508328359828, "false_per_min_straight": 55.70911534291343, "alarm_on_share_clear": 0.3799716894723695} {"(1.5,)": 5}
+=== same, at a hit-rate target of 0.70 (an operating point every detector can reach)  Mi 17:20:48
+{"trials": 1329, "threats": 976, "hits": 718, "hit_rate": 0.735655737704918, "median_first_alarm_ttc_s": 4.386585244882022, "false_per_min": 41.92622609564518, "false_per_min_turning": 46.05013292821876, "false_per_min_straight": 37.9465990082486, "alarm_on_share_clear": 0.2754592134114186} {"(24, 0.04)": 3, "(24, 0.08)": 2}
+{"trials": 1329, "threats": 976, "hits": 701, "hit_rate": 0.7182377049180327, "median_first_alarm_ttc_s": 4.0808192418596825, "false_per_min": 41.83962918759888, "false_per_min_turning": 45.77885084911291, "false_per_min_straight": 38.038225842694175, "alarm_on_share_clear": 0.22893113880485164} {"((4,), 12, 0.08)": 5}
+{"trials": 1329, "threats": 976, "hits": 787, "hit_rate": 0.8063524590163934, "median_first_alarm_ttc_s": 4.1623696225958495, "false_per_min": 44.8505370673624, "false_per_min_turning": 48.46454343226086, "false_per_min_straight": 41.36297097829099, "alarm_on_share_clear": 0.2763595992117461} {"(3.0,)": 5}
+{"trials": 1329, "threats": 976, "hits": 726, "hit_rate": 0.7438524590163934, "median_first_alarm_ttc_s": 4.445328254504458, "false_per_min": 55.90829609481251, "false_per_min_turning": 62.20498073897238, "false_per_min_straight": 49.83190839061829, "alarm_on_share_clear": 0.26638985261872383} {"(4,)": 5}
+=== job 110 finished  Mi 17:20:52
+
+

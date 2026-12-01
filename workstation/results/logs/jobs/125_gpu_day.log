@@ -1,0 +1,207 @@
+15 passed in 57.18s
+=== 1. grid, qwen3-vl:4b-instruct  Do 12:51:49
+
+refdrone:test: 1206 samples
+== qwen3-vl:4b-instruct   refdrone:test  grid  region=0.522 overlap=0.636 miss=0.044 no-target-ok=0.24 
+acc@conf0.7=0.546 cov@0.7=0.956 box-cell=0.759 lat=0.567s (box 0.75s)
+grefcoco:val: 1050 samples
+== qwen3-vl:4b-instruct   grefcoco:val   grid  region=0.573 overlap=0.921 miss=0.063 no-target-ok=0.508 
+acc@conf0.7=0.615 cov@0.7=0.933 box-cell=0.877 lat=0.51s (box 0.602s)
+=== 1. grid, qwen3-vl:2b-instruct  Do 13:12:47
+refdrone:test: 1206 samples
+== qwen3-vl:2b-instruct   refdrone:test  grid  region=0.421 overlap=0.539 miss=0.0 no-target-ok=0.0 acc@conf0.7=0.426 
+cov@0.7=0.865 box-cell=0.49 lat=0.38s (box 0.373s)
+grefcoco:val: 1050 samples
+== qwen3-vl:2b-instruct   grefcoco:val   grid  region=0.526 overlap=0.956 miss=0.0 no-target-ok=0.002 
+acc@conf0.7=0.528 cov@0.7=0.996 box-cell=0.839 lat=0.35s (box 0.428s)
+=== 1. grid, qwen3-vl:8b-instruct  Do 13:27:01
+refdrone:test: 1206 samples
+== qwen3-vl:8b-instruct   refdrone:test  grid  region=0.457 overlap=0.56 miss=0.235 no-target-ok=0.766 
+acc@conf0.7=0.597 cov@0.7=0.765 box-cell=0.69 lat=0.757s (box 0.9s)
+grefcoco:val: 1050 samples
+== qwen3-vl:8b-instruct   grefcoco:val   grid  region=0.619 overlap=0.903 miss=0.091 no-target-ok=0.804 
+acc@conf0.7=0.681 cov@0.7=0.909 box-cell=0.841 lat=0.713s (box 0.784s)
+=== 1. grid, gemma4:e2b  Do 13:55:20
+refdrone:test: 1206 samples
+== gemma4:e2b             refdrone:test  grid  region=0.521 overlap=0.628 miss=0.003 no-target-ok=0.006 
+acc@conf0.7=0.539 cov@0.7=0.836 box-cell=None lat=0.265s (box Nones)
+grefcoco:val: 1050 samples
+== gemma4:e2b             grefcoco:val   grid  region=0.599 overlap=0.972 miss=0.0 no-target-ok=0.067 
+acc@conf0.7=0.602 cov@0.7=0.982 box-cell=None lat=0.223s (box Nones)
+=== 1. grid, qwen3.5:4b  Do 14:05:24
+refdrone:test: 1206 samples
+== qwen3.5:4b             refdrone:test  grid  region=0.541 overlap=0.628 miss=0.0 no-target-ok=0.0 acc@conf0.7=0.614 
+cov@0.7=0.517 box-cell=0.69 lat=0.506s (box 0.631s)
+grefcoco:val: 1050 samples
+== qwen3.5:4b             grefcoco:val   grid  region=0.571 overlap=0.968 miss=0.0 no-target-ok=0.19 acc@conf0.7=0.597 
+cov@0.7=0.575 box-cell=0.681 lat=0.428s (box 0.419s)
+=== 2. image size 448 px, qwen3-vl:4b-instruct  Do 14:23:52
+== qwen3-vl:4b-instruct   refdrone:test  acc@0.5=0.618 no-target-ok=0.6027397260273972 valid=1.00 lat=0.56s 
+coords=norm1000
+== qwen3-vl:4b-instruct   grefcoco:val   acc@0.5=0.893 no-target-ok=0.7056451612903226 valid=1.00 lat=0.57s 
+coords=norm1000
+refdrone:test: 706 samples
+== qwen3-vl:4b-instruct   refdrone:test  grid  region=0.49 overlap=0.59 miss=0.09 no-target-ok=0.336 acc@conf0.7=0.539 
+cov@0.7=0.91 box-cell=None lat=0.52s (box Nones)
+grefcoco:val: 550 samples
+== qwen3-vl:4b-instruct   grefcoco:val   grid  region=0.552 overlap=0.925 miss=0.063 no-target-ok=0.472 
+acc@conf0.7=0.589 cov@0.7=0.937 box-cell=None lat=0.948s (box Nones)
+=== 2. image size 640 px, qwen3-vl:4b-instruct  Do 14:51:31
+== qwen3-vl:4b-instruct   refdrone:test  acc@0.5=0.663 no-target-ok=0.541095890410959 valid=1.00 lat=1.04s 
+coords=norm1000
+== qwen3-vl:4b-instruct   grefcoco:val   acc@0.5=0.889 no-target-ok=0.7056451612903226 valid=1.00 lat=0.76s 
+coords=norm1000
+refdrone:test: 706 samples
+== qwen3-vl:4b-instruct   refdrone:test  grid  region=0.51 overlap=0.614 miss=0.057 no-target-ok=0.281 
+acc@conf0.7=0.542 cov@0.7=0.941 box-cell=None lat=0.573s (box Nones)
+grefcoco:val: 550 samples
+== qwen3-vl:4b-instruct   grefcoco:val   grid  region=0.56 overlap=0.921 miss=0.075 no-target-ok=0.448 
+acc@conf0.7=0.605 cov@0.7=0.925 box-cell=None lat=0.515s (box Nones)
+=== 2. image size 896 px, qwen3-vl:4b-instruct  Do 15:23:20
+== qwen3-vl:4b-instruct   refdrone:test  acc@0.5=0.661 no-target-ok=0.5068493150684932 valid=1.00 lat=0.56s 
+coords=norm1000
+== qwen3-vl:4b-instruct   grefcoco:val   acc@0.5=0.889 no-target-ok=0.7056451612903226 valid=1.00 lat=0.55s 
+coords=norm1000
+refdrone:test: 706 samples
+== qwen3-vl:4b-instruct   refdrone:test  grid  region=0.533 overlap=0.625 miss=0.051 no-target-ok=0.267 
+acc@conf0.7=0.562 cov@0.7=0.949 box-cell=None lat=0.519s (box Nones)
+grefcoco:val: 550 samples
+== qwen3-vl:4b-instruct   grefcoco:val   grid  region=0.56 overlap=0.921 miss=0.075 no-target-ok=0.448 
+acc@conf0.7=0.605 cov@0.7=0.925 box-cell=None lat=0.521s (box Nones)
+=== 2. image size 1024 px (reference, same 500 samples), qwen3-vl:4b-instruct  Do 15:45:47
+== qwen3-vl:4b-instruct   refdrone:test  acc@0.5=0.692 no-target-ok=0.5068493150684932 valid=1.00 lat=0.59s 
+coords=norm1000
+== qwen3-vl:4b-instruct   grefcoco:val   acc@0.5=0.889 no-target-ok=0.7056451612903226 valid=1.00 lat=0.55s 
+coords=norm1000
+=== 2. image size 448 px, qwen3-vl:2b-instruct  Do 15:57:31
+== qwen3-vl:2b-instruct   refdrone:test  acc@0.5=0.437 no-target-ok=0.8424657534246576 valid=1.00 lat=0.32s 
+coords=norm1000
+== qwen3-vl:2b-instruct   grefcoco:val   acc@0.5=0.849 no-target-ok=0.8306451612903226 valid=1.00 lat=0.36s 
+coords=norm1000
+refdrone:test: 706 samples
+== qwen3-vl:2b-instruct   refdrone:test  grid  region=0.39 overlap=0.488 miss=0.0 no-target-ok=0.0 acc@conf0.7=0.389 
+cov@0.7=0.706 box-cell=None lat=0.351s (box Nones)
+grefcoco:val: 550 samples
+== qwen3-vl:2b-instruct   grefcoco:val   grid  region=0.492 overlap=0.952 miss=0.0 no-target-ok=0.0 acc@conf0.7=0.492 
+cov@0.7=0.992 box-cell=None lat=0.35s (box Nones)
+=== 2. image size 640 px, qwen3-vl:2b-instruct  Do 16:14:07
+== qwen3-vl:2b-instruct   refdrone:test  acc@0.5=0.465 no-target-ok=0.7945205479452054 valid=1.00 lat=0.37s 
+coords=norm1000
+== qwen3-vl:2b-instruct   grefcoco:val   acc@0.5=0.853 no-target-ok=0.8064516129032258 valid=1.00 lat=0.39s 
+coords=norm1000
+refdrone:test: 706 samples
+== qwen3-vl:2b-instruct   refdrone:test  grid  region=0.394 overlap=0.488 miss=0.0 no-target-ok=0.007 acc@conf0.7=0.38 
+cov@0.7=0.769 box-cell=None lat=0.394s (box Nones)
+grefcoco:val: 550 samples
+== qwen3-vl:2b-instruct   grefcoco:val   grid  region=0.504 overlap=0.952 miss=0.0 no-target-ok=0.004 
+acc@conf0.7=0.506 cov@0.7=0.988 box-cell=None lat=0.371s (box Nones)
+=== 2. image size 896 px, qwen3-vl:2b-instruct  Do 16:32:29
+== qwen3-vl:2b-instruct   refdrone:test  acc@0.5=0.451 no-target-ok=0.7945205479452054 valid=1.00 lat=0.35s 
+coords=norm1000
+== qwen3-vl:2b-instruct   grefcoco:val   acc@0.5=0.853 no-target-ok=0.8064516129032258 valid=1.00 lat=0.37s 
+coords=norm1000
+refdrone:test: 706 samples
+== qwen3-vl:2b-instruct   refdrone:test  grid  region=0.402 overlap=0.504 miss=0.0 no-target-ok=0.0 acc@conf0.7=0.404 
+cov@0.7=0.849 box-cell=None lat=0.373s (box Nones)
+grefcoco:val: 550 samples
+== qwen3-vl:2b-instruct   grefcoco:val   grid  region=0.504 overlap=0.952 miss=0.0 no-target-ok=0.004 
+acc@conf0.7=0.506 cov@0.7=0.988 box-cell=None lat=0.354s (box Nones)
+=== 2. image size 1024 px (reference, same 500 samples), qwen3-vl:2b-instruct  Do 16:50:01
+== qwen3-vl:2b-instruct   refdrone:test  acc@0.5=0.42 no-target-ok=0.8082191780821918 valid=1.00 lat=0.39s 
+coords=norm1000
+== qwen3-vl:2b-instruct   grefcoco:val   acc@0.5=0.853 no-target-ok=0.8064516129032258 valid=1.00 lat=0.43s 
+coords=norm1000
+=== waiting for the pulls of job 124 (up to 3 h)  Do 17:01:05
+all models present: qwen3-vl:4b-instruct-q8_0, qwen3-vl:2b-instruct-q8_0
+=== 3. quantisation, qwen3-vl:4b-instruct-q8_0  Do 17:01:07
+== qwen3-vl:4b-instruct-q8_0 refdrone:test  acc@0.5=0.694 no-target-ok=0.5068493150684932 valid=1.00 lat=0.69s 
+coords=norm1000
+== qwen3-vl:4b-instruct-q8_0 grefcoco:val   acc@0.5=0.901 no-target-ok=0.7137096774193549 valid=1.00 lat=0.60s 
+coords=norm1000
+== qwen3-vl:4b-instruct-q8_0 refcoco:testA  acc@0.5=0.9 no-target-ok=None valid=1.00 lat=0.61s coords=norm1000
+=== 3. quantisation, qwen3-vl:2b-instruct-q8_0  Do 17:20:46
+== qwen3-vl:2b-instruct-q8_0 refdrone:test  acc@0.5=0.508 no-target-ok=0.7808219178082192 valid=1.00 lat=0.41s 
+coords=norm1000
+== qwen3-vl:2b-instruct-q8_0 grefcoco:val   acc@0.5=0.849 no-target-ok=0.7741935483870968 valid=1.00 lat=0.39s 
+coords=norm1000
+== qwen3-vl:2b-instruct-q8_0 refcoco:testA  acc@0.5=0.84 no-target-ok=None valid=1.00 lat=0.40s coords=norm1000
+=== 3. quantisation, qwen3-vl:4b-instruct  Do 17:33:36
+== qwen3-vl:4b-instruct   refdrone:test  acc@0.5=0.692 no-target-ok=0.5068493150684932 valid=1.00 lat=0.58s 
+coords=norm1000
+== qwen3-vl:4b-instruct   grefcoco:val   acc@0.5=0.889 no-target-ok=0.7056451612903226 valid=1.00 lat=0.96s 
+coords=norm1000
+== qwen3-vl:4b-instruct   refcoco:testA  acc@0.5=0.896 no-target-ok=None valid=1.00 lat=0.97s coords=norm1000
+=== 3. quantisation, qwen3-vl:2b-instruct  Do 17:58:14
+== qwen3-vl:2b-instruct   refdrone:test  acc@0.5=0.42 no-target-ok=0.8082191780821918 valid=1.00 lat=0.59s 
+coords=norm1000
+== qwen3-vl:2b-instruct   grefcoco:val   acc@0.5=0.853 no-target-ok=0.8064516129032258 valid=1.00 lat=0.57s 
+coords=norm1000
+== qwen3-vl:2b-instruct   refcoco:testA  acc@0.5=0.818 no-target-ok=None valid=1.00 lat=0.44s coords=norm1000
+=== 4. new model, boxes, lfm3-vl:2b  Do 18:19:39
+== lfm3-vl:2b             refdrone:test  acc@0.5=0.58 no-target-ok=0.863013698630137 valid=1.00 lat=0.32s 
+coords=norm1000
+== lfm3-vl:2b             grefcoco:val   acc@0.5=0.679 no-target-ok=0.8508064516129032 valid=1.00 lat=0.27s 
+coords=norm1000
+== lfm3-vl:2b             refcoco:testA  acc@0.5=0.846 no-target-ok=None valid=1.00 lat=0.28s coords=norm1000
+=== 4. new model, grid, lfm3-vl:2b  Do 18:29:42
+refdrone:test: 1206 samples
+== lfm3-vl:2b             refdrone:test  grid  region=0.599 overlap=0.712 miss=0.006 no-target-ok=0.039 
+acc@conf0.7=0.609 cov@0.7=0.702 box-cell=None lat=0.268s (box Nones)
+grefcoco:val: 1050 samples
+== lfm3-vl:2b             grefcoco:val   grid  region=0.677 overlap=0.972 miss=0.004 no-target-ok=0.383 
+acc@conf0.7=0.677 cov@0.7=0.8 box-cell=None lat=0.215s (box Nones)
+=== 4. new model, boxes, bonsai-2:2b  Do 18:39:46
+== bonsai-2:2b            refdrone:test  acc@0.5=0.002 no-target-ok=0.7328767123287672 valid=1.00 lat=0.45s 
+coords=norm1000
+== bonsai-2:2b            grefcoco:val   acc@0.5=0.179 no-target-ok=0.8266129032258065 valid=1.00 lat=0.38s 
+coords=norm1000
+== bonsai-2:2b            refcoco:testA  acc@0.5=0.138 no-target-ok=None valid=1.00 lat=0.41s coords=norm1000
+=== 4. new model, grid, bonsai-2:2b  Do 18:51:37
+refdrone:test: 1206 samples
+== bonsai-2:2b            refdrone:test  grid  region=0.402 overlap=0.487 miss=0.016 no-target-ok=0.143 
+acc@conf0.7=0.648 cov@0.7=0.125 box-cell=None lat=0.326s (box Nones)
+grefcoco:val: 1050 samples
+== bonsai-2:2b            grefcoco:val   grid  region=0.361 overlap=0.931 miss=0.004 no-target-ok=0.357 
+acc@conf0.7=0.375 cov@0.7=0.286 box-cell=None lat=0.28s (box Nones)
+=== 4. new model, boxes, bonsai-2:4b  Do 19:04:16
+== bonsai-2:4b            refdrone:test  acc@0.5=0.01 no-target-ok=0.5 valid=1.00 lat=0.46s coords=norm1000
+== bonsai-2:4b            grefcoco:val   acc@0.5=0.222 no-target-ok=0.8306451612903226 valid=1.00 lat=0.27s 
+coords=norm1000
+== bonsai-2:4b            refcoco:testA  acc@0.5=0.232 no-target-ok=None valid=1.00 lat=0.38s coords=norm1000
+=== 4. new model, grid, bonsai-2:4b  Do 19:16:14
+refdrone:test: 1206 samples
+== bonsai-2:4b            refdrone:test  grid  region=0.461 overlap=0.55 miss=0.002 no-target-ok=0.091 
+acc@conf0.7=0.494 cov@0.7=0.879 box-cell=None lat=0.373s (box Nones)
+grefcoco:val: 1050 samples
+== bonsai-2:4b            grefcoco:val   grid  region=0.433 overlap=0.911 miss=0.004 no-target-ok=0.552 
+acc@conf0.7=0.454 cov@0.7=0.935 box-cell=None lat=0.283s (box Nones)
+=== 4. new model, boxes, nemotron-3.5-bolt:e4b  Do 19:29:25
+== nemotron-3.5-bolt:e4b  refdrone:test  acc@0.5=0.073 no-target-ok=0.5958904109589042 valid=1.00 lat=0.50s 
+coords=norm1000_yx
+== nemotron-3.5-bolt:e4b  grefcoco:val   acc@0.5=0.528 no-target-ok=0.7580645161290323 valid=1.00 lat=0.43s 
+coords=norm1000_yx
+== nemotron-3.5-bolt:e4b  refcoco:testA  acc@0.5=0.4 no-target-ok=None valid=1.00 lat=0.47s coords=norm1000_yx
+=== 4. new model, grid, nemotron-3.5-bolt:e4b  Do 19:43:19
+refdrone:test: 1206 samples
+== nemotron-3.5-bolt:e4b  refdrone:test  grid  region=0.545 overlap=0.636 miss=0.059 no-target-ok=0.253 
+acc@conf0.7=0.586 cov@0.7=0.912 box-cell=None lat=0.338s (box Nones)
+grefcoco:val: 1050 samples
+== nemotron-3.5-bolt:e4b  grefcoco:val   grid  region=0.613 overlap=0.915 miss=0.069 no-target-ok=0.669 
+acc@conf0.7=0.662 cov@0.7=0.927 box-cell=None lat=0.278s (box Nones)
+=== 5. grid on RefCOCO, qwen3-vl:4b-instruct  Do 19:55:36
+refcoco:testA: 1050 samples
+== qwen3-vl:4b-instruct   refcoco:testA  grid  region=0.51 overlap=0.951 miss=0.004 no-target-ok=None 
+acc@conf0.7=0.524 cov@0.7=0.974 box-cell=0.899 lat=0.501s (box 0.65s)
+refcoco:testB: 1050 samples
+== qwen3-vl:4b-instruct   refcoco:testB  grid  region=0.558 overlap=0.916 miss=0.009 no-target-ok=None 
+acc@conf0.7=0.579 cov@0.7=0.964 box-cell=None lat=0.495s (box Nones)
+=== 5. grid on RefCOCO, qwen3-vl:2b-instruct  Do 20:13:01
+refcoco:testA: 1050 samples
+== qwen3-vl:2b-instruct   refcoco:testA  grid  region=0.409 overlap=0.872 miss=0.0 no-target-ok=None acc@conf0.7=0.414 
+cov@0.7=0.982 box-cell=None lat=0.333s (box Nones)
+refcoco:testB: 1050 samples
+== qwen3-vl:2b-instruct   refcoco:testB  grid  region=0.43 overlap=0.877 miss=0.0 no-target-ok=None acc@conf0.7=0.433 
+cov@0.7=0.989 box-cell=None lat=0.345s (box Nones)
+=== job 125 finished  Do 20:24:57
+
+

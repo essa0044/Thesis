@@ -1,0 +1,434 @@
+[
+ {
+  "impl": "spiking",
+  "sp_theta0": 6.0,
+  "sp_beta": 0.12,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": 4.122697287500002,
+    "early_alarm_onsets": 3,
+    "onsets_total": 8
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": 2.3918405506000004,
+    "early_alarm_onsets": 4,
+    "onsets_total": 13
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 6.0,
+  "sp_beta": 0.2,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": 4.664138635,
+    "early_alarm_onsets": 3,
+    "onsets_total": 24
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": 5.239911473399999,
+    "early_alarm_onsets": 3,
+    "onsets_total": 9
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 6.0,
+  "sp_beta": 0.3,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": 5.9912494175000015,
+    "early_alarm_onsets": 10,
+    "onsets_total": 13
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": 5.192072679900002,
+    "early_alarm_onsets": 0,
+    "onsets_total": 9
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 6.0,
+  "sp_beta": 0.4,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": 5.9384536225,
+    "early_alarm_onsets": 1,
+    "onsets_total": 10
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": 4.254885248100001,
+    "early_alarm_onsets": 0,
+    "onsets_total": 2
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 6.0,
+  "sp_beta": 0.5,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 0,
+    "onsets_total": 0
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 0,
+    "onsets_total": 0
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 6.0,
+  "sp_beta": 0.7,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 0,
+    "onsets_total": 0
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 0,
+    "onsets_total": 0
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 24.0,
+  "sp_beta": 0.12,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": 4.1719709375,
+    "early_alarm_onsets": 4,
+    "onsets_total": 11
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": 2.610314654900001,
+    "early_alarm_onsets": 2,
+    "onsets_total": 12
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 24.0,
+  "sp_beta": 0.2,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": 4.854306147499999,
+    "early_alarm_onsets": 4,
+    "onsets_total": 28
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": 5.239911473399999,
+    "early_alarm_onsets": 4,
+    "onsets_total": 10
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 24.0,
+  "sp_beta": 0.3,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": 5.999135165,
+    "early_alarm_onsets": 6,
+    "onsets_total": 12
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": 5.192072679900002,
+    "early_alarm_onsets": 0,
+    "onsets_total": 8
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 24.0,
+  "sp_beta": 0.4,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": 5.9384536225,
+    "early_alarm_onsets": 1,
+    "onsets_total": 10
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": 4.254885248100001,
+    "early_alarm_onsets": 0,
+    "onsets_total": 2
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 24.0,
+  "sp_beta": 0.5,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 0,
+    "onsets_total": 0
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 0,
+    "onsets_total": 0
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 24.0,
+  "sp_beta": 0.7,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 0,
+    "onsets_total": 0
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 0,
+    "onsets_total": 0
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 96.0,
+  "sp_beta": 0.12,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": 4.122697287500002,
+    "early_alarm_onsets": 3,
+    "onsets_total": 12
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": 2.6303573134000007,
+    "early_alarm_onsets": 3,
+    "onsets_total": 14
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 96.0,
+  "sp_beta": 0.2,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": 4.7031017475,
+    "early_alarm_onsets": 3,
+    "onsets_total": 20
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": 5.3260474788000005,
+    "early_alarm_onsets": 2,
+    "onsets_total": 10
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 96.0,
+  "sp_beta": 0.3,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": 5.301584892500001,
+    "early_alarm_onsets": 13,
+    "onsets_total": 15
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": 5.192072679900002,
+    "early_alarm_onsets": 0,
+    "onsets_total": 11
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 96.0,
+  "sp_beta": 0.4,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": 5.9384536225,
+    "early_alarm_onsets": 0,
+    "onsets_total": 8
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": 4.254885248100001,
+    "early_alarm_onsets": 0,
+    "onsets_total": 1
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 96.0,
+  "sp_beta": 0.5,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 0,
+    "onsets_total": 0
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 0,
+    "onsets_total": 0
+   }
+  ]
+ },
+ {
+  "impl": "spiking",
+  "sp_theta0": 96.0,
+  "sp_beta": 0.7,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 0,
+    "onsets_total": 0
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 0,
+    "onsets_total": 0
+   }
+  ]
+ },
+ {
+  "impl": "hybrid",
+  "hy_theta": 4.0,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 4,
+    "onsets_total": 5
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 6,
+    "onsets_total": 9
+   }
+  ]
+ },
+ {
+  "impl": "hybrid",
+  "hy_theta": 6.0,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 4,
+    "onsets_total": 6
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 3,
+    "onsets_total": 4
+   }
+  ]
+ },
+ {
+  "impl": "hybrid",
+  "hy_theta": 8.0,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 4,
+    "onsets_total": 5
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 10,
+    "onsets_total": 11
+   }
+  ]
+ },
+ {
+  "impl": "hybrid",
+  "hy_theta": 12.0,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 7,
+    "onsets_total": 8
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 10,
+    "onsets_total": 11
+   }
+  ]
+ },
+ {
+  "impl": "hybrid",
+  "hy_theta": 16.0,
+  "results": [
+   {
+    "seq": "CCRs-1-low-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 12,
+    "onsets_total": 13
+   },
+   {
+    "seq": "CCRs-1-medium-100%",
+    "first_alarm_ttc_s": null,
+    "early_alarm_onsets": 18,
+    "onsets_total": 19
+   }
+  ]
+ }
+]

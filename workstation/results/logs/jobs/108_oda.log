@@ -1,0 +1,36 @@
+=== stopping job 107's detector runs  Mi 14:38:10
+stopping 22368 powershell.exe
+stopping 24500 python.exe
+stopping 21420 python.exe
+stopping 5988 python.exe
+stopping 4024 python.exe
+stopping 9448 python.exe
+stopping 19656 python.exe
+stopping 25824 python.exe
+stopping 26428 python.exe
+stopping 24148 python.exe
+stopping 22724 python.exe
+stopping 14612 python.exe
+stopping 13272 python.exe
+stopping 25788 python.exe
+stopping 21652 python.exe
+stopping 3892 python.exe
+stopping 8700 python.exe
+=== 1. rosbags  Mi 14:38:17
+rosbags import ok
+=== 2. download + unpack  Mi 14:38:18
+14:38:18 already extracted: {'bags': 1369, 'new': 1350, 'kept': 66}
+=== tests  Mi 14:38:18
+............                                                             [100%]
+12 passed in 1.36s
+=== smoke run, 20 trials  Mi 14:38:20
+20 trials x 1 settings, impl ['spiking', 'classical']
+done in 3 s; 57 rows, 1 skipped
+  skipped 9 ValueError('implausible event time span 1455209762 s')
+classical cl_tau_alarm_s=2.0 {"trials": 19, "threats": 13, "hits": 10, "hit_rate": 0.7692307692307693, "median_first_alarm_ttc_s": 4.935173296810781, "false_per_min": 25.61536922153292, "false_per_min_turning": 30.790762771168648, "false_per_min_straight": 18.700327255726975}
+classical cl_tau_alarm_s=4.0 {"trials": 19, "threats": 13, "hits": 12, "hit_rate": 0.9230769230769231, "median_first_alarm_ttc_s": 4.935173296810781, "false_per_min": 35.621372823694216, "false_per_min_turning": 38.48845346396081, "false_per_min_straight": 31.79055633473586}
+spiking {"trials": 19, "threats": 13, "hits": 7, "hit_rate": 0.5384615384615384, "median_first_alarm_ttc_s": 3.883406205615772, "false_per_min": 38.42305383229938, "false_per_min_turning": 46.186144156752974, "false_per_min_straight": 28.050490883590466}
+=== 3a. spiking, 24 settings, every trial  Mi 14:38:23
+
+1332 trials x 24 settings, impl ['spiking']
+  100/1332 trials, 140 s

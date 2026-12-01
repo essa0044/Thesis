@@ -1,0 +1,3471 @@
+{
+ "summary": {
+  ".": {
+   "sequences": 32,
+   "phases": {
+    "before_gt": 268,
+    "after_gt": 99,
+    "ttc_gt_6": 4
+   },
+   "early_onsets_by_state": {
+    "still": {
+     "onsets": 207,
+     "minutes": 2.527,
+     "per_min": 81.91531460229521
+    },
+    "moving": {
+     "onsets": 65,
+     "minutes": 4.113333333333332,
+     "per_min": 15.802269043760134
+    },
+    "turning": {
+     "onsets": 8,
+     "minutes": 0.2316666666666667,
+     "per_min": 34.53237410071942
+    },
+    "straight": {
+     "onsets": 264,
+     "minutes": 6.408666666666666,
+     "per_min": 41.19421616560908
+    }
+   },
+   "early_speed_median": 0.14216016859262737,
+   "early_still_share": 0.7610294117647058
+  }
+ },
+ "sequences": {
+  ".": {
+   "CCRm-low-0%": {
+    "rows": [
+     {
+      "t_s": 1.500009,
+      "phase": "before_gt",
+      "speed_ms": 0.01786672593684771,
+      "rot_rads": 0.03161571127773602,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.570009,
+      "phase": "before_gt",
+      "speed_ms": 0.016940673212420702,
+      "rot_rads": 0.03303483275804014,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.640009,
+      "phase": "before_gt",
+      "speed_ms": 0.02061378361910801,
+      "rot_rads": 0.039223191782959896,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.740009,
+      "phase": "before_gt",
+      "speed_ms": 0.018980990157748984,
+      "rot_rads": 0.039276250050831504,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.800009,
+      "phase": "before_gt",
+      "speed_ms": 0.01020348908234135,
+      "rot_rads": 0.02107894293264965,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.480009,
+      "phase": "before_gt",
+      "speed_ms": 0.00865323240352097,
+      "rot_rads": 0.014138042924526226,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.800009,
+      "phase": "before_gt",
+      "speed_ms": 0.012123997525357097,
+      "rot_rads": 0.01125089539538977,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.880009,
+      "phase": "before_gt",
+      "speed_ms": 0.007074032091787816,
+      "rot_rads": 0.02998283285168141,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.740009,
+      "phase": "before_gt",
+      "speed_ms": 0.020322230994332342,
+      "rot_rads": 0.028284989829891766,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.920009,
+      "phase": "before_gt",
+      "speed_ms": 0.28031015981340074,
+      "rot_rads": 0.037348678470336225,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.150009,
+      "phase": "before_gt",
+      "speed_ms": 0.4309994585353277,
+      "rot_rads": 0.015372325235577331,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 11,
+     "minutes": 0.12083333333333333,
+     "per_min": 91.03448275862068
+    },
+    "moving": {
+     "onsets": 0,
+     "minutes": 0.11433333333333333,
+     "per_min": 0.0
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0003333333333333333,
+     "per_min": 0.0
+    },
+    "straight": {
+     "onsets": 11,
+     "minutes": 0.23483333333333334,
+     "per_min": 46.841731724627394
+    },
+    "speed_max": 11.627038492428772,
+    "gt_start_s": 11.010009
+   },
+   "CCRm-low-100%": {
+    "rows": [
+     {
+      "t_s": 0.050004,
+      "phase": "before_gt",
+      "speed_ms": 0.005795927396383648,
+      "rot_rads": 0.014020950018442845,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.360004,
+      "phase": "before_gt",
+      "speed_ms": 0.03150665027735514,
+      "rot_rads": 0.011950759482816438,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.420004,
+      "phase": "before_gt",
+      "speed_ms": 0.040669727327696414,
+      "rot_rads": 0.03394394401110934,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.650004,
+      "phase": "before_gt",
+      "speed_ms": 0.15687795414820602,
+      "rot_rads": 0.038546489097175465,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.730004,
+      "phase": "before_gt",
+      "speed_ms": 0.206146279417726,
+      "rot_rads": 0.06188346220370471,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.030004,
+      "phase": "before_gt",
+      "speed_ms": 0.3992870189150871,
+      "rot_rads": 0.033990648240002454,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.330004,
+      "phase": "before_gt",
+      "speed_ms": 0.5820874450755604,
+      "rot_rads": 0.021798827194756343,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.400004,
+      "phase": "before_gt",
+      "speed_ms": 0.6172159595499475,
+      "rot_rads": 0.019341243266827235,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.520004,
+      "phase": "before_gt",
+      "speed_ms": 0.6941769349207709,
+      "rot_rads": 0.016455583532404717,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.570004,
+      "phase": "before_gt",
+      "speed_ms": 0.7106077541368065,
+      "rot_rads": 0.026866061014432337,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.620004,
+      "phase": "before_gt",
+      "speed_ms": 0.7475821137748049,
+      "rot_rads": 0.02718242893909098,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 6,
+     "minutes": 0.0365,
+     "per_min": 164.38356164383563
+    },
+    "moving": {
+     "onsets": 5,
+     "minutes": 0.135,
+     "per_min": 37.03703703703704
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.00016666666666666666,
+     "per_min": 0.0
+    },
+    "straight": {
+     "onsets": 11,
+     "minutes": 0.17133333333333334,
+     "per_min": 64.2023346303502
+    },
+    "speed_max": 11.16739863596136,
+    "gt_start_s": 7.410004
+   },
+   "CCRm-low-50%": {
+    "rows": [
+     {
+      "t_s": 4.28001,
+      "phase": "before_gt",
+      "speed_ms": 0.3767616975023944,
+      "rot_rads": 0.011046358265965832,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.31001,
+      "phase": "before_gt",
+      "speed_ms": 0.39647005658043455,
+      "rot_rads": 0.031166749541680052,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.43001,
+      "phase": "before_gt",
+      "speed_ms": 0.44429221749737585,
+      "rot_rads": 0.051911286385261164,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.67001,
+      "phase": "before_gt",
+      "speed_ms": 0.6056731009902431,
+      "rot_rads": 0.04057924851561383,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.77001,
+      "phase": "before_gt",
+      "speed_ms": 0.7055350536437018,
+      "rot_rads": 0.00557772290823591,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.83001,
+      "phase": "before_gt",
+      "speed_ms": 0.7442573355816868,
+      "rot_rads": 0.0076344801001301775,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.87001,
+      "phase": "before_gt",
+      "speed_ms": 0.7893322159232073,
+      "rot_rads": 0.015006820170373051,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 3,
+     "minutes": 0.07483333333333334,
+     "per_min": 40.089086859688194
+    },
+    "moving": {
+     "onsets": 4,
+     "minutes": 0.11066666666666666,
+     "per_min": 36.144578313253014
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 7,
+     "minutes": 0.1855,
+     "per_min": 37.735849056603776
+    },
+    "speed_max": 11.57689423745981,
+    "gt_start_s": 8.31001
+   },
+   "CCRm-medium-0%": {
+    "rows": [
+     {
+      "t_s": 0.180002,
+      "phase": "before_gt",
+      "speed_ms": 0.017307048742294766,
+      "rot_rads": 0.023720409258554363,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.100002,
+      "phase": "before_gt",
+      "speed_ms": 0.013260651112644184,
+      "rot_rads": 0.02247252694276908,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.750002,
+      "phase": "before_gt",
+      "speed_ms": 0.01388612847277749,
+      "rot_rads": 0.01600689890724755,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.810002,
+      "phase": "before_gt",
+      "speed_ms": 0.018342270077914887,
+      "rot_rads": 0.042071853065934944,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.860002,
+      "phase": "before_gt",
+      "speed_ms": 0.014156376865462738,
+      "rot_rads": 0.032014259755917235,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.270002,
+      "phase": "before_gt",
+      "speed_ms": 0.020276910268675893,
+      "rot_rads": 0.03446902371245243,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.340002,
+      "phase": "before_gt",
+      "speed_ms": 0.018194624894165887,
+      "rot_rads": 0.029239998804209907,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.390002,
+      "phase": "before_gt",
+      "speed_ms": 0.010156240592738392,
+      "rot_rads": 0.02548238069226612,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.490002,
+      "phase": "before_gt",
+      "speed_ms": 0.010641872685341834,
+      "rot_rads": 0.02723664978615266,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.600002,
+      "phase": "before_gt",
+      "speed_ms": 0.012088424901667354,
+      "rot_rads": 0.03041123599425139,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.850002,
+      "phase": "before_gt",
+      "speed_ms": 0.061302722564364406,
+      "rot_rads": 0.05168208550617302,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.930002,
+      "phase": "before_gt",
+      "speed_ms": 0.08770345835135566,
+      "rot_rads": 0.045106233302119485,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.990002,
+      "phase": "before_gt",
+      "speed_ms": 0.09634580609767293,
+      "rot_rads": 0.03891818415100304,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.370002,
+      "phase": "before_gt",
+      "speed_ms": 0.6865549260966327,
+      "rot_rads": 0.014812192388867988,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.400002,
+      "phase": "before_gt",
+      "speed_ms": 0.7149775417368822,
+      "rot_rads": 0.030358296495759697,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.440002,
+      "phase": "before_gt",
+      "speed_ms": 0.7300734327040581,
+      "rot_rads": 0.011554123278910346,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.540002,
+      "phase": "before_gt",
+      "speed_ms": 0.7856509823377857,
+      "rot_rads": 0.023242640842920773,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.590002,
+      "phase": "before_gt",
+      "speed_ms": 0.8067732170150258,
+      "rot_rads": 0.028953192284671768,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.660002,
+      "phase": "before_gt",
+      "speed_ms": 0.8478418168529042,
+      "rot_rads": 0.025036658634172166,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 13,
+     "minutes": 0.0675,
+     "per_min": 192.59259259259258
+    },
+    "moving": {
+     "onsets": 6,
+     "minutes": 0.14916666666666667,
+     "per_min": 40.22346368715084
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.00016666666666666666,
+     "per_min": 0.0
+    },
+    "straight": {
+     "onsets": 19,
+     "minutes": 0.2165,
+     "per_min": 87.75981524249423
+    },
+    "speed_max": 16.425994738288846,
+    "gt_start_s": 10.010002
+   },
+   "CCRm-medium-100%": {
+    "rows": [
+     {
+      "t_s": 0.7,
+      "phase": "before_gt",
+      "speed_ms": 0.010313899430466292,
+      "rot_rads": 0.016588006350538594,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.78,
+      "phase": "before_gt",
+      "speed_ms": 0.011724244047121649,
+      "rot_rads": 0.016522357807374967,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.86,
+      "phase": "before_gt",
+      "speed_ms": 0.014337382043261751,
+      "rot_rads": 0.010978348497804756,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.92,
+      "phase": "before_gt",
+      "speed_ms": 0.015312355142557172,
+      "rot_rads": 0.02936638319234196,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.08,
+      "phase": "before_gt",
+      "speed_ms": 0.016896180055882924,
+      "rot_rads": 0.022334589588047106,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.15,
+      "phase": "before_gt",
+      "speed_ms": 0.015665152066988507,
+      "rot_rads": 0.029020810341845404,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.22,
+      "phase": "before_gt",
+      "speed_ms": 0.011782302308631039,
+      "rot_rads": 0.03110122851337961,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.16,
+      "phase": "before_gt",
+      "speed_ms": 0.011654111785228379,
+      "rot_rads": 0.018792120145137828,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.75,
+      "phase": "before_gt",
+      "speed_ms": 0.006829577538076411,
+      "rot_rads": 0.021042084398776324,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.9,
+      "phase": "before_gt",
+      "speed_ms": 0.015990806829526343,
+      "rot_rads": 0.008004476197734948,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.71,
+      "phase": "before_gt",
+      "speed_ms": 0.006593662933072725,
+      "rot_rads": 0.014534523908590646,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.77,
+      "phase": "before_gt",
+      "speed_ms": 0.010371287448128177,
+      "rot_rads": 0.020734779152177106,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.85,
+      "phase": "before_gt",
+      "speed_ms": 0.00822564910541746,
+      "rot_rads": 0.01962229100095039,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.91,
+      "phase": "before_gt",
+      "speed_ms": 0.009249147074431202,
+      "rot_rads": 0.021431719162634023,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.96,
+      "phase": "before_gt",
+      "speed_ms": 0.009933693266527984,
+      "rot_rads": 0.02599550960787521,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.13,
+      "phase": "before_gt",
+      "speed_ms": 0.014431687829978215,
+      "rot_rads": 0.026992539087857058,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.2,
+      "phase": "before_gt",
+      "speed_ms": 0.01478752352186333,
+      "rot_rads": 0.031168746089384053,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.26,
+      "phase": "before_gt",
+      "speed_ms": 0.011552264992275747,
+      "rot_rads": 0.02886577917820895,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.35,
+      "phase": "before_gt",
+      "speed_ms": 0.014295022737246903,
+      "rot_rads": 0.01704055963481414,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.59,
+      "phase": "before_gt",
+      "speed_ms": 0.016665064338802823,
+      "rot_rads": 0.03243792846191035,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.26,
+      "phase": "before_gt",
+      "speed_ms": 0.00896842953854523,
+      "rot_rads": 0.025115059920460585,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.31,
+      "phase": "before_gt",
+      "speed_ms": 0.014050013344222526,
+      "rot_rads": 0.022037743963661184,
+      "ttc_s": null
+     },
+     {
+      "t_s": 10.3,
+      "phase": "before_gt",
+      "speed_ms": 0.012152870041713792,
+      "rot_rads": 0.040326779299324184,
+      "ttc_s": null
+     },
+     {
+      "t_s": 10.33,
+      "phase": "before_gt",
+      "speed_ms": 0.017665111648586317,
+      "rot_rads": 0.03505168330247163,
+      "ttc_s": null
+     },
+     {
+      "t_s": 12.15,
+      "phase": "before_gt",
+      "speed_ms": 0.392653007654535,
+      "rot_rads": 0.04328314511394306,
+      "ttc_s": null
+     },
+     {
+      "t_s": 12.17,
+      "phase": "before_gt",
+      "speed_ms": 0.4140437911917315,
+      "rot_rads": 0.02564406881112232,
+      "ttc_s": null
+     },
+     {
+      "t_s": 12.28,
+      "phase": "before_gt",
+      "speed_ms": 0.4930212806109203,
+      "rot_rads": 0.0417057226569683,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 27,
+     "minutes": 0.20466666666666666,
+     "per_min": 131.92182410423453
+    },
+    "moving": {
+     "onsets": 0,
+     "minutes": 0.10283333333333333,
+     "per_min": 0.0
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.002,
+     "per_min": 0.0
+    },
+    "straight": {
+     "onsets": 27,
+     "minutes": 0.3055,
+     "per_min": 88.379705400982
+    },
+    "speed_max": 16.11963021323028,
+    "gt_start_s": 16.11
+   },
+   "CCRm-medium-50%": {
+    "rows": [
+     {
+      "t_s": 0.910019,
+      "phase": "before_gt",
+      "speed_ms": 0.2963516200689861,
+      "rot_rads": 0.037273103748309756,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.970019,
+      "phase": "before_gt",
+      "speed_ms": 0.31496904773643286,
+      "rot_rads": 0.04714349854463794,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.010019,
+      "phase": "before_gt",
+      "speed_ms": 0.3451987223204884,
+      "rot_rads": 0.029063043864913915,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.900019,
+      "phase": "before_gt",
+      "speed_ms": 5.0768538689826155,
+      "rot_rads": 0.01110889687872102,
+      "ttc_s": null
+     },
+     {
+      "t_s": 19.260019,
+      "phase": "after_gt",
+      "speed_ms": 2.938345078268864,
+      "rot_rads": 0.024237660574552254,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 3,
+     "minutes": 0.02333333333333333,
+     "per_min": 128.57142857142858
+    },
+    "moving": {
+     "onsets": 1,
+     "minutes": 0.1515,
+     "per_min": 6.600660066006601
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 4,
+     "minutes": 0.17483333333333334,
+     "per_min": 22.878932316491895
+    },
+    "speed_max": 15.164369304104772,
+    "gt_start_s": 7.510019
+   },
+   "CCRs-1-high-0%": {
+    "rows": [
+     {
+      "t_s": 1.390019,
+      "phase": "before_gt",
+      "speed_ms": 0.016288613154546005,
+      "rot_rads": 0.03031807500931832,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.420019,
+      "phase": "before_gt",
+      "speed_ms": 0.009947882983366983,
+      "rot_rads": 0.04468948750821997,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.530019,
+      "phase": "before_gt",
+      "speed_ms": 0.015876808294072654,
+      "rot_rads": 0.014893793691681438,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.020019,
+      "phase": "before_gt",
+      "speed_ms": 0.3114768682541828,
+      "rot_rads": 0.024289892074738192,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.090019,
+      "phase": "before_gt",
+      "speed_ms": 0.3617728939059884,
+      "rot_rads": 0.028180146438969815,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.160019,
+      "phase": "before_gt",
+      "speed_ms": 0.4213045648408854,
+      "rot_rads": 0.024377090867043254,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.230019,
+      "phase": "before_gt",
+      "speed_ms": 0.4845298313310139,
+      "rot_rads": 0.024670788537653074,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.440019,
+      "phase": "before_gt",
+      "speed_ms": 6.423235516390051,
+      "rot_rads": 0.1497753894206708,
+      "ttc_s": null
+     },
+     {
+      "t_s": 22.730019,
+      "phase": "after_gt",
+      "speed_ms": 0.03610904948414664,
+      "rot_rads": 0.019219725713401904,
+      "ttc_s": null
+     },
+     {
+      "t_s": 22.790019,
+      "phase": "after_gt",
+      "speed_ms": 0.03196035732683647,
+      "rot_rads": 0.009590059905021358,
+      "ttc_s": null
+     },
+     {
+      "t_s": 23.070019,
+      "phase": "after_gt",
+      "speed_ms": 0.02689378615770771,
+      "rot_rads": 0.02540370038305396,
+      "ttc_s": null
+     },
+     {
+      "t_s": 23.400019,
+      "phase": "after_gt",
+      "speed_ms": 0.03493729380400884,
+      "rot_rads": 0.019025732345723124,
+      "ttc_s": null
+     },
+     {
+      "t_s": 23.580019,
+      "phase": "after_gt",
+      "speed_ms": 0.021553646717257537,
+      "rot_rads": 0.009722913063494532,
+      "ttc_s": null
+     },
+     {
+      "t_s": 23.650019,
+      "phase": "after_gt",
+      "speed_ms": 0.01544129690834071,
+      "rot_rads": 0.014320553246943101,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 7,
+     "minutes": 0.03733333333333333,
+     "per_min": 187.50000000000003
+    },
+    "moving": {
+     "onsets": 1,
+     "minutes": 0.1875,
+     "per_min": 5.333333333333333
+    },
+    "turning": {
+     "onsets": 1,
+     "minutes": 0.0435,
+     "per_min": 22.98850574712644
+    },
+    "straight": {
+     "onsets": 7,
+     "minutes": 0.18133333333333332,
+     "per_min": 38.602941176470594
+    },
+    "speed_max": 18.306769245011782,
+    "gt_start_s": 6.710019
+   },
+   "CCRs-1-high-100%": {
+    "rows": [
+     {
+      "t_s": 0.220003,
+      "phase": "before_gt",
+      "speed_ms": 0.031969795745296105,
+      "rot_rads": 0.03726749135334506,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.540003,
+      "phase": "before_gt",
+      "speed_ms": 0.020901087283015048,
+      "rot_rads": 0.024950912525738958,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.850003,
+      "phase": "before_gt",
+      "speed_ms": 0.030276826514678737,
+      "rot_rads": 0.029322562898457735,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.090003,
+      "phase": "before_gt",
+      "speed_ms": 0.02392304410794853,
+      "rot_rads": 0.021458529559917935,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.150003,
+      "phase": "before_gt",
+      "speed_ms": 0.014442332492333187,
+      "rot_rads": 0.035338033882047384,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.370003,
+      "phase": "before_gt",
+      "speed_ms": 0.022344142228946984,
+      "rot_rads": 0.020046422442071988,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.460003,
+      "phase": "before_gt",
+      "speed_ms": 0.013265519026036917,
+      "rot_rads": 0.03470305897847346,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.550003,
+      "phase": "before_gt",
+      "speed_ms": 0.0283769287095572,
+      "rot_rads": 0.02700903837079669,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.020003,
+      "phase": "before_gt",
+      "speed_ms": 0.017439602415619523,
+      "rot_rads": 0.014505826543901246,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.680003,
+      "phase": "before_gt",
+      "speed_ms": 0.1015189124430374,
+      "rot_rads": 0.03638607716114374,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.230003,
+      "phase": "before_gt",
+      "speed_ms": 0.15320674684811153,
+      "rot_rads": 0.025431341887122795,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.360003,
+      "phase": "before_gt",
+      "speed_ms": 0.1613070262520403,
+      "rot_rads": 0.006082798793458617,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.480003,
+      "phase": "before_gt",
+      "speed_ms": 0.16112236150773296,
+      "rot_rads": 0.028384724568425702,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.500003,
+      "phase": "before_gt",
+      "speed_ms": 0.14290224345567556,
+      "rot_rads": 0.021163799403406527,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.040003,
+      "phase": "before_gt",
+      "speed_ms": 0.03531406387276845,
+      "rot_rads": 0.006319579887052245,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.110003,
+      "phase": "before_gt",
+      "speed_ms": 0.021358722450422328,
+      "rot_rads": 0.009294643308980173,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.270003,
+      "phase": "before_gt",
+      "speed_ms": 0.010048276284085802,
+      "rot_rads": 0.005988269140311405,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.330003,
+      "phase": "before_gt",
+      "speed_ms": 0.02156551339548594,
+      "rot_rads": 0.013198050701390188,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.670003,
+      "phase": "before_gt",
+      "speed_ms": 0.020570690446924552,
+      "rot_rads": 0.05176150075201876,
+      "ttc_s": null
+     },
+     {
+      "t_s": 10.950003,
+      "phase": "before_gt",
+      "speed_ms": 10.245661489207814,
+      "rot_rads": 0.07115664446826638,
+      "ttc_s": null
+     },
+     {
+      "t_s": 23.810003,
+      "phase": "after_gt",
+      "speed_ms": 0.05489952485900926,
+      "rot_rads": 0.027325680038224893,
+      "ttc_s": null
+     },
+     {
+      "t_s": 23.860003,
+      "phase": "after_gt",
+      "speed_ms": 0.03503904143546577,
+      "rot_rads": 0.029076090440433612,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 19,
+     "minutes": 0.08983333333333333,
+     "per_min": 211.50278293135435
+    },
+    "moving": {
+     "onsets": 1,
+     "minutes": 0.17049999999999998,
+     "per_min": 5.865102639296188
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.04416666666666667,
+     "per_min": 0.0
+    },
+    "straight": {
+     "onsets": 20,
+     "minutes": 0.21616666666666665,
+     "per_min": 92.5212027756361
+    },
+    "speed_max": 17.96816335844002,
+    "gt_start_s": 11.010003
+   },
+   "CCRs-1-high-50%": {
+    "rows": [
+     {
+      "t_s": 2.600098,
+      "phase": "before_gt",
+      "speed_ms": 0.28613395025424404,
+      "rot_rads": 0.03628600234915874,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.630098,
+      "phase": "before_gt",
+      "speed_ms": 0.32121270493989773,
+      "rot_rads": 0.019792553080873947,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.000098,
+      "phase": "before_gt",
+      "speed_ms": 0.6253193672497119,
+      "rot_rads": 0.00944572263040454,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.050098,
+      "phase": "before_gt",
+      "speed_ms": 0.6738821140997485,
+      "rot_rads": 0.016711522994437438,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.100098,
+      "phase": "before_gt",
+      "speed_ms": 0.7317232207851608,
+      "rot_rads": 0.019478591574539628,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.880098,
+      "phase": "before_gt",
+      "speed_ms": 8.96897773006486,
+      "rot_rads": 0.14357320296767337,
+      "ttc_s": null
+     },
+     {
+      "t_s": 8.700098,
+      "phase": "ttc_gt_6",
+      "speed_ms": 10.601862632685094,
+      "rot_rads": 0.18296305485622058,
+      "ttc_s": 16.015563460800003
+     },
+     {
+      "t_s": 8.930098,
+      "phase": "ttc_gt_6",
+      "speed_ms": 10.825707621061719,
+      "rot_rads": 0.1506583284807075,
+      "ttc_s": 15.513609747200004
+     },
+     {
+      "t_s": 9.180098,
+      "phase": "ttc_gt_6",
+      "speed_ms": 11.13395129738531,
+      "rot_rads": 0.16196879010076876,
+      "ttc_s": 14.875458937600003
+     },
+     {
+      "t_s": 21.790098,
+      "phase": "after_gt",
+      "speed_ms": 0.048809236064202954,
+      "rot_rads": 0.022760044717783725,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 2,
+     "minutes": 0.04766666666666666,
+     "per_min": 41.95804195804196
+    },
+    "moving": {
+     "onsets": 7,
+     "minutes": 0.186,
+     "per_min": 37.634408602150536
+    },
+    "turning": {
+     "onsets": 4,
+     "minutes": 0.05566666666666666,
+     "per_min": 71.8562874251497
+    },
+    "straight": {
+     "onsets": 5,
+     "minutes": 0.178,
+     "per_min": 28.08988764044944
+    },
+    "speed_max": 17.940299817619355,
+    "gt_start_s": 8.510098
+   },
+   "CCRs-1-low-0%": {
+    "rows": [
+     {
+      "t_s": 7.600169,
+      "phase": "before_gt",
+      "speed_ms": 0.5130398574959252,
+      "rot_rads": 0.019065251734900295,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.680169,
+      "phase": "before_gt",
+      "speed_ms": 0.5820863195755542,
+      "rot_rads": 0.020642845466850905,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.910169,
+      "phase": "before_gt",
+      "speed_ms": 0.8386986470711937,
+      "rot_rads": 0.015308921832340248,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.960169,
+      "phase": "before_gt",
+      "speed_ms": 0.9029194824272613,
+      "rot_rads": 0.012573849011545287,
+      "ttc_s": null
+     },
+     {
+      "t_s": 8.010169,
+      "phase": "before_gt",
+      "speed_ms": 0.9512546113967454,
+      "rot_rads": 0.02087596476538787,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.960169,
+      "phase": "after_gt",
+      "speed_ms": 0.01317402465217584,
+      "rot_rads": 0.016396176239265408,
+      "ttc_s": null
+     },
+     {
+      "t_s": 22.000169,
+      "phase": "after_gt",
+      "speed_ms": 0.011336745181291394,
+      "rot_rads": 0.013963480923203993,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 0,
+     "minutes": 0.12633333333333333,
+     "per_min": 0.0
+    },
+    "moving": {
+     "onsets": 5,
+     "minutes": 0.1205,
+     "per_min": 41.49377593360996
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 5,
+     "minutes": 0.24683333333333332,
+     "per_min": 20.256583389601623
+    },
+    "speed_max": 5.578491139622625,
+    "gt_start_s": 10.010169
+   },
+   "CCRs-1-low-100%": {
+    "rows": [
+     {
+      "t_s": 0.220032,
+      "phase": "before_gt",
+      "speed_ms": 0.2222821917726989,
+      "rot_rads": 0.026997605928277376,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.260032,
+      "phase": "before_gt",
+      "speed_ms": 1.2783435711479791,
+      "rot_rads": 0.0189795838754295,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.300032,
+      "phase": "before_gt",
+      "speed_ms": 1.3327386521673448,
+      "rot_rads": 0.028263948744097073,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.360032,
+      "phase": "before_gt",
+      "speed_ms": 1.410215219219411,
+      "rot_rads": 0.011743581426977193,
+      "ttc_s": null
+     },
+     {
+      "t_s": 14.180032,
+      "phase": "after_gt",
+      "speed_ms": 0.023441203491228406,
+      "rot_rads": 0.011349203779396647,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 1,
+     "minutes": 0.010166666666666666,
+     "per_min": 98.36065573770493
+    },
+    "moving": {
+     "onsets": 3,
+     "minutes": 0.10166666666666667,
+     "per_min": 29.508196721311474
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 4,
+     "minutes": 0.11183333333333333,
+     "per_min": 35.767511177347245
+    },
+    "speed_max": 6.312075763768178,
+    "gt_start_s": 4.010032
+   },
+   "CCRs-1-low-50%": {
+    "rows": [
+     {
+      "t_s": 6.010213,
+      "phase": "before_gt",
+      "speed_ms": 0.053706017616267136,
+      "rot_rads": 0.025665446161289938,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.060213,
+      "phase": "before_gt",
+      "speed_ms": 0.06370993056484331,
+      "rot_rads": 0.02735324690923499,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.130213,
+      "phase": "before_gt",
+      "speed_ms": 0.08618723651052468,
+      "rot_rads": 0.03908382154719026,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.220213,
+      "phase": "before_gt",
+      "speed_ms": 0.14434423210989544,
+      "rot_rads": 0.03422244148748964,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.320213,
+      "phase": "before_gt",
+      "speed_ms": 0.20918802262535258,
+      "rot_rads": 0.03094362638288968,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.650213,
+      "phase": "before_gt",
+      "speed_ms": 0.4279223376031379,
+      "rot_rads": 0.042370903024538234,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.700213,
+      "phase": "before_gt",
+      "speed_ms": 0.4784044013819459,
+      "rot_rads": 0.027883942945687572,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.880213,
+      "phase": "before_gt",
+      "speed_ms": 0.6758427108418349,
+      "rot_rads": 0.016431307530168388,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.510213,
+      "phase": "before_gt",
+      "speed_ms": 1.5239880667382868,
+      "rot_rads": 0.021542479788504817,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.590213,
+      "phase": "before_gt",
+      "speed_ms": 1.6607066167197466,
+      "rot_rads": 0.016979573283089106,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 7,
+     "minutes": 0.11183333333333333,
+     "per_min": 62.59314456035768
+    },
+    "moving": {
+     "onsets": 3,
+     "minutes": 0.11599999999999999,
+     "per_min": 25.862068965517242
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 10,
+     "minutes": 0.22783333333333333,
+     "per_min": 43.891733723482076
+    },
+    "speed_max": 5.960908237909454,
+    "gt_start_s": 10.010213
+   },
+   "CCRs-1-medium-0%": {
+    "rows": [
+     {
+      "t_s": 2.360023,
+      "phase": "before_gt",
+      "speed_ms": 0.01377297339523718,
+      "rot_rads": 0.02972228168185488,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.650023,
+      "phase": "before_gt",
+      "speed_ms": 0.019570074840449213,
+      "rot_rads": 0.04210160415308747,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.730023,
+      "phase": "before_gt",
+      "speed_ms": 0.0177722801659385,
+      "rot_rads": 0.02804765498260321,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.560023,
+      "phase": "before_gt",
+      "speed_ms": 0.26145062140388176,
+      "rot_rads": 0.016380745164298056,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.060023,
+      "phase": "before_gt",
+      "speed_ms": 0.6811568373838764,
+      "rot_rads": 0.0200397367889848,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.150023,
+      "phase": "before_gt",
+      "speed_ms": 0.7934715347975737,
+      "rot_rads": 0.03008052165103175,
+      "ttc_s": null
+     },
+     {
+      "t_s": 17.250023,
+      "phase": "after_gt",
+      "speed_ms": 0.01695985653142018,
+      "rot_rads": 0.02149044604219473,
+      "ttc_s": null
+     },
+     {
+      "t_s": 17.740023,
+      "phase": "after_gt",
+      "speed_ms": 0.026504265146099732,
+      "rot_rads": 0.015224162447881098,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 4,
+     "minutes": 0.11466666666666667,
+     "per_min": 34.883720930232556
+    },
+    "moving": {
+     "onsets": 2,
+     "minutes": 0.06333333333333332,
+     "per_min": 31.57894736842106
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 6,
+     "minutes": 0.178,
+     "per_min": 33.70786516853933
+    },
+    "speed_max": 9.72434245259326,
+    "gt_start_s": 8.610023
+   },
+   "CCRs-1-medium-100%": {
+    "rows": [
+     {
+      "t_s": 4.960221,
+      "phase": "before_gt",
+      "speed_ms": 0.23854216973646863,
+      "rot_rads": 0.02267486422422366,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.020221,
+      "phase": "before_gt",
+      "speed_ms": 0.2759861149214296,
+      "rot_rads": 0.025079850511564885,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.150221,
+      "phase": "before_gt",
+      "speed_ms": 0.37262799519092793,
+      "rot_rads": 0.013399991440095578,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.370221,
+      "phase": "before_gt",
+      "speed_ms": 0.5633275910067433,
+      "rot_rads": 0.0129256394198608,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.410221,
+      "phase": "before_gt",
+      "speed_ms": 0.6022314443156018,
+      "rot_rads": 0.024695792228413584,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.470221,
+      "phase": "before_gt",
+      "speed_ms": 0.6772316413257401,
+      "rot_rads": 0.024763440515311312,
+      "ttc_s": null
+     },
+     {
+      "t_s": 15.600221,
+      "phase": "after_gt",
+      "speed_ms": 0.11116329014443428,
+      "rot_rads": 0.027546556404227814,
+      "ttc_s": null
+     },
+     {
+      "t_s": 16.300221,
+      "phase": "after_gt",
+      "speed_ms": 0.03823709236589392,
+      "rot_rads": 0.020859160681533668,
+      "ttc_s": null
+     },
+     {
+      "t_s": 16.350221,
+      "phase": "after_gt",
+      "speed_ms": 0.022302754877391348,
+      "rot_rads": 0.016418934757871886,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 3,
+     "minutes": 0.08833333333333333,
+     "per_min": 33.9622641509434
+    },
+    "moving": {
+     "onsets": 3,
+     "minutes": 0.0655,
+     "per_min": 45.80152671755725
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 6,
+     "minutes": 0.15383333333333332,
+     "per_min": 39.00325027085591
+    },
+    "speed_max": 9.341559887658136,
+    "gt_start_s": 7.510221
+   },
+   "CCRs-1-medium-50%": {
+    "rows": [
+     {
+      "t_s": 7.000792,
+      "phase": "before_gt",
+      "speed_ms": 0.1024543676896164,
+      "rot_rads": 0.03463630089612875,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.150792,
+      "phase": "before_gt",
+      "speed_ms": 0.19652207971862004,
+      "rot_rads": 0.03055689479306989,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.210792,
+      "phase": "before_gt",
+      "speed_ms": 0.23917341116814128,
+      "rot_rads": 0.023771400490155737,
+      "ttc_s": null
+     },
+     {
+      "t_s": 8.190792,
+      "phase": "before_gt",
+      "speed_ms": 1.2462433032317068,
+      "rot_rads": 0.016413223553883874,
+      "ttc_s": null
+     },
+     {
+      "t_s": 8.240792,
+      "phase": "before_gt",
+      "speed_ms": 1.3212603366647493,
+      "rot_rads": 0.022930517922711897,
+      "ttc_s": null
+     },
+     {
+      "t_s": 8.340792,
+      "phase": "before_gt",
+      "speed_ms": 1.5042889913317665,
+      "rot_rads": 0.012583732387895754,
+      "ttc_s": null
+     },
+     {
+      "t_s": 17.980792,
+      "phase": "after_gt",
+      "speed_ms": 0.03209425183442613,
+      "rot_rads": 0.021329499153592134,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 3,
+     "minutes": 0.126,
+     "per_min": 23.80952380952381
+    },
+    "moving": {
+     "onsets": 3,
+     "minutes": 0.0665,
+     "per_min": 45.11278195488722
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 6,
+     "minutes": 0.1925,
+     "per_min": 31.16883116883117
+    },
+    "speed_max": 9.817306254707553,
+    "gt_start_s": 10.010792
+   },
+   "CCRs-2-high-100%": {
+    "rows": [
+     {
+      "t_s": 2.300034,
+      "phase": "before_gt",
+      "speed_ms": 0.4619778073995913,
+      "rot_rads": 0.03403254740571251,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.330034,
+      "phase": "before_gt",
+      "speed_ms": 0.49363188874924113,
+      "rot_rads": 0.025375503914569175,
+      "ttc_s": null
+     },
+     {
+      "t_s": 20.370034,
+      "phase": "after_gt",
+      "speed_ms": 0.020229914672686554,
+      "rot_rads": 0.02746701509112268,
+      "ttc_s": null
+     },
+     {
+      "t_s": 20.460034,
+      "phase": "after_gt",
+      "speed_ms": 0.02390647525504955,
+      "rot_rads": 0.0261493453540627,
+      "ttc_s": null
+     },
+     {
+      "t_s": 20.520034,
+      "phase": "after_gt",
+      "speed_ms": 0.024321513787567535,
+      "rot_rads": 0.042176138053002306,
+      "ttc_s": null
+     },
+     {
+      "t_s": 20.570034,
+      "phase": "after_gt",
+      "speed_ms": 0.013122744095710672,
+      "rot_rads": 0.04073237710961503,
+      "ttc_s": null
+     },
+     {
+      "t_s": 20.660034,
+      "phase": "after_gt",
+      "speed_ms": 0.028048481413782654,
+      "rot_rads": 0.03757804089169578,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.380034,
+      "phase": "after_gt",
+      "speed_ms": 0.014118404563867513,
+      "rot_rads": 0.043540678523592044,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.430034,
+      "phase": "after_gt",
+      "speed_ms": 0.00886958854470397,
+      "rot_rads": 0.02708976002078335,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.530034,
+      "phase": "after_gt",
+      "speed_ms": 0.012242245711192092,
+      "rot_rads": 0.05488820012764149,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.600034,
+      "phase": "after_gt",
+      "speed_ms": 0.012179502802520444,
+      "rot_rads": 0.04622910336281719,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.690034,
+      "phase": "after_gt",
+      "speed_ms": 0.00841384531469116,
+      "rot_rads": 0.02823714791756428,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.840034,
+      "phase": "after_gt",
+      "speed_ms": 0.014688856697919929,
+      "rot_rads": 0.029811448483611926,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.920034,
+      "phase": "after_gt",
+      "speed_ms": 0.009991318716399338,
+      "rot_rads": 0.03982766679045128,
+      "ttc_s": null
+     },
+     {
+      "t_s": 22.120034,
+      "phase": "after_gt",
+      "speed_ms": 0.01556182668408233,
+      "rot_rads": 0.03235148968332685,
+      "ttc_s": null
+     },
+     {
+      "t_s": 22.400034,
+      "phase": "after_gt",
+      "speed_ms": 0.008516454661418682,
+      "rot_rads": 0.0373193428183901,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 2,
+     "minutes": 0.03883333333333333,
+     "per_min": 51.502145922746784
+    },
+    "moving": {
+     "onsets": 0,
+     "minutes": 0.143,
+     "per_min": 0.0
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.011333333333333332,
+     "per_min": 0.0
+    },
+    "straight": {
+     "onsets": 2,
+     "minutes": 0.17049999999999998,
+     "per_min": 11.730205278592376
+    },
+    "speed_max": 16.053563299895114,
+    "gt_start_s": 6.010034
+   },
+   "CCRs-2-low-100%": {
+    "rows": [
+     {
+      "t_s": 3.020004,
+      "phase": "before_gt",
+      "speed_ms": 0.19443775437081995,
+      "rot_rads": 0.050814227506977255,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.110004,
+      "phase": "before_gt",
+      "speed_ms": 0.2548671485211589,
+      "rot_rads": 0.044137207472005474,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.230004,
+      "phase": "before_gt",
+      "speed_ms": 0.3372927466558715,
+      "rot_rads": 0.03588796546139458,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.430004,
+      "phase": "before_gt",
+      "speed_ms": 0.4853580336651849,
+      "rot_rads": 0.023519874828072336,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 4,
+     "minutes": 0.05933333333333333,
+     "per_min": 67.41573033707866
+    },
+    "moving": {
+     "onsets": 0,
+     "minutes": 0.07033333333333333,
+     "per_min": 0.0
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 4,
+     "minutes": 0.12966666666666665,
+     "per_min": 30.84832904884319
+    },
+    "speed_max": 6.051329937728492,
+    "gt_start_s": 5.010004
+   },
+   "CCRs-2-medium-100%": {
+    "rows": [
+     {
+      "t_s": 1.020089,
+      "phase": "before_gt",
+      "speed_ms": 0.165265886722524,
+      "rot_rads": 0.03634248796578245,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.100089,
+      "phase": "before_gt",
+      "speed_ms": 0.20885122194088257,
+      "rot_rads": 0.05369317174163456,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.170089,
+      "phase": "before_gt",
+      "speed_ms": 0.25343076072166126,
+      "rot_rads": 0.04926749547964883,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.380089,
+      "phase": "before_gt",
+      "speed_ms": 0.407648078678997,
+      "rot_rads": 0.019799673101028262,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.420089,
+      "phase": "before_gt",
+      "speed_ms": 0.44026617874671736,
+      "rot_rads": 0.03789940615058962,
+      "ttc_s": null
+     },
+     {
+      "t_s": 14.880089,
+      "phase": "after_gt",
+      "speed_ms": 0.022189784983040896,
+      "rot_rads": 0.04606394110616605,
+      "ttc_s": null
+     },
+     {
+      "t_s": 14.920089,
+      "phase": "after_gt",
+      "speed_ms": 0.021414208400807388,
+      "rot_rads": 0.027609383652727946,
+      "ttc_s": null
+     },
+     {
+      "t_s": 15.560089,
+      "phase": "after_gt",
+      "speed_ms": 0.012332336989674265,
+      "rot_rads": 0.04600160600242261,
+      "ttc_s": null
+     },
+     {
+      "t_s": 15.630089,
+      "phase": "after_gt",
+      "speed_ms": 0.008135587612574866,
+      "rot_rads": 0.04506732306126634,
+      "ttc_s": null
+     },
+     {
+      "t_s": 15.710089,
+      "phase": "after_gt",
+      "speed_ms": 0.009519171236848745,
+      "rot_rads": 0.03413444792101198,
+      "ttc_s": null
+     },
+     {
+      "t_s": 16.580089,
+      "phase": "after_gt",
+      "speed_ms": 0.014617032374076053,
+      "rot_rads": 0.0470124446267791,
+      "ttc_s": null
+     },
+     {
+      "t_s": 16.670089,
+      "phase": "after_gt",
+      "speed_ms": 0.01592647995194317,
+      "rot_rads": 0.042710493102920986,
+      "ttc_s": null
+     },
+     {
+      "t_s": 16.740089,
+      "phase": "after_gt",
+      "speed_ms": 0.014035510274713586,
+      "rot_rads": 0.03340619598449279,
+      "ttc_s": null
+     },
+     {
+      "t_s": 16.990089,
+      "phase": "after_gt",
+      "speed_ms": 0.013038164175336644,
+      "rot_rads": 0.03416582801005962,
+      "ttc_s": null
+     },
+     {
+      "t_s": 17.060089,
+      "phase": "after_gt",
+      "speed_ms": 0.012379427583974936,
+      "rot_rads": 0.038384604651207084,
+      "ttc_s": null
+     },
+     {
+      "t_s": 17.130089,
+      "phase": "after_gt",
+      "speed_ms": 0.01614765192271269,
+      "rot_rads": 0.0318107763773248,
+      "ttc_s": null
+     },
+     {
+      "t_s": 17.180089,
+      "phase": "after_gt",
+      "speed_ms": 0.009029947477728948,
+      "rot_rads": 0.03343254959996981,
+      "ttc_s": null
+     },
+     {
+      "t_s": 18.670089,
+      "phase": "after_gt",
+      "speed_ms": 0.009009266411725014,
+      "rot_rads": 0.045972475796433286,
+      "ttc_s": null
+     },
+     {
+      "t_s": 18.710089,
+      "phase": "after_gt",
+      "speed_ms": 0.011644460210987346,
+      "rot_rads": 0.02091435125406326,
+      "ttc_s": null
+     },
+     {
+      "t_s": 18.790089,
+      "phase": "after_gt",
+      "speed_ms": 0.010343136541487108,
+      "rot_rads": 0.030854461842017726,
+      "ttc_s": null
+     },
+     {
+      "t_s": 18.860089,
+      "phase": "after_gt",
+      "speed_ms": 0.011628520746939205,
+      "rot_rads": 0.03184669251174285,
+      "ttc_s": null
+     },
+     {
+      "t_s": 18.910089,
+      "phase": "after_gt",
+      "speed_ms": 0.00927937722754881,
+      "rot_rads": 0.04020776112717633,
+      "ttc_s": null
+     },
+     {
+      "t_s": 20.050089,
+      "phase": "after_gt",
+      "speed_ms": 0.014315259650369408,
+      "rot_rads": 0.021822841460438183,
+      "ttc_s": null
+     },
+     {
+      "t_s": 20.140089,
+      "phase": "after_gt",
+      "speed_ms": 0.011815260565378799,
+      "rot_rads": 0.03741515269490685,
+      "ttc_s": null
+     },
+     {
+      "t_s": 20.200089,
+      "phase": "after_gt",
+      "speed_ms": 0.008912071493300746,
+      "rot_rads": 0.01423149258612516,
+      "ttc_s": null
+     },
+     {
+      "t_s": 20.270089,
+      "phase": "after_gt",
+      "speed_ms": 0.008291640989366775,
+      "rot_rads": 0.010617361694121603,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 5,
+     "minutes": 0.024666666666666667,
+     "per_min": 202.7027027027027
+    },
+    "moving": {
+     "onsets": 0,
+     "minutes": 0.08116666666666666,
+     "per_min": 0.0
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.00016666666666666666,
+     "per_min": 0.0
+    },
+    "straight": {
+     "onsets": 5,
+     "minutes": 0.10566666666666666,
+     "per_min": 47.31861198738171
+    },
+    "speed_max": 11.284820781227245,
+    "gt_start_s": 4.010089
+   },
+   "CCRs-3-low-100%": {
+    "rows": [
+     {
+      "t_s": 3.970006,
+      "phase": "before_gt",
+      "speed_ms": 0.0077153990415567255,
+      "rot_rads": 0.028684718605844248,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.310006,
+      "phase": "before_gt",
+      "speed_ms": 0.0071378512254003205,
+      "rot_rads": 0.0429398796896887,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.340006,
+      "phase": "before_gt",
+      "speed_ms": 0.021316178273971573,
+      "rot_rads": 0.03745590708070361,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.490006,
+      "phase": "before_gt",
+      "speed_ms": 0.011809293584913208,
+      "rot_rads": 0.037882247167886934,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.610006,
+      "phase": "before_gt",
+      "speed_ms": 0.012116589480552154,
+      "rot_rads": 0.02932751327562584,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.140006,
+      "phase": "before_gt",
+      "speed_ms": 0.3101880006470192,
+      "rot_rads": 0.02182960955310542,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.160006,
+      "phase": "before_gt",
+      "speed_ms": 0.3207752829576901,
+      "rot_rads": 0.02810535105745102,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.630006,
+      "phase": "before_gt",
+      "speed_ms": 0.7919706264228972,
+      "rot_rads": 0.02460765599673696,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.690006,
+      "phase": "before_gt",
+      "speed_ms": 0.8904013146505977,
+      "rot_rads": 0.024080938226090746,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.810006,
+      "phase": "before_gt",
+      "speed_ms": 1.0401270597017396,
+      "rot_rads": 0.03587146101700589,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.860006,
+      "phase": "before_gt",
+      "speed_ms": 1.1069300699253004,
+      "rot_rads": 0.030524600222967643,
+      "ttc_s": null
+     },
+     {
+      "t_s": 15.910006,
+      "phase": "after_gt",
+      "speed_ms": 0.06196925213503804,
+      "rot_rads": 0.062234584077296005,
+      "ttc_s": null
+     },
+     {
+      "t_s": 16.300006,
+      "phase": "after_gt",
+      "speed_ms": 0.006197275869506783,
+      "rot_rads": 0.05167117628742056,
+      "ttc_s": null
+     },
+     {
+      "t_s": 17.080006,
+      "phase": "after_gt",
+      "speed_ms": 0.021327835661301593,
+      "rot_rads": 0.018051690375594204,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 7,
+     "minutes": 0.08916666666666666,
+     "per_min": 78.50467289719627
+    },
+    "moving": {
+     "onsets": 4,
+     "minutes": 0.05283333333333333,
+     "per_min": 75.70977917981074
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 11,
+     "minutes": 0.142,
+     "per_min": 77.46478873239437
+    },
+    "speed_max": 7.124311580720353,
+    "gt_start_s": 7.510006
+   },
+   "CCRs-3-medium-100%": {
+    "rows": [
+     {
+      "t_s": 1.460007,
+      "phase": "before_gt",
+      "speed_ms": 0.3123838533699953,
+      "rot_rads": 0.03150029521595895,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.500007,
+      "phase": "before_gt",
+      "speed_ms": 0.3397290878373405,
+      "rot_rads": 0.030293501872105475,
+      "ttc_s": null
+     },
+     {
+      "t_s": 12.920007,
+      "phase": "after_gt",
+      "speed_ms": 0.0951912706125499,
+      "rot_rads": 0.052826035576570465,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 2,
+     "minutes": 0.0305,
+     "per_min": 65.57377049180327
+    },
+    "moving": {
+     "onsets": 0,
+     "minutes": 0.07916666666666666,
+     "per_min": 0.0
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 2,
+     "minutes": 0.10966666666666666,
+     "per_min": 18.237082066869302
+    },
+    "speed_max": 11.547546218910584,
+    "gt_start_s": 5.010007
+   },
+   "CCRs-side-high": {
+    "rows": [
+     {
+      "t_s": 3.400029,
+      "phase": "before_gt",
+      "speed_ms": 1.5790715090182719,
+      "rot_rads": 0.037670817972805096,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.450029,
+      "phase": "before_gt",
+      "speed_ms": 1.6599924833651332,
+      "rot_rads": 0.03071050554362491,
+      "ttc_s": null
+     },
+     {
+      "t_s": 17.910029,
+      "phase": "after_gt",
+      "speed_ms": 0.06374044469371223,
+      "rot_rads": 0.04500299224968719,
+      "ttc_s": null
+     },
+     {
+      "t_s": 18.660029,
+      "phase": "after_gt",
+      "speed_ms": 0.023750614186184304,
+      "rot_rads": 0.024669866375238107,
+      "ttc_s": null
+     },
+     {
+      "t_s": 19.060029,
+      "phase": "after_gt",
+      "speed_ms": 0.022856563583103773,
+      "rot_rads": 0.016267289063169793,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 0,
+     "minutes": 0.04416666666666667,
+     "per_min": 0.0
+    },
+    "moving": {
+     "onsets": 2,
+     "minutes": 0.12483333333333332,
+     "per_min": 16.02136181575434
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.005833333333333333,
+     "per_min": 0.0
+    },
+    "straight": {
+     "onsets": 2,
+     "minutes": 0.16316666666666665,
+     "per_min": 12.257405515832483
+    },
+    "speed_max": 17.205483746619894,
+    "gt_start_s": 6.510029
+   },
+   "CCRs-side-low": {
+    "rows": [
+     {
+      "t_s": 4.480145,
+      "phase": "before_gt",
+      "speed_ms": 0.046048211749199444,
+      "rot_rads": 0.020402800605075138,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.540145,
+      "phase": "before_gt",
+      "speed_ms": 0.06172447141369424,
+      "rot_rads": 0.027086891757717328,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.850145,
+      "phase": "before_gt",
+      "speed_ms": 0.23888981204885482,
+      "rot_rads": 0.03098609304729194,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.920145,
+      "phase": "before_gt",
+      "speed_ms": 0.29470776997906567,
+      "rot_rads": 0.02046536116363829,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.420145,
+      "phase": "before_gt",
+      "speed_ms": 0.6763488708138391,
+      "rot_rads": 0.019156260710145236,
+      "ttc_s": null
+     },
+     {
+      "t_s": 18.490145,
+      "phase": "after_gt",
+      "speed_ms": 0.1131269779954352,
+      "rot_rads": 0.042697406794239355,
+      "ttc_s": null
+     },
+     {
+      "t_s": 18.510145,
+      "phase": "after_gt",
+      "speed_ms": 0.07191007906232581,
+      "rot_rads": 0.05205735266904072,
+      "ttc_s": null
+     },
+     {
+      "t_s": 18.700145,
+      "phase": "after_gt",
+      "speed_ms": 0.1189052048469028,
+      "rot_rads": 0.04661015430503499,
+      "ttc_s": null
+     },
+     {
+      "t_s": 19.100145,
+      "phase": "after_gt",
+      "speed_ms": 0.024383728725051065,
+      "rot_rads": 0.008401660112047836,
+      "ttc_s": null
+     },
+     {
+      "t_s": 19.440145,
+      "phase": "after_gt",
+      "speed_ms": 0.020518164478828035,
+      "rot_rads": 0.00515695600741039,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 4,
+     "minutes": 0.08733333333333333,
+     "per_min": 45.80152671755725
+    },
+    "moving": {
+     "onsets": 1,
+     "minutes": 0.11683333333333333,
+     "per_min": 8.559201141226819
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 5,
+     "minutes": 0.20416666666666666,
+     "per_min": 24.489795918367346
+    },
+    "speed_max": 5.948073835803531,
+    "gt_start_s": 9.010145
+   },
+   "CCRs-side-medium": {
+    "rows": [
+     {
+      "t_s": 7.380032,
+      "phase": "before_gt",
+      "speed_ms": 0.06127693456891094,
+      "rot_rads": 0.021772233372763936,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.580032,
+      "phase": "before_gt",
+      "speed_ms": 0.1711387078386227,
+      "rot_rads": 0.01880325272593802,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.610032,
+      "phase": "before_gt",
+      "speed_ms": 0.19378317353728292,
+      "rot_rads": 0.012586737745481023,
+      "ttc_s": null
+     },
+     {
+      "t_s": 8.260032,
+      "phase": "before_gt",
+      "speed_ms": 0.6792757324322594,
+      "rot_rads": 0.028542153696322993,
+      "ttc_s": null
+     },
+     {
+      "t_s": 8.300032,
+      "phase": "before_gt",
+      "speed_ms": 0.7247142570433421,
+      "rot_rads": 0.014516289285533047,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 3,
+     "minutes": 0.13433333333333333,
+     "per_min": 22.332506203473944
+    },
+    "moving": {
+     "onsets": 2,
+     "minutes": 0.0635,
+     "per_min": 31.496062992125985
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 5,
+     "minutes": 0.19783333333333333,
+     "per_min": 25.27379949452401
+    },
+    "speed_max": 9.836333490419348,
+    "gt_start_s": 10.010032
+   },
+   "CPLA-high": {
+    "rows": [
+     {
+      "t_s": 0.780002,
+      "phase": "before_gt",
+      "speed_ms": 0.014746361039014567,
+      "rot_rads": 0.03629861402848915,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.820002,
+      "phase": "before_gt",
+      "speed_ms": 0.018369857836991646,
+      "rot_rads": 0.02227944690638376,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.870002,
+      "phase": "before_gt",
+      "speed_ms": 0.020249243273577924,
+      "rot_rads": 0.029429010363509863,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.970002,
+      "phase": "before_gt",
+      "speed_ms": 0.014329176819007899,
+      "rot_rads": 0.009908117715853416,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.050002,
+      "phase": "before_gt",
+      "speed_ms": 0.008252722671879514,
+      "rot_rads": 0.025494111142562434,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.010002,
+      "phase": "before_gt",
+      "speed_ms": 0.23235362451262026,
+      "rot_rads": 0.015416388038003576,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.040002,
+      "phase": "before_gt",
+      "speed_ms": 0.24130467059925276,
+      "rot_rads": 0.023899511917842835,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.480002,
+      "phase": "before_gt",
+      "speed_ms": 8.582258187412876,
+      "rot_rads": 0.22470805985811165,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.310002,
+      "phase": "before_gt",
+      "speed_ms": 9.133854617796501,
+      "rot_rads": 0.09268212094919381,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.970002,
+      "phase": "ttc_gt_6",
+      "speed_ms": 9.861254612677978,
+      "rot_rads": 0.04350425269525603,
+      "ttc_s": 15.6174532603
+     },
+     {
+      "t_s": 20.740002,
+      "phase": "after_gt",
+      "speed_ms": 0.03264381043665728,
+      "rot_rads": 0.013601431190934727,
+      "ttc_s": null
+     },
+     {
+      "t_s": 20.860002,
+      "phase": "after_gt",
+      "speed_ms": 0.04190717189256225,
+      "rot_rads": 0.022593197690708604,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.600002,
+      "phase": "after_gt",
+      "speed_ms": 0.0356989156671044,
+      "rot_rads": 0.01993699366306848,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.660002,
+      "phase": "after_gt",
+      "speed_ms": 0.027750709358271335,
+      "rot_rads": 0.024209170386555793,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.990002,
+      "phase": "after_gt",
+      "speed_ms": 0.015678442671848807,
+      "rot_rads": 0.022993567176200963,
+      "ttc_s": null
+     },
+     {
+      "t_s": 22.070002,
+      "phase": "after_gt",
+      "speed_ms": 0.022145911336275408,
+      "rot_rads": 0.018387241679828897,
+      "ttc_s": null
+     },
+     {
+      "t_s": 22.140002,
+      "phase": "after_gt",
+      "speed_ms": 0.02182780033776215,
+      "rot_rads": 0.017087420589530913,
+      "ttc_s": null
+     },
+     {
+      "t_s": 22.180002,
+      "phase": "after_gt",
+      "speed_ms": 0.022679634127351557,
+      "rot_rads": 0.01986096513164565,
+      "ttc_s": null
+     },
+     {
+      "t_s": 22.310002,
+      "phase": "after_gt",
+      "speed_ms": 0.01972322234953033,
+      "rot_rads": 0.028770297390762756,
+      "ttc_s": null
+     },
+     {
+      "t_s": 22.380002,
+      "phase": "after_gt",
+      "speed_ms": 0.02300001744940025,
+      "rot_rads": 0.01902429934561926,
+      "ttc_s": null
+     },
+     {
+      "t_s": 22.460002,
+      "phase": "after_gt",
+      "speed_ms": 0.014312917802568057,
+      "rot_rads": 0.02556344663731679,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 7,
+     "minutes": 0.039,
+     "per_min": 179.48717948717947
+    },
+    "moving": {
+     "onsets": 3,
+     "minutes": 0.16949999999999998,
+     "per_min": 17.69911504424779
+    },
+    "turning": {
+     "onsets": 1,
+     "minutes": 0.034666666666666665,
+     "per_min": 28.846153846153847
+    },
+    "straight": {
+     "onsets": 9,
+     "minutes": 0.17383333333333334,
+     "per_min": 51.77372962607862
+    },
+    "speed_max": 17.133120770743922,
+    "gt_start_s": 7.510002
+   },
+   "CPLA-low": {
+    "rows": [
+     {
+      "t_s": 0.35001,
+      "phase": "before_gt",
+      "speed_ms": 0.0204748168465344,
+      "rot_rads": 0.026232824293492357,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.57001,
+      "phase": "before_gt",
+      "speed_ms": 0.014941162782380377,
+      "rot_rads": 0.014318685551815603,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.76001,
+      "phase": "before_gt",
+      "speed_ms": 0.01282720812151191,
+      "rot_rads": 0.020487493418777217,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.86001,
+      "phase": "before_gt",
+      "speed_ms": 0.013787016184976394,
+      "rot_rads": 0.019996831146529545,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.20001,
+      "phase": "before_gt",
+      "speed_ms": 0.015990794163378896,
+      "rot_rads": 0.025570057232642857,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.34001,
+      "phase": "before_gt",
+      "speed_ms": 0.015310056953437682,
+      "rot_rads": 0.029008136133514602,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.88001,
+      "phase": "before_gt",
+      "speed_ms": 0.01310946951638967,
+      "rot_rads": 0.02496974597466417,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.15001,
+      "phase": "before_gt",
+      "speed_ms": 0.009668054440903661,
+      "rot_rads": 0.02486156586967396,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.99001,
+      "phase": "before_gt",
+      "speed_ms": 0.13055421969307412,
+      "rot_rads": 0.018518044097169634,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.02001,
+      "phase": "before_gt",
+      "speed_ms": 0.15467697526295474,
+      "rot_rads": 0.020852758619214765,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.08001,
+      "phase": "before_gt",
+      "speed_ms": 0.21285131542775512,
+      "rot_rads": 0.015371763169612657,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.16001,
+      "phase": "before_gt",
+      "speed_ms": 0.26890753950426177,
+      "rot_rads": 0.021806841688919762,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.25001,
+      "phase": "before_gt",
+      "speed_ms": 0.32193588785546423,
+      "rot_rads": 0.020435495434500676,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.32001,
+      "phase": "before_gt",
+      "speed_ms": 0.37014207570431035,
+      "rot_rads": 0.033885818352898084,
+      "ttc_s": null
+     },
+     {
+      "t_s": 24.91001,
+      "phase": "after_gt",
+      "speed_ms": 0.03413316633371353,
+      "rot_rads": 0.01743479110526427,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 14,
+     "minutes": 0.0905,
+     "per_min": 154.6961325966851
+    },
+    "moving": {
+     "onsets": 0,
+     "minutes": 0.20049999999999998,
+     "per_min": 0.0
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 14,
+     "minutes": 0.291,
+     "per_min": 48.10996563573883
+    },
+    "speed_max": 6.837901830680091,
+    "gt_start_s": 10.01001
+   },
+   "CPLA-medium": {
+    "rows": [
+     {
+      "t_s": 1.750035,
+      "phase": "before_gt",
+      "speed_ms": 0.01329694799748518,
+      "rot_rads": 0.018163150852419603,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.790035,
+      "phase": "before_gt",
+      "speed_ms": 0.005193184394060283,
+      "rot_rads": 0.012557027305972442,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.850035,
+      "phase": "before_gt",
+      "speed_ms": 0.015196845501126079,
+      "rot_rads": 0.025964180504093184,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.960035,
+      "phase": "before_gt",
+      "speed_ms": 0.007663232833467024,
+      "rot_rads": 0.022935156307481597,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.070035,
+      "phase": "before_gt",
+      "speed_ms": 0.010848472573564168,
+      "rot_rads": 0.02116877337991046,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.100035,
+      "phase": "before_gt",
+      "speed_ms": 0.013272759051383478,
+      "rot_rads": 0.029574824940082185,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.690035,
+      "phase": "before_gt",
+      "speed_ms": 0.2198199255355562,
+      "rot_rads": 0.04019137077330881,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 7,
+     "minutes": 0.06633333333333333,
+     "per_min": 105.52763819095479
+    },
+    "moving": {
+     "onsets": 0,
+     "minutes": 0.14516666666666667,
+     "per_min": 0.0
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 7,
+     "minutes": 0.2115,
+     "per_min": 33.096926713947994
+    },
+    "speed_max": 11.55615984620592,
+    "gt_start_s": 7.510035
+   },
+   "CPNA-high": {
+    "rows": [
+     {
+      "t_s": 0.910017,
+      "phase": "before_gt",
+      "speed_ms": 0.019250739564409737,
+      "rot_rads": 0.020444414663785,
+      "ttc_s": null
+     },
+     {
+      "t_s": 0.980017,
+      "phase": "before_gt",
+      "speed_ms": 0.022964902452965133,
+      "rot_rads": 0.024525443274193582,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.030017,
+      "phase": "before_gt",
+      "speed_ms": 0.021512210885955778,
+      "rot_rads": 0.03859454904503263,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.090017,
+      "phase": "before_gt",
+      "speed_ms": 0.015363567267520325,
+      "rot_rads": 0.026598884636255628,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.230017,
+      "phase": "before_gt",
+      "speed_ms": 0.02088182924844184,
+      "rot_rads": 0.024620592355190894,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.300017,
+      "phase": "before_gt",
+      "speed_ms": 0.021823440905193482,
+      "rot_rads": 0.03190536203684665,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.240017,
+      "phase": "before_gt",
+      "speed_ms": 0.1414180937295792,
+      "rot_rads": 0.01633600157060091,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.290017,
+      "phase": "before_gt",
+      "speed_ms": 0.19718965490484738,
+      "rot_rads": 0.03189932112781335,
+      "ttc_s": null
+     },
+     {
+      "t_s": 6.820017,
+      "phase": "before_gt",
+      "speed_ms": 2.0261747868860267,
+      "rot_rads": 0.06804052791377384,
+      "ttc_s": null
+     },
+     {
+      "t_s": 10.350017,
+      "phase": "before_gt",
+      "speed_ms": 8.627082457942397,
+      "rot_rads": 0.14082395669569858,
+      "ttc_s": null
+     },
+     {
+      "t_s": 11.230017,
+      "phase": "before_gt",
+      "speed_ms": 10.155334567047085,
+      "rot_rads": 0.14391771740783177,
+      "ttc_s": null
+     },
+     {
+      "t_s": 11.710017,
+      "phase": "before_gt",
+      "speed_ms": 10.54163359701055,
+      "rot_rads": 0.022434122106317483,
+      "ttc_s": null
+     },
+     {
+      "t_s": 23.690017,
+      "phase": "after_gt",
+      "speed_ms": 0.01736270784528002,
+      "rot_rads": 0.029675562489283998,
+      "ttc_s": null
+     },
+     {
+      "t_s": 23.820017,
+      "phase": "after_gt",
+      "speed_ms": 0.016540931568498632,
+      "rot_rads": 0.0435356957445703,
+      "ttc_s": null
+     },
+     {
+      "t_s": 24.230017,
+      "phase": "after_gt",
+      "speed_ms": 0.023611148023043267,
+      "rot_rads": 0.038425923641743555,
+      "ttc_s": null
+     },
+     {
+      "t_s": 24.310017,
+      "phase": "after_gt",
+      "speed_ms": 0.030836611487149272,
+      "rot_rads": 0.01159135819556131,
+      "ttc_s": null
+     },
+     {
+      "t_s": 24.760017,
+      "phase": "after_gt",
+      "speed_ms": 0.035045573823952014,
+      "rot_rads": 0.009559633302686391,
+      "ttc_s": null
+     },
+     {
+      "t_s": 24.790017,
+      "phase": "after_gt",
+      "speed_ms": 0.03289020648506504,
+      "rot_rads": 0.029421109597056454,
+      "ttc_s": null
+     },
+     {
+      "t_s": 24.830017,
+      "phase": "after_gt",
+      "speed_ms": 0.022725513816739422,
+      "rot_rads": 0.014972991248550284,
+      "ttc_s": null
+     },
+     {
+      "t_s": 25.390017,
+      "phase": "after_gt",
+      "speed_ms": 0.010424778736371612,
+      "rot_rads": 0.022347061668377632,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 8,
+     "minutes": 0.09483333333333333,
+     "per_min": 84.3585237258348
+    },
+    "moving": {
+     "onsets": 4,
+     "minutes": 0.16933333333333334,
+     "per_min": 23.62204724409449
+    },
+    "turning": {
+     "onsets": 2,
+     "minutes": 0.03183333333333333,
+     "per_min": 62.82722513089006
+    },
+    "straight": {
+     "onsets": 10,
+     "minutes": 0.23233333333333334,
+     "per_min": 43.0416068866571
+    },
+    "speed_max": 17.155119543030462,
+    "gt_start_s": 15.010017
+   },
+   "CPNA-low": {
+    "rows": [
+     {
+      "t_s": 0.720003,
+      "phase": "before_gt",
+      "speed_ms": 0.005884769837023393,
+      "rot_rads": 0.031104515212724376,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.170003,
+      "phase": "before_gt",
+      "speed_ms": 0.01802907713456466,
+      "rot_rads": 0.026922844478829953,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.210003,
+      "phase": "before_gt",
+      "speed_ms": 0.007060896005554048,
+      "rot_rads": 0.03244571703309615,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.390003,
+      "phase": "before_gt",
+      "speed_ms": 0.016485372089442618,
+      "rot_rads": 0.030257059178977808,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.090003,
+      "phase": "before_gt",
+      "speed_ms": 0.6878173976323855,
+      "rot_rads": 0.015378789113410188,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.160003,
+      "phase": "before_gt",
+      "speed_ms": 0.7901434391716279,
+      "rot_rads": 0.023378191798612065,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 4,
+     "minutes": 0.11533333333333333,
+     "per_min": 34.68208092485549
+    },
+    "moving": {
+     "onsets": 2,
+     "minutes": 0.18966666666666665,
+     "per_min": 10.54481546572935
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 6,
+     "minutes": 0.305,
+     "per_min": 19.672131147540984
+    },
+    "speed_max": 6.684097381591309,
+    "gt_start_s": 12.510003
+   },
+   "CPNA-medium": {
+    "rows": [
+     {
+      "t_s": 0.960095,
+      "phase": "before_gt",
+      "speed_ms": 0.011130748143375814,
+      "rot_rads": 0.014068106493313252,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.150095,
+      "phase": "before_gt",
+      "speed_ms": 0.009155705567018592,
+      "rot_rads": 0.009659582603005193,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.210095,
+      "phase": "before_gt",
+      "speed_ms": 0.015678058557945965,
+      "rot_rads": 0.005752232034262778,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.250095,
+      "phase": "before_gt",
+      "speed_ms": 0.012734299857837972,
+      "rot_rads": 0.009485875280920182,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.600095,
+      "phase": "before_gt",
+      "speed_ms": 0.009297940128497082,
+      "rot_rads": 0.009437553485421869,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.490095,
+      "phase": "before_gt",
+      "speed_ms": 0.015997036114405144,
+      "rot_rads": 0.014163345330730314,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.720095,
+      "phase": "before_gt",
+      "speed_ms": 0.014807711023237118,
+      "rot_rads": 0.022301988002679976,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.300095,
+      "phase": "before_gt",
+      "speed_ms": 0.012801756072769583,
+      "rot_rads": 0.020601340594534702,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.540095,
+      "phase": "before_gt",
+      "speed_ms": 0.020989207467489897,
+      "rot_rads": 0.03291740258165071,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.620095,
+      "phase": "before_gt",
+      "speed_ms": 0.020888836859040614,
+      "rot_rads": 0.02797304814080768,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.660095,
+      "phase": "before_gt",
+      "speed_ms": 0.02618483565494346,
+      "rot_rads": 0.025242459838026123,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.820095,
+      "phase": "before_gt",
+      "speed_ms": 0.009511155842916095,
+      "rot_rads": 0.012580431445228593,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.890095,
+      "phase": "before_gt",
+      "speed_ms": 0.005280429736468471,
+      "rot_rads": 0.018333104744494337,
+      "ttc_s": null
+     },
+     {
+      "t_s": 3.930095,
+      "phase": "before_gt",
+      "speed_ms": 0.019864828200683218,
+      "rot_rads": 0.016122418478774405,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.210095,
+      "phase": "before_gt",
+      "speed_ms": 0.01982100334606774,
+      "rot_rads": 0.015394027160880175,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.310095,
+      "phase": "before_gt",
+      "speed_ms": 0.005441882756238708,
+      "rot_rads": 0.03290518927446793,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.530095,
+      "phase": "before_gt",
+      "speed_ms": 0.03909118431278319,
+      "rot_rads": 0.0189842504369817,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.580095,
+      "phase": "before_gt",
+      "speed_ms": 0.05546569238126784,
+      "rot_rads": 0.041328842570639526,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.010095,
+      "phase": "after_gt",
+      "speed_ms": 0.02812990581876431,
+      "rot_rads": 0.02057071567610674,
+      "ttc_s": null
+     },
+     {
+      "t_s": 22.760095,
+      "phase": "after_gt",
+      "speed_ms": 0.020639009220426677,
+      "rot_rads": 0.02271517040238024,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 18,
+     "minutes": 0.08433333333333333,
+     "per_min": 213.43873517786562
+    },
+    "moving": {
+     "onsets": 0,
+     "minutes": 0.14166666666666666,
+     "per_min": 0.0
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.00016666666666666666,
+     "per_min": 0.0
+    },
+    "straight": {
+     "onsets": 18,
+     "minutes": 0.22583333333333333,
+     "per_min": 79.70479704797049
+    },
+    "speed_max": 10.914825602484806,
+    "gt_start_s": 8.010095
+   },
+   "CPNAO-high": {
+    "rows": [
+     {
+      "t_s": 1.95005,
+      "phase": "before_gt",
+      "speed_ms": 0.38708300780926574,
+      "rot_rads": 0.04568427016100146,
+      "ttc_s": null
+     },
+     {
+      "t_s": 1.97005,
+      "phase": "before_gt",
+      "speed_ms": 0.3595824960237962,
+      "rot_rads": 0.048519942390626375,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.91005,
+      "phase": "before_gt",
+      "speed_ms": 6.309769306541926,
+      "rot_rads": 0.049064019551244786,
+      "ttc_s": null
+     },
+     {
+      "t_s": 18.99005,
+      "phase": "after_gt",
+      "speed_ms": 0.049180886639138444,
+      "rot_rads": 0.02583577954330446,
+      "ttc_s": null
+     },
+     {
+      "t_s": 19.04005,
+      "phase": "after_gt",
+      "speed_ms": 0.035487442427660124,
+      "rot_rads": 0.022171955997229834,
+      "ttc_s": null
+     },
+     {
+      "t_s": 19.09005,
+      "phase": "after_gt",
+      "speed_ms": 0.03951424011644077,
+      "rot_rads": 0.008355183151156534,
+      "ttc_s": null
+     },
+     {
+      "t_s": 19.14005,
+      "phase": "after_gt",
+      "speed_ms": 0.039780078152528965,
+      "rot_rads": 0.015801519142898936,
+      "ttc_s": null
+     },
+     {
+      "t_s": 19.25005,
+      "phase": "after_gt",
+      "speed_ms": 0.02901620396125493,
+      "rot_rads": 0.019991241914663845,
+      "ttc_s": null
+     },
+     {
+      "t_s": 19.39005,
+      "phase": "after_gt",
+      "speed_ms": 0.03902743935182647,
+      "rot_rads": 0.01979103976626522,
+      "ttc_s": null
+     },
+     {
+      "t_s": 19.42005,
+      "phase": "after_gt",
+      "speed_ms": 0.03156312971711487,
+      "rot_rads": 0.028519492546605095,
+      "ttc_s": null
+     },
+     {
+      "t_s": 19.74005,
+      "phase": "after_gt",
+      "speed_ms": 0.02732123781778373,
+      "rot_rads": 0.01795216577967189,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 2,
+     "minutes": 0.034666666666666665,
+     "per_min": 57.69230769230769
+    },
+    "moving": {
+     "onsets": 1,
+     "minutes": 0.14483333333333334,
+     "per_min": 6.904487917146144
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0015,
+     "per_min": 0.0
+    },
+    "straight": {
+     "onsets": 3,
+     "minutes": 0.178,
+     "per_min": 16.853932584269664
+    },
+    "speed_max": 15.371197620143278,
+    "gt_start_s": 10.01005
+   },
+   "CPNAO-low": {
+    "rows": [
+     {
+      "t_s": 7.36002,
+      "phase": "before_gt",
+      "speed_ms": 0.29815756748127054,
+      "rot_rads": 0.017163461316147717,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.45002,
+      "phase": "before_gt",
+      "speed_ms": 0.38347433662600966,
+      "rot_rads": 0.026992171755121037,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.50002,
+      "phase": "before_gt",
+      "speed_ms": 0.41832813280137726,
+      "rot_rads": 0.020886676904088165,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.52002,
+      "phase": "before_gt",
+      "speed_ms": 0.4460328646711847,
+      "rot_rads": 0.022126926575523675,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.73002,
+      "phase": "before_gt",
+      "speed_ms": 0.6118434778474238,
+      "rot_rads": 0.014420783524170495,
+      "ttc_s": null
+     },
+     {
+      "t_s": 7.78002,
+      "phase": "before_gt",
+      "speed_ms": 0.6780307308203374,
+      "rot_rads": 0.011437047253237959,
+      "ttc_s": null
+     },
+     {
+      "t_s": 27.12002,
+      "phase": "after_gt",
+      "speed_ms": 0.021349016989040497,
+      "rot_rads": 0.030418184393094745,
+      "ttc_s": null
+     },
+     {
+      "t_s": 27.15002,
+      "phase": "after_gt",
+      "speed_ms": 0.009784297189616032,
+      "rot_rads": 0.03641481970063376,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 4,
+     "minutes": 0.1265,
+     "per_min": 31.620553359683793
+    },
+    "moving": {
+     "onsets": 2,
+     "minutes": 0.20066666666666666,
+     "per_min": 9.966777408637874
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.0,
+     "per_min": null
+    },
+    "straight": {
+     "onsets": 6,
+     "minutes": 0.32716666666666666,
+     "per_min": 18.339276617422314
+    },
+    "speed_max": 6.629011694136537,
+    "gt_start_s": 18.01002
+   },
+   "CPNAO-medium": {
+    "rows": [
+     {
+      "t_s": 2.520029,
+      "phase": "before_gt",
+      "speed_ms": 0.012359820278444022,
+      "rot_rads": 0.03502844117323408,
+      "ttc_s": null
+     },
+     {
+      "t_s": 2.550029,
+      "phase": "before_gt",
+      "speed_ms": 0.013313763610562232,
+      "rot_rads": 0.03562793906523101,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.430029,
+      "phase": "before_gt",
+      "speed_ms": 0.010323381271266741,
+      "rot_rads": 0.007631447254038806,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.590029,
+      "phase": "before_gt",
+      "speed_ms": 0.016059407009034892,
+      "rot_rads": 0.02231680683002105,
+      "ttc_s": null
+     },
+     {
+      "t_s": 4.650029,
+      "phase": "before_gt",
+      "speed_ms": 0.02713713703352378,
+      "rot_rads": 0.0291518312688603,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.180029,
+      "phase": "before_gt",
+      "speed_ms": 0.43173387895248694,
+      "rot_rads": 0.01153031308757568,
+      "ttc_s": null
+     },
+     {
+      "t_s": 5.210029,
+      "phase": "before_gt",
+      "speed_ms": 0.4663999503567271,
+      "rot_rads": 0.028765233098533932,
+      "ttc_s": null
+     },
+     {
+      "t_s": 21.450029,
+      "phase": "after_gt",
+      "speed_ms": 0.03391351045628628,
+      "rot_rads": 0.023617867044825592,
+      "ttc_s": null
+     }
+    ],
+    "still": {
+     "onsets": 7,
+     "minutes": 0.08733333333333333,
+     "per_min": 80.1526717557252
+    },
+    "moving": {
+     "onsets": 0,
+     "minutes": 0.17933333333333332,
+     "per_min": 0.0
+    },
+    "turning": {
+     "onsets": 0,
+     "minutes": 0.00016666666666666666,
+     "per_min": 0.0
+    },
+    "straight": {
+     "onsets": 7,
+     "minutes": 0.2665,
+     "per_min": 26.266416510318948
+    },
+    "speed_max": 11.05801916577647,
+    "gt_start_s": 16.010029
+   }
+  }
+ },
+ "still_ms": 0.5,
+ "turn_rads": 0.1
+}

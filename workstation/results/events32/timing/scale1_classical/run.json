@@ -1,0 +1,58 @@
+[
+ {
+  "ttc_est_median_rel_err": 0.5444391865971299,
+  "ttc_est_coverage": 1.0,
+  "first_alarm_ttc_s": 5.2616064625000005,
+  "early_alarm_onsets": 1,
+  "onsets_without_gt": 0,
+  "onsets_total": 4,
+  "alarm_share_last_near": 0.37681159420289856,
+  "gt_ttc_min_s": 1.1994128999999998,
+  "proc_ms_mean": 11.97277288373875,
+  "proc_ms_p95": 28.09875999810174,
+  "dataset": "EvTTC",
+  "seq": "CCRs-1-low-100%",
+  "split": "train",
+  "impl": "classical",
+  "category": "collision course",
+  "ev_rate_mev_s": 2.6054164594434575,
+  "stats": {
+   "packets": 1689,
+   "events": 44005484,
+   "flow_vectors": 15761481
+  },
+  "dedup_us": 0,
+  "events_in": 44005484,
+  "events_kept": 44005484,
+  "duration_s": 16.886321,
+  "cl_tau_alarm_s": 4.0
+ },
+ {
+  "ttc_est_median_rel_err": 1.2572461964402097,
+  "ttc_est_coverage": 1.0,
+  "first_alarm_ttc_s": 4.314635789600001,
+  "early_alarm_onsets": 0,
+  "onsets_without_gt": 0,
+  "onsets_total": 3,
+  "alarm_share_last_near": 0.0,
+  "gt_ttc_min_s": 2.0763600367,
+  "proc_ms_mean": 19.932853948676673,
+  "proc_ms_p95": 42.66355000436306,
+  "dataset": "EvTTC",
+  "seq": "CCRs-3-low-100%",
+  "split": "test",
+  "impl": "classical",
+  "category": "collision course",
+  "ev_rate_mev_s": 7.250713418001104,
+  "stats": {
+   "packets": 1811,
+   "events": 131310420,
+   "flow_vectors": 20967999
+  },
+  "dedup_us": 0,
+  "events_in": 131310420,
+  "events_kept": 131310420,
+  "duration_s": 18.105957,
+  "cl_tau_alarm_s": 4.0
+ }
+]

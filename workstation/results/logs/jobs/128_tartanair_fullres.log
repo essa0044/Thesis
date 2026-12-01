@@ -1,0 +1,83 @@
+=== spiking, full resolution  Do 22:10:08
+
+AbandonedFactory: 9 trajectories x 4 settings, impl ['spiking'], scale 1, dedup 1000 us
+done in 1370 s; 36 rows
+=== score full resolution spiking, on course = within 0.3 m  Do 22:32:59
+spiking {"chosen": {"(('hold_ms', 250.0), ('sp_beta', 0.04), ('sp_theta0', 24))": 1, "(('hold_ms', 0.0), ('sp_beta', 
+0.02), ('sp_theta0', 12))": 1, "(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 24))": 1}, "held_out": 
+{"trajectories": 9, "episodes": 88, "hits": 78, "hit_rate": 0.8863636363636364, "median_first_alarm_ttc_s": 
+0.9350291706700937, "share_alarm_ttc_ge_1s": 0.4358974358974359, "false_per_min": 34.84113040111968, 
+"false_per_min_turning": 36.242158214694975, "false_per_min_straight": 30.239234449760758, "alarm_on_share_clear": 
+0.35380125666299395, "clear_minutes": 11.193666666666667, "threat_minutes": 1.6048333333333333}}
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.04), ('sp_theta0', 24))": 3}, "held_out": {"trajectories": 9, 
+"episodes": 88, "hits": 71, "hit_rate": 0.8068181818181818, "median_first_alarm_ttc_s": 0.9663560568128037, 
+"share_alarm_ttc_ge_1s": 0.4788732394366197, "false_per_min": 37.163872427860994, "false_per_min_turning": 
+36.242158214694975, "false_per_min_straight": 40.191387559808604, "alarm_on_share_clear": 0.16723742592537447, 
+"clear_minutes": 11.193666666666667, "threat_minutes": 1.6048333333333333}}
+=== score full resolution spiking, on course = within 0.5 m  Do 22:35:21
+spiking {"chosen": {"(('hold_ms', 250.0), ('sp_beta', 0.04), ('sp_theta0', 24))": 1, "(('hold_ms', 0.0), ('sp_beta', 
+0.02), ('sp_theta0', 12))": 2}, "held_out": {"trajectories": 9, "episodes": 93, "hits": 80, "hit_rate": 
+0.8602150537634409, "median_first_alarm_ttc_s": 0.768818792117168, "share_alarm_ttc_ge_1s": 0.4, "false_per_min": 
+46.3259313029993, "false_per_min_turning": 48.588735661812095, "false_per_min_straight": 38.83357041251776, 
+"alarm_on_share_clear": 0.32911538588444916, "clear_minutes": 10.102333333333334, "threat_minutes": 
+2.8911666666666664}}
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.04), ('sp_theta0', 24))": 3}, "held_out": {"trajectories": 9, 
+"episodes": 93, "hits": 74, "hit_rate": 0.7956989247311828, "median_first_alarm_ttc_s": 0.7185222315110638, 
+"share_alarm_ttc_ge_1s": 0.36486486486486486, "false_per_min": 35.23938364074306, "false_per_min_turning": 
+35.184946513726, "false_per_min_straight": 35.419630156472245, "alarm_on_share_clear": 0.15394133368528723, 
+"clear_minutes": 10.102333333333334, "threat_minutes": 2.8911666666666664}}
+=== classical, full resolution  Do 22:37:46
+AbandonedFactory: 9 trajectories x 1 settings, impl ['classical'], scale 1, dedup 1000 us
+done in 869 s; 9 rows
+=== score full resolution classical, on course = within 0.3 m  Do 22:52:15
+classical {"chosen": {"(('cl_tau_alarm_s', 6.0), ('hold_ms', 0.0))": 1, "(('cl_tau_alarm_s', 10.0), ('hold_ms', 
+0.0))": 2}, "held_out": {"trajectories": 9, "episodes": 88, "hits": 70, "hit_rate": 0.7954545454545454, 
+"median_first_alarm_ttc_s": 0.798883170642757, "share_alarm_ttc_ge_1s": 0.4, "false_per_min": 27.1582144665138, 
+"false_per_min_turning": 28.434362071979336, "false_per_min_straight": 22.96650717703349, "alarm_on_share_clear": 
+0.12782525833060362, "clear_minutes": 11.193666666666667, "threat_minutes": 1.6048333333333333}}
+classical {"chosen": {"(('cl_tau_alarm_s', 5.0), ('hold_ms', 0.0))": 2, "(('cl_tau_alarm_s', 6.0), ('hold_ms', 0.0))": 
+1}, "held_out": {"trajectories": 9, "episodes": 88, "hits": 65, "hit_rate": 0.7386363636363636, 
+"median_first_alarm_ttc_s": 0.7126282640224719, "share_alarm_ttc_ge_1s": 0.3384615384615385, "false_per_min": 
+15.901849259998214, "false_per_min_turning": 16.081729368578475, "false_per_min_straight": 15.311004784688992, 
+"alarm_on_share_clear": 0.0647836574253298, "clear_minutes": 11.193666666666667, "threat_minutes": 1.6048333333333333}}
+=== score full resolution classical, on course = within 0.5 m  Do 22:54:52
+classical {"chosen": {"(('cl_tau_alarm_s', 12.0), ('hold_ms', 0.0))": 2, "(('cl_tau_alarm_s', 10.0), ('hold_ms', 
+0.0))": 1}, "held_out": {"trajectories": 9, "episodes": 93, "hits": 82, "hit_rate": 0.8817204301075269, 
+"median_first_alarm_ttc_s": 0.7382774646709342, "share_alarm_ttc_ge_1s": 0.36585365853658536, "false_per_min": 
+34.15052628105718, "false_per_min_turning": 35.571594277613094, "false_per_min_straight": 29.445234708392586, 
+"alarm_on_share_clear": 0.14407562609298183, "clear_minutes": 10.102333333333334, "threat_minutes": 
+2.8911666666666664}}
+classical {"chosen": {"(('cl_tau_alarm_s', 5.0), ('hold_ms', 0.0))": 1, "(('cl_tau_alarm_s', 8.0), ('hold_ms', 0.0))": 
+2}, "held_out": {"trajectories": 9, "episodes": 93, "hits": 64, "hit_rate": 0.6881720430107527, 
+"median_first_alarm_ttc_s": 0.7303600384477904, "share_alarm_ttc_ge_1s": 0.328125, "false_per_min": 
+19.797406539743292, "false_per_min_turning": 21.26562701379044, "false_per_min_straight": 14.935988620199138, 
+"alarm_on_share_clear": 0.08372653182433101, "clear_minutes": 10.102333333333334, "threat_minutes": 
+2.8911666666666664}}
+=== hybrid, full resolution  Do 22:57:30
+AbandonedFactory: 9 trajectories x 2 settings, impl ['hybrid'], scale 1, dedup 1000 us
+done in 575 s; 18 rows
+=== score full resolution hybrid, on course = within 0.3 m  Do 23:07:05
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 16))": 1, "(('hold_ms', 0.0), ('hy_theta', 32))": 2}, "held_out": 
+{"trajectories": 9, "episodes": 88, "hits": 78, "hit_rate": 0.8863636363636364, "median_first_alarm_ttc_s": 
+0.8942602150570049, "share_alarm_ttc_ge_1s": 0.4230769230769231, "false_per_min": 65.03677674875674, 
+"false_per_min_turning": 69.10482257657273, "false_per_min_straight": 51.67464114832534, "alarm_on_share_clear": 
+0.1507697805306572, "clear_minutes": 11.193666666666667, "threat_minutes": 1.6048333333333333}}
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 32))": 3}, "held_out": {"trajectories": 9, "episodes": 88, "hits": 
+76, "hit_rate": 0.8636363636363636, "median_first_alarm_ttc_s": 0.8942602150570049, "share_alarm_ttc_ge_1s": 
+0.40789473684210525, "false_per_min": 59.76593907268991, "false_per_min_turning": 63.1615747664459, 
+"false_per_min_straight": 48.61244019138755, "alarm_on_share_clear": 0.09724248831184301, "clear_minutes": 
+11.193666666666667, "threat_minutes": 1.6048333333333333}}
+=== score full resolution hybrid, on course = within 0.5 m  Do 23:09:39
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 16))": 2, "(('hold_ms', 250.0), ('hy_theta', 32))": 1}, 
+"held_out": {"trajectories": 9, "episodes": 93, "hits": 80, "hit_rate": 0.8602150537634409, 
+"median_first_alarm_ttc_s": 0.7955272977436117, "share_alarm_ttc_ge_1s": 0.3625, "false_per_min": 64.73751938496056, 
+"false_per_min_turning": 71.14318855522619, "false_per_min_straight": 43.52773826458034, "alarm_on_share_clear": 
+0.22400765499719535, "clear_minutes": 10.102333333333334, "threat_minutes": 2.8911666666666664}}
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 32))": 3}, "held_out": {"trajectories": 9, "episodes": 93, "hits": 
+73, "hit_rate": 0.7849462365591398, "median_first_alarm_ttc_s": 0.742504835917525, "share_alarm_ttc_ge_1s": 
+0.3013698630136986, "false_per_min": 55.333751278582504, "false_per_min_turning": 59.41487305065086, 
+"false_per_min_straight": 41.82076813655759, "alarm_on_share_clear": 0.08428745834295708, "clear_minutes": 
+10.102333333333334, "threat_minutes": 2.8911666666666664}}
+=== job 128 finished  Do 23:12:14
+
+

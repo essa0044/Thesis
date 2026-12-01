@@ -1,0 +1,16 @@
+{
+ "classical cl_tau_alarm_s=3.0": {
+  "trials": 10,
+  "threats": 10,
+  "hits": 9,
+  "hit_rate": 0.9,
+  "median_first_alarm_ttc_s": 0.0436511411366534,
+  "false_per_min": 7.745970082078857,
+  "false_per_min_turning": 8.33070369201641,
+  "false_per_min_straight": 5.98546387345019,
+  "alarm_on_share_clear": 0.022207483033482963,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 7.745970082078857
+ }
+}

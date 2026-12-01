@@ -1,0 +1,362 @@
+{
+ "impl": "spiking",
+ "param": "sp_beta",
+ "hit_categories": [
+  "collision course"
+ ],
+ "rule": "min hit rate 0.85 on training approaches of ['collision course'], then fewest early onsets, ties -> the less sensitive sp_beta (higher)",
+ "betas_tested": [
+  0.12,
+  0.14,
+  0.16,
+  0.18,
+  0.2,
+  0.22,
+  0.25,
+  0.3,
+  0.35,
+  0.4
+ ],
+ "sequences": [
+  "CCRm-low-0%",
+  "CCRm-low-100%",
+  "CCRm-low-50%",
+  "CCRm-medium-0%",
+  "CCRm-medium-100%",
+  "CCRm-medium-50%",
+  "CCRs-1-high-0%",
+  "CCRs-1-high-100%",
+  "CCRs-1-high-50%",
+  "CCRs-1-low-0%",
+  "CCRs-1-low-100%",
+  "CCRs-1-low-50%",
+  "CCRs-1-medium-0%",
+  "CCRs-1-medium-100%",
+  "CCRs-1-medium-50%",
+  "CCRs-2-high-100%",
+  "CCRs-2-low-100%",
+  "CCRs-2-medium-100%",
+  "CCRs-3-low-100%",
+  "CCRs-3-medium-100%",
+  "CCRs-side-high",
+  "CCRs-side-low",
+  "CCRs-side-medium",
+  "CPLA-high",
+  "CPLA-low",
+  "CPLA-medium",
+  "CPNA-high",
+  "CPNA-low",
+  "CPNA-medium",
+  "CPNAO-high",
+  "CPNAO-low",
+  "CPNAO-medium"
+ ],
+ "folds": [
+  {
+   "held_out": "CCRm-low-0%",
+   "category": "near miss (target in next lane)",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 4.178517829400001,
+   "early_onsets": 6,
+   "onsets_total": 12
+  },
+  {
+   "held_out": "CCRm-low-100%",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 5.2488479295,
+   "early_onsets": 2,
+   "onsets_total": 10
+  },
+  {
+   "held_out": "CCRm-low-50%",
+   "category": "collision course",
+   "beta": 0.2,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 0,
+   "onsets_total": 1
+  },
+  {
+   "held_out": "CCRm-medium-0%",
+   "category": "near miss (target in next lane)",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 4.073888989200002,
+   "early_onsets": 1,
+   "onsets_total": 2
+  },
+  {
+   "held_out": "CCRm-medium-100%",
+   "category": "collision course",
+   "beta": 0.2,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 5,
+   "onsets_total": 5
+  },
+  {
+   "held_out": "CCRm-medium-50%",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 2.867096472000001,
+   "early_onsets": 0,
+   "onsets_total": 13
+  },
+  {
+   "held_out": "CCRs-1-high-0%",
+   "category": "near miss (target in next lane)",
+   "beta": 0.18,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 2,
+   "onsets_total": 6
+  },
+  {
+   "held_out": "CCRs-1-high-100%",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 5.1868422700000005,
+   "early_onsets": 1,
+   "onsets_total": 7
+  },
+  {
+   "held_out": "CCRs-1-high-50%",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 3.8562991840000023,
+   "early_onsets": 1,
+   "onsets_total": 18
+  },
+  {
+   "held_out": "CCRs-1-low-0%",
+   "category": "near miss (target in next lane)",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 2.9420979105000007,
+   "early_onsets": 9,
+   "onsets_total": 22
+  },
+  {
+   "held_out": "CCRs-1-low-100%",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 3.4585524100000002,
+   "early_onsets": 2,
+   "onsets_total": 13
+  },
+  {
+   "held_out": "CCRs-1-low-50%",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 5.005096777600001,
+   "early_onsets": 2,
+   "onsets_total": 13
+  },
+  {
+   "held_out": "CCRs-1-medium-0%",
+   "category": "near miss (target in next lane)",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 5.768162327999999,
+   "early_onsets": 0,
+   "onsets_total": 9
+  },
+  {
+   "held_out": "CCRs-1-medium-100%",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 5.5574274783,
+   "early_onsets": 4,
+   "onsets_total": 23
+  },
+  {
+   "held_out": "CCRs-1-medium-50%",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 3.4246599135999998,
+   "early_onsets": 1,
+   "onsets_total": 13
+  },
+  {
+   "held_out": "CCRs-2-high-100%",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 1.6453184925000002,
+   "early_onsets": 0,
+   "onsets_total": 9
+  },
+  {
+   "held_out": "CCRs-2-low-100%",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 3.038909307400001,
+   "early_onsets": 0,
+   "onsets_total": 14
+  },
+  {
+   "held_out": "CCRs-2-medium-100%",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 1.846825639400002,
+   "early_onsets": 0,
+   "onsets_total": 6
+  },
+  {
+   "held_out": "CCRs-3-low-100%",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 4.514175655100002,
+   "early_onsets": 0,
+   "onsets_total": 10
+  },
+  {
+   "held_out": "CCRs-3-medium-100%",
+   "category": "collision course",
+   "beta": 0.2,
+   "hit": false,
+   "first_alarm_ttc_s": null,
+   "early_onsets": 4,
+   "onsets_total": 4
+  },
+  {
+   "held_out": "CCRs-side-high",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 4.124016416000003,
+   "early_onsets": 0,
+   "onsets_total": 3
+  },
+  {
+   "held_out": "CCRs-side-low",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 4.6382361616,
+   "early_onsets": 2,
+   "onsets_total": 12
+  },
+  {
+   "held_out": "CCRs-side-medium",
+   "category": "collision course",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 2.7382723565999996,
+   "early_onsets": 4,
+   "onsets_total": 19
+  },
+  {
+   "held_out": "CPLA-high",
+   "category": "pedestrian dummy",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 5.929324173200001,
+   "early_onsets": 9,
+   "onsets_total": 27
+  },
+  {
+   "held_out": "CPLA-low",
+   "category": "pedestrian dummy",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 3.365429788500002,
+   "early_onsets": 12,
+   "onsets_total": 36
+  },
+  {
+   "held_out": "CPLA-medium",
+   "category": "pedestrian dummy",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 5.987277906,
+   "early_onsets": 0,
+   "onsets_total": 13
+  },
+  {
+   "held_out": "CPNA-high",
+   "category": "pedestrian dummy",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 5.573165056800001,
+   "early_onsets": 7,
+   "onsets_total": 15
+  },
+  {
+   "held_out": "CPNA-low",
+   "category": "pedestrian dummy",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 3.8645790702,
+   "early_onsets": 8,
+   "onsets_total": 23
+  },
+  {
+   "held_out": "CPNA-medium",
+   "category": "pedestrian dummy",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 5.996618647999999,
+   "early_onsets": 2,
+   "onsets_total": 3
+  },
+  {
+   "held_out": "CPNAO-high",
+   "category": "pedestrian dummy",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 4.6600715164,
+   "early_onsets": 6,
+   "onsets_total": 22
+  },
+  {
+   "held_out": "CPNAO-low",
+   "category": "pedestrian dummy",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 3.914693207300001,
+   "early_onsets": 8,
+   "onsets_total": 23
+  },
+  {
+   "held_out": "CPNAO-medium",
+   "category": "pedestrian dummy",
+   "beta": 0.18,
+   "hit": true,
+   "first_alarm_ttc_s": 1.5750598016000006,
+   "early_onsets": 10,
+   "onsets_total": 11
+  }
+ ],
+ "beta_chosen_counts": {
+  "0.18": 29,
+  "0.2": 3
+ },
+ "held_out": {
+  "collision_hits": "15/18",
+  "pedestrian_hits": "9/9",
+  "near_miss_alarmed": "5/5",
+  "early_onsets_total": 108,
+  "median_first_alarm_ttc_s": 3.8562991840000023,
+  "median_first_alarm_ttc_s_true": 3.8562991840000023,
+  "pedestrian_median_first_alarm_ttc_s": 4.6600715164
+ },
+ "mvsec_at_most_chosen_beta": {
+  "beta": 0.18,
+  "false_per_min": null,
+  "minutes": 0
+ }
+}

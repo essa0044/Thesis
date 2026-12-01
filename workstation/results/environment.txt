@@ -1,0 +1,59 @@
+=== captured 29.10.2026 19:44:41,40 
+=== python 
+3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+Windows-11-10.0.26200-SP0
+=== pip freeze 
+anyio==4.15.1
+beautifulsoup4==4.15.0
+certifi==2026.10.23
+charset-normalizer==3.5.2
+click==8.5.0
+colorama==0.4.6
+filelock==4.2.4
+fsspec==2026.9.0
+gdown==6.5.1
+h11==0.16.0
+h5py==3.16.0
+hdf5plugin==7.1.0
+hf-xet==1.7.1
+httpcore2==2.16.0
+httpx2==2.16.0
+huggingface_hub==2.3.0
+idna==3.20
+iniconfig==2.3.1
+numpy==2.5.4
+packaging==26.3
+pandas==3.1.0
+pillow==13.0.0
+pluggy==1.7.0
+pyarrow==26.0.0
+Pygments==2.21.0
+PySocks==1.7.1
+pytest==9.2.0
+python-dateutil==3.0.0
+PyYAML==6.0.3
+requests==2.34.2
+six==1.17.0
+soupsieve==3.0.4
+tqdm==4.70.1
+truststore==0.10.5
+typing_extensions==4.16.0
+tzdata==2026.6
+urllib3==2.8.0
+=== ollama 
+ollama version is 0.40.13
+NAME                    ID              SIZE      MODIFIED    
+qwen2.5vl:3b-fp16       0aeee3542efe    7.5 GB    5 hours ago    
+qwen2.5vl:3b            fb90415cde1e    3.2 GB    5 hours ago    
+qwen3-vl:8b-instruct    70e58e37beb1    6.2 GB    5 hours ago    
+qwen3-vl:4b-instruct    84f7ed8042fa    3.3 GB    5 hours ago    
+qwen3-vl:2b-instruct    afc393e3572c    1.9 GB    5 hours ago    
+=== gpu 
+name, memory.total [MiB], driver_version
+NVIDIA RTX 6000 Ada Generation, 49140 MiB, 546.12
+=== cpu / os 
+AMD Ryzen Threadripper PRO 5955WX 16-Cores     
+127,88814163208
+Microsoft Windows 11 Education 10.0.26200
+=== tests 
+128 passed in 147.00s (0:02:27)

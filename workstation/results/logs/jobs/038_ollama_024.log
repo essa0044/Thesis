@@ -1,0 +1,45 @@
+downloading Ollama 0.24.0 (portable zip) 14:49:19
+zip: 2069313829 bytes
+unpacked 14:51:01
+stopping the installed Ollama 0.40 (server and tray app)
+  stop ollama 19824
+  stop ollama app 16524
+server: {"version":"0.24.0"}
+=== request test
+sent size (644, 420) jpeg bytes 6699
+==================== qwen3-vl:2b-instruct
+ native text   (500, '{"error":"model runner has unexpectedly stopped, this may be due to resource limitations or an internal error, check ollama server logs for details"}', 7.098433971405029)
+ native image  (500, '{"error":"model runner has unexpectedly stopped, this may be due to resource limitations or an internal error, check ollama server logs for details"}', 7.965432643890381)
+ v1 image      (500, '{"error":{"message":"model runner has unexpectedly stopped, this may be due to resource limitations or an internal error, check ollama server logs for details","type":"api_error","param":null,"code":null}}\n', 8.222410917282104)
+ v1 drone      (500, '{"error":{"message":"model runner has unexpectedly stopped, this may be due to resource limitations or an internal error, check ollama server logs for details","type":"api_error","param":null,"code":null}}\n', 8.36972451210022)
+==================== qwen2.5vl:3b
+ native text   (200, '{"model":"qwen2.5vl:3b","created_at":"2026-10-29T13:51:44.4469699Z","message":{"role":"assistant","content":"Sure, I\'m ready to help! What can I do for you today?"},"done":true,"done_reason":"stop","total_duration":3306065800,"load_duration":3136292100,"prompt_eval_count":22,"prompt_eval_duration":73168000,"eval_count":17,"eval_duration":68914100}', 3.3212332725524902)
+ native image  (200, '{"model":"qwen2.5vl:3b","created_at":"2026-10-29T13:51:44.8660073Z","message":{"role":"assistant","content":"```json\\n[\\n\\t{\\"bbox_2d\\": [0, 0, 644, 448], \\"label\\": \\"red square\\"}\\n]\\n```"},"done":true,"done_reason":"stop","total_duration":406295400,"load_duration":124767800,"prompt_eval_count":378,"prompt_eval_duration":31889000,"eval_count":37,"eval_duration":154001800}', 0.4196040630340576)
+ v1 image      (200, '{"id":"chatcmpl-540","object":"chat.completion","created":1793281905,"model":"qwen2.5vl:3b","system_fingerprint":"fp_ollama","choices":[{"index":0,"message":{"role":"assistant","content":"The red square is located in the top left corner of the image."},"finish_reason":"stop"}],"usage":{"prompt_tokens":373,"completion_tokens":15,"total_tokens":388}}\n', 0.20453977584838867)
+ v1 drone      (200, '{"id":"chatcmpl-161","object":"chat.completion","created":1793281905,"model":"qwen2.5vl:3b","system_fingerprint":"fp_ollama","choices":[{"index":0,"message":{"role":"assistant","content":"{\\"found\\": true, \\"box\\": [0.25, 0.25, 0.95, 0.75]}"},"finish_reason":"stop"}],"usage":{"prompt_tokens":482,"completion_tokens":33,"total_tokens":515}}\n', 0.3992469310760498)
+---- server log tail
+time=2026-10-29T14:51:41.757+01:00 level=INFO source=runner.go:1485 msg="Server listening on 127.0.0.1:64162"
+time=2026-10-29T14:51:41.758+01:00 level=INFO source=runner.go:1297 msg=load request="{Operation:fit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:Disabled KvSize:8192 KvCacheType: NumThreads:16 GPULayers:37[ID:GPU-34736434-9d90-211a-3fbf-7a791b27f816 Layers:37(0..36)] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2026-10-29T14:51:41.785+01:00 level=INFO source=ggml.go:144 msg="" architecture=qwen25vl file_type=Q4_K_M name="" description="" num_tensors=953 num_key_values=36
+load_backend: loaded CPU backend from C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\tools\ollama-0.24.0\lib\ollama\ggml-cpu-haswell.dll
+ggml_cuda_init: GGML_CUDA_FORCE_MMQ:    no
+ggml_cuda_init: GGML_CUDA_FORCE_CUBLAS: no
+ggml_cuda_init: found 1 CUDA devices:
+  Device 0: NVIDIA RTX 6000 Ada Generation, compute capability 8.9, VMM: yes, ID: GPU-34736434-9d90-211a-3fbf-7a791b27f816
+load_backend: loaded CUDA backend from C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\tools\ollama-0.24.0\lib\ollama\cuda_v12\ggml-cuda.dll
+time=2026-10-29T14:51:41.920+01:00 level=INFO source=ggml.go:104 msg=system CPU.0.SSE3=1 CPU.0.SSSE3=1 CPU.0.AVX=1 CPU.0.AVX2=1 CPU.0.F16C=1 CPU.0.FMA=1 CPU.0.BMI2=1 CPU.0.LLAMAFILE=1 CPU.1.LLAMAFILE=1 CUDA.0.ARCHS=500,520,600,610,700,750,800,860,890,900,1200 CUDA.0.USE_GRAPHS=1 CUDA.0.PEER_MAX_BATCH_SIZE=128 compiler=cgo(clang)
+time=2026-10-29T14:51:42.638+01:00 level=INFO source=runner.go:1297 msg=load request="{Operation:alloc LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:Disabled KvSize:8192 KvCacheType: NumThreads:16 GPULayers:37[ID:GPU-34736434-9d90-211a-3fbf-7a791b27f816 Layers:37(0..36)] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2026-10-29T14:51:43.271+01:00 level=INFO source=runner.go:1297 msg=load request="{Operation:commit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:Disabled KvSize:8192 KvCacheType: NumThreads:16 GPULayers:37[ID:GPU-34736434-9d90-211a-3fbf-7a791b27f816 Layers:37(0..36)] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2026-10-29T14:51:43.272+01:00 level=INFO source=device.go:240 msg="model weights" device=CUDA0 size="3.0 GiB"
+time=2026-10-29T14:51:43.273+01:00 level=INFO source=device.go:245 msg="model weights" device=CPU size="243.4 MiB"
+time=2026-10-29T14:51:43.273+01:00 level=INFO source=device.go:251 msg="kv cache" device=CUDA0 size="288.0 MiB"
+time=2026-10-29T14:51:43.273+01:00 level=INFO source=device.go:262 msg="compute graph" device=CUDA0 size="7.8 GiB"
+time=2026-10-29T14:51:43.273+01:00 level=INFO source=device.go:267 msg="compute graph" device=CPU size="20.3 MiB"
+time=2026-10-29T14:51:43.273+01:00 level=INFO source=device.go:272 msg="total memory" size="11.3 GiB"
+time=2026-10-29T14:51:43.274+01:00 level=INFO source=sched.go:561 msg="loaded runners" count=2
+time=2026-10-29T14:51:43.271+01:00 level=INFO source=ggml.go:490 msg="offloading 36 repeating layers to GPU"
+time=2026-10-29T14:51:43.271+01:00 level=INFO source=ggml.go:497 msg="offloading output layer to GPU"
+time=2026-10-29T14:51:43.271+01:00 level=INFO source=ggml.go:502 msg="offloaded 37/37 layers to GPU"
+time=2026-10-29T14:51:43.274+01:00 level=INFO source=server.go:1385 msg="waiting for llama runner to start responding"
+time=2026-10-29T14:51:43.275+01:00 level=INFO source=server.go:1428 msg="waiting for server to become available" status="llm server loading model"
+time=2026-10-29T14:51:44.276+01:00 level=INFO source=server.go:1432 msg="llama runner started in 2.61 seconds"

@@ -1,0 +1,9 @@
+=== stopping job 112  Mi 21:39:35
+stopped 19 processes
+9 passed in 0.70s
+=== arena bounds  Mi 21:39:44
+71 trials with positions beyond 20 m (left out): [483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522]
+arena (x, z): [-4.18, 4.73, -4.37, 4.46] from 1258 trials
+=== spiking  Mi 21:39:47
+
+1332 trials x 9 settings, impl ['spiking']

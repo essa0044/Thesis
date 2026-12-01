@@ -1,0 +1,53 @@
+{
+ "impl": "hybrid",
+ "param": [
+  "hy_theta",
+  "hold_ms"
+ ],
+ "folds": 3,
+ "trials": 9,
+ "min_hit": 0.85,
+ "settings_tested": [
+  [
+   2,
+   0.0
+  ],
+  [
+   2,
+   250.0
+  ],
+  [
+   4,
+   0.0
+  ],
+  [
+   4,
+   250.0
+  ],
+  [
+   8,
+   0.0
+  ],
+  [
+   8,
+   250.0
+  ]
+ ],
+ "chosen": {
+  "(2, 250.0)": 3
+ },
+ "held_out": {
+  "trials": 9,
+  "threats": 9,
+  "hits": 9,
+  "hit_rate": 1.0,
+  "median_first_alarm_ttc_s": 0.6146923999398596,
+  "false_per_min": 28.112317286435474,
+  "false_per_min_turning": 31.576234050779743,
+  "false_per_min_straight": 16.642958748221897,
+  "alarm_on_share_clear": 0.8124360708747154,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 28.112317286435474
+ }
+}

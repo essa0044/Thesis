@@ -1,0 +1,8 @@
+server up, pulling the instruct variants
+pulled qwen3-vl:2b-instruct (exit 0) in 55 s
+pulled qwen3-vl:4b-instruct (exit 0) in 78 s
+pulled qwen3-vl:8b-instruct (exit 0) in 169 s
+NAME                    ID              SIZE      MODIFIED               
+qwen3-vl:8b-instruct    70e58e37beb1    6.2 GB    Less than a second ago    
+qwen3-vl:4b-instruct    84f7ed8042fa    3.3 GB    2 minutes ago             
+qwen3-vl:2b-instruct    afc393e3572c    1.9 GB    4 minutes ago             

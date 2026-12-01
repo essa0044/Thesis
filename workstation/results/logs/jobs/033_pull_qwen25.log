@@ -1,0 +1,13 @@
+stopping job 005 (pid 18536)
+version: ollama version is 0.40.13
+pulled qwen2.5vl:3b (exit 0) in 93 s
+pulled qwen2.5vl:3b-fp16 (exit 0) in 197 s
+NAME                    ID              SIZE      MODIFIED               
+qwen2.5vl:3b-fp16       0aeee3542efe    7.5 GB    Less than a second ago    
+qwen2.5vl:3b            fb90415cde1e    3.2 GB    3 minutes ago             
+qwen3-vl:8b-instruct    70e58e37beb1    6.2 GB    3 minutes ago             
+qwen3-vl:4b-instruct    84f7ed8042fa    3.3 GB    6 minutes ago             
+qwen3-vl:2b-instruct    afc393e3572c    1.9 GB    7 minutes ago             
+GPU check:
+name, memory.used [MiB], memory.total [MiB], driver_version
+NVIDIA RTX 6000 Ada Generation, 881 MiB, 49140 MiB, 546.12

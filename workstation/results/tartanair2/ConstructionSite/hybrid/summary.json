@@ -1,0 +1,72 @@
+{
+ "hybrid hy_theta=4": {
+  "trials": 10,
+  "threats": 10,
+  "hits": 10,
+  "hit_rate": 1.0,
+  "median_first_alarm_ttc_s": 0.22338820783921878,
+  "false_per_min": 60.191162013952216,
+  "false_per_min_turning": 64.4682865257179,
+  "false_per_min_straight": 47.31366680917769,
+  "alarm_on_share_clear": 0.661084198931672,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 60.191162013952216
+ },
+ "hybrid hy_theta=8": {
+  "trials": 10,
+  "threats": 10,
+  "hits": 10,
+  "hit_rate": 1.0,
+  "median_first_alarm_ttc_s": 0.22338820783921878,
+  "false_per_min": 71.70352121850979,
+  "false_per_min_turning": 78.00568002524456,
+  "false_per_min_straight": 52.729086504204055,
+  "alarm_on_share_clear": 0.5608603475026945,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 71.70352121850979
+ },
+ "hybrid hy_theta=16": {
+  "trials": 10,
+  "threats": 10,
+  "hits": 10,
+  "hit_rate": 1.0,
+  "median_first_alarm_ttc_s": 0.22338820783921878,
+  "false_per_min": 91.7435539079248,
+  "false_per_min_turning": 98.16976964342065,
+  "false_per_min_straight": 72.3956106598261,
+  "alarm_on_share_clear": 0.407409600739065,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 91.7435539079248
+ },
+ "hybrid hy_theta=32": {
+  "trials": 10,
+  "threats": 10,
+  "hits": 10,
+  "hit_rate": 1.0,
+  "median_first_alarm_ttc_s": 0.24269971494752984,
+  "false_per_min": 105.45889542940388,
+  "false_per_min_turning": 117.95519091195962,
+  "false_per_min_straight": 67.83525723243548,
+  "alarm_on_share_clear": 0.18818917222347242,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 105.45889542940388
+ },
+ "hybrid hy_theta=64": {
+  "trials": 10,
+  "threats": 10,
+  "hits": 9,
+  "hit_rate": 0.9,
+  "median_first_alarm_ttc_s": 0.21571919339939435,
+  "false_per_min": 18.05024220961495,
+  "false_per_min_turning": 21.868097191543075,
+  "false_per_min_straight": 6.555508051874018,
+  "alarm_on_share_clear": 0.007556466226859803,
+  "wall_minutes": 0.0,
+  "alarm_on_share_wall": 0.0,
+  "false_per_min_walls_as_clear": 18.05024220961495
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "impl": "hybrid",
+ "param": [
+  "hy_theta"
+ ],
+ "folds": 5,
+ "trials": 1329,
+ "min_hit": 0.7,
+ "settings_tested": [
+  [
+   1
+  ],
+  [
+   1.5
+  ],
+  [
+   2
+  ],
+  [
+   3
+  ],
+  [
+   4
+  ],
+  [
+   6
+  ],
+  [
+   8
+  ]
+ ],
+ "chosen": {
+  "(4,)": 5
+ },
+ "held_out": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 726,
+  "hit_rate": 0.7438524590163934,
+  "median_first_alarm_ttc_s": 4.445328254504458,
+  "false_per_min": 55.90829609481251,
+  "false_per_min_turning": 62.20498073897238,
+  "false_per_min_straight": 49.83190839061829,
+  "alarm_on_share_clear": 0.26638985261872383
+ },
+ "by_condition": {
+  "dim light": {
+   "trials": 83,
+   "threats": 63,
+   "hits": 23,
+   "hit_rate": 0.36507936507936506,
+   "median_first_alarm_ttc_s": 4.127813632670432,
+   "false_per_min": 31.472500257971312,
+   "false_per_min_turning": 32.105760151085924,
+   "false_per_min_straight": 30.518556834346306,
+   "alarm_on_share_clear": 0.10277577133422763
+  },
+  "full light": {
+   "trials": 1246,
+   "threats": 913,
+   "hits": 703,
+   "hit_rate": 0.7699890470974808,
+   "median_first_alarm_ttc_s": 4.472074274394225,
+   "false_per_min": 57.59459943815357,
+   "false_per_min_turning": 64.78692773879041,
+   "false_per_min_straight": 50.86147864571605,
+   "alarm_on_share_clear": 0.2776807872021496
+  },
+  "one pole": {
+   "trials": 704,
+   "threats": 509,
+   "hits": 375,
+   "hit_rate": 0.7367387033398821,
+   "median_first_alarm_ttc_s": 4.174435613027962,
+   "false_per_min": 57.404201104178235,
+   "false_per_min_turning": 62.87787182587666,
+   "false_per_min_straight": 51.754583958468864,
+   "alarm_on_share_clear": 0.2753541755142487
+  },
+  "two poles": {
+   "trials": 625,
+   "threats": 467,
+   "hits": 351,
+   "hit_rate": 0.7516059957173448,
+   "median_first_alarm_ttc_s": 4.837452592173902,
+   "false_per_min": 54.35274934323761,
+   "false_per_min_turning": 61.45459761870606,
+   "false_per_min_straight": 47.9628275179624,
+   "alarm_on_share_clear": 0.2570681221125102
+  }
+ }
+}

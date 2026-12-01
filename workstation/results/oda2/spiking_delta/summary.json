@@ -1,0 +1,200 @@
+{
+ "spiking sn_deltas_px=(2,) sp_beta=0.04 sp_theta0=6": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 861,
+  "hit_rate": 0.882172131147541,
+  "median_first_alarm_ttc_s": 6.214078116723514,
+  "false_per_min": 49.11376946348774,
+  "false_per_min_turning": 51.44864630242526,
+  "false_per_min_straight": 46.86058104502586,
+  "alarm_on_share_clear": 0.39618973604596297
+ },
+ "spiking sn_deltas_px=(2,) sp_beta=0.08 sp_theta0=6": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 808,
+  "hit_rate": 0.8278688524590164,
+  "median_first_alarm_ttc_s": 5.510076998264893,
+  "false_per_min": 50.09298065447278,
+  "false_per_min_turning": 53.0356464651945,
+  "false_per_min_straight": 47.253267478364066,
+  "alarm_on_share_clear": 0.3031413583502179
+ },
+ "spiking sn_deltas_px=(2,) sp_beta=0.16 sp_theta0=6": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 699,
+  "hit_rate": 0.7161885245901639,
+  "median_first_alarm_ttc_s": 4.773446244798538,
+  "false_per_min": 45.72982874906325,
+  "false_per_min_turning": 46.22646627963756,
+  "false_per_min_straight": 45.25056666833922,
+  "alarm_on_share_clear": 0.17005190263398928
+ },
+ "spiking sn_deltas_px=(2,) sp_beta=0.04 sp_theta0=12": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 773,
+  "hit_rate": 0.7920081967213115,
+  "median_first_alarm_ttc_s": 4.776762584513176,
+  "false_per_min": 44.63737544755613,
+  "false_per_min_turning": 48.68156909554555,
+  "false_per_min_straight": 40.73467268494986,
+  "alarm_on_share_clear": 0.3269333037275528
+ },
+ "spiking sn_deltas_px=(2,) sp_beta=0.08 sp_theta0=12": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 721,
+  "hit_rate": 0.7387295081967213,
+  "median_first_alarm_ttc_s": 4.5800993512261625,
+  "false_per_min": 44.40422992589303,
+  "false_per_min_turning": 47.515056155390376,
+  "false_per_min_straight": 41.40223962162481,
+  "alarm_on_share_clear": 0.24544672347275806
+ },
+ "spiking sn_deltas_px=(2,) sp_beta=0.16 sp_theta0=12": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 591,
+  "hit_rate": 0.6055327868852459,
+  "median_first_alarm_ttc_s": 3.987013862641856,
+  "false_per_min": 39.96114241305615,
+  "false_per_min_turning": 40.515978514459334,
+  "false_per_min_straight": 39.425717907155835,
+  "alarm_on_share_clear": 0.13006744566876682
+ },
+ "spiking sn_deltas_px=(2,) sp_beta=0.04 sp_theta0=24": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 656,
+  "hit_rate": 0.6721311475409836,
+  "median_first_alarm_ttc_s": 4.010825402682052,
+  "false_per_min": 39.494851369729936,
+  "false_per_min_turning": 44.01551733492485,
+  "false_per_min_straight": 35.132346235991456,
+  "alarm_on_share_clear": 0.2531127702683949
+ },
+ "spiking sn_deltas_px=(2,) sp_beta=0.08 sp_theta0=24": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 600,
+  "hit_rate": 0.6147540983606558,
+  "median_first_alarm_ttc_s": 3.6818823272628665,
+  "false_per_min": 38.68883399483749,
+  "false_per_min_turning": 41.980901741630944,
+  "false_per_min_straight": 35.511943121551724,
+  "alarm_on_share_clear": 0.18378084320963667
+ },
+ "spiking sn_deltas_px=(2,) sp_beta=0.16 sp_theta0=24": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 448,
+  "hit_rate": 0.45901639344262296,
+  "median_first_alarm_ttc_s": 3.2793665427721157,
+  "false_per_min": 30.9750478780982,
+  "false_per_min_turning": 33.35413162606478,
+  "false_per_min_straight": 28.679199181466945,
+  "alarm_on_share_clear": 0.08823336756501707
+ },
+ "spiking sn_deltas_px=(4,) sp_beta=0.04 sp_theta0=6": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 838,
+  "hit_rate": 0.8586065573770492,
+  "median_first_alarm_ttc_s": 5.377858436771045,
+  "false_per_min": 49.9797385439507,
+  "false_per_min_turning": 53.82236449460149,
+  "false_per_min_straight": 46.271551395018555,
+  "alarm_on_share_clear": 0.37951983124705096
+ },
+ "spiking sn_deltas_px=(4,) sp_beta=0.08 sp_theta0=6": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 790,
+  "hit_rate": 0.8094262295081968,
+  "median_first_alarm_ttc_s": 4.763665577504984,
+  "false_per_min": 48.92059174553832,
+  "false_per_min_turning": 52.62872334653572,
+  "false_per_min_straight": 45.3421935027848,
+  "alarm_on_share_clear": 0.28284881623136915
+ },
+ "spiking sn_deltas_px=(4,) sp_beta=0.16 sp_theta0=6": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 661,
+  "hit_rate": 0.6772540983606558,
+  "median_first_alarm_ttc_s": 4.186062555822253,
+  "false_per_min": 40.593965971856,
+  "false_per_min_turning": 43.44582496880256,
+  "false_per_min_straight": 37.841882626025075,
+  "alarm_on_share_clear": 0.15995115046212774
+ },
+ "spiking sn_deltas_px=(4,) sp_beta=0.04 sp_theta0=12": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 754,
+  "hit_rate": 0.7725409836065574,
+  "median_first_alarm_ttc_s": 4.575359585956612,
+  "false_per_min": 43.65150295595215,
+  "false_per_min_turning": 47.97623568987032,
+  "false_per_min_straight": 39.4780760982676,
+  "alarm_on_share_clear": 0.30914207999111826
+ },
+ "spiking sn_deltas_px=(4,) sp_beta=0.08 sp_theta0=12": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 701,
+  "hit_rate": 0.7182377049180327,
+  "median_first_alarm_ttc_s": 4.0808192418596825,
+  "false_per_min": 41.83962918759888,
+  "false_per_min_turning": 45.77885084911291,
+  "false_per_min_straight": 38.038225842694175,
+  "alarm_on_share_clear": 0.22893113880485164
+ },
+ "spiking sn_deltas_px=(4,) sp_beta=0.16 sp_theta0=12": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 558,
+  "hit_rate": 0.5717213114754098,
+  "median_first_alarm_ttc_s": 3.734032754251827,
+  "false_per_min": 34.35898859252269,
+  "false_per_min_turning": 37.58613206011611,
+  "false_per_min_straight": 31.244750545943223,
+  "alarm_on_share_clear": 0.12556662688389908
+ },
+ "spiking sn_deltas_px=(4,) sp_beta=0.04 sp_theta0=24": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 631,
+  "hit_rate": 0.6465163934426229,
+  "median_first_alarm_ttc_s": 3.6711707449812714,
+  "false_per_min": 37.97607482861029,
+  "false_per_min_turning": 44.08333785470132,
+  "false_per_min_straight": 32.082481603731395,
+  "alarm_on_share_clear": 0.2397990507646618
+ },
+ "spiking sn_deltas_px=(4,) sp_beta=0.08 sp_theta0=24": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 564,
+  "hit_rate": 0.5778688524590164,
+  "median_first_alarm_ttc_s": 3.4164295336358443,
+  "false_per_min": 35.29157067917511,
+  "false_per_min_turning": 40.529542618414624,
+  "false_per_min_straight": 30.236855367041827,
+  "alarm_on_share_clear": 0.17372227927502845
+ },
+ "spiking sn_deltas_px=(4,) sp_beta=0.16 sp_theta0=24": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 435,
+  "hit_rate": 0.4456967213114754,
+  "median_first_alarm_ttc_s": 3.256867303733963,
+  "false_per_min": 28.330511532376697,
+  "false_per_min_turning": 31.509413488144972,
+  "false_per_min_straight": 25.262827211424558,
+  "alarm_on_share_clear": 0.0897554747564462
+ }
+}

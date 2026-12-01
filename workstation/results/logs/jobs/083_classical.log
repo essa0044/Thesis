@@ -1,0 +1,51 @@
+=== tests  11:35:18
+..............                                                           [100%]
+14 passed in 17.66s
+=== classical baseline, all sequences, TTC thresholds 0.5-8 s from one run  11:35:36
+
+[run] EvTTC CCRs-1-low-100%: 44 M events, 16.9 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 3.0} first-alarm TTC None  early 0  total onsets 0  cpu 4.6 ms/packet
+[run] EvTTC CCRs-1-medium-100%: 49 M events, 18.5 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 3.0} first-alarm TTC None  early 0  total onsets 0  cpu 4.2 ms/packet
+[run] EvTTC CCRs-2-low-100%: 62 M events, 19.6 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 3.0} first-alarm TTC None  early 0  total onsets 0  cpu 5.7 ms/packet
+[run] EvTTC CCRs-3-low-100%: 131 M events, 18.1 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 3.0} first-alarm TTC None  early 0  total onsets 0  cpu 10.9 ms/packet
+[run] EvTTC CCRs-1-low-0%: 42 M events, 26.6 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 3.0} first-alarm TTC None  early 0  total onsets 0  cpu 2.6 ms/packet
+[run] EvTTC CCRs-side-low: 59 M events, 24.4 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 3.0} first-alarm TTC None  early 0  total onsets 0  cpu 3.5 ms/packet
+[run] EvTTC CPNA-low: 141 M events, 27.5 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 3.0} first-alarm TTC None  early 0  total onsets 0  cpu 8.8 ms/packet
+[run] EvTTC CCRs-1-low-50%: 46 M events, 25.8 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 3.0} first-alarm TTC None  early 0  total onsets 0  cpu 2.7 ms/packet
+[run] EvTTC CCRs-2-medium-100%: 96 M events, 20.7 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 3.0} first-alarm TTC None  early 0  total onsets 0  cpu 7.4 ms/packet
+[run] EvTTC CCRm-low-100%: 192 M events, 20.3 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 3.0} first-alarm TTC None  early 0  total onsets 0  cpu 14.1 ms/packet
+[run] EvTTC CPLA-low: 144 M events, 27.9 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 3.0} first-alarm TTC None  early 1  total onsets 1  cpu 8.7 ms/packet
+[run] EvTTC CCRs-side-medium: 54 M events, 23.6 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 3.0} first-alarm TTC None  early 0  total onsets 0  cpu 3.3 ms/packet
+[run] MVSEC indoor_flying1: 14 M events, 70.3 s
+[run] MVSEC indoor_flying2: 25 M events, 84.9 s
+[run] MVSEC indoor_flying3: 24 M events, 94.0 s
+[run] MVSEC indoor_flying4: 8 M events, 19.8 s
+=== cross-validated TTC threshold  11:39:33
+held out CCRm-low-100%        (collision ) beta 0.5   hit False TTC None early 0
+held out CCRs-1-low-0%        (near miss ) beta 0.5   hit False TTC None early 0
+held out CCRs-1-low-100%      (collision ) beta 0.5   hit False TTC None early 0
+held out CCRs-1-low-50%       (collision ) beta 0.5   hit False TTC None early 0
+held out CCRs-1-medium-100%   (collision ) beta 0.5   hit False TTC None early 0
+held out CCRs-2-low-100%      (collision ) beta 0.5   hit False TTC None early 0
+held out CCRs-2-medium-100%   (collision ) beta 0.5   hit False TTC None early 0
+held out CCRs-3-low-100%      (collision ) beta 0.5   hit False TTC None early 0
+held out CCRs-side-low        (collision ) beta 0.5   hit False TTC None early 0
+held out CCRs-side-medium     (collision ) beta 0.5   hit False TTC None early 0
+held out CPLA-low             (pedestrian) beta 0.5   hit False TTC None early 1
+held out CPNA-low             (pedestrian) beta 0.5   hit False TTC None early 0
+{"collision_hits": "0/9", "pedestrian_hits": "0/2", "near_miss_alarmed": "0/1", "early_onsets_total": 1, "median_first_alarm_ttc_s": null} {"beta": 0.5, "false_per_min": 0.0, "minutes": 4.484166669845581} {"0.5": 12}
+=== report  11:39:33
+=== done  11:39:33
+
+

@@ -1,0 +1,74 @@
+=== waiting for the VLM benchmark (040) to finish  18:23:55,24
+=== re-scoring every saved answer with the final parser ("[]" = not found); no new model calls  18:47:55,21
+refcoco:testA: 550 samples loaded in 2s
+== qwen3-vl:2b-instruct   refcoco:testA  acc@0.5=0.812 no-target-ok=None valid=1.00 lat=0.37s coords=norm1000
+== qwen3-vl:4b-instruct   refcoco:testA  acc@0.5=0.888 no-target-ok=None valid=1.00 lat=0.57s coords=norm1000
+== qwen2.5vl:3b           refcoco:testA  acc@0.5=0.586 no-target-ok=None valid=1.00 lat=0.51s coords=pixels_q25
+== qwen3-vl:8b-instruct   refcoco:testA  acc@0.5=0.876 no-target-ok=None valid=1.00 lat=0.84s coords=norm1000
+== qwen2.5vl:3b-fp16      refcoco:testA  acc@0.5=0.524 no-target-ok=None valid=1.00 lat=0.47s coords=pixels_q25
+refcoco:testB: 550 samples loaded in 0s
+== qwen3-vl:2b-instruct   refcoco:testB  acc@0.5=0.766 no-target-ok=None valid=1.00 lat=0.38s coords=norm1000
+== qwen3-vl:4b-instruct   refcoco:testB  acc@0.5=0.808 no-target-ok=None valid=1.00 lat=0.59s coords=norm1000
+== qwen2.5vl:3b           refcoco:testB  acc@0.5=0.46 no-target-ok=None valid=1.00 lat=0.46s coords=pixels_q25
+== qwen3-vl:8b-instruct   refcoco:testB  acc@0.5=0.824 no-target-ok=None valid=1.00 lat=0.84s coords=norm1000
+== qwen2.5vl:3b-fp16      refcoco:testB  acc@0.5=0.424 no-target-ok=None valid=1.00 lat=0.43s coords=pixels_q25
+refcoco:val: 550 samples loaded in 1s
+== qwen3-vl:2b-instruct   refcoco:val    acc@0.5=0.79 no-target-ok=None valid=1.00 lat=0.38s coords=norm1000
+== qwen3-vl:4b-instruct   refcoco:val    acc@0.5=0.866 no-target-ok=None valid=1.00 lat=0.57s coords=norm1000
+== qwen2.5vl:3b           refcoco:val    acc@0.5=0.542 no-target-ok=None valid=1.00 lat=0.49s coords=pixels_q25
+== qwen3-vl:8b-instruct   refcoco:val    acc@0.5=0.866 no-target-ok=None valid=1.00 lat=0.83s coords=norm1000
+== qwen2.5vl:3b-fp16      refcoco:val    acc@0.5=0.49 no-target-ok=None valid=1.00 lat=0.60s coords=pixels_q25
+grefcoco:val: 550 samples loaded in 3s
+== qwen3-vl:2b-instruct   grefcoco:val   acc@0.5=0.837 no-target-ok=0.8185483870967742 valid=1.00 lat=0.36s coords=norm1000
+== qwen3-vl:4b-instruct   grefcoco:val   acc@0.5=0.893 no-target-ok=0.6854838709677419 valid=1.00 lat=0.56s coords=norm1000
+== qwen2.5vl:3b           grefcoco:val   acc@0.5=0.619 no-target-ok=0.8870967741935484 valid=1.00 lat=0.42s coords=pixels_q25
+== qwen3-vl:8b-instruct   grefcoco:val   acc@0.5=0.845 no-target-ok=0.8225806451612904 valid=1.00 lat=0.80s coords=norm1000
+== qwen2.5vl:3b-fp16      grefcoco:val   acc@0.5=0.476 no-target-ok=0.9153225806451613 valid=1.00 lat=0.43s coords=pixels_q25
+refdrone:test: 706 samples loaded in 1s
+== qwen3-vl:2b-instruct   refdrone:test  acc@0.5=0.41 no-target-ok=0.8013698630136986 valid=1.00 lat=0.35s coords=norm1000
+== qwen3-vl:4b-instruct   refdrone:test  acc@0.5=0.704 no-target-ok=0.4863013698630137 valid=0.99 lat=0.60s coords=norm1000
+== qwen2.5vl:3b           refdrone:test  acc@0.5=0.363 no-target-ok=0.8082191780821918 valid=1.00 lat=0.45s coords=pixels_q25
+== qwen3-vl:8b-instruct   refdrone:test  acc@0.5=0.622 no-target-ok=0.7602739726027398 valid=0.99 lat=0.85s coords=norm1000
+== qwen2.5vl:3b-fp16      refdrone:test  acc@0.5=0.298 no-target-ok=0.9041095890410958 valid=1.00 lat=0.46s coords=pixels_q25
+refcoco:testA: 550 samples loaded in 1s
+== qwen2.5vl:3b-fp16      refcoco:testA  acc@0.5=0.632 no-target-ok=None valid=1.00 lat=0.69s coords=pixels_q25
+== qwen2.5vl:3b           refcoco:testA  acc@0.5=0.53 no-target-ok=None valid=1.00 lat=0.42s coords=pixels_q25
+== qwen3-vl:2b-instruct   refcoco:testA  acc@0.5=0.836 no-target-ok=None valid=1.00 lat=0.43s coords=norm1000
+refcoco:testB: 550 samples loaded in 0s
+== qwen2.5vl:3b-fp16      refcoco:testB  acc@0.5=0.608 no-target-ok=None valid=1.00 lat=0.70s coords=pixels_q25
+== qwen2.5vl:3b           refcoco:testB  acc@0.5=0.56 no-target-ok=None valid=1.00 lat=0.52s coords=pixels_q25
+== qwen3-vl:2b-instruct   refcoco:testB  acc@0.5=0.826 no-target-ok=None valid=1.00 lat=0.41s coords=norm1000
+refcoco:val: 550 samples loaded in 1s
+== qwen2.5vl:3b-fp16      refcoco:val    acc@0.5=0.606 no-target-ok=None valid=1.00 lat=0.71s coords=pixels_q25
+== qwen2.5vl:3b           refcoco:val    acc@0.5=0.534 no-target-ok=None valid=1.00 lat=0.53s coords=pixels_q25
+== qwen3-vl:2b-instruct   refcoco:val    acc@0.5=0.852 no-target-ok=None valid=1.00 lat=0.41s coords=norm1000
+refcoco:testA: 250 samples loaded in 1s
+== qwen3-vl:2b-instruct   refcoco:testA  acc@0.5=0.78 no-target-ok=None valid=1.00 lat=0.37s coords=norm1000
+== qwen3-vl:4b-instruct   refcoco:testA  acc@0.5=0.865 no-target-ok=None valid=1.00 lat=0.59s coords=norm1000
+refdrone:test: 333 samples loaded in 1s
+== qwen3-vl:2b-instruct   refdrone:test  acc@0.5=0.403 no-target-ok=0.8333333333333334 valid=1.00 lat=0.34s coords=norm1000
+== qwen3-vl:4b-instruct   refdrone:test  acc@0.5=0.654 no-target-ok=0.5277777777777778 valid=0.99 lat=0.59s coords=norm1000
+refcoco:testA: 250 samples loaded in 1s
+== qwen3-vl:2b-instruct   refcoco:testA  acc@0.5=0.78 no-target-ok=None valid=1.00 lat=0.39s coords=norm1000
+== qwen3-vl:4b-instruct   refcoco:testA  acc@0.5=0.865 no-target-ok=None valid=1.00 lat=0.56s coords=norm1000
+refdrone:test: 333 samples loaded in 1s
+== qwen3-vl:2b-instruct   refdrone:test  acc@0.5=0.417 no-target-ok=0.8333333333333334 valid=1.00 lat=0.34s coords=norm1000
+== qwen3-vl:4b-instruct   refdrone:test  acc@0.5=0.659 no-target-ok=0.5277777777777778 valid=1.00 lat=0.54s coords=norm1000
+refcoco:testA: 250 samples loaded in 1s
+== qwen3-vl:2b-instruct   refcoco:testA  acc@0.5=0.745 no-target-ok=None valid=1.00 lat=0.39s coords=norm1000
+== qwen3-vl:4b-instruct   refcoco:testA  acc@0.5=0.87 no-target-ok=None valid=1.00 lat=0.56s coords=norm1000
+refdrone:test: 333 samples loaded in 1s
+== qwen3-vl:2b-instruct   refdrone:test  acc@0.5=0.427 no-target-ok=0.8611111111111112 valid=1.00 lat=0.33s coords=norm1000
+== qwen3-vl:4b-instruct   refdrone:test  acc@0.5=0.64 no-target-ok=0.5 valid=1.00 lat=0.54s coords=norm1000
+refcoco:testA: 250 samples loaded in 1s
+== qwen3-vl:2b-instruct   refcoco:testA  acc@0.5=0.74 no-target-ok=None valid=1.00 lat=0.40s coords=norm1000
+== qwen3-vl:4b-instruct   refcoco:testA  acc@0.5=0.865 no-target-ok=None valid=1.00 lat=0.55s coords=norm1000
+refdrone:test: 333 samples loaded in 1s
+== qwen3-vl:2b-instruct   refdrone:test  acc@0.5=0.398 no-target-ok=0.8888888888888888 valid=1.00 lat=0.33s coords=norm1000
+== qwen3-vl:4b-instruct   refdrone:test  acc@0.5=0.578 no-target-ok=0.5416666666666666 valid=1.00 lat=0.56s coords=norm1000
+=== tests  18:48:16,23
+........................................................................ [ 56%]
+........................................................                 [100%]
+128 passed in 147.00s (0:02:27)
+=== report  18:50:44,28
+=== done  18:50:44,48

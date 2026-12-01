@@ -1,0 +1,123 @@
+{
+ "impl": "spiking",
+ "param": [
+  "sp_theta0",
+  "sp_beta"
+ ],
+ "folds": 5,
+ "trials": 1329,
+ "min_hit": 0.7,
+ "settings_tested": [
+  [
+   6,
+   0.04
+  ],
+  [
+   6,
+   0.08
+  ],
+  [
+   6,
+   0.16
+  ],
+  [
+   12,
+   0.04
+  ],
+  [
+   12,
+   0.08
+  ],
+  [
+   12,
+   0.16
+  ],
+  [
+   24,
+   0.04
+  ],
+  [
+   24,
+   0.08
+  ],
+  [
+   24,
+   0.16
+  ]
+ ],
+ "chosen": {
+  "(24, 0.04)": 5
+ },
+ "held_out": {
+  "trials": 1329,
+  "threats": 1035,
+  "hits": 768,
+  "hit_rate": 0.7420289855072464,
+  "median_first_alarm_ttc_s": 4.493372784168946,
+  "false_per_min": 41.78835097121376,
+  "false_per_min_turning": 47.27724480640486,
+  "false_per_min_straight": 36.69528927692775,
+  "alarm_on_share_clear": 0.27091424474531417,
+  "wall_minutes": 23.633833333333335,
+  "alarm_on_share_wall": 0.5407572477310071,
+  "false_per_min_walls_as_clear": 43.103039334676225
+ },
+ "by_condition": {
+  "dim light": {
+   "trials": 83,
+   "threats": 63,
+   "hits": 23,
+   "hit_rate": 0.36507936507936506,
+   "median_first_alarm_ttc_s": 3.3489340943928134,
+   "false_per_min": 19.599470515393485,
+   "false_per_min_turning": 20.621449112716558,
+   "false_per_min_straight": 18.009168303863785,
+   "alarm_on_share_clear": 0.09885136000683206,
+   "wall_minutes": 1.8846666666666667,
+   "alarm_on_share_wall": 0.17925362575168022,
+   "false_per_min_walls_as_clear": 21.25683623981013
+  },
+  "full light": {
+   "trials": 1246,
+   "threats": 972,
+   "hits": 745,
+   "hit_rate": 0.7664609053497943,
+   "median_first_alarm_ttc_s": 4.5842037369588935,
+   "false_per_min": 43.32652517538407,
+   "false_per_min_turning": 49.65823157551797,
+   "false_per_min_straight": 37.655917719210635,
+   "alarm_on_share_clear": 0.28284196193351685,
+   "wall_minutes": 21.749166666666667,
+   "alarm_on_share_wall": 0.5720832215793709,
+   "false_per_min_walls_as_clear": 44.67875284529649
+  },
+  "one pole": {
+   "trials": 704,
+   "threats": 525,
+   "hits": 390,
+   "hit_rate": 0.7428571428571429,
+   "median_first_alarm_ttc_s": 4.316033405118377,
+   "false_per_min": 41.10228865016347,
+   "false_per_min_turning": 45.34086325131101,
+   "false_per_min_straight": 37.019768743006345,
+   "alarm_on_share_clear": 0.2662307333021952,
+   "wall_minutes": 11.898166666666667,
+   "alarm_on_share_wall": 0.5756208939752623,
+   "false_per_min_walls_as_clear": 42.28748562216607
+  },
+  "two poles": {
+   "trials": 625,
+   "threats": 510,
+   "hits": 378,
+   "hit_rate": 0.7411764705882353,
+   "median_first_alarm_ttc_s": 4.945879429898673,
+   "false_per_min": 42.545140172497604,
+   "false_per_min_turning": 49.502197007620005,
+   "false_per_min_straight": 36.35063005557696,
+   "alarm_on_share_clear": 0.27608058426796217,
+   "wall_minutes": 11.735666666666667,
+   "alarm_on_share_wall": 0.5054108557957224,
+   "false_per_min_walls_as_clear": 43.99028879950719
+  }
+ }
+}

@@ -1,0 +1,117 @@
+Ollama {"version":"0.40.13"}
+qwen3.5:4b: pull, attempt 1  Wed 12:28:32
+  qwen3.5:4b: 0 % of 0.7 GB
+  qwen3.5:4b: 11 % of 0.7 GB
+  qwen3.5:4b: 21 % of 0.7 GB
+  qwen3.5:4b: 32 % of 0.7 GB
+  qwen3.5:4b: 42 % of 0.7 GB
+  qwen3.5:4b: 53 % of 0.7 GB
+  qwen3.5:4b: 64 % of 0.7 GB
+  qwen3.5:4b: 74 % of 0.7 GB
+  qwen3.5:4b: 84 % of 0.7 GB
+  qwen3.5:4b: 94 % of 0.7 GB
+  qwen3.5:4b: verifying sha256 digest
+  qwen3.5:4b: writing manifest
+  qwen3.5:4b: success
+qwen3.5:4b: pulled in 47 s
+qwen3.5:4b: present
+qwen3.5:2b: pull, attempt 1  Wed 12:29:20
+  qwen3.5:2b: 0 % of 0.7 GB
+  qwen3.5:2b: 10 % of 0.7 GB
+  qwen3.5:2b: 21 % of 0.7 GB
+  qwen3.5:2b: 31 % of 0.7 GB
+  qwen3.5:2b: 42 % of 0.7 GB
+  qwen3.5:2b: 52 % of 0.7 GB
+  qwen3.5:2b: 63 % of 0.7 GB
+  qwen3.5:2b: 73 % of 0.7 GB
+  qwen3.5:2b: 84 % of 0.7 GB
+  qwen3.5:2b: 94 % of 0.7 GB
+  qwen3.5:2b: verifying sha256 digest
+  qwen3.5:2b: writing manifest
+  qwen3.5:2b: success
+qwen3.5:2b: pulled in 38 s
+qwen3.5:2b: present
+qwen3.5:9b: pull, attempt 1  Wed 12:29:58
+  qwen3.5:9b: 0 % of 0.9 GB
+  qwen3.5:9b: 10 % of 0.9 GB
+  qwen3.5:9b: 20 % of 0.9 GB
+  qwen3.5:9b: 30 % of 0.9 GB
+  qwen3.5:9b: 41 % of 0.9 GB
+  qwen3.5:9b: 51 % of 0.9 GB
+  qwen3.5:9b: 61 % of 0.9 GB
+  qwen3.5:9b: 71 % of 0.9 GB
+  qwen3.5:9b: 81 % of 0.9 GB
+  qwen3.5:9b: 91 % of 0.9 GB
+  qwen3.5:9b: verifying sha256 digest
+  qwen3.5:9b: writing manifest
+  qwen3.5:9b: success
+qwen3.5:9b: pulled in 153 s
+qwen3.5:9b: present
+qwen3.5:0.8b: pull, attempt 1  Wed 12:32:31
+  qwen3.5:0.8b: 0 % of 0.2 GB
+  qwen3.5:0.8b: 11 % of 0.2 GB
+  qwen3.5:0.8b: 22 % of 0.2 GB
+  qwen3.5:0.8b: 33 % of 0.2 GB
+  qwen3.5:0.8b: 43 % of 0.2 GB
+  qwen3.5:0.8b: 56 % of 0.2 GB
+  qwen3.5:0.8b: 67 % of 0.2 GB
+  qwen3.5:0.8b: 78 % of 0.2 GB
+  qwen3.5:0.8b: 89 % of 0.2 GB
+  qwen3.5:0.8b: 99 % of 0.8 GB
+  qwen3.5:0.8b: verifying sha256 digest
+  qwen3.5:0.8b: writing manifest
+  qwen3.5:0.8b: success
+qwen3.5:0.8b: pulled in 23 s
+qwen3.5:0.8b: present
+gemma4:e4b: pull, attempt 1  Wed 12:32:54
+  gemma4:e4b: 0 % of 5.5 GB
+  gemma4:e4b: 10 % of 5.5 GB
+  gemma4:e4b: 20 % of 5.5 GB
+  gemma4:e4b: 30 % of 5.5 GB
+  gemma4:e4b: 40 % of 5.5 GB
+  gemma4:e4b: 50 % of 5.5 GB
+  gemma4:e4b: 60 % of 5.5 GB
+  gemma4:e4b: 70 % of 5.5 GB
+  gemma4:e4b: 80 % of 5.5 GB
+  gemma4:e4b: 90 % of 5.5 GB
+  gemma4:e4b: verifying sha256 digest
+  gemma4:e4b: writing manifest
+  gemma4:e4b: success
+gemma4:e4b: pulled in 106 s
+gemma4:e4b: present
+gemma4:e2b: pull, attempt 1  Wed 12:34:40
+  gemma4:e2b: 0 % of 3.5 GB
+  gemma4:e2b: 10 % of 3.5 GB
+  gemma4:e2b: 20 % of 3.5 GB
+  gemma4:e2b: 30 % of 3.5 GB
+  gemma4:e2b: 40 % of 3.5 GB
+  gemma4:e2b: 50 % of 3.5 GB
+  gemma4:e2b: 60 % of 3.5 GB
+  gemma4:e2b: 70 % of 3.5 GB
+  gemma4:e2b: 80 % of 3.5 GB
+  gemma4:e2b: 90 % of 3.5 GB
+  gemma4:e2b: verifying sha256 digest
+  gemma4:e2b: writing manifest
+  gemma4:e2b: success
+gemma4:e2b: pulled in 80 s
+gemma4:e2b: present
+gemma4:12b: pull, attempt 1  Wed 12:36:01
+  gemma4:12b: 0 % of 0.2 GB
+  gemma4:12b: 10 % of 0.2 GB
+  gemma4:12b: 20 % of 0.2 GB
+  gemma4:12b: 33 % of 0.2 GB
+  gemma4:12b: 44 % of 0.2 GB
+  gemma4:12b: 55 % of 0.2 GB
+  gemma4:12b: 68 % of 0.2 GB
+  gemma4:12b: 78 % of 0.2 GB
+  gemma4:12b: 90 % of 0.2 GB
+gemma4:12b: ConnectionResetError(10054, 'Eine vorhandene Verbindung wurde vom Remotehost geschlossen', None, 10054, None)
+gemma4:12b: pull, attempt 2  Wed 12:37:47
+  gemma4:12b: 100 % of 0.2 GB
+  gemma4:12b: verifying sha256 digest
+  gemma4:12b: writing manifest
+  gemma4:12b: success
+gemma4:12b: pulled in 127 s
+gemma4:12b: present
+not pulled: []
+=== pulls finished  Mi 12:39:55

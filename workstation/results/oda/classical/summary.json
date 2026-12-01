@@ -1,0 +1,82 @@
+{
+ "classical cl_tau_alarm_s=1.0": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 260,
+  "hit_rate": 0.26639344262295084,
+  "median_first_alarm_ttc_s": 1.9634686145752722,
+  "false_per_min": 9.032723639290571,
+  "false_per_min_turning": 12.85877054961749,
+  "false_per_min_straight": 5.340535493399596
+ },
+ "classical cl_tau_alarm_s=1.5": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 428,
+  "hit_rate": 0.4385245901639344,
+  "median_first_alarm_ttc_s": 2.3353945174187105,
+  "false_per_min": 15.860556773710066,
+  "false_per_min_turning": 20.86159188324019,
+  "false_per_min_straight": 11.034488776803576
+ },
+ "classical cl_tau_alarm_s=2.0": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 581,
+  "hit_rate": 0.5952868852459017,
+  "median_first_alarm_ttc_s": 2.7048235003272207,
+  "false_per_min": 24.526908878958615,
+  "false_per_min_turning": 29.108567088058162,
+  "false_per_min_straight": 20.105545386916123
+ },
+ "classical cl_tau_alarm_s=3.0": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 787,
+  "hit_rate": 0.8063524590163934,
+  "median_first_alarm_ttc_s": 4.1623696225958495,
+  "false_per_min": 44.8505370673624,
+  "false_per_min_turning": 48.46454343226086,
+  "false_per_min_straight": 41.36297097829099
+ },
+ "classical cl_tau_alarm_s=4.0": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 862,
+  "hit_rate": 0.8831967213114754,
+  "median_first_alarm_ttc_s": 5.6490018896295355,
+  "false_per_min": 52.49771017791224,
+  "false_per_min_turning": 55.61282621670012,
+  "false_per_min_straight": 49.49158014839184
+ },
+ "classical cl_tau_alarm_s=5.0": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 901,
+  "hit_rate": 0.923155737704918,
+  "median_first_alarm_ttc_s": 6.514249872623907,
+  "false_per_min": 53.83663160232035,
+  "false_per_min_turning": 57.48467256253052,
+  "false_per_min_straight": 50.31622165840207
+ },
+ "classical cl_tau_alarm_s=6.0": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 922,
+  "hit_rate": 0.944672131147541,
+  "median_first_alarm_ttc_s": 7.1745304485734565,
+  "false_per_min": 54.68261678092647,
+  "false_per_min_turning": 58.12218544842927,
+  "false_per_min_straight": 51.363385480637284
+ },
+ "classical cl_tau_alarm_s=8.0": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 929,
+  "hit_rate": 0.951844262295082,
+  "median_first_alarm_ttc_s": 7.85657545308752,
+  "false_per_min": 54.24297094007605,
+  "false_per_min_turning": 58.96315989365742,
+  "false_per_min_straight": 49.68792336506094
+ }
+}

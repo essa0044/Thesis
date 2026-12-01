@@ -1,0 +1,33 @@
+=== job 107: ODA unpack, third try (skip the subset zips inside the dataset zip), then the detector runs of job 100
+=== 1. rosbags  Mi 14:32:38
+rosbags import ok
+=== 2. download + unpack  Mi 14:32:41
+14:32:41 extracting bags + trial_overview.csv ...
+14:32:49   extracted 100 files
+14:32:55   extracted 200 files
+14:33:01   extracted 300 files
+14:33:06   extracted 400 files
+14:33:12   extracted 500 files
+14:33:18   extracted 600 files
+14:33:25   extracted 700 files
+14:33:31   extracted 800 files
+14:33:38   extracted 900 files
+14:33:44   extracted 1000 files
+14:33:51   extracted 1100 files
+14:33:57   extracted 1200 files
+14:34:05   extracted 1300 files
+14:34:14 1369 bags in data\oda
+=== tests  Mi 14:34:14
+...........                                                              [100%]
+11 passed in 1.63s
+=== smoke run, 20 trials  Mi 14:34:17
+20 trials x 1 settings, impl ['spiking', 'classical']
+done in 4 s; 57 rows, 1 skipped
+  skipped 9 MemoryError((145520976240,), dtype('int64'))
+classical cl_tau_alarm_s=2.0 {"trials": 19, "threats": 13, "hits": 10, "hit_rate": 0.7692307692307693, "median_first_alarm_ttc_s": 4.935173296810781, "false_per_min": 25.61536922153292, "false_per_min_turning": 30.790762771168648, "false_per_min_straight": 18.700327255726975}
+classical cl_tau_alarm_s=4.0 {"trials": 19, "threats": 13, "hits": 12, "hit_rate": 0.9230769230769231, "median_first_alarm_ttc_s": 4.935173296810781, "false_per_min": 35.621372823694216, "false_per_min_turning": 38.48845346396081, "false_per_min_straight": 31.79055633473586}
+spiking {"trials": 19, "threats": 13, "hits": 7, "hit_rate": 0.5384615384615384, "median_first_alarm_ttc_s": 3.883406205615772, "false_per_min": 38.42305383229938, "false_per_min_turning": 46.186144156752974, "false_per_min_straight": 28.050490883590466}
+=== 3a. spiking, 24 settings, every trial  Mi 14:34:22
+
+1332 trials x 24 settings, impl ['spiking']
+  100/1332 trials, 124 s

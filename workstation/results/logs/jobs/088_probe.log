@@ -1,0 +1,39 @@
+disk: total 1907 GiB, free 1239 GiB
+cpu logical: 32
+data/evttc: 60.4 GiB; sequences with events: ['CCRm-low-100%', 'CCRs-1-low-0%', 'CCRs-1-low-100%', 'CCRs-1-low-50%', 'CCRs-1-medium-100%', 'CCRs-2-low-100%', 'CCRs-2-medium-100%', 'CCRs-3-low-100%', 'CCRs-side-low', 'CCRs-side-medium', 'CPLA-low', 'CPNA-low']
+ollama: {"version":"0.40.13"}
+models: [('qwen2.5vl:3b-fp16', 7.5), ('qwen2.5vl:3b', 3.2), ('qwen3-vl:8b-instruct', 6.2), ('qwen3-vl:4b-instruct', 3.3), ('qwen3-vl:2b-instruct', 1.9)]
+registry 2b-instruct-q8_0 200 2.66 GB
+registry 2b-instruct-bf16 200 4.27 GB
+registry 4b-instruct-q8_0 200 5.12 GB
+registry 4b-instruct-bf16 200 8.89 GB
+registry 8b-instruct-q8_0 200 9.87 GB
+registry 30b-a3b-instruct 200 19.64 GB
+registry 32b-instruct 200 20.91 GB
+refcoco testA: 1975 rows (objects), 5657 expressions
+refcoco testB: 1810 rows (objects), 5095 expressions
+refcoco val: 8811 rows (objects), 25080 expressions
+grefcoco val: 4237 refs, no-target 1499, multi 2738, single 0, sentences 14229
+grefcoco testA: 6265 refs, no-target 749, multi 3541, single 1975, sentences 19200
+grefcoco testB: 4618 refs, no-target 750, multi 2061, single 1807, sentences 16063
+refdrone test: 3432 expressions, single 1148, none 156, multi 2128
+counted in 3s
+
+
+RAM_GB     : 128
+FreeRAM_GB : 104
+
+
+
+
+Name UsedGB FreeGB
+---- ------ ------
+C       668   1239
+G     26812   1757
+H         2      1
+I      -161    186
+P        12     38
+S        70     80
+
+
+GUID des Energieschemas: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (H”chstleistung)=== done

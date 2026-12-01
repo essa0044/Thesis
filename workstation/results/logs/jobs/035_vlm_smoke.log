@@ -1,0 +1,26 @@
+=== stopping the old smoke job (it waited for the thinking variants)
+stopping pid 18020
+stopping pid 8648
+14:34:57 still missing: qwen3-vl:2b-instruct, qwen3-vl:4b-instruct, qwen2.5vl:3b, qwen3-vl:8b-instruct, qwen2.5vl:3b-fp16
+14:35:27 still missing: qwen3-vl:2b-instruct, qwen3-vl:4b-instruct, qwen2.5vl:3b, qwen3-vl:8b-instruct, qwen2.5vl:3b-fp16
+14:35:57 still missing: qwen3-vl:4b-instruct, qwen2.5vl:3b, qwen3-vl:8b-instruct, qwen2.5vl:3b-fp16
+14:36:27 still missing: qwen3-vl:4b-instruct, qwen2.5vl:3b, qwen3-vl:8b-instruct, qwen2.5vl:3b-fp16
+14:36:57 still missing: qwen3-vl:4b-instruct, qwen2.5vl:3b, qwen3-vl:8b-instruct, qwen2.5vl:3b-fp16
+14:37:27 still missing: qwen2.5vl:3b, qwen3-vl:8b-instruct, qwen2.5vl:3b-fp16
+14:37:57 still missing: qwen2.5vl:3b, qwen3-vl:8b-instruct, qwen2.5vl:3b-fp16
+14:38:27 still missing: qwen2.5vl:3b, qwen3-vl:8b-instruct, qwen2.5vl:3b-fp16
+14:38:57 still missing: qwen2.5vl:3b, qwen3-vl:8b-instruct, qwen2.5vl:3b-fp16
+14:39:28 still missing: qwen2.5vl:3b, qwen3-vl:8b-instruct, qwen2.5vl:3b-fp16
+14:39:58 still missing: qwen2.5vl:3b, qwen3-vl:8b-instruct, qwen2.5vl:3b-fp16
+14:40:28 still missing: qwen2.5vl:3b, qwen2.5vl:3b-fp16
+14:40:58 still missing: qwen2.5vl:3b-fp16
+14:41:28 still missing: qwen2.5vl:3b-fp16
+14:41:58 still missing: qwen2.5vl:3b-fp16
+14:42:28 still missing: qwen2.5vl:3b-fp16
+14:42:58 still missing: qwen2.5vl:3b-fp16
+14:43:28 still missing: qwen2.5vl:3b-fp16
+all models present: qwen3-vl:2b-instruct, qwen3-vl:4b-instruct, qwen2.5vl:3b, qwen3-vl:8b-instruct, qwen2.5vl:3b-fp16
+=== smoke test: 20 scored + 10 calibration samples per task, all models
+refcoco:testA: 30 samples loaded in 2s
+  qwen3-vl:2b-instruct refcoco:testA: 25/30
+== qwen3-vl:2b-instruct   refcoco:testA  acc@0.5=0.0 no-target-ok=None valid=0.00 lat=nans coords=norm1000

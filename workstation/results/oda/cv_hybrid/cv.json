@@ -1,0 +1,81 @@
+{
+ "impl": "hybrid",
+ "param": [
+  "hy_theta"
+ ],
+ "folds": 5,
+ "trials": 1329,
+ "min_hit": 0.85,
+ "settings_tested": [
+  [
+   2
+  ],
+  [
+   3
+  ],
+  [
+   4
+  ],
+  [
+   6
+  ],
+  [
+   8
+  ]
+ ],
+ "chosen": {
+  "(2,)": 5
+ },
+ "held_out": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 823,
+  "hit_rate": 0.8432377049180327,
+  "median_first_alarm_ttc_s": 5.503649917513007,
+  "false_per_min": 58.76599406034028,
+  "false_per_min_turning": 62.164288427106506,
+  "false_per_min_straight": 55.48659303068845
+ },
+ "by_condition": {
+  "dim light": {
+   "trials": 83,
+   "threats": 63,
+   "hits": 32,
+   "hit_rate": 0.5079365079365079,
+   "median_first_alarm_ttc_s": 4.02490183167759,
+   "false_per_min": 39.62439376741306,
+   "false_per_min_turning": 37.084728302858615,
+   "false_per_min_straight": 43.450148713306604
+  },
+  "full light": {
+   "trials": 1246,
+   "threats": 913,
+   "hits": 791,
+   "hit_rate": 0.8663745892661555,
+   "median_first_alarm_ttc_s": 5.533412096264796,
+   "false_per_min": 60.0869473366889,
+   "false_per_min_turning": 64.3156429723341,
+   "false_per_min_straight": 56.12824059818651
+  },
+  "one pole": {
+   "trials": 704,
+   "threats": 509,
+   "hits": 424,
+   "hit_rate": 0.8330058939096268,
+   "median_first_alarm_ttc_s": 5.108902851647286,
+   "false_per_min": 58.86772728757636,
+   "false_per_min_turning": 59.430394401708305,
+   "false_per_min_straight": 58.286973724391565
+  },
+  "two poles": {
+   "trials": 625,
+   "threats": 467,
+   "hits": 399,
+   "hit_rate": 0.854389721627409,
+   "median_first_alarm_ttc_s": 6.307478318660769,
+   "false_per_min": 58.660204728689195,
+   "false_per_min_turning": 65.21302539090517,
+   "false_per_min_straight": 52.76427311448609
+  }
+ }
+}

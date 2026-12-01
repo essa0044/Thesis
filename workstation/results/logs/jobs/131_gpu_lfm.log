@@ -1,0 +1,50 @@
+=== 1. LFM3-VL 2B, seed 1  Fr 07:47:15
+
+refdrone:test: 1206 samples
+== lfm3-vl:2b             refdrone:test  full     acc@0.5=0.592 centre-in=0.62 no-target-ok=0.86 lat=0.24s
+== lfm3-vl:2b             refdrone:test  zoom     acc@0.5=0.602 centre-in=0.619 no-target-ok=0.86 lat=0.49s
+== lfm3-vl:2b             refdrone:test  confirm  acc@0.5=0.236 centre-in=0.242 no-target-ok=0.98 lat=0.34s
+== lfm3-vl:2b             refdrone:test  tiles    acc@0.5=0.689 centre-in=0.724 no-target-ok=0.593 lat=0.32s
+== lfm3-vl:2b             refdrone:test  tiles_confirm acc@0.5=0.614 centre-in=0.642 no-target-ok=0.82 lat=0.32s
+grefcoco:val: 1050 samples
+== lfm3-vl:2b             grefcoco:val   full     acc@0.5=0.702 centre-in=0.738 no-target-ok=0.881 lat=0.20s
+== lfm3-vl:2b             grefcoco:val   zoom     acc@0.5=0.683 centre-in=0.732 no-target-ok=0.881 lat=0.23s
+== lfm3-vl:2b             grefcoco:val   confirm  acc@0.5=0.417 centre-in=0.44 no-target-ok=0.94 lat=0.23s
+== lfm3-vl:2b             grefcoco:val   tiles    acc@0.5=0.766 centre-in=0.847 no-target-ok=0.778 lat=0.71s
+== lfm3-vl:2b             grefcoco:val   tiles_confirm acc@0.5=0.716 centre-in=0.766 no-target-ok=0.857 lat=0.81s
+=== 2. RefCOCO testA/testB strategies, lfm3-vl:2b  Fr 08:18:23
+refcoco:testA: 1050 samples
+== lfm3-vl:2b             refcoco:testA  full     acc@0.5=0.816 centre-in=0.87 no-target-ok=None lat=0.21s
+== lfm3-vl:2b             refcoco:testA  zoom     acc@0.5=0.788 centre-in=0.869 no-target-ok=None lat=0.62s
+== lfm3-vl:2b             refcoco:testA  confirm  acc@0.5=0.718 centre-in=0.765 no-target-ok=None lat=0.36s
+== lfm3-vl:2b             refcoco:testA  tiles    acc@0.5=0.848 centre-in=0.926 no-target-ok=None lat=0.22s
+== lfm3-vl:2b             refcoco:testA  tiles_confirm acc@0.5=0.841 centre-in=0.909 no-target-ok=None lat=0.22s
+refcoco:testB: 1050 samples
+== lfm3-vl:2b             refcoco:testB  full     acc@0.5=0.776 centre-in=0.835 no-target-ok=None lat=0.31s
+== lfm3-vl:2b             refcoco:testB  zoom     acc@0.5=0.759 centre-in=0.829 no-target-ok=None lat=0.66s
+== lfm3-vl:2b             refcoco:testB  confirm  acc@0.5=0.65 centre-in=0.699 no-target-ok=None lat=0.44s
+== lfm3-vl:2b             refcoco:testB  tiles    acc@0.5=0.797 centre-in=0.883 no-target-ok=None lat=0.32s
+== lfm3-vl:2b             refcoco:testB  tiles_confirm acc@0.5=0.79 centre-in=0.86 no-target-ok=None lat=0.32s
+=== 2. RefCOCO testA/testB strategies, qwen3-vl:4b-instruct  Fr 08:48:55
+refcoco:testA: 1050 samples
+== qwen3-vl:4b-instruct   refcoco:testA  full     acc@0.5=0.91 centre-in=0.951 no-target-ok=None lat=0.65s
+== qwen3-vl:4b-instruct   refcoco:testA  zoom     acc@0.5=0.896 centre-in=0.945 no-target-ok=None lat=1.32s
+== qwen3-vl:4b-instruct   refcoco:testA  confirm  acc@0.5=0.768 centre-in=0.802 no-target-ok=None lat=1.12s
+== qwen3-vl:4b-instruct   refcoco:testA  tiles    acc@0.5=0.911 centre-in=0.956 no-target-ok=None lat=0.65s
+== qwen3-vl:4b-instruct   refcoco:testA  tiles_confirm acc@0.5=0.91 centre-in=0.951 no-target-ok=None lat=0.65s
+refcoco:testB: 1050 samples
+== qwen3-vl:4b-instruct   refcoco:testB  full     acc@0.5=0.836 centre-in=0.907 no-target-ok=None lat=0.61s
+== qwen3-vl:4b-instruct   refcoco:testB  zoom     acc@0.5=0.831 centre-in=0.898 no-target-ok=None lat=1.28s
+== qwen3-vl:4b-instruct   refcoco:testB  confirm  acc@0.5=0.576 centre-in=0.617 no-target-ok=None lat=1.08s
+== qwen3-vl:4b-instruct   refcoco:testB  tiles    acc@0.5=0.84 centre-in=0.916 no-target-ok=None lat=0.62s
+== qwen3-vl:4b-instruct   refcoco:testB  tiles_confirm acc@0.5=0.837 centre-in=0.909 no-target-ok=None lat=0.62s
+=== 3. Qwen3-VL-4B strategies at 896 px  Fr 09:20:21
+refdrone:test: 1206 samples
+== qwen3-vl:4b-instruct   refdrone:test  full     acc@0.5=0.683 centre-in=0.708 no-target-ok=0.513 lat=0.60s
+== qwen3-vl:4b-instruct   refdrone:test  zoom     acc@0.5=0.706 centre-in=0.724 no-target-ok=0.513 lat=1.20s
+== qwen3-vl:4b-instruct   refdrone:test  confirm  acc@0.5=0.349 centre-in=0.357 no-target-ok=0.903 lat=1.04s
+== qwen3-vl:4b-instruct   refdrone:test  tiles    acc@0.5=0.734 centre-in=0.759 no-target-ok=0.325 lat=0.62s
+== qwen3-vl:4b-instruct   refdrone:test  tiles_confirm acc@0.5=0.696 centre-in=0.721 no-target-ok=0.506 lat=0.62s
+=== job 131 finished  Fr 09:55:24
+
+

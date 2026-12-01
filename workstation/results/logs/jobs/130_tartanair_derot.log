@@ -1,0 +1,56 @@
+=== waiting for job 129  Fr 07:53:02
+=== AbandonedFactory, derotated: spiking  Fr 08:23:03
+
+AbandonedFactory: 9 trajectories x 6 settings, impl ['spiking'], scale 2, dedup 1000 us
+done in 1651 s; 54 rows
+=== AbandonedFactory, derotated: classical  Fr 08:50:34
+AbandonedFactory: 9 trajectories x 1 settings, impl ['classical'], scale 2, dedup 1000 us
+done in 629 s; 9 rows
+=== AbandonedFactory, derotated: hybrid  Fr 09:01:03
+AbandonedFactory: 9 trajectories x 2 settings, impl ['hybrid'], scale 2, dedup 1000 us
+done in 693 s; 18 rows
+=== OldTownSummer, derotated: spiking  Fr 09:12:36
+OldTownSummer: 3 trajectories x 6 settings, impl ['spiking'], scale 2, dedup 1000 us
+done in 2616 s; 18 rows
+=== OldTownSummer, derotated: classical  Fr 09:56:13
+OldTownSummer: 3 trajectories x 1 settings, impl ['classical'], scale 2, dedup 1000 us
+done in 1346 s; 3 rows
+=== OldTownSummer, derotated: hybrid  Fr 10:18:40
+OldTownSummer: 3 trajectories x 2 settings, impl ['hybrid'], scale 2, dedup 1000 us
+done in 1191 s; 6 rows
+=== ConstructionSite, derotated: spiking  Fr 10:38:31
+ConstructionSite: 10 trajectories x 6 settings, impl ['spiking'], scale 2, dedup 1000 us
+done in 5513 s; 60 rows
+=== ConstructionSite, derotated: classical  Fr 12:10:24
+ConstructionSite: 10 trajectories x 1 settings, impl ['classical'], scale 2, dedup 1000 us
+done in 1823 s; 10 rows
+=== ConstructionSite, derotated: hybrid  Fr 12:40:49
+ConstructionSite: 10 trajectories x 2 settings, impl ['hybrid'], scale 2, dedup 1000 us
+done in 2177 s; 20 rows
+=== score AbandonedFactory spiking (derotated), on course = within 0.3 m  Fr 13:17:07
+=== score AbandonedFactory spiking (derotated), on course = within 0.5 m  Fr 13:17:08
+=== score OldTownSummer spiking (derotated), on course = within 0.3 m  Fr 13:17:08
+=== score OldTownSummer spiking (derotated), on course = within 0.5 m  Fr 13:17:09
+=== score ConstructionSite spiking (derotated), on course = within 0.3 m  Fr 13:17:09
+=== score ConstructionSite spiking (derotated), on course = within 0.5 m  Fr 13:17:10
+=== score ALL spiking (derotated), on course = within 0.3 m  Fr 13:17:10
+=== score ALL spiking (derotated), on course = within 0.5 m  Fr 13:17:11
+=== score AbandonedFactory classical (derotated), on course = within 0.3 m  Fr 13:17:11
+=== score AbandonedFactory classical (derotated), on course = within 0.5 m  Fr 13:17:12
+=== score OldTownSummer classical (derotated), on course = within 0.3 m  Fr 13:17:12
+=== score OldTownSummer classical (derotated), on course = within 0.5 m  Fr 13:17:12
+=== score ConstructionSite classical (derotated), on course = within 0.3 m  Fr 13:17:13
+=== score ConstructionSite classical (derotated), on course = within 0.5 m  Fr 13:17:13
+=== score ALL classical (derotated), on course = within 0.3 m  Fr 13:17:14
+=== score ALL classical (derotated), on course = within 0.5 m  Fr 13:17:14
+=== score AbandonedFactory hybrid (derotated), on course = within 0.3 m  Fr 13:17:15
+=== score AbandonedFactory hybrid (derotated), on course = within 0.5 m  Fr 13:17:15
+=== score OldTownSummer hybrid (derotated), on course = within 0.3 m  Fr 13:17:15
+=== score OldTownSummer hybrid (derotated), on course = within 0.5 m  Fr 13:17:16
+=== score ConstructionSite hybrid (derotated), on course = within 0.3 m  Fr 13:17:16
+=== score ConstructionSite hybrid (derotated), on course = within 0.5 m  Fr 13:17:17
+=== score ALL hybrid (derotated), on course = within 0.3 m  Fr 13:17:17
+=== score ALL hybrid (derotated), on course = within 0.5 m  Fr 13:17:18
+=== job 130 finished  Fr 13:17:18
+
+

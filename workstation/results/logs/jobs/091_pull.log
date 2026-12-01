@@ -1,0 +1,131 @@
+=== pulling the models for the quantisation and large-model tests
+qwen3-vl:4b-instruct-q8_0: pull, attempt 1  Fri 15:18:09
+  qwen3-vl:4b-instruct-q8_0: 0 % of 4.3 GB
+  qwen3-vl:4b-instruct-q8_0: 10 % of 4.3 GB
+  qwen3-vl:4b-instruct-q8_0: 20 % of 4.3 GB
+  qwen3-vl:4b-instruct-q8_0: 30 % of 4.3 GB
+  qwen3-vl:4b-instruct-q8_0: 40 % of 4.3 GB
+  qwen3-vl:4b-instruct-q8_0: 50 % of 4.3 GB
+  qwen3-vl:4b-instruct-q8_0: 60 % of 4.3 GB
+  qwen3-vl:4b-instruct-q8_0: 71 % of 4.3 GB
+  qwen3-vl:4b-instruct-q8_0: 81 % of 4.3 GB
+  qwen3-vl:4b-instruct-q8_0: 91 % of 4.3 GB
+  qwen3-vl:4b-instruct-q8_0: verifying sha256 digest
+  qwen3-vl:4b-instruct-q8_0: writing manifest
+  qwen3-vl:4b-instruct-q8_0: success
+qwen3-vl:4b-instruct-q8_0: pulled in 51 s
+qwen3-vl:4b-instruct-q8_0: present
+qwen3-vl:4b-instruct-bf16: pull, attempt 1  Fri 15:19:00
+  qwen3-vl:4b-instruct-bf16: 0 % of 8.1 GB
+  qwen3-vl:4b-instruct-bf16: 10 % of 8.1 GB
+  qwen3-vl:4b-instruct-bf16: 20 % of 8.1 GB
+  qwen3-vl:4b-instruct-bf16: 30 % of 8.1 GB
+  qwen3-vl:4b-instruct-bf16: 40 % of 8.1 GB
+  qwen3-vl:4b-instruct-bf16: 50 % of 8.1 GB
+  qwen3-vl:4b-instruct-bf16: 60 % of 8.1 GB
+  qwen3-vl:4b-instruct-bf16: 70 % of 8.1 GB
+  qwen3-vl:4b-instruct-bf16: 80 % of 8.1 GB
+  qwen3-vl:4b-instruct-bf16: 90 % of 8.1 GB
+  qwen3-vl:4b-instruct-bf16: verifying sha256 digest
+  qwen3-vl:4b-instruct-bf16: writing manifest
+  qwen3-vl:4b-instruct-bf16: success
+qwen3-vl:4b-instruct-bf16: pulled in 91 s
+qwen3-vl:4b-instruct-bf16: present
+qwen3-vl:2b-instruct-q8_0: pull, attempt 1  Fri 15:20:31
+  qwen3-vl:2b-instruct-q8_0: 0 % of 1.8 GB
+  qwen3-vl:2b-instruct-q8_0: 10 % of 1.8 GB
+  qwen3-vl:2b-instruct-q8_0: 20 % of 1.8 GB
+  qwen3-vl:2b-instruct-q8_0: 31 % of 1.8 GB
+  qwen3-vl:2b-instruct-q8_0: 41 % of 1.8 GB
+  qwen3-vl:2b-instruct-q8_0: 51 % of 1.8 GB
+  qwen3-vl:2b-instruct-q8_0: 61 % of 1.8 GB
+  qwen3-vl:2b-instruct-q8_0: 71 % of 1.8 GB
+  qwen3-vl:2b-instruct-q8_0: 81 % of 1.8 GB
+  qwen3-vl:2b-instruct-q8_0: 91 % of 1.8 GB
+  qwen3-vl:2b-instruct-q8_0: verifying sha256 digest
+  qwen3-vl:2b-instruct-q8_0: writing manifest
+  qwen3-vl:2b-instruct-q8_0: success
+qwen3-vl:2b-instruct-q8_0: pulled in 22 s
+qwen3-vl:2b-instruct-q8_0: present
+qwen3-vl:2b-instruct-bf16: pull, attempt 1  Fri 15:20:53
+  qwen3-vl:2b-instruct-bf16: 0 % of 3.4 GB
+  qwen3-vl:2b-instruct-bf16: 10 % of 3.4 GB
+  qwen3-vl:2b-instruct-bf16: 20 % of 3.4 GB
+  qwen3-vl:2b-instruct-bf16: 30 % of 3.4 GB
+  qwen3-vl:2b-instruct-bf16: 40 % of 3.4 GB
+  qwen3-vl:2b-instruct-bf16: 50 % of 3.4 GB
+  qwen3-vl:2b-instruct-bf16: 61 % of 3.4 GB
+  qwen3-vl:2b-instruct-bf16: 71 % of 3.4 GB
+  qwen3-vl:2b-instruct-bf16: 81 % of 3.4 GB
+  qwen3-vl:2b-instruct-bf16: 91 % of 3.4 GB
+  qwen3-vl:2b-instruct-bf16: verifying sha256 digest
+  qwen3-vl:2b-instruct-bf16: writing manifest
+  qwen3-vl:2b-instruct-bf16: success
+qwen3-vl:2b-instruct-bf16: pulled in 43 s
+qwen3-vl:2b-instruct-bf16: present
+qwen3-vl:8b-instruct-q8_0: pull, attempt 1  Fri 15:21:36
+  qwen3-vl:8b-instruct-q8_0: 0 % of 8.7 GB
+  qwen3-vl:8b-instruct-q8_0: 10 % of 8.7 GB
+  qwen3-vl:8b-instruct-q8_0: 20 % of 8.7 GB
+  qwen3-vl:8b-instruct-q8_0: 30 % of 8.7 GB
+  qwen3-vl:8b-instruct-q8_0: 40 % of 8.7 GB
+  qwen3-vl:8b-instruct-q8_0: 50 % of 8.7 GB
+  qwen3-vl:8b-instruct-q8_0: 60 % of 8.7 GB
+  qwen3-vl:8b-instruct-q8_0: 70 % of 8.7 GB
+  qwen3-vl:8b-instruct-q8_0: 80 % of 8.7 GB
+  qwen3-vl:8b-instruct-q8_0: 90 % of 8.7 GB
+  qwen3-vl:8b-instruct-q8_0: verifying sha256 digest
+  qwen3-vl:8b-instruct-q8_0: writing manifest
+  qwen3-vl:8b-instruct-q8_0: success
+qwen3-vl:8b-instruct-q8_0: pulled in 124 s
+qwen3-vl:8b-instruct-q8_0: present
+qwen3-vl:8b-instruct-bf16: pull, attempt 1  Fri 15:23:40
+  qwen3-vl:8b-instruct-bf16: 0 % of 16.4 GB
+  qwen3-vl:8b-instruct-bf16: 10 % of 16.4 GB
+  qwen3-vl:8b-instruct-bf16: 20 % of 16.4 GB
+  qwen3-vl:8b-instruct-bf16: 30 % of 16.4 GB
+  qwen3-vl:8b-instruct-bf16: 40 % of 16.4 GB
+  qwen3-vl:8b-instruct-bf16: 50 % of 16.4 GB
+  qwen3-vl:8b-instruct-bf16: 60 % of 16.4 GB
+  qwen3-vl:8b-instruct-bf16: 70 % of 16.4 GB
+  qwen3-vl:8b-instruct-bf16: 80 % of 16.4 GB
+  qwen3-vl:8b-instruct-bf16: 90 % of 16.4 GB
+  qwen3-vl:8b-instruct-bf16: verifying sha256 digest
+  qwen3-vl:8b-instruct-bf16: writing manifest
+  qwen3-vl:8b-instruct-bf16: success
+qwen3-vl:8b-instruct-bf16: pulled in 187 s
+qwen3-vl:8b-instruct-bf16: present
+qwen3-vl:30b-a3b-instruct: pull, attempt 1  Fri 15:26:48
+  qwen3-vl:30b-a3b-instruct: 0 % of 18.6 GB
+  qwen3-vl:30b-a3b-instruct: 10 % of 18.6 GB
+  qwen3-vl:30b-a3b-instruct: 20 % of 18.6 GB
+  qwen3-vl:30b-a3b-instruct: 30 % of 18.6 GB
+  qwen3-vl:30b-a3b-instruct: 40 % of 18.6 GB
+  qwen3-vl:30b-a3b-instruct: 50 % of 18.6 GB
+  qwen3-vl:30b-a3b-instruct: 60 % of 18.6 GB
+  qwen3-vl:30b-a3b-instruct: 70 % of 18.6 GB
+  qwen3-vl:30b-a3b-instruct: 80 % of 18.6 GB
+  qwen3-vl:30b-a3b-instruct: 90 % of 18.6 GB
+  qwen3-vl:30b-a3b-instruct: verifying sha256 digest
+  qwen3-vl:30b-a3b-instruct: writing manifest
+  qwen3-vl:30b-a3b-instruct: success
+qwen3-vl:30b-a3b-instruct: pulled in 242 s
+qwen3-vl:30b-a3b-instruct: present
+qwen3-vl:32b-instruct: pull, attempt 1  Fri 15:30:50
+  qwen3-vl:32b-instruct: 0 % of 20.9 GB
+  qwen3-vl:32b-instruct: 10 % of 20.9 GB
+  qwen3-vl:32b-instruct: 20 % of 20.9 GB
+  qwen3-vl:32b-instruct: 30 % of 20.9 GB
+  qwen3-vl:32b-instruct: 40 % of 20.9 GB
+  qwen3-vl:32b-instruct: 50 % of 20.9 GB
+  qwen3-vl:32b-instruct: 60 % of 20.9 GB
+  qwen3-vl:32b-instruct: 70 % of 20.9 GB
+  qwen3-vl:32b-instruct: 80 % of 20.9 GB
+  qwen3-vl:32b-instruct: 90 % of 20.9 GB
+  qwen3-vl:32b-instruct: verifying sha256 digest
+  qwen3-vl:32b-instruct: writing manifest
+  qwen3-vl:32b-instruct: success
+qwen3-vl:32b-instruct: pulled in 231 s
+qwen3-vl:32b-instruct: present
+not pulled: []
+=== done

@@ -1,0 +1,443 @@
+[
+ {
+  "n": 500,
+  "n_target": 500,
+  "n_no_target": 0,
+  "coords": "pixels_q25",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.6858518999997614,
+  "latency_s_p90": 0.7572590300000229,
+  "prompt_tokens_median": 1138.0,
+  "acc_iou50": 0.632,
+  "acc_iou50_ci95": [
+   0.5888709172413829,
+   0.6731161834664587
+  ],
+  "centre_in_box": 0.678,
+  "centre_in_box_ci95": [
+   0.6358210325113282,
+   0.7174646032916704
+  ],
+  "said_not_found_on_target": 0.288,
+  "x_err_median": 0.003335712222979348,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 108,
+    "acc_iou50": 0.5185185185185185,
+    "ci95": [
+     0.4252769806921216,
+     0.6104878867632796
+    ],
+    "centre_in_box": 0.5648148148148148
+   },
+   "large (>10%)": {
+    "n": 392,
+    "acc_iou50": 0.6632653061224489,
+    "ci95": [
+     0.6150971003917192,
+     0.7082645675077637
+    ],
+    "centre_in_box": 0.7091836734693877
+   }
+  },
+  "model": "qwen2.5vl:3b-fp16",
+  "task": "refcoco:testA",
+  "prompt": "native",
+  "max_side": 1024,
+  "calib_mean_iou": 0.5747134382670139,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ },
+ {
+  "n": 500,
+  "n_target": 500,
+  "n_no_target": 0,
+  "coords": "pixels_q25",
+  "valid_rate": 0.998,
+  "latency_s_median": 0.4189158499993937,
+  "latency_s_p90": 0.5718688899987683,
+  "prompt_tokens_median": 1138.0,
+  "acc_iou50": 0.53,
+  "acc_iou50_ci95": [
+   0.4861897883462646,
+   0.5733527345418813
+  ],
+  "centre_in_box": 0.566,
+  "centre_in_box_ci95": [
+   0.522216352008653,
+   0.6087771983452676
+  ],
+  "said_not_found_on_target": 0.41,
+  "x_err_median": 0.00343021498213239,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 108,
+    "acc_iou50": 0.3888888888888889,
+    "ci95": [
+     0.3022750161913306,
+     0.483135779076262
+    ],
+    "centre_in_box": 0.4351851851851852
+   },
+   "large (>10%)": {
+    "n": 392,
+    "acc_iou50": 0.5688775510204082,
+    "ci95": [
+     0.5194174150812774,
+     0.6170007885638171
+    ],
+    "centre_in_box": 0.6020408163265306
+   }
+  },
+  "model": "qwen2.5vl:3b",
+  "task": "refcoco:testA",
+  "prompt": "native",
+  "max_side": 1024,
+  "calib_mean_iou": 0.5391141053009907,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ },
+ {
+  "n": 500,
+  "n_target": 500,
+  "n_no_target": 0,
+  "coords": "norm1000",
+  "valid_rate": 0.998,
+  "latency_s_median": 0.4342795999991722,
+  "latency_s_p90": 0.46041586000137613,
+  "prompt_tokens_median": 1131.0,
+  "acc_iou50": 0.836,
+  "acc_iou50_ci95": [
+   0.8010046749760953,
+   0.8658715813711375
+  ],
+  "centre_in_box": 0.91,
+  "centre_in_box_ci95": [
+   0.8816900083946269,
+   0.9320578044100325
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": 0.00397654867172248,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 108,
+    "acc_iou50": 0.8148148148148148,
+    "ci95": [
+     0.731201348465496,
+     0.8768013982763245
+    ],
+    "centre_in_box": 0.8703703703703703
+   },
+   "large (>10%)": {
+    "n": 392,
+    "acc_iou50": 0.8418367346938775,
+    "ci95": [
+     0.8024195331918501,
+     0.8746189589726924
+    ],
+    "centre_in_box": 0.9209183673469388
+   }
+  },
+  "model": "qwen3-vl:2b-instruct",
+  "task": "refcoco:testA",
+  "prompt": "native",
+  "max_side": 1024,
+  "calib_mean_iou": 0.8586263305990276,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ },
+ {
+  "n": 500,
+  "n_target": 500,
+  "n_no_target": 0,
+  "coords": "pixels_q25",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.7012347999998383,
+  "latency_s_p90": 0.7737630699984948,
+  "prompt_tokens_median": 1140.0,
+  "acc_iou50": 0.608,
+  "acc_iou50_ci95": [
+   0.5645397124401949,
+   0.6498133699571299
+  ],
+  "centre_in_box": 0.648,
+  "centre_in_box_ci95": [
+   0.6051532346640738,
+   0.6885898782507789
+  ],
+  "said_not_found_on_target": 0.272,
+  "x_err_median": 0.003938203798972056,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 144,
+    "acc_iou50": 0.4791666666666667,
+    "ci95": [
+     0.3991775402732238,
+     0.5602384833628841
+    ],
+    "centre_in_box": 0.4930555555555556
+   },
+   "large (>10%)": {
+    "n": 356,
+    "acc_iou50": 0.6601123595505618,
+    "ci95": [
+     0.6094317202788133,
+     0.7073743410548401
+    ],
+    "centre_in_box": 0.7106741573033708
+   }
+  },
+  "model": "qwen2.5vl:3b-fp16",
+  "task": "refcoco:testB",
+  "prompt": "native",
+  "max_side": 1024,
+  "calib_mean_iou": 0.5279139337551512,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ },
+ {
+  "n": 500,
+  "n_target": 500,
+  "n_no_target": 0,
+  "coords": "pixels_q25",
+  "valid_rate": 0.998,
+  "latency_s_median": 0.5160901500003092,
+  "latency_s_p90": 0.5711037699997178,
+  "prompt_tokens_median": 1140.0,
+  "acc_iou50": 0.56,
+  "acc_iou50_ci95": [
+   0.5161960663856535,
+   0.6028889793906382
+  ],
+  "centre_in_box": 0.598,
+  "centre_in_box_ci95": [
+   0.5544335612927798,
+   0.6400720134751632
+  ],
+  "said_not_found_on_target": 0.332,
+  "x_err_median": 0.004031253419816472,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 144,
+    "acc_iou50": 0.4583333333333333,
+    "ci95": [
+     0.37909042411148686,
+     0.5397416231607288
+    ],
+    "centre_in_box": 0.4791666666666667
+   },
+   "large (>10%)": {
+    "n": 356,
+    "acc_iou50": 0.601123595505618,
+    "ci95": [
+     0.5494382194959806,
+     0.6506498192410637
+    ],
+    "centre_in_box": 0.6460674157303371
+   }
+  },
+  "model": "qwen2.5vl:3b",
+  "task": "refcoco:testB",
+  "prompt": "native",
+  "max_side": 1024,
+  "calib_mean_iou": 0.5123850217405563,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ },
+ {
+  "n": 500,
+  "n_target": 500,
+  "n_no_target": 0,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.4124220499998046,
+  "latency_s_p90": 0.4383200299991586,
+  "prompt_tokens_median": 1133.0,
+  "acc_iou50": 0.826,
+  "acc_iou50_ci95": [
+   0.790317702710052,
+   0.856711046007799
+  ],
+  "centre_in_box": 0.912,
+  "centre_in_box_ci95": [
+   0.8839229514479334,
+   0.9337943628826022
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": 0.003878911137580876,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 144,
+    "acc_iou50": 0.7291666666666666,
+    "ci95": [
+     0.651330297136616,
+     0.7950934428661977
+    ],
+    "centre_in_box": 0.7916666666666666
+   },
+   "large (>10%)": {
+    "n": 356,
+    "acc_iou50": 0.8651685393258427,
+    "ci95": [
+     0.8257658193555033,
+     0.8967743205282679
+    ],
+    "centre_in_box": 0.9606741573033708
+   }
+  },
+  "model": "qwen3-vl:2b-instruct",
+  "task": "refcoco:testB",
+  "prompt": "native",
+  "max_side": 1024,
+  "calib_mean_iou": 0.8255527381211256,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ },
+ {
+  "n": 500,
+  "n_target": 500,
+  "n_no_target": 0,
+  "coords": "pixels_q25",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.7116400499999145,
+  "latency_s_p90": 0.7673859800002901,
+  "prompt_tokens_median": 1135.0,
+  "acc_iou50": 0.606,
+  "acc_iou50_ci95": [
+   0.5625170013722456,
+   0.6478665794992029
+  ],
+  "centre_in_box": 0.642,
+  "centre_in_box_ci95": [
+   0.5990414871027679,
+   0.6827931212344555
+  ],
+  "said_not_found_on_target": 0.32,
+  "x_err_median": 0.0035239227284166175,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 141,
+    "acc_iou50": 0.5035460992907801,
+    "ci95": [
+     0.42202498102138136,
+     0.5848791128301087
+    ],
+    "centre_in_box": 0.524822695035461
+   },
+   "large (>10%)": {
+    "n": 359,
+    "acc_iou50": 0.6462395543175488,
+    "ci95": [
+     0.5954687107392693,
+     0.6939137635966393
+    ],
+    "centre_in_box": 0.6880222841225627
+   }
+  },
+  "model": "qwen2.5vl:3b-fp16",
+  "task": "refcoco:val",
+  "prompt": "native",
+  "max_side": 1024,
+  "calib_mean_iou": 0.4691465854677139,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ },
+ {
+  "n": 500,
+  "n_target": 500,
+  "n_no_target": 0,
+  "coords": "pixels_q25",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.5321501999997054,
+  "latency_s_p90": 0.5857992800005377,
+  "prompt_tokens_median": 1135.0,
+  "acc_iou50": 0.534,
+  "acc_iou50_ci95": [
+   0.4901815185143591,
+   0.5773000074255396
+  ],
+  "centre_in_box": 0.572,
+  "centre_in_box_ci95": [
+   0.5282430423113503,
+   0.6146590126201995
+  ],
+  "said_not_found_on_target": 0.398,
+  "x_err_median": 0.003511016530201916,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 141,
+    "acc_iou50": 0.3971631205673759,
+    "ci95": [
+     0.32015581870067045,
+     0.47962545960611436
+    ],
+    "centre_in_box": 0.41843971631205673
+   },
+   "large (>10%)": {
+    "n": 359,
+    "acc_iou50": 0.5877437325905293,
+    "ci95": [
+     0.5361567224093414,
+     0.6374727621922037
+    ],
+    "centre_in_box": 0.6323119777158774
+   }
+  },
+  "model": "qwen2.5vl:3b",
+  "task": "refcoco:val",
+  "prompt": "native",
+  "max_side": 1024,
+  "calib_mean_iou": 0.4795214362653553,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ },
+ {
+  "n": 500,
+  "n_target": 500,
+  "n_no_target": 0,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.4126978499998586,
+  "latency_s_p90": 0.43801429999984975,
+  "prompt_tokens_median": 1128.0,
+  "acc_iou50": 0.852,
+  "acc_iou50_ci95": [
+   0.818193200072725,
+   0.8804390684815191
+  ],
+  "centre_in_box": 0.918,
+  "centre_in_box_ci95": [
+   0.8906445762331059,
+   0.938981242675059
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": 0.0034738539613240263,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 141,
+    "acc_iou50": 0.8156028368794326,
+    "ci95": [
+     0.7435222439209876,
+     0.8709421088616383
+    ],
+    "centre_in_box": 0.851063829787234
+   },
+   "large (>10%)": {
+    "n": 359,
+    "acc_iou50": 0.8662952646239555,
+    "ci95": [
+     0.8271839974809575,
+     0.8976502001413659
+    ],
+    "centre_in_box": 0.9442896935933147
+   }
+  },
+  "model": "qwen3-vl:2b-instruct",
+  "task": "refcoco:val",
+  "prompt": "native",
+  "max_side": 1024,
+  "calib_mean_iou": 0.7944041822545309,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ }
+]

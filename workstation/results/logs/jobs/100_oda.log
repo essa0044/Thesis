@@ -1,0 +1,33 @@
+=== 1. rosbags  Mi 12:28:31
+rosbags import ok
+=== 2. download + unpack  Mi 12:28:37
+12:28:37 downloading Dupeyroux_et_al_2021_ODA_DATASET_Full.zip (98.2 GB) to data\oda\_zip
+12:30:47   0.0/98.2 GB  0 MB/s  ~5153 min left
+12:31:47   2.9/98.2 GB  47 MB/s  ~33 min left
+12:32:48   4.1/98.2 GB  33 MB/s  ~47 min left
+12:33:48   6.6/98.2 GB  36 MB/s  ~42 min left
+12:34:48   9.9/98.2 GB  41 MB/s  ~36 min left
+12:35:48   13.1/98.2 GB  43 MB/s  ~33 min left
+12:36:48   15.7/98.2 GB  43 MB/s  ~32 min left
+12:37:48   20.6/98.2 GB  49 MB/s  ~27 min left
+12:38:48   23.0/98.2 GB  48 MB/s  ~26 min left
+12:39:48   26.6/98.2 GB  49 MB/s  ~24 min left
+12:40:48   31.5/98.2 GB  52 MB/s  ~21 min left
+12:41:49   34.7/98.2 GB  52 MB/s  ~20 min left
+12:42:49   39.2/98.2 GB  54 MB/s  ~18 min left
+12:43:49   44.1/98.2 GB  56 MB/s  ~16 min left
+12:44:49   49.0/98.2 GB  58 MB/s  ~14 min left
+12:45:49   54.1/98.2 GB  60 MB/s  ~12 min left
+12:46:49   58.4/98.2 GB  61 MB/s  ~11 min left
+12:47:49   63.3/98.2 GB  62 MB/s  ~9 min left
+12:48:49   68.2/98.2 GB  63 MB/s  ~8 min left
+12:49:49   72.8/98.2 GB  64 MB/s  ~7 min left
+12:50:49   77.6/98.2 GB  65 MB/s  ~5 min left
+12:51:49   81.5/98.2 GB  65 MB/s  ~4 min left
+12:52:49   86.4/98.2 GB  65 MB/s  ~3 min left
+12:53:49   91.5/98.2 GB  66 MB/s  ~2 min left
+12:54:49   96.4/98.2 GB  67 MB/s  ~0 min left
+12:55:11 checking md5 ...
+12:58:01 extracting bags + trial_overview.csv ...
+12:58:01 0 bags in data\oda  (trial_overview.csv missing!)
+--- ODA download/unpack did not finish (see above): stopping  Mi 12:58:01

@@ -1,0 +1,36 @@
+[
+ {
+  "first_alarm_ttc_s": null,
+  "early_alarm_onsets": 4,
+  "onsets_without_gt": 2,
+  "onsets_total": 6,
+  "alarm_share_last_near": 1.0,
+  "gt_ttc_min_s": 1.1994128999999998,
+  "proc_ms_mean": 1.5364377146228518,
+  "proc_ms_p95": 4.0786600000501485,
+  "dataset": "EvTTC",
+  "seq": "CCRs-1-low-100%",
+  "split": "train",
+  "impl": "hybrid",
+  "category": "collision course",
+  "ev_rate_mev_s": 2.6003924215512138,
+  "stats": null
+ },
+ {
+  "first_alarm_ttc_s": null,
+  "early_alarm_onsets": 3,
+  "onsets_without_gt": 1,
+  "onsets_total": 4,
+  "alarm_share_last_near": 1.0,
+  "gt_ttc_min_s": 0.8403665791,
+  "proc_ms_mean": 1.6268761363651176,
+  "proc_ms_p95": 6.609235000246369,
+  "dataset": "EvTTC",
+  "seq": "CCRs-1-medium-100%",
+  "split": "train",
+  "impl": "hybrid",
+  "category": "collision course",
+  "ev_rate_mev_s": 2.672322510822511,
+  "stats": null
+ }
+]

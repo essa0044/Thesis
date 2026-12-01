@@ -1,0 +1,79 @@
+{
+ "hybrid hy_theta=1": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 886,
+  "hit_rate": 0.9077868852459017,
+  "median_first_alarm_ttc_s": 6.503276371906994,
+  "false_per_min": 60.930916761497684,
+  "false_per_min_turning": 63.31723726330638,
+  "false_per_min_straight": 58.62808449739409,
+  "alarm_on_share_clear": 0.41856837547531156
+ },
+ "hybrid hy_theta=1.5": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 857,
+  "hit_rate": 0.8780737704918032,
+  "median_first_alarm_ttc_s": 5.904175705763257,
+  "false_per_min": 58.805961864053955,
+  "false_per_min_turning": 62.01508328359828,
+  "false_per_min_straight": 55.70911534291343,
+  "alarm_on_share_clear": 0.3799716894723695
+ },
+ "hybrid hy_theta=2": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 823,
+  "hit_rate": 0.8432377049180327,
+  "median_first_alarm_ttc_s": 5.503649917513007,
+  "false_per_min": 58.76599406034028,
+  "false_per_min_turning": 62.164288427106506,
+  "false_per_min_straight": 55.48659303068845,
+  "alarm_on_share_clear": 0.34998029365233563
+ },
+ "hybrid hy_theta=3": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 778,
+  "hit_rate": 0.7971311475409836,
+  "median_first_alarm_ttc_s": 4.772380162441895,
+  "false_per_min": 57.76013766687946,
+  "false_per_min_turning": 62.245673050838256,
+  "false_per_min_straight": 53.431534029551834,
+  "alarm_on_share_clear": 0.3028682450248411
+ },
+ "hybrid hy_theta=4": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 726,
+  "hit_rate": 0.7438524590163934,
+  "median_first_alarm_ttc_s": 4.445328254504458,
+  "false_per_min": 55.90829609481251,
+  "false_per_min_turning": 62.20498073897238,
+  "false_per_min_straight": 49.83190839061829,
+  "alarm_on_share_clear": 0.26638985261872383
+ },
+ "hybrid hy_theta=6": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 640,
+  "hit_rate": 0.6557377049180327,
+  "median_first_alarm_ttc_s": 4.0383251146886865,
+  "false_per_min": 54.81584279330539,
+  "false_per_min_turning": 59.65492919537735,
+  "false_per_min_straight": 50.14605753728885,
+  "alarm_on_share_clear": 0.21060701101890145
+ },
+ "hybrid hy_theta=8": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 561,
+  "hit_rate": 0.5747950819672131,
+  "median_first_alarm_ttc_s": 3.574564428415191,
+  "false_per_min": 53.00396902495212,
+  "false_per_min_turning": 59.315826596495036,
+  "false_per_min_straight": 46.912939236137625,
+  "alarm_on_share_clear": 0.16875405923006467
+ }
+}

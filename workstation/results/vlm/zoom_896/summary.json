@@ -1,0 +1,327 @@
+[
+ {
+  "n": 1156,
+  "n_target": 1002,
+  "n_no_target": 154,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.6020052500098245,
+  "latency_s_p90": 0.6481024499953492,
+  "prompt_tokens_median": 1175.0,
+  "acc_iou50": 0.6826347305389222,
+  "acc_iou50_ci95": [
+   0.6531636874894493,
+   0.7107107038660088
+  ],
+  "centre_in_box": 0.7075848303393214,
+  "centre_in_box_ci95": [
+   0.6786695550122787,
+   0.7349144526485697
+  ],
+  "said_not_found_on_target": 0.13073852295409183,
+  "x_err_median": 0.0012857142857143344,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 834,
+    "acc_iou50": 0.6474820143884892,
+    "ci95": [
+     0.6144483292800056,
+     0.6791632555350715
+    ],
+    "centre_in_box": 0.6714628297362111
+   },
+   "medium (1-10%)": {
+    "n": 166,
+    "acc_iou50": 0.8554216867469879,
+    "ci95": [
+     0.7938847585788191,
+     0.9008802459901439
+    ],
+    "centre_in_box": 0.8855421686746988
+   },
+   "large (>10%)": {
+    "n": 2,
+    "acc_iou50": 1.0,
+    "ci95": [
+     0.34237195288961925,
+     1.0
+    ],
+    "centre_in_box": 1.0
+   }
+  },
+  "no_target_correct": 0.512987012987013,
+  "no_target_correct_ci95": [
+   0.4346928830306668,
+   0.5906489786838621
+  ],
+  "no_target_false_found": 0.487012987012987,
+  "model": "qwen3-vl:4b-instruct",
+  "task": "refdrone:test",
+  "strategy": "full",
+  "api": "native",
+  "prompt": "drone",
+  "max_side": 896,
+  "calib_mean_iou": 0.5927819130550352,
+  "errors": 0
+ },
+ {
+  "n": 1156,
+  "n_target": 1002,
+  "n_no_target": 154,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 1.2011149500031024,
+  "latency_s_p90": 1.2667379500053357,
+  "prompt_tokens_median": 1175.0,
+  "acc_iou50": 0.7055888223552894,
+  "acc_iou50_ci95": [
+   0.6766254386560819,
+   0.7329817997003352
+  ],
+  "centre_in_box": 0.7235528942115769,
+  "centre_in_box_ci95": [
+   0.6950462529267477,
+   0.7503519091695506
+  ],
+  "said_not_found_on_target": 0.13073852295409183,
+  "x_err_median": 0.000841666666666685,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 834,
+    "acc_iou50": 0.6774580335731415,
+    "ci95": [
+     0.644981309175237,
+     0.7083074270250185
+    ],
+    "centre_in_box": 0.6942446043165468
+   },
+   "medium (1-10%)": {
+    "n": 166,
+    "acc_iou50": 0.8433734939759037,
+    "ci95": [
+     0.7803969226667719,
+     0.8908167258151077
+    ],
+    "centre_in_box": 0.8674698795180723
+   },
+   "large (>10%)": {
+    "n": 2,
+    "acc_iou50": 1.0,
+    "ci95": [
+     0.34237195288961925,
+     1.0
+    ],
+    "centre_in_box": 1.0
+   }
+  },
+  "no_target_correct": 0.512987012987013,
+  "no_target_correct_ci95": [
+   0.4346928830306668,
+   0.5906489786838621
+  ],
+  "no_target_false_found": 0.487012987012987,
+  "model": "qwen3-vl:4b-instruct",
+  "task": "refdrone:test",
+  "strategy": "zoom",
+  "api": "native",
+  "prompt": "drone",
+  "max_side": 896,
+  "calib_mean_iou": 0.5927819130550352,
+  "errors": 0
+ },
+ {
+  "n": 1156,
+  "n_target": 1002,
+  "n_no_target": 154,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 1.0360943499981659,
+  "latency_s_p90": 1.0902279499860015,
+  "prompt_tokens_median": 1175.0,
+  "acc_iou50": 0.34930139720558884,
+  "acc_iou50_ci95": [
+   0.3204080385303738,
+   0.379345878985068
+  ],
+  "centre_in_box": 0.35728542914171657,
+  "centre_in_box_ci95": [
+   0.3282107365376478,
+   0.387450258195519
+  ],
+  "said_not_found_on_target": 0.592814371257485,
+  "x_err_median": 0.0010942680830161033,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 834,
+    "acc_iou50": 0.328537170263789,
+    "ci95": [
+     0.2975098797127207,
+     0.36113681436405953
+    ],
+    "centre_in_box": 0.33573141486810554
+   },
+   "medium (1-10%)": {
+    "n": 166,
+    "acc_iou50": 0.4457831325301205,
+    "ci95": [
+     0.3722451697584374,
+     0.5217737278496867
+    ],
+    "centre_in_box": 0.4578313253012048
+   },
+   "large (>10%)": {
+    "n": 2,
+    "acc_iou50": 1.0,
+    "ci95": [
+     0.34237195288961925,
+     1.0
+    ],
+    "centre_in_box": 1.0
+   }
+  },
+  "no_target_correct": 0.9025974025974026,
+  "no_target_correct_ci95": [
+   0.8455154205321458,
+   0.940082292618253
+  ],
+  "no_target_false_found": 0.09740259740259741,
+  "model": "qwen3-vl:4b-instruct",
+  "task": "refdrone:test",
+  "strategy": "confirm",
+  "api": "native",
+  "prompt": "drone",
+  "max_side": 896,
+  "calib_mean_iou": 0.5927819130550352,
+  "errors": 0
+ },
+ {
+  "n": 1156,
+  "n_target": 1002,
+  "n_no_target": 154,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.6168154000042705,
+  "latency_s_p90": 1.946007999998983,
+  "prompt_tokens_median": 1175.0,
+  "acc_iou50": 0.7335329341317365,
+  "acc_iou50_ci95": [
+   0.7053037977893206,
+   0.7599782108291337
+  ],
+  "centre_in_box": 0.7594810379241517,
+  "centre_in_box_ci95": [
+   0.7320580137564637,
+   0.7849219958195967
+  ],
+  "said_not_found_on_target": 0.02594810379241517,
+  "x_err_median": 0.00135714285714289,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 834,
+    "acc_iou50": 0.7038369304556354,
+    "ci95": [
+     0.6719726683234427,
+     0.7338319610957696
+    ],
+    "centre_in_box": 0.7290167865707434
+   },
+   "medium (1-10%)": {
+    "n": 166,
+    "acc_iou50": 0.8795180722891566,
+    "ci95": [
+     0.8212296834265002,
+     0.9206380333166299
+    ],
+    "centre_in_box": 0.9096385542168675
+   },
+   "large (>10%)": {
+    "n": 2,
+    "acc_iou50": 1.0,
+    "ci95": [
+     0.34237195288961925,
+     1.0
+    ],
+    "centre_in_box": 1.0
+   }
+  },
+  "no_target_correct": 0.3246753246753247,
+  "no_target_correct_ci95": [
+   0.255766892716209,
+   0.4021179741376495
+  ],
+  "no_target_false_found": 0.6753246753246753,
+  "model": "qwen3-vl:4b-instruct",
+  "task": "refdrone:test",
+  "strategy": "tiles",
+  "api": "native",
+  "prompt": "drone",
+  "max_side": 896,
+  "calib_mean_iou": 0.5927819130550352,
+  "errors": 0
+ },
+ {
+  "n": 1156,
+  "n_target": 1002,
+  "n_no_target": 154,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.6168154000042705,
+  "latency_s_p90": 2.2243909999669995,
+  "prompt_tokens_median": 1175.0,
+  "acc_iou50": 0.6956087824351297,
+  "acc_iou50_ci95": [
+   0.666414485788547,
+   0.7233089060457139
+  ],
+  "centre_in_box": 0.720558882235529,
+  "centre_in_box_ci95": [
+   0.6919723528966348,
+   0.7474606552430167
+  ],
+  "said_not_found_on_target": 0.11477045908183632,
+  "x_err_median": 0.0012857142857143344,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 834,
+    "acc_iou50": 0.6606714628297362,
+    "ci95": [
+     0.6278652280959528,
+     0.6920043033286029
+    ],
+    "centre_in_box": 0.684652278177458
+   },
+   "medium (1-10%)": {
+    "n": 166,
+    "acc_iou50": 0.8674698795180723,
+    "ci95": [
+     0.8074913066082321,
+     0.9108250540478144
+    ],
+    "centre_in_box": 0.8975903614457831
+   },
+   "large (>10%)": {
+    "n": 2,
+    "acc_iou50": 1.0,
+    "ci95": [
+     0.34237195288961925,
+     1.0
+    ],
+    "centre_in_box": 1.0
+   }
+  },
+  "no_target_correct": 0.5064935064935064,
+  "no_target_correct_ci95": [
+   0.4283381594882627,
+   0.5843327713690016
+  ],
+  "no_target_false_found": 0.4935064935064935,
+  "model": "qwen3-vl:4b-instruct",
+  "task": "refdrone:test",
+  "strategy": "tiles_confirm",
+  "api": "native",
+  "prompt": "drone",
+  "max_side": 896,
+  "calib_mean_iou": 0.5927819130550352,
+  "errors": 0
+ }
+]

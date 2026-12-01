@@ -1,0 +1,50 @@
+[
+ {
+  "first_alarm_ttc_s": 4.854306147499999,
+  "early_alarm_onsets": 5,
+  "onsets_without_gt": 4,
+  "onsets_total": 23,
+  "alarm_share_last_near": 0.3007246376811594,
+  "gt_ttc_min_s": 1.1994128999999998,
+  "proc_ms_mean": 3.221164002366539,
+  "proc_ms_p95": 8.56739999999262,
+  "dataset": "EvTTC",
+  "seq": "CCRs-1-low-100%",
+  "split": "train",
+  "impl": "spiking",
+  "category": "collision course",
+  "ev_rate_mev_s": 2.6003924215512138,
+  "stats": {
+   "packets": 1689,
+   "events": 43920628,
+   "layer1_spikes": 81826984,
+   "layer2_spikes": 1040,
+   "layer3_spikes": 341,
+   "synops": 515020373
+  }
+ },
+ {
+  "first_alarm_ttc_s": 5.977210690200001,
+  "early_alarm_onsets": 4,
+  "onsets_without_gt": 0,
+  "onsets_total": 12,
+  "alarm_share_last_near": 0.10294117647058823,
+  "gt_ttc_min_s": 0.8403665791,
+  "proc_ms_mean": 3.2773935064763373,
+  "proc_ms_p95": 11.989980000248572,
+  "dataset": "EvTTC",
+  "seq": "CCRs-1-medium-100%",
+  "split": "train",
+  "impl": "spiking",
+  "category": "collision course",
+  "ev_rate_mev_s": 2.672322510822511,
+  "stats": {
+   "packets": 1848,
+   "events": 49384520,
+   "layer1_spikes": 97166344,
+   "layer2_spikes": 573,
+   "layer3_spikes": 163,
+   "synops": 589409584
+  }
+ }
+]

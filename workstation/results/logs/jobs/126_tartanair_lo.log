@@ -1,0 +1,82 @@
+=== OldTownSummer spiking, 9 more sensitive settings  Do 16:53:04
+
+OldTownSummer: 3 trajectories x 9 settings, impl ['spiking'], scale 2, dedup 1000 us
+done in 2729 s; 27 rows
+=== score OldTownSummer2 spiking, on course = within 0.3 m  Do 17:38:34
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.02), ('sp_theta0', 6))": 2, "(('hold_ms', 0.0), ('sp_beta', 
+0.02), ('sp_theta0', 3))": 1}, "held_out": {"trajectories": 3, "episodes": 42, "hits": 42, "hit_rate": 1.0, 
+"median_first_alarm_ttc_s": 1.0676323347852676, "share_alarm_ttc_ge_1s": 0.5238095238095238, "false_per_min": 
+97.97881767163172, "false_per_min_turning": 96.15171343018743, "false_per_min_straight": 103.79523389232125, 
+"alarm_on_share_clear": 0.3637706232330478, "clear_minutes": 3.9498333333333333, "threat_minutes": 0.6648333333333334}}
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.02), ('sp_theta0', 6))": 2, "(('hold_ms', 250.0), ('sp_beta', 
+0.04), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 3, "episodes": 42, "hits": 33, "hit_rate": 
+0.7857142857142857, "median_first_alarm_ttc_s": 1.1119905034801316, "share_alarm_ttc_ge_1s": 0.5454545454545454, 
+"false_per_min": 52.66044980800878, "false_per_min_turning": 53.56548741266497, "false_per_min_straight": 
+49.7793468667255, "alarm_on_share_clear": 0.23857546731929619, "clear_minutes": 3.9498333333333333, "threat_minutes": 
+0.6648333333333334}}
+=== score OldTownSummer2 spiking, on course = within 0.5 m  Do 17:39:34
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.02), ('sp_theta0', 6))": 1, "(('hold_ms', 0.0), ('sp_beta', 
+0.02), ('sp_theta0', 3))": 2}, "held_out": {"trajectories": 3, "episodes": 38, "hits": 38, "hit_rate": 1.0, 
+"median_first_alarm_ttc_s": 0.5686247341046078, "share_alarm_ttc_ge_1s": 0.3157894736842105, "false_per_min": 
+94.02574858961377, "false_per_min_turning": 93.73213945513432, "false_per_min_straight": 94.95192307692304, 
+"alarm_on_share_clear": 0.3490042914316023, "clear_minutes": 3.4565, "threat_minutes": 1.2630000000000001}}
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 96))": 1, "(('hold_ms', 0.0), ('sp_beta', 
+0.02), ('sp_theta0', 3))": 2}, "held_out": {"trajectories": 3, "episodes": 38, "hits": 35, "hit_rate": 
+0.9210526315789473, "median_first_alarm_ttc_s": 0.5533122363111626, "share_alarm_ttc_ge_1s": 0.3142857142857143, 
+"false_per_min": 77.53507883697381, "false_per_min_turning": 77.34806629834254, "false_per_min_straight": 
+78.12499999999997, "alarm_on_share_clear": 0.3062346304064805, "clear_minutes": 3.4565, "threat_minutes": 
+1.2630000000000001}}
+=== ConstructionSite spiking, 9 more sensitive settings  Do 17:40:28
+ConstructionSite: 10 trajectories x 9 settings, impl ['spiking'], scale 2, dedup 1000 us
+done in 5246 s; 90 rows
+=== score ConstructionSite2 spiking, on course = within 0.3 m  Do 19:07:55
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.02), ('sp_theta0', 12))": 3}, "held_out": {"trajectories": 10, 
+"episodes": 132, "hits": 121, "hit_rate": 0.9166666666666666, "median_first_alarm_ttc_s": 0.5718418064141313, 
+"share_alarm_ttc_ge_1s": 0.34710743801652894, "false_per_min": 94.30185595338205, "false_per_min_turning": 
+96.46576207005366, "false_per_min_straight": 87.78680347726944, "alarm_on_share_clear": 0.3964302211273111, 
+"clear_minutes": 14.071833333333334, "threat_minutes": 3.0898333333333334}}
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.02), ('sp_theta0', 12))": 2, "(('hold_ms', 250.0), ('sp_beta', 
+0.04), ('sp_theta0', 12))": 1}, "held_out": {"trajectories": 10, "episodes": 132, "hits": 104, "hit_rate": 
+0.7878787878787878, "median_first_alarm_ttc_s": 0.5816802239615441, "share_alarm_ttc_ge_1s": 0.34615384615384615, 
+"false_per_min": 64.88138243062382, "false_per_min_turning": 65.6989586620385, "false_per_min_straight": 
+62.41983753740912, "alarm_on_share_clear": 0.30756475702052566, "clear_minutes": 14.071833333333334, "threat_minutes": 
+3.0898333333333334}}
+=== score ConstructionSite2 spiking, on course = within 0.5 m  Do 19:11:15
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.02), ('sp_theta0', 12))": 3}, "held_out": {"trajectories": 10, 
+"episodes": 138, "hits": 129, "hit_rate": 0.9347826086956522, "median_first_alarm_ttc_s": 0.1873265470106728, 
+"share_alarm_ttc_ge_1s": 0.24806201550387597, "false_per_min": 93.47669862103565, "false_per_min_turning": 
+96.4229609432838, "false_per_min_straight": 84.59444746869899, "alarm_on_share_clear": 0.3864625564399127, 
+"clear_minutes": 12.291833333333333, "threat_minutes": 5.0865}}
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.02), ('sp_theta0', 12))": 3}, "held_out": {"trajectories": 10, 
+"episodes": 138, "hits": 129, "hit_rate": 0.9347826086956522, "median_first_alarm_ttc_s": 0.1873265470106728, 
+"share_alarm_ttc_ge_1s": 0.24806201550387597, "false_per_min": 93.47669862103565, "false_per_min_turning": 
+96.4229609432838, "false_per_min_straight": 84.59444746869899, "alarm_on_share_clear": 0.3864625564399127, 
+"clear_minutes": 12.291833333333333, "threat_minutes": 5.0865}}
+=== all environments pooled, every spiking setting  Do 19:14:25
+=== score ALL2 spiking, on course = within 0.3 m  Do 19:14:25
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.02), ('sp_theta0', 12))": 3}, "held_out": {"trajectories": 22, 
+"episodes": 262, "hits": 248, "hit_rate": 0.9465648854961832, "median_first_alarm_ttc_s": 0.836565786807484, 
+"share_alarm_ttc_ge_1s": 0.4032258064516129, "false_per_min": 86.35876138100997, "false_per_min_turning": 
+89.29955380320689, "false_per_min_straight": 77.13901535703333, "alarm_on_share_clear": 0.39069666613422177, 
+"clear_minutes": 29.215333333333334, "threat_minutes": 5.359500000000001}}
+spiking {"chosen": {"(('hold_ms', 250.0), ('sp_beta', 0.04), ('sp_theta0', 12))": 1, "(('hold_ms', 500.0), ('sp_beta', 
+0.04), ('sp_theta0', 12))": 2}, "held_out": {"trajectories": 22, "episodes": 262, "hits": 184, "hit_rate": 
+0.7022900763358778, "median_first_alarm_ttc_s": 0.8118043944304056, "share_alarm_ttc_ge_1s": 0.4076086956521739, 
+"false_per_min": 17.319672318189077, "false_per_min_turning": 17.29106628242075, "false_per_min_straight": 
+17.409355759477247, "alarm_on_share_clear": 0.24325696552038883, "clear_minutes": 29.215333333333334, 
+"threat_minutes": 5.359500000000001}}
+=== score ALL2 spiking, on course = within 0.5 m  Do 19:20:57
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.02), ('sp_theta0', 12))": 3}, "held_out": {"trajectories": 22, 
+"episodes": 269, "hits": 255, "hit_rate": 0.9479553903345725, "median_first_alarm_ttc_s": 0.45021770906964453, 
+"share_alarm_ttc_ge_1s": 0.3176470588235294, "false_per_min": 85.4136579327419, "false_per_min_turning": 
+89.27448547781309, "false_per_min_straight": 73.27240660573992, "alarm_on_share_clear": 0.37794641015060865, 
+"clear_minutes": 25.85066666666667, "threat_minutes": 9.240666666666666}}
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.02), ('sp_theta0', 12))": 1, "(('hold_ms', 500.0), ('sp_beta', 
+0.04), ('sp_theta0', 12))": 2}, "held_out": {"trajectories": 22, "episodes": 269, "hits": 208, "hit_rate": 
+0.7732342007434945, "median_first_alarm_ttc_s": 0.5424199960923621, "share_alarm_ttc_ge_1s": 0.32211538461538464, 
+"false_per_min": 40.07633587786259, "false_per_min_turning": 42.06250743529172, "false_per_min_straight": 
+33.83036716370049, "alarm_on_share_clear": 0.3005789663709511, "clear_minutes": 25.85066666666667, "threat_minutes": 
+9.240666666666666}}
+=== job 126 finished  Do 19:27:45
+
+

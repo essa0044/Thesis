@@ -1,0 +1,51 @@
+=== tests  12:17:33
+..............                                                           [100%]
+14 passed in 18.55s
+=== classical baseline v2, all sequences, TTC thresholds 1-12 s from one run  12:17:53
+
+[run] EvTTC CCRs-1-low-100%: 44 M events, 16.9 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 6.0} first-alarm TTC 4.36501841  early 15  total onsets 18  cpu 4.4 ms/packet
+[run] EvTTC CCRs-1-medium-100%: 49 M events, 18.5 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 6.0} first-alarm TTC 5.164925526800001  early 9  total onsets 23  cpu 4.0 ms/packet
+[run] EvTTC CCRs-2-low-100%: 62 M events, 19.6 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 6.0} first-alarm TTC 4.564971072099999  early 3  total onsets 28  cpu 5.3 ms/packet
+[run] EvTTC CCRs-3-low-100%: 131 M events, 18.1 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 6.0} first-alarm TTC 2.3726127446999987  early 4  total onsets 6  cpu 10.2 ms/packet
+[run] EvTTC CCRs-1-low-0%: 42 M events, 26.6 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 6.0} first-alarm TTC 4.4783888075  early 13  total onsets 24  cpu 2.5 ms/packet
+[run] EvTTC CCRs-side-low: 59 M events, 24.4 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 6.0} first-alarm TTC 4.407648071200001  early 26  total onsets 30  cpu 3.3 ms/packet
+[run] EvTTC CPNA-low: 141 M events, 27.5 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 6.0} first-alarm TTC 5.8480733456000005  early 26  total onsets 33  cpu 8.3 ms/packet
+[run] EvTTC CCRs-1-low-50%: 46 M events, 25.8 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 6.0} first-alarm TTC 4.243889115200006  early 28  total onsets 32  cpu 2.7 ms/packet
+[run] EvTTC CCRs-2-medium-100%: 96 M events, 20.7 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 6.0} first-alarm TTC 1.4123106979999993  early 4  total onsets 44  cpu 7.1 ms/packet
+[run] EvTTC CCRm-low-100%: 192 M events, 20.3 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 6.0} first-alarm TTC None  early 10  total onsets 10  cpu 13.2 ms/packet
+[run] EvTTC CPLA-low: 144 M events, 27.9 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 6.0} first-alarm TTC 5.8471538024999985  early 18  total onsets 26  cpu 8.3 ms/packet
+[run] EvTTC CCRs-side-medium: 54 M events, 23.6 s, gt_offset=0.0
+    classical {'cl_tau_alarm_s': 6.0} first-alarm TTC 4.639331027800003  early 13  total onsets 20  cpu 3.2 ms/packet
+[run] MVSEC indoor_flying1: 14 M events, 70.3 s
+[run] MVSEC indoor_flying2: 25 M events, 84.9 s
+[run] MVSEC indoor_flying3: 24 M events, 94.0 s
+[run] MVSEC indoor_flying4: 8 M events, 19.8 s
+=== cross-validated TTC threshold  12:21:37
+held out CCRm-low-100%        (collision ) beta 4.0   hit False TTC None early 0
+held out CCRs-1-low-0%        (near miss ) beta 4.0   hit True  TTC 5.6458117475 early 9
+held out CCRs-1-low-100%      (collision ) beta 4.0   hit True  TTC 5.876795947500001 early 2
+held out CCRs-1-low-50%       (collision ) beta 4.0   hit True  TTC 5.7095873744 early 6
+held out CCRs-1-medium-100%   (collision ) beta 4.0   hit True  TTC 4.908946972400002 early 0
+held out CCRs-2-low-100%      (collision ) beta 4.0   hit True  TTC 1.5391382180999995 early 1
+held out CCRs-2-medium-100%   (collision ) beta 4.0   hit True  TTC 1.5961422620999988 early 2
+held out CCRs-3-low-100%      (collision ) beta 4.0   hit True  TTC 2.8688774830999995 early 1
+held out CCRs-side-low        (collision ) beta 4.0   hit True  TTC 5.973938576399999 early 5
+held out CCRs-side-medium     (collision ) beta 4.0   hit True  TTC 4.069515875000002 early 1
+held out CPLA-low             (pedestrian) beta 4.0   hit True  TTC 5.550248154000001 early 2
+held out CPNA-low             (pedestrian) beta 4.0   hit True  TTC 5.759742318499999 early 9
+{"collision_hits": "8/9", "pedestrian_hits": "2/2", "near_miss_alarmed": "1/1", "early_onsets_total": 38, "median_first_alarm_ttc_s": 4.908946972400002} {"beta": 4.0, "false_per_min": 10.927336918475287, "minutes": 4.484166669845581} {"4.0": 12}
+=== report  12:21:37
+=== done  12:21:37
+
+

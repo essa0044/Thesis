@@ -1,0 +1,76 @@
+﻿NeuroDrone workstation check, 2026-10-29T14:11:02.6004486+01:00
+
+=== Windows
+Microsoft Windows 11 Education | version 10.0.26200 | build 26200
+
+=== Admin rights
+user: ESPL_001\esa0146
+member of the Administrators group: False
+this window runs as admin: False
+
+=== Virtualization (needed for WSL2)
+firmware virtualization enabled: True (often shows False when a hypervisor is already running)
+hypervisor already running: True
+
+=== WSL
+wsl --status: wsl.exe : Der Windows-Subsystem f³r Linux ist nicht installiert. 
+Sie k÷nnen die Installation ausf³hren, indem Sie "wsl.exe 
+--install" ausf³hren.
+In C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\setup\check_workstation.ps1:35 Zeichen:38
++     Put ("wsl --status: " + (Clean ((& wsl.exe --status 2>&1) | Out-S ...
++                                      ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Der Wind...f³hren.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+
+Weitere Informationen finden Sie unter 
+https://aka.ms/wslinstall
+installed distributions: wsl.exe : Der Windows-Subsystem f³r Linux ist nicht installiert. 
+Sie k÷nnen die Installation ausf³hren, indem Sie "wsl.exe 
+--install" ausf³hren.
+In C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\setup\check_workstation.ps1:36 Zeichen:49
++ ...  ("installed distributions: " + (Clean ((& wsl.exe -l -v 2>&1) | Out- ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Der Wind...f³hren.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+
+Weitere Informationen finden Sie unter 
+https://aka.ms/wslinstall
+
+
+
+
+
+Dr³cken Sie eine beliebige Taste, um Windows-Subsystem f³r Linux zu installieren.
+
+
+Dr³cken Sie ESC oder STRG-C, um den Vorgang abzubrechen.
+
+
+Bei dieser Eingabeaufforderung tritt in 60 Sekunden ein Timeout auf.
+
+
+Vorgang abgebrochen
+
+=== CPU, RAM, disk
+CPU: AMD Ryzen Threadripper PRO 5955WX 16-Cores      | cores 16 | threads 32
+RAM: 127.9 GB
+drive C: free 1358 GB of 1906,6 GB
+
+=== Graphics
+NVIDIA RTX 6000 Ada Generation | driver 31.0.15.4612
+name, memory.total [MiB], driver_version
+NVIDIA RTX 6000 Ada Generation, 49140 MiB, 546.12
+
+=== Tools already installed
+ollama: not found
+py: C:\WINDOWS\py.exe
+python: C:\Users\esa0146\AppData\Local\Microsoft\WindowsApps\python.exe
+git: C:\Program Files\Git\cmd\git.exe
+docker: not found
+QGroundControl: not found
+py -3 version: Python 3.9.13
+Unity-airsim folder exists: C:\Users\esa0146\Unity-airsim

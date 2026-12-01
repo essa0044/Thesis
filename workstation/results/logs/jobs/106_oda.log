@@ -1,0 +1,10 @@
+=== job 106: ODA unpack again (the 4TU zip holds a second zip), then the detector runs of job 100
+=== 1. rosbags  Mi 13:48:16
+rosbags import ok
+=== 2. download + unpack  Mi 13:48:20
+13:48:21 extracting bags + trial_overview.csv ...
+13:48:21   copying out the inner zip Dupeyroux_et_al_2021_ODA_DATASET.zip (98.2 GB)
+13:53:28   copying out the inner zip dataset/1-20.zip (1.4 GB)
+13:53:34   copying out the inner zip dataset/1-50.zip (0.7 GB)
+13:53:36 bad zip: File is not a zip file
+--- ODA download/unpack did not finish (see above): stopping  Mi 13:53:36

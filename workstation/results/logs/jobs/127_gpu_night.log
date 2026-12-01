@@ -1,0 +1,78 @@
+=== waiting for job 125 to finish  Do 16:53:04
+=== job 125 done, starting  Do 20:25:07
+=== 1. strategies, lfm3-vl:2b  Do 20:25:08
+
+refdrone:test: 1206 samples
+== lfm3-vl:2b             refdrone:test  full     acc@0.5=0.585 centre-in=0.616 no-target-ok=0.851 lat=0.24s
+== lfm3-vl:2b             refdrone:test  zoom     acc@0.5=0.599 centre-in=0.618 no-target-ok=0.851 lat=0.49s
+== lfm3-vl:2b             refdrone:test  confirm  acc@0.5=0.245 centre-in=0.253 no-target-ok=0.981 lat=0.35s
+== lfm3-vl:2b             refdrone:test  tiles    acc@0.5=0.682 centre-in=0.721 no-target-ok=0.591 lat=0.32s
+== lfm3-vl:2b             refdrone:test  tiles_confirm acc@0.5=0.606 centre-in=0.638 no-target-ok=0.812 lat=0.32s
+grefcoco:val: 1050 samples
+== lfm3-vl:2b             grefcoco:val   full     acc@0.5=0.673 centre-in=0.708 no-target-ok=0.899 lat=0.20s
+== lfm3-vl:2b             grefcoco:val   zoom     acc@0.5=0.661 centre-in=0.708 no-target-ok=0.899 lat=0.21s
+== lfm3-vl:2b             grefcoco:val   confirm  acc@0.5=0.389 centre-in=0.405 no-target-ok=0.948 lat=0.21s
+== lfm3-vl:2b             grefcoco:val   tiles    acc@0.5=0.746 centre-in=0.839 no-target-ok=0.806 lat=0.74s
+== lfm3-vl:2b             grefcoco:val   tiles_confirm acc@0.5=0.704 centre-in=0.756 no-target-ok=0.869 lat=0.83s
+=== 1. strategies, bonsai-2:4b  Do 20:55:43
+refdrone:test: 1206 samples
+== bonsai-2:4b            refdrone:test  full     acc@0.5=0.005 centre-in=0.065 no-target-ok=0.487 lat=0.45s
+== bonsai-2:4b            refdrone:test  zoom     acc@0.5=0.015 centre-in=0.148 no-target-ok=0.487 lat=0.86s
+== bonsai-2:4b            refdrone:test  confirm  acc@0.5=0.0 centre-in=0.012 no-target-ok=0.981 lat=0.60s
+== bonsai-2:4b            refdrone:test  tiles    acc@0.5=0.006 centre-in=0.07 no-target-ok=0.292 lat=0.46s
+== bonsai-2:4b            refdrone:test  tiles_confirm acc@0.5=0.006 centre-in=0.066 no-target-ok=0.481 lat=0.46s
+grefcoco:val: 1050 samples
+== bonsai-2:4b            grefcoco:val   full     acc@0.5=0.167 centre-in=0.625 no-target-ok=0.899 lat=0.25s
+== bonsai-2:4b            grefcoco:val   zoom     acc@0.5=0.21 centre-in=0.673 no-target-ok=0.899 lat=0.25s
+== bonsai-2:4b            grefcoco:val   confirm  acc@0.5=0.04 centre-in=0.161 no-target-ok=0.978 lat=0.25s
+== bonsai-2:4b            grefcoco:val   tiles    acc@0.5=0.173 centre-in=0.69 no-target-ok=0.829 lat=1.05s
+== bonsai-2:4b            grefcoco:val   tiles_confirm acc@0.5=0.167 centre-in=0.627 no-target-ok=0.897 lat=1.19s
+=== 1. strategies, nemotron-3.5-bolt:e4b  Do 21:40:32
+refdrone:test: 1206 samples
+== nemotron-3.5-bolt:e4b  refdrone:test  full     acc@0.5=0.086 centre-in=0.221 no-target-ok=0.597 lat=0.49s
+== nemotron-3.5-bolt:e4b  refdrone:test  zoom     acc@0.5=0.19 centre-in=0.325 no-target-ok=0.597 lat=0.93s
+== nemotron-3.5-bolt:e4b  refdrone:test  confirm  acc@0.5=0.027 centre-in=0.054 no-target-ok=0.994 lat=0.70s
+== nemotron-3.5-bolt:e4b  refdrone:test  tiles    acc@0.5=0.091 centre-in=0.246 no-target-ok=0.221 lat=0.53s
+== nemotron-3.5-bolt:e4b  refdrone:test  tiles_confirm acc@0.5=0.087 centre-in=0.222 no-target-ok=0.584 lat=0.53s
+grefcoco:val: 1050 samples
+== nemotron-3.5-bolt:e4b  grefcoco:val   full     acc@0.5=0.508 centre-in=0.784 no-target-ok=0.794 lat=0.44s
+== nemotron-3.5-bolt:e4b  grefcoco:val   zoom     acc@0.5=0.52 centre-in=0.8 no-target-ok=0.794 lat=0.95s
+== nemotron-3.5-bolt:e4b  grefcoco:val   confirm  acc@0.5=0.103 centre-in=0.133 no-target-ok=0.974 lat=0.68s
+== nemotron-3.5-bolt:e4b  grefcoco:val   tiles    acc@0.5=0.522 centre-in=0.823 no-target-ok=0.659 lat=0.60s
+== nemotron-3.5-bolt:e4b  grefcoco:val   tiles_confirm acc@0.5=0.508 centre-in=0.786 no-target-ok=0.792 lat=0.60s
+=== 1. strategies, bonsai-2:2b  Do 22:33:26
+refdrone:test: 1206 samples
+== bonsai-2:2b            refdrone:test  full     acc@0.5=0.005 centre-in=0.058 no-target-ok=0.721 lat=0.41s
+== bonsai-2:2b            refdrone:test  zoom     acc@0.5=0.007 centre-in=0.101 no-target-ok=0.721 lat=0.88s
+== bonsai-2:2b            refdrone:test  confirm  acc@0.5=0.001 centre-in=0.01 no-target-ok=0.994 lat=0.54s
+== bonsai-2:2b            refdrone:test  tiles    acc@0.5=0.006 centre-in=0.069 no-target-ok=0.545 lat=0.76s
+== bonsai-2:2b            refdrone:test  tiles_confirm acc@0.5=0.005 centre-in=0.058 no-target-ok=0.721 lat=0.76s
+grefcoco:val: 1050 samples
+== bonsai-2:2b            grefcoco:val   full     acc@0.5=0.151 centre-in=0.609 no-target-ok=0.869 lat=0.38s
+== bonsai-2:2b            grefcoco:val   zoom     acc@0.5=0.181 centre-in=0.623 no-target-ok=0.869 lat=0.65s
+== bonsai-2:2b            grefcoco:val   confirm  acc@0.5=0.018 centre-in=0.073 no-target-ok=0.996 lat=0.46s
+== bonsai-2:2b            grefcoco:val   tiles    acc@0.5=0.157 centre-in=0.647 no-target-ok=0.831 lat=0.72s
+== bonsai-2:2b            grefcoco:val   tiles_confirm acc@0.5=0.151 centre-in=0.609 no-target-ok=0.869 lat=0.74s
+=== 2. seed 1, qwen3-vl:4b-instruct at 1024 px  Do 23:19:42
+== qwen3-vl:4b-instruct   refdrone:test  acc@0.5=0.674 no-target-ok=0.5071428571428571 valid=1.00 lat=0.57s 
+coords=norm1000
+== qwen3-vl:4b-instruct   grefcoco:val   acc@0.5=0.859 no-target-ok=0.7211155378486056 valid=1.00 lat=0.54s 
+coords=norm1000
+=== 2. seed 1, qwen3-vl:4b-instruct at 896 px  Do 23:31:17
+== qwen3-vl:4b-instruct   refdrone:test  acc@0.5=0.672 no-target-ok=0.5071428571428571 valid=1.00 lat=0.54s 
+coords=norm1000
+== qwen3-vl:4b-instruct   grefcoco:val   acc@0.5=0.859 no-target-ok=0.7211155378486056 valid=1.00 lat=0.54s 
+coords=norm1000
+=== 2. seed 1, qwen3-vl:4b-instruct-q8_0 at 1024 px  Do 23:42:28
+== qwen3-vl:4b-instruct-q8_0 refdrone:test  acc@0.5=0.694 no-target-ok=0.4928571428571429 valid=1.00 lat=0.61s 
+coords=norm1000
+== qwen3-vl:4b-instruct-q8_0 grefcoco:val   acc@0.5=0.847 no-target-ok=0.7290836653386454 valid=1.00 lat=0.58s 
+coords=norm1000
+=== 2. seed 1, qwen3-vl:2b-instruct at 1024 px  Do 23:54:39
+== qwen3-vl:2b-instruct   refdrone:test  acc@0.5=0.415 no-target-ok=0.7785714285714286 valid=1.00 lat=0.35s 
+coords=norm1000
+== qwen3-vl:2b-instruct   grefcoco:val   acc@0.5=0.835 no-target-ok=0.8247011952191236 valid=1.00 lat=0.36s 
+coords=norm1000
+=== job 127 finished  Fr 00:04:14
+
+

@@ -1,0 +1,368 @@
+4 passed in 5.23s
+=== (1) AbandonedFactory spiking, 9 more sensitive settings  Do 09:31:34
+
+AbandonedFactory: 9 trajectories x 9 settings, impl ['spiking'], scale 2, dedup 1000 us
+done in 1964 s; 81 rows
+=== (1) AbandonedFactory hybrid, 3 less sensitive settings  Do 10:04:18
+AbandonedFactory: 9 trajectories x 3 settings, impl ['hybrid'], scale 2, dedup 1000 us
+done in 553 s; 27 rows
+=== score AF spiking, on course = within 0.3 m  Do 10:13:33
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 12))": 1, "(('hold_ms', 0.0), ('sp_beta', 
+0.02), ('sp_theta0', 12))": 1, "(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 6))": 1}, "held_out": 
+{"trajectories": 9, "episodes": 88, "hits": 77, "hit_rate": 0.875, "median_first_alarm_ttc_s": 0.9001676740400532, 
+"share_alarm_ttc_ge_1s": 0.4025974025974026, "false_per_min": 38.14657097763616, "false_per_min_turning": 
+40.08778915065939, "false_per_min_straight": 31.770334928229655, "alarm_on_share_clear": 0.3460438938685566, 
+"clear_minutes": 11.193666666666667, "threat_minutes": 1.6048333333333333}}
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.04), ('sp_theta0', 12))": 2, "(('hold_ms', 0.0), ('sp_beta', 
+0.04), ('sp_theta0', 6))": 1}, "held_out": {"trajectories": 9, "episodes": 88, "hits": 66, "hit_rate": 0.75, 
+"median_first_alarm_ttc_s": 0.9849532048501468, "share_alarm_ttc_ge_1s": 0.5, "false_per_min": 33.05440576516482, 
+"false_per_min_turning": 33.095732903451356, "false_per_min_straight": 32.91866028708133, "alarm_on_share_clear": 
+0.1265894404574015, "clear_minutes": 11.193666666666667, "threat_minutes": 1.6048333333333333}}
+=== score AF spiking, on course = within 0.5 m  Do 10:15:57
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 12))": 1, "(('hold_ms', 0.0), ('sp_beta', 
+0.02), ('sp_theta0', 12))": 2}, "held_out": {"trajectories": 9, "episodes": 93, "hits": 80, "hit_rate": 
+0.8602150537634409, "median_first_alarm_ttc_s": 0.8469578240637058, "share_alarm_ttc_ge_1s": 0.425, "false_per_min": 
+52.56211436301844, "false_per_min_turning": 56.70833870344117, "false_per_min_straight": 38.83357041251776, 
+"alarm_on_share_clear": 0.34096083413072886, "clear_minutes": 10.102333333333334, "threat_minutes": 
+2.8911666666666664}}
+spiking {"chosen": {"(('hold_ms', 0.0), ('sp_beta', 0.04), ('sp_theta0', 12))": 1, "(('hold_ms', 250.0), ('sp_beta', 
+0.04), ('sp_theta0', 6))": 1, "(('hold_ms', 0.0), ('sp_beta', 0.04), ('sp_theta0', 6))": 1}, "held_out": 
+{"trajectories": 9, "episodes": 93, "hits": 69, "hit_rate": 0.7419354838709677, "median_first_alarm_ttc_s": 
+0.8144445379567838, "share_alarm_ttc_ge_1s": 0.4057971014492754, "false_per_min": 27.12244695944831, 
+"false_per_min_turning": 28.22528676375822, "false_per_min_straight": 23.470839260312932, "alarm_on_share_clear": 
+0.16375754776124327, "clear_minutes": 10.102333333333334, "threat_minutes": 2.8911666666666664}}
+=== score AF hybrid, on course = within 0.3 m  Do 10:18:22
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 16))": 3}, "held_out": {"trajectories": 9, "episodes": 88, "hits": 
+86, "hit_rate": 0.9772727272727273, "median_first_alarm_ttc_s": 0.9350291706700937, "share_alarm_ttc_ge_1s": 
+0.4186046511627907, "false_per_min": 96.9298115005509, "false_per_min_turning": 106.8619263114961, 
+"false_per_min_straight": 64.30622009569376, "alarm_on_share_clear": 0.2710610166463179, "clear_minutes": 
+11.193666666666667, "threat_minutes": 1.6048333333333333}}
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 32))": 3}, "held_out": {"trajectories": 9, "episodes": 88, "hits": 
+74, "hit_rate": 0.8409090909090909, "median_first_alarm_ttc_s": 0.9021273610675961, "share_alarm_ttc_ge_1s": 
+0.40540540540540543, "false_per_min": 70.30761442482356, "false_per_min_turning": 77.14568726086196, 
+"false_per_min_straight": 47.8468899521531, "alarm_on_share_clear": 0.07751407045650814, "clear_minutes": 
+11.193666666666667, "threat_minutes": 1.6048333333333333}}
+=== score AF hybrid, on course = within 0.5 m  Do 10:20:52
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 16))": 3}, "held_out": {"trajectories": 9, "episodes": 93, "hits": 
+86, "hit_rate": 0.9247311827956989, "median_first_alarm_ttc_s": 0.745348165026471, "share_alarm_ttc_ge_1s": 
+0.38372093023255816, "false_per_min": 96.71033094664598, "false_per_min_turning": 108.13249130042531, 
+"false_per_min_straight": 58.89046941678517, "alarm_on_share_clear": 0.25269739664104, "clear_minutes": 
+10.102333333333334, "threat_minutes": 2.8911666666666664}}
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 32))": 3}, "held_out": {"trajectories": 9, "episodes": 93, "hits": 
+70, "hit_rate": 0.7526881720430108, "median_first_alarm_ttc_s": 0.720507829445446, "share_alarm_ttc_ge_1s": 
+0.3142857142857143, "false_per_min": 63.84663609067212, "false_per_min_turning": 70.24101043948963, 
+"false_per_min_straight": 42.67425320056897, "alarm_on_share_clear": 0.06787210875375325, "clear_minutes": 
+10.102333333333334, "threat_minutes": 2.8911666666666664}}
+=== (2) OldTownSummer spiking  Do 10:23:16
+OldTownSummer: 3 trajectories x 8 settings, impl ['spiking'], scale 2, dedup 1000 us
+done in 2339 s; 24 rows
+=== (2) OldTownSummer spiking one distance  Do 11:02:15
+OldTownSummer: 3 trajectories x 4 settings, impl ['spiking'], scale 2, dedup 1000 us
+done in 1528 s; 12 rows
+=== (2) OldTownSummer classical  Do 11:27:43
+OldTownSummer: 3 trajectories x 1 settings, impl ['classical'], scale 2, dedup 1000 us
+done in 801 s; 3 rows
+=== (2) OldTownSummer hybrid  Do 11:41:05
+OldTownSummer: 3 trajectories x 5 settings, impl ['hybrid'], scale 2, dedup 1000 us
+done in 980 s; 15 rows
+=== score OldTownSummer spiking, on course = within 0.3 m  Do 11:57:26
+spiking {"chosen": {"(('hold_ms', 250.0), ('sp_beta', 0.04), ('sp_theta0', 24))": 2, "(('hold_ms', 250.0), ('sp_beta', 
+0.04), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 3, "episodes": 42, "hits": 25, "hit_rate": 
+0.5952380952380952, "median_first_alarm_ttc_s": 1.0210900078072775, "share_alarm_ttc_ge_1s": 0.52, "false_per_min": 
+13.671462930925356, "false_per_min_turning": 13.640900521237663, "false_per_min_straight": 13.76875551632833, 
+"alarm_on_share_clear": 0.12422465082914891, "clear_minutes": 3.9498333333333333, "threat_minutes": 
+0.6648333333333334}}
+spiking {"chosen": {"(('hold_ms', 250.0), ('sp_beta', 0.04), ('sp_theta0', 24))": 2, "(('hold_ms', 250.0), ('sp_beta', 
+0.04), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 3, "episodes": 42, "hits": 25, "hit_rate": 
+0.5952380952380952, "median_first_alarm_ttc_s": 1.0210900078072775, "share_alarm_ttc_ge_1s": 0.52, "false_per_min": 
+13.671462930925356, "false_per_min_turning": 13.640900521237663, "false_per_min_straight": 13.76875551632833, 
+"alarm_on_share_clear": 0.12422465082914891, "clear_minutes": 3.9498333333333333, "threat_minutes": 
+0.6648333333333334}}
+=== score OldTownSummer spiking, on course = within 0.5 m  Do 11:58:18
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 96))": 2, "(('hold_ms', 250.0), ('sp_beta', 
+0.04), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 3, "episodes": 38, "hits": 25, "hit_rate": 
+0.6578947368421053, "median_first_alarm_ttc_s": 0.41812676159659673, "share_alarm_ttc_ge_1s": 0.28, "false_per_min": 
+11.283089830753653, "false_per_min_turning": 12.192798628310156, "false_per_min_straight": 8.413461538461535, 
+"alarm_on_share_clear": 0.1285018564058055, "clear_minutes": 3.4565, "threat_minutes": 1.2630000000000001}}
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 96))": 2, "(('hold_ms', 250.0), ('sp_beta', 
+0.04), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 3, "episodes": 38, "hits": 25, "hit_rate": 
+0.6578947368421053, "median_first_alarm_ttc_s": 0.41812676159659673, "share_alarm_ttc_ge_1s": 0.28, "false_per_min": 
+11.283089830753653, "false_per_min_turning": 12.192798628310156, "false_per_min_straight": 8.413461538461535, 
+"alarm_on_share_clear": 0.1285018564058055, "clear_minutes": 3.4565, "threat_minutes": 1.2630000000000001}}
+=== score OldTownSummer spiking_delta, on course = within 0.3 m  Do 11:59:08
+spiking {"chosen": {"(('hold_ms', 0.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 2, 
+"(('hold_ms', 0.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 384))": 1}, "held_out": {"trajectories": 
+3, "episodes": 42, "hits": 6, "hit_rate": 0.14285714285714285, "median_first_alarm_ttc_s": 0.2194953668972734, 
+"share_alarm_ttc_ge_1s": 0.16666666666666666, "false_per_min": 0.759525718384742, "false_per_min_turning": 
+0.6654097815237885, "false_per_min_straight": 1.0591350397175638, "alarm_on_share_clear": 0.0009705050846027258, 
+"clear_minutes": 3.9498333333333333, "threat_minutes": 0.6648333333333334}}
+spiking {"chosen": {"(('hold_ms', 0.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 2, 
+"(('hold_ms', 0.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 384))": 1}, "held_out": {"trajectories": 
+3, "episodes": 42, "hits": 6, "hit_rate": 0.14285714285714285, "median_first_alarm_ttc_s": 0.2194953668972734, 
+"share_alarm_ttc_ge_1s": 0.16666666666666666, "false_per_min": 0.759525718384742, "false_per_min_turning": 
+0.6654097815237885, "false_per_min_straight": 1.0591350397175638, "alarm_on_share_clear": 0.0009705050846027258, 
+"clear_minutes": 3.9498333333333333, "threat_minutes": 0.6648333333333334}}
+=== score OldTownSummer spiking_delta, on course = within 0.5 m  Do 11:59:57
+spiking {"chosen": {"(('hold_ms', 0.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 2, 
+"(('hold_ms', 0.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 384))": 1}, "held_out": {"trajectories": 
+3, "episodes": 38, "hits": 5, "hit_rate": 0.13157894736842105, "median_first_alarm_ttc_s": 0.17166112680036621, 
+"share_alarm_ttc_ge_1s": 0.0, "false_per_min": 0.8679299869810502, "false_per_min_turning": 0.7620499142693847, 
+"false_per_min_straight": 1.2019230769230764, "alarm_on_share_clear": 0.0011090216500313419, "clear_minutes": 3.4565, 
+"threat_minutes": 1.2630000000000001}}
+spiking {"chosen": {"(('hold_ms', 0.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 2, 
+"(('hold_ms', 0.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 384))": 1}, "held_out": {"trajectories": 
+3, "episodes": 38, "hits": 5, "hit_rate": 0.13157894736842105, "median_first_alarm_ttc_s": 0.17166112680036621, 
+"share_alarm_ttc_ge_1s": 0.0, "false_per_min": 0.8679299869810502, "false_per_min_turning": 0.7620499142693847, 
+"false_per_min_straight": 1.2019230769230764, "alarm_on_share_clear": 0.0011090216500313419, "clear_minutes": 3.4565, 
+"threat_minutes": 1.2630000000000001}}
+=== score OldTownSummer classical, on course = within 0.3 m  Do 12:00:46
+classical {"chosen": {"(('cl_tau_alarm_s', 16.0), ('hold_ms', 500.0))": 1, "(('cl_tau_alarm_s', 16.0), ('hold_ms', 
+0.0))": 1, "(('cl_tau_alarm_s', 12.0), ('hold_ms', 250.0))": 1}, "held_out": {"trajectories": 3, "episodes": 42, 
+"hits": 32, "hit_rate": 0.7619047619047619, "median_first_alarm_ttc_s": 0.7001829852452619, "share_alarm_ttc_ge_1s": 
+0.375, "false_per_min": 50.381872652854554, "false_per_min_turning": 51.9019629588555, "false_per_min_straight": 
+45.54280670785524, "alarm_on_share_clear": 0.5454660534199756, "clear_minutes": 3.9498333333333333, "threat_minutes": 
+0.6648333333333334}}
+classical {"chosen": {"(('cl_tau_alarm_s', 16.0), ('hold_ms', 0.0))": 1, "(('cl_tau_alarm_s', 12.0), ('hold_ms', 
+0.0))": 2}, "held_out": {"trajectories": 3, "episodes": 42, "hits": 30, "hit_rate": 0.7142857142857143, 
+"median_first_alarm_ttc_s": 0.576788814416145, "share_alarm_ttc_ge_1s": 0.3333333333333333, "false_per_min": 
+70.12954133085785, "false_per_min_turning": 72.86237107685483, "false_per_min_straight": 61.4298323036187, 
+"alarm_on_share_clear": 0.3586649225705726, "clear_minutes": 3.9498333333333333, "threat_minutes": 0.6648333333333334}}
+=== score OldTownSummer classical, on course = within 0.5 m  Do 12:01:36
+classical {"chosen": {"(('cl_tau_alarm_s', 16.0), ('hold_ms', 0.0))": 1, "(('cl_tau_alarm_s', 16.0), ('hold_ms', 
+500.0))": 1, "(('cl_tau_alarm_s', 12.0), ('hold_ms', 0.0))": 1}, "held_out": {"trajectories": 3, "episodes": 38, 
+"hits": 31, "hit_rate": 0.8157894736842105, "median_first_alarm_ttc_s": 0.29460082542586913, "share_alarm_ttc_ge_1s": 
+0.1935483870967742, "false_per_min": 48.60407927093881, "false_per_min_turning": 51.81939417031816, 
+"false_per_min_straight": 38.461538461538446, "alarm_on_share_clear": 0.5526785283764888, "clear_minutes": 3.4565, 
+"threat_minutes": 1.2630000000000001}}
+classical {"chosen": {"(('cl_tau_alarm_s', 8.0), ('hold_ms', 0.0))": 2, "(('cl_tau_alarm_s', 6.0), ('hold_ms', 0.0))": 
+1}, "held_out": {"trajectories": 3, "episodes": 38, "hits": 26, "hit_rate": 0.6842105263157895, 
+"median_first_alarm_ttc_s": 0.20837216565035266, "share_alarm_ttc_ge_1s": 0.19230769230769232, "false_per_min": 
+51.78648922320266, "false_per_min_turning": 53.72451895599162, "false_per_min_straight": 45.673076923076906, 
+"alarm_on_share_clear": 0.24022373306331066, "clear_minutes": 3.4565, "threat_minutes": 1.2630000000000001}}
+=== score OldTownSummer hybrid, on course = within 0.3 m  Do 12:02:26
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 16))": 2, "(('hold_ms', 0.0), ('hy_theta', 32))": 1}, "held_out": 
+{"trajectories": 3, "episodes": 42, "hits": 35, "hit_rate": 0.8333333333333334, "median_first_alarm_ttc_s": 
+0.8806898719646089, "share_alarm_ttc_ge_1s": 0.45714285714285713, "false_per_min": 85.82640617747585, 
+"false_per_min_turning": 91.8265498502828, "false_per_min_straight": 66.72550750220653, "alarm_on_share_clear": 
+0.38799105447487237, "clear_minutes": 3.9498333333333333, "threat_minutes": 0.6648333333333334}}
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 32))": 2, "(('hold_ms', 500.0), ('hy_theta', 64))": 1}, 
+"held_out": {"trajectories": 3, "episodes": 42, "hits": 24, "hit_rate": 0.5714285714285714, 
+"median_first_alarm_ttc_s": 0.8220650193946449, "share_alarm_ttc_ge_1s": 0.4166666666666667, "false_per_min": 
+105.57407485547914, "false_per_min_turning": 119.77376067428192, "false_per_min_straight": 60.370697263901135, 
+"alarm_on_share_clear": 0.18933288324401873, "clear_minutes": 3.9498333333333333, "threat_minutes": 
+0.6648333333333334}}
+=== score OldTownSummer hybrid, on course = within 0.5 m  Do 12:03:16
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 16))": 1, "(('hold_ms', 250.0), ('hy_theta', 32))": 1, 
+"(('hold_ms', 0.0), ('hy_theta', 32))": 1}, "held_out": {"trajectories": 3, "episodes": 38, "hits": 32, "hit_rate": 
+0.8421052631578947, "median_first_alarm_ttc_s": 0.5498022924198782, "share_alarm_ttc_ge_1s": 0.28125, "false_per_min": 
+60.75509908867351, "false_per_min_turning": 66.67936749857117, "false_per_min_straight": 42.06730769230768, 
+"alarm_on_share_clear": 0.36491634119292155, "clear_minutes": 3.4565, "threat_minutes": 1.2630000000000001}}
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 32))": 2, "(('hold_ms', 0.0), ('hy_theta', 64))": 1}, "held_out": 
+{"trajectories": 3, "episodes": 38, "hits": 21, "hit_rate": 0.5526315789473685, "median_first_alarm_ttc_s": 
+0.7218417168475096, "share_alarm_ttc_ge_1s": 0.2857142857142857, "false_per_min": 104.15159843772602, 
+"false_per_min_turning": 120.40388645456278, "false_per_min_straight": 52.884615384615365, "alarm_on_share_clear": 
+0.17855248565504606, "clear_minutes": 3.4565, "threat_minutes": 1.2630000000000001}}
+=== (2) ConstructionSite spiking  Do 12:04:05
+ConstructionSite: 10 trajectories x 8 settings, impl ['spiking'], scale 2, dedup 1000 us
+done in 4859 s; 80 rows
+=== (2) ConstructionSite spiking one distance  Do 13:25:04
+ConstructionSite: 10 trajectories x 4 settings, impl ['spiking'], scale 2, dedup 1000 us
+done in 3205 s; 40 rows
+=== (2) ConstructionSite classical  Do 14:18:30
+ConstructionSite: 10 trajectories x 1 settings, impl ['classical'], scale 2, dedup 1000 us
+done in 1368 s; 10 rows
+=== (2) ConstructionSite hybrid  Do 14:41:19
+ConstructionSite: 10 trajectories x 5 settings, impl ['hybrid'], scale 2, dedup 1000 us
+done in 2258 s; 50 rows
+=== score ConstructionSite spiking, on course = within 0.3 m  Do 15:18:57
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 96))": 3}, "held_out": {"trajectories": 10, 
+"episodes": 132, "hits": 87, "hit_rate": 0.6590909090909091, "median_first_alarm_ttc_s": 0.6493282852646117, 
+"share_alarm_ttc_ge_1s": 0.3333333333333333, "false_per_min": 14.852364652793405, "false_per_min_turning": 
+14.768065635847272, "false_per_min_straight": 15.106170728231431, "alarm_on_share_clear": 0.23704563489713493, 
+"clear_minutes": 14.071833333333334, "threat_minutes": 3.0898333333333334}}
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 96))": 2, "(('hold_ms', 250.0), ('sp_beta', 
+0.04), ('sp_theta0', 12))": 1}, "held_out": {"trajectories": 10, "episodes": 132, "hits": 86, "hit_rate": 
+0.6515151515151515, "median_first_alarm_ttc_s": 0.6382878185984542, "share_alarm_ttc_ge_1s": 0.32558139534883723, 
+"false_per_min": 15.06555648991484, "false_per_min_turning": 14.86273272325655, "false_per_min_straight": 
+15.67621490665526, "alarm_on_share_clear": 0.22586490743921073, "clear_minutes": 14.071833333333334, "threat_minutes": 
+3.0898333333333334}}
+=== score ConstructionSite spiking, on course = within 0.5 m  Do 15:22:08
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 12))": 2, "(('hold_ms', 500.0), ('sp_beta', 
+0.04), ('sp_theta0', 24))": 1}, "held_out": {"trajectories": 10, "episodes": 138, "hits": 89, "hit_rate": 
+0.644927536231884, "median_first_alarm_ttc_s": 0.20630113791246096, "share_alarm_ttc_ge_1s": 0.21348314606741572, 
+"false_per_min": 14.969288552019634, "false_per_min_turning": 14.842635560932449, "false_per_min_straight": 
+15.35111594991835, "alarm_on_share_clear": 0.23824761698146465, "clear_minutes": 12.291833333333333, "threat_minutes": 
+5.0865}}
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 12))": 2, "(('hold_ms', 500.0), ('sp_beta', 
+0.04), ('sp_theta0', 24))": 1}, "held_out": {"trajectories": 10, "episodes": 138, "hits": 89, "hit_rate": 
+0.644927536231884, "median_first_alarm_ttc_s": 0.20630113791246096, "share_alarm_ttc_ge_1s": 0.21348314606741572, 
+"false_per_min": 14.969288552019634, "false_per_min_turning": 14.842635560932449, "false_per_min_straight": 
+15.35111594991835, "alarm_on_share_clear": 0.23824761698146465, "clear_minutes": 12.291833333333333, "threat_minutes": 
+5.0865}}
+=== score ConstructionSite spiking_delta, on course = within 0.3 m  Do 15:25:10
+spiking {"chosen": {"(('hold_ms', 250.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 1, 
+"(('hold_ms', 500.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 24))": 2}, "held_out": {"trajectories": 
+10, "episodes": 132, "hits": 40, "hit_rate": 0.30303030303030304, "median_first_alarm_ttc_s": 0.41166044173728095, 
+"share_alarm_ttc_ge_1s": 0.3, "false_per_min": 3.908517013893001, "false_per_min_turning": 3.313348059324708, 
+"false_per_min_straight": 5.700441784238276, "alarm_on_share_clear": 0.04157240823868011, "clear_minutes": 
+14.071833333333334, "threat_minutes": 3.0898333333333334}}
+spiking {"chosen": {"(('hold_ms', 250.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 1, 
+"(('hold_ms', 500.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 24))": 2}, "held_out": {"trajectories": 
+10, "episodes": 132, "hits": 40, "hit_rate": 0.30303030303030304, "median_first_alarm_ttc_s": 0.41166044173728095, 
+"share_alarm_ttc_ge_1s": 0.3, "false_per_min": 3.908517013893001, "false_per_min_turning": 3.313348059324708, 
+"false_per_min_straight": 5.700441784238276, "alarm_on_share_clear": 0.04157240823868011, "clear_minutes": 
+14.071833333333334, "threat_minutes": 3.0898333333333334}}
+=== score ConstructionSite spiking_delta, on course = within 0.5 m  Do 15:28:27
+spiking {"chosen": {"(('hold_ms', 0.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 1, 
+"(('hold_ms', 500.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 24))": 2}, "held_out": {"trajectories": 
+10, "episodes": 138, "hits": 36, "hit_rate": 0.2608695652173913, "median_first_alarm_ttc_s": 0.39818787386899823, 
+"share_alarm_ttc_ge_1s": 0.2222222222222222, "false_per_min": 4.718580087049667, "false_per_min_turning": 
+4.333616222170058, "false_per_min_straight": 5.879150789330432, "alarm_on_share_clear": 0.02303697576982007, 
+"clear_minutes": 12.291833333333333, "threat_minutes": 5.0865}}
+spiking {"chosen": {"(('hold_ms', 0.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 1, 
+"(('hold_ms', 500.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 24))": 2}, "held_out": {"trajectories": 
+10, "episodes": 138, "hits": 36, "hit_rate": 0.2608695652173913, "median_first_alarm_ttc_s": 0.39818787386899823, 
+"share_alarm_ttc_ge_1s": 0.2222222222222222, "false_per_min": 4.718580087049667, "false_per_min_turning": 
+4.333616222170058, "false_per_min_straight": 5.879150789330432, "alarm_on_share_clear": 0.02303697576982007, 
+"clear_minutes": 12.291833333333333, "threat_minutes": 5.0865}}
+=== score ConstructionSite classical, on course = within 0.3 m  Do 15:31:47
+classical {"chosen": {"(('cl_tau_alarm_s', 16.0), ('hold_ms', 250.0))": 2, "(('cl_tau_alarm_s', 12.0), ('hold_ms', 
+0.0))": 1}, "held_out": {"trajectories": 10, "episodes": 132, "hits": 116, "hit_rate": 0.8787878787878788, 
+"median_first_alarm_ttc_s": 0.18444832638628833, "share_alarm_ttc_ge_1s": 0.29310344827586204, "false_per_min": 
+51.805616420509054, "false_per_min_turning": 55.38024613442727, "false_per_min_straight": 41.04318084651559, 
+"alarm_on_share_clear": 0.5050159301678293, "clear_minutes": 14.071833333333334, "threat_minutes": 3.0898333333333334}}
+classical {"chosen": {"(('cl_tau_alarm_s', 10.0), ('hold_ms', 0.0))": 2, "(('cl_tau_alarm_s', 8.0), ('hold_ms', 
+0.0))": 1}, "held_out": {"trajectories": 10, "episodes": 132, "hits": 97, "hit_rate": 0.7348484848484849, 
+"median_first_alarm_ttc_s": 0.14820344867368448, "share_alarm_ttc_ge_1s": 0.26804123711340205, "false_per_min": 
+57.774987859909274, "false_per_min_turning": 60.30293467970969, "false_per_min_straight": 50.16388770129683, 
+"alarm_on_share_clear": 0.23701010292428137, "clear_minutes": 14.071833333333334, "threat_minutes": 
+3.0898333333333334}}
+=== score ConstructionSite classical, on course = within 0.5 m  Do 15:34:54
+classical {"chosen": {"(('cl_tau_alarm_s', 16.0), ('hold_ms', 250.0))": 1, "(('cl_tau_alarm_s', 12.0), ('hold_ms', 
+0.0))": 2}, "held_out": {"trajectories": 10, "episodes": 138, "hits": 121, "hit_rate": 0.8768115942028986, 
+"median_first_alarm_ttc_s": 0.1534521983479126, "share_alarm_ttc_ge_1s": 0.23140495867768596, "false_per_min": 
+57.68057382272783, "false_per_min_turning": 61.86237157147758, "false_per_min_straight": 45.07348938486665, 
+"alarm_on_share_clear": 0.42650269148892894, "clear_minutes": 12.291833333333333, "threat_minutes": 5.0865}}
+classical {"chosen": {"(('cl_tau_alarm_s', 10.0), ('hold_ms', 0.0))": 1, "(('cl_tau_alarm_s', 8.0), ('hold_ms', 
+0.0))": 2}, "held_out": {"trajectories": 10, "episodes": 138, "hits": 106, "hit_rate": 0.7681159420289855, 
+"median_first_alarm_ttc_s": 0.12469621874299627, "share_alarm_ttc_ge_1s": 0.22641509433962265, "false_per_min": 
+57.111090019118386, "false_per_min_turning": 60.45394629927231, "false_per_min_straight": 47.03320631464346, 
+"alarm_on_share_clear": 0.22623422055294165, "clear_minutes": 12.291833333333333, "threat_minutes": 5.0865}}
+=== score ConstructionSite hybrid, on course = within 0.3 m  Do 15:38:02
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 32))": 1, "(('hold_ms', 0.0), ('hy_theta', 16))": 2}, "held_out": 
+{"trajectories": 10, "episodes": 132, "hits": 108, "hit_rate": 0.8181818181818182, "median_first_alarm_ttc_s": 
+0.2713583343466697, "share_alarm_ttc_ge_1s": 0.2222222222222222, "false_per_min": 80.01800286624581, 
+"false_per_min_turning": 85.95771536762386, "false_per_min_straight": 62.13481544819721, "alarm_on_share_clear": 
+0.3305302554748848, "clear_minutes": 14.071833333333334, "threat_minutes": 3.0898333333333334}}
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 32))": 3}, "held_out": {"trajectories": 10, "episodes": 132, 
+"hits": 105, "hit_rate": 0.7954545454545454, "median_first_alarm_ttc_s": 0.2428579578670324, "share_alarm_ttc_ge_1s": 
+0.20952380952380953, "false_per_min": 105.45889542940388, "false_per_min_turning": 117.95519091195962, 
+"false_per_min_straight": 67.83525723243548, "alarm_on_share_clear": 0.18818917222347242, "clear_minutes": 
+14.071833333333334, "threat_minutes": 3.0898333333333334}}
+=== score ConstructionSite hybrid, on course = within 0.5 m  Do 15:41:13
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 32))": 1, "(('hold_ms', 0.0), ('hy_theta', 16))": 2}, "held_out": 
+{"trajectories": 10, "episodes": 138, "hits": 110, "hit_rate": 0.7971014492753623, "median_first_alarm_ttc_s": 
+0.1370441511661677, "share_alarm_ttc_ge_1s": 0.16363636363636364, "false_per_min": 79.72773250532197, 
+"false_per_min_turning": 85.80560119896715, "false_per_min_straight": 61.4044637996734, "alarm_on_share_clear": 
+0.317622811894076, "clear_minutes": 12.291833333333333, "threat_minutes": 5.0865}}
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 32))": 3}, "held_out": {"trajectories": 10, "episodes": 138, 
+"hits": 105, "hit_rate": 0.7608695652173914, "median_first_alarm_ttc_s": 0.12580770461032972, "share_alarm_ttc_ge_1s": 
+0.1523809523809524, "false_per_min": 104.215536060528, "false_per_min_turning": 118.19938245968834, 
+"false_per_min_straight": 62.05770277626567, "alarm_on_share_clear": 0.17919757020243793, "clear_minutes": 
+12.291833333333333, "threat_minutes": 5.0865}}
+=== (3) all environments pooled  Do 15:44:21
+=== score ALL spiking, on course = within 0.3 m  Do 15:44:21
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 12))": 3}, "held_out": {"trajectories": 22, 
+"episodes": 262, "hits": 187, "hit_rate": 0.7137404580152672, "median_first_alarm_ttc_s": 0.8326883799656548, 
+"share_alarm_ttc_ge_1s": 0.4117647058823529, "false_per_min": 15.847842457157201, "false_per_min_turning": 
+15.891528280449357, "false_per_min_straight": 15.710882026845322, "alarm_on_share_clear": 0.2707197133925108, 
+"clear_minutes": 29.215333333333334, "threat_minutes": 5.359500000000001}}
+spiking {"chosen": {"(('hold_ms', 250.0), ('sp_beta', 0.04), ('sp_theta0', 12))": 1, "(('hold_ms', 500.0), ('sp_beta', 
+0.04), ('sp_theta0', 12))": 2}, "held_out": {"trajectories": 22, "episodes": 262, "hits": 184, "hit_rate": 
+0.7022900763358778, "median_first_alarm_ttc_s": 0.8118043944304056, "share_alarm_ttc_ge_1s": 0.4076086956521739, 
+"false_per_min": 17.319672318189077, "false_per_min_turning": 17.29106628242075, "false_per_min_straight": 
+17.409355759477247, "alarm_on_share_clear": 0.24325696552038883, "clear_minutes": 29.215333333333334, 
+"threat_minutes": 5.359500000000001}}
+=== score ALL spiking, on course = within 0.5 m  Do 15:51:14
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 12))": 1, "(('hold_ms', 500.0), ('sp_beta', 
+0.04), ('sp_theta0', 6))": 2}, "held_out": {"trajectories": 22, "episodes": 269, "hits": 191, "hit_rate": 
+0.7100371747211895, "median_first_alarm_ttc_s": 0.5464237411427547, "share_alarm_ttc_ge_1s": 0.3036649214659686, 
+"false_per_min": 15.58953992160099, "false_per_min_turning": 15.907275539164868, "false_per_min_straight": 
+14.590347923681252, "alarm_on_share_clear": 0.2596644831854755, "clear_minutes": 25.85066666666667, "threat_minutes": 
+9.240666666666666}}
+spiking {"chosen": {"(('hold_ms', 500.0), ('sp_beta', 0.04), ('sp_theta0', 12))": 3}, "held_out": {"trajectories": 22, 
+"episodes": 269, "hits": 191, "hit_rate": 0.7100371747211895, "median_first_alarm_ttc_s": 0.5464237411427547, 
+"share_alarm_ttc_ge_1s": 0.3089005235602094, "false_per_min": 15.434805034041673, "false_per_min_turning": 
+15.80530582417022, "false_per_min_straight": 14.2696809363476, "alarm_on_share_clear": 0.2576916133690943, 
+"clear_minutes": 25.85066666666667, "threat_minutes": 9.240666666666666}}
+=== score ALL spiking_delta, on course = within 0.3 m  Do 15:57:21
+spiking {"chosen": {"(('hold_ms', 500.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 2, 
+"(('hold_ms', 250.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 
+22, "episodes": 262, "hits": 74, "hit_rate": 0.2824427480916031, "median_first_alarm_ttc_s": 0.7858507354344701, 
+"share_alarm_ttc_ge_1s": 0.3918918918918919, "false_per_min": 3.5940031490313307, "false_per_min_turning": 
+2.663636842461682, "false_per_min_straight": 6.510815975089052, "alarm_on_share_clear": 0.049734157862309746, 
+"clear_minutes": 29.215333333333334, "threat_minutes": 5.359500000000001}}
+spiking {"chosen": {"(('hold_ms', 500.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 2, 
+"(('hold_ms', 250.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 1}, "held_out": {"trajectories": 
+22, "episodes": 262, "hits": 74, "hit_rate": 0.2824427480916031, "median_first_alarm_ttc_s": 0.7858507354344701, 
+"share_alarm_ttc_ge_1s": 0.3918918918918919, "false_per_min": 3.5940031490313307, "false_per_min_turning": 
+2.663636842461682, "false_per_min_straight": 6.510815975089052, "alarm_on_share_clear": 0.049734157862309746, 
+"clear_minutes": 29.215333333333334, "threat_minutes": 5.359500000000001}}
+=== score ALL spiking_delta, on course = within 0.5 m  Do 16:04:02
+spiking {"chosen": {"(('hold_ms', 500.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 3}, 
+"held_out": {"trajectories": 22, "episodes": 269, "hits": 75, "hit_rate": 0.2788104089219331, 
+"median_first_alarm_ttc_s": 0.7298522191608592, "share_alarm_ttc_ge_1s": 0.3466666666666667, "false_per_min": 
+2.823911697957499, "false_per_min_turning": 2.294318587379548, "false_per_min_straight": 4.489337822671154, 
+"alarm_on_share_clear": 0.05018568186507118, "clear_minutes": 25.85066666666667, "threat_minutes": 9.240666666666666}}
+spiking {"chosen": {"(('hold_ms', 500.0), ('sn_deltas_px', (3,)), ('sp_beta', 0.08), ('sp_theta0', 96))": 3}, 
+"held_out": {"trajectories": 22, "episodes": 269, "hits": 75, "hit_rate": 0.2788104089219331, 
+"median_first_alarm_ttc_s": 0.7298522191608592, "share_alarm_ttc_ge_1s": 0.3466666666666667, "false_per_min": 
+2.823911697957499, "false_per_min_turning": 2.294318587379548, "false_per_min_straight": 4.489337822671154, 
+"alarm_on_share_clear": 0.05018568186507118, "clear_minutes": 25.85066666666667, "threat_minutes": 9.240666666666666}}
+=== score ALL classical, on course = within 0.3 m  Do 16:10:21
+classical {"chosen": {"(('cl_tau_alarm_s', 12.0), ('hold_ms', 0.0))": 1, "(('cl_tau_alarm_s', 16.0), ('hold_ms', 
+0.0))": 2}, "held_out": {"trajectories": 22, "episodes": 262, "hits": 227, "hit_rate": 0.8664122137404581, 
+"median_first_alarm_ttc_s": 0.45909235060309805, "share_alarm_ttc_ge_1s": 0.33480176211453744, "false_per_min": 
+74.37875088423887, "false_per_min_turning": 76.97459010842657, "false_per_min_straight": 66.24047557264514, 
+"alarm_on_share_clear": 0.3433756246719759, "clear_minutes": 29.215333333333334, "threat_minutes": 5.359500000000001}}
+classical {"chosen": {"(('cl_tau_alarm_s', 8.0), ('hold_ms', 0.0))": 2, "(('cl_tau_alarm_s', 10.0), ('hold_ms', 
+0.0))": 1}, "held_out": {"trajectories": 22, "episodes": 262, "hits": 186, "hit_rate": 0.7099236641221374, 
+"median_first_alarm_ttc_s": 0.25112171650192183, "share_alarm_ttc_ge_1s": 0.3064516129032258, "false_per_min": 
+56.511420943340255, "false_per_min_turning": 59.54808466452472, "false_per_min_straight": 46.991106602816636, 
+"alarm_on_share_clear": 0.2271010656504575, "clear_minutes": 29.215333333333334, "threat_minutes": 5.359500000000001}}
+=== score ALL classical, on course = within 0.5 m  Do 16:16:32
+classical {"chosen": {"(('cl_tau_alarm_s', 12.0), ('hold_ms', 0.0))": 3}, "held_out": {"trajectories": 22, "episodes": 
+269, "hits": 233, "hit_rate": 0.8661710037174721, "median_first_alarm_ttc_s": 0.26361663369555266, 
+"share_alarm_ttc_ge_1s": 0.2703862660944206, "false_per_min": 70.28832267381885, "false_per_min_turning": 
+73.06130079366429, "false_per_min_straight": 61.56806156806155, "alarm_on_share_clear": 0.3113330410563235, 
+"clear_minutes": 25.85066666666667, "threat_minutes": 9.240666666666666}}
+classical {"chosen": {"(('cl_tau_alarm_s', 8.0), ('hold_ms', 0.0))": 3}, "held_out": {"trajectories": 22, "episodes": 
+269, "hits": 202, "hit_rate": 0.7509293680297398, "median_first_alarm_ttc_s": 0.23831045626610434, 
+"share_alarm_ttc_ge_1s": 0.24752475247524752, "false_per_min": 54.81483391788735, "false_per_min_turning": 
+58.98948012440305, "false_per_min_straight": 41.68670835337501, "alarm_on_share_clear": 0.21688028677532495, 
+"clear_minutes": 25.85066666666667, "threat_minutes": 9.240666666666666}}
+=== score ALL hybrid, on course = within 0.3 m  Do 16:24:04
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 16))": 3}, "held_out": {"trajectories": 22, "episodes": 262, 
+"hits": 248, "hit_rate": 0.9465648854961832, "median_first_alarm_ttc_s": 0.785476529043331, "share_alarm_ttc_ge_1s": 
+0.3790322580645161, "false_per_min": 94.29979691029824, "false_per_min_turning": 102.3468596925531, 
+"false_per_min_straight": 69.07126512703168, "alarm_on_share_clear": 0.36511649134016383, "clear_minutes": 
+29.215333333333334, "threat_minutes": 5.359500000000001}}
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 32))": 3}, "held_out": {"trajectories": 22, "episodes": 262, 
+"hits": 214, "hit_rate": 0.816793893129771, "median_first_alarm_ttc_s": 0.6532864937171005, "share_alarm_ttc_ge_1s": 
+0.3130841121495327, "false_per_min": 96.21659858978163, "false_per_min_turning": 106.81635202142948, 
+"false_per_min_straight": 62.985067585100616, "alarm_on_share_clear": 0.14838669191976817, "clear_minutes": 
+29.215333333333334, "threat_minutes": 5.359500000000001}}
+=== score ALL hybrid, on course = within 0.5 m  Do 16:31:37
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 16))": 3}, "held_out": {"trajectories": 22, "episodes": 269, 
+"hits": 247, "hit_rate": 0.9182156133828996, "median_first_alarm_ttc_s": 0.3393226679564057, "share_alarm_ttc_ge_1s": 
+0.2874493927125506, "false_per_min": 93.18908603259747, "false_per_min_turning": 101.61282099216533, 
+"false_per_min_straight": 66.69873336540002, "alarm_on_share_clear": 0.3475861357540747, "clear_minutes": 
+25.85066666666667, "threat_minutes": 9.240666666666666}}
+hybrid {"chosen": {"(('hold_ms', 0.0), ('hy_theta', 32))": 3}, "held_out": {"trajectories": 22, "episodes": 269, 
+"hits": 207, "hit_rate": 0.7695167286245354, "median_first_alarm_ttc_s": 0.25401571815146734, "share_alarm_ttc_ge_1s": 
+0.2222222222222222, "false_per_min": 91.64173715700433, "false_per_min_turning": 102.83645757210108, 
+"false_per_min_straight": 56.43738977072309, "alarm_on_share_clear": 0.13810733443367032, "clear_minutes": 
+25.85066666666667, "threat_minutes": 9.240666666666666}}
+=== job 123 finished  Do 16:38:03
+
+

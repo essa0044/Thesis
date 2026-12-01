@@ -1,0 +1,592 @@
+[
+ {
+  "n": 20,
+  "n_target": 20,
+  "n_no_target": 0,
+  "coords": "norm1000",
+  "valid_rate": 0.95,
+  "latency_s_median": 0.39484094999988884,
+  "latency_s_p90": 0.4239538499999981,
+  "prompt_tokens_median": 1202.0,
+  "acc_iou50": 0.7,
+  "acc_iou50_ci95": [
+   0.4810232237710206,
+   0.854524726031006
+  ],
+  "centre_in_box": 0.75,
+  "centre_in_box_ci95": [
+   0.5312949900419365,
+   0.888139947210597
+  ],
+  "said_not_found_on_target": 0.1,
+  "x_err_median": 0.003671882152557371,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 6,
+    "acc_iou50": 0.6666666666666666,
+    "ci95": [
+     0.29998832134152864,
+     0.9032306674407831
+    ],
+    "centre_in_box": 0.6666666666666666
+   },
+   "large (>10%)": {
+    "n": 14,
+    "acc_iou50": 0.7142857142857143,
+    "ci95": [
+     0.4535045882751561,
+     0.882788120898909
+    ],
+    "centre_in_box": 0.7857142857142857
+   }
+  },
+  "model": "qwen3-vl:2b-instruct",
+  "task": "refcoco:testA",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.7405506200264802,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 20,
+  "n_target": 20,
+  "n_no_target": 0,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.5893184000001384,
+  "latency_s_p90": 0.6115835200001584,
+  "prompt_tokens_median": 1202.0,
+  "acc_iou50": 0.75,
+  "acc_iou50_ci95": [
+   0.5312949900419365,
+   0.888139947210597
+  ],
+  "centre_in_box": 0.85,
+  "centre_in_box_ci95": [
+   0.6395767041130426,
+   0.9476322080405041
+  ],
+  "said_not_found_on_target": 0.05,
+  "x_err_median": 0.005718748055398459,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 6,
+    "acc_iou50": 0.6666666666666666,
+    "ci95": [
+     0.29998832134152864,
+     0.9032306674407831
+    ],
+    "centre_in_box": 0.6666666666666666
+   },
+   "large (>10%)": {
+    "n": 14,
+    "acc_iou50": 0.7857142857142857,
+    "ci95": [
+     0.5241027622679172,
+     0.9242875166308363
+    ],
+    "centre_in_box": 0.9285714285714286
+   }
+  },
+  "model": "qwen3-vl:4b-instruct",
+  "task": "refcoco:testA",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.864410517680203,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 20,
+  "n_target": 20,
+  "n_no_target": 0,
+  "coords": "pixels_q25",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.5114395999999033,
+  "latency_s_p90": 0.5423894200001087,
+  "prompt_tokens_median": 1198.0,
+  "acc_iou50": 0.5,
+  "acc_iou50_ci95": [
+   0.2992949144298199,
+   0.7007050855701801
+  ],
+  "centre_in_box": 0.55,
+  "centre_in_box_ci95": [
+   0.3420820083075997,
+   0.7418049791429071
+  ],
+  "said_not_found_on_target": 0.3,
+  "x_err_median": 0.0053793187902755335,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 6,
+    "acc_iou50": 0.5,
+    "ci95": [
+     0.18761280689940868,
+     0.8123871931005913
+    ],
+    "centre_in_box": 0.5
+   },
+   "large (>10%)": {
+    "n": 14,
+    "acc_iou50": 0.5,
+    "ci95": [
+     0.2679886791947528,
+     0.7320113208052472
+    ],
+    "centre_in_box": 0.5714285714285714
+   }
+  },
+  "model": "qwen2.5vl:3b",
+  "task": "refcoco:testA",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.4746216467403281,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 20,
+  "n_target": 20,
+  "n_no_target": 0,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.8385887499998717,
+  "latency_s_p90": 0.8472965999998451,
+  "prompt_tokens_median": 1202.0,
+  "acc_iou50": 0.75,
+  "acc_iou50_ci95": [
+   0.5312949900419365,
+   0.888139947210597
+  ],
+  "centre_in_box": 0.8,
+  "centre_in_box_ci95": [
+   0.5839782779742401,
+   0.9193436467288
+  ],
+  "said_not_found_on_target": 0.1,
+  "x_err_median": 0.004738274216651933,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 6,
+    "acc_iou50": 0.6666666666666666,
+    "ci95": [
+     0.29998832134152864,
+     0.9032306674407831
+    ],
+    "centre_in_box": 0.6666666666666666
+   },
+   "large (>10%)": {
+    "n": 14,
+    "acc_iou50": 0.7857142857142857,
+    "ci95": [
+     0.5241027622679172,
+     0.9242875166308363
+    ],
+    "centre_in_box": 0.8571428571428571
+   }
+  },
+  "model": "qwen3-vl:8b-instruct",
+  "task": "refcoco:testA",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.7866325715335909,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 20,
+  "n_target": 20,
+  "n_no_target": 0,
+  "coords": "pixels_q25",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.5901527500000157,
+  "latency_s_p90": 0.6495025999999143,
+  "prompt_tokens_median": 1198.0,
+  "acc_iou50": 0.4,
+  "acc_iou50_ci95": [
+   0.21880396741419272,
+   0.613422057684794
+  ],
+  "centre_in_box": 0.45,
+  "centre_in_box_ci95": [
+   0.25819502085709295,
+   0.6579179916924003
+  ],
+  "said_not_found_on_target": 0.4,
+  "x_err_median": 0.003804784119524604,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 6,
+    "acc_iou50": 0.3333333333333333,
+    "ci95": [
+     0.09676933255921683,
+     0.7000116786584712
+    ],
+    "centre_in_box": 0.3333333333333333
+   },
+   "large (>10%)": {
+    "n": 14,
+    "acc_iou50": 0.42857142857142855,
+    "ci95": [
+     0.21380509930400526,
+     0.6740973309713064
+    ],
+    "centre_in_box": 0.5
+   }
+  },
+  "model": "qwen2.5vl:3b-fp16",
+  "task": "refcoco:testA",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.46319758395975563,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 5,
+  "n_target": 0,
+  "n_no_target": 5,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.33112320000009277,
+  "latency_s_p90": 0.3325990600000296,
+  "prompt_tokens_median": 1208.0,
+  "no_target_correct": 1.0,
+  "no_target_correct_ci95": [
+   0.5655085052479191,
+   1.0000000000000002
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen3-vl:2b-instruct",
+  "task": "grefcoco:val",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 5,
+  "n_target": 0,
+  "n_no_target": 5,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.5199094999998124,
+  "latency_s_p90": 0.6081662999998116,
+  "prompt_tokens_median": 1208.0,
+  "no_target_correct": 0.6,
+  "no_target_correct_ci95": [
+   0.23071993220883708,
+   0.8823817688407467
+  ],
+  "no_target_false_found": 0.4,
+  "model": "qwen3-vl:4b-instruct",
+  "task": "grefcoco:val",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 5,
+  "n_target": 0,
+  "n_no_target": 5,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.43508509999992384,
+  "latency_s_p90": 0.44131002000003716,
+  "prompt_tokens_median": 1204.0,
+  "no_target_correct": 1.0,
+  "no_target_correct_ci95": [
+   0.5655085052479191,
+   1.0000000000000002
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen2.5vl:3b",
+  "task": "grefcoco:val",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 5,
+  "n_target": 0,
+  "n_no_target": 5,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.6888738000002377,
+  "latency_s_p90": 0.6982487199998104,
+  "prompt_tokens_median": 1208.0,
+  "no_target_correct": 1.0,
+  "no_target_correct_ci95": [
+   0.5655085052479191,
+   1.0000000000000002
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen3-vl:8b-instruct",
+  "task": "grefcoco:val",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 5,
+  "n_target": 0,
+  "n_no_target": 5,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.4441884000002574,
+  "latency_s_p90": 0.46506777999993576,
+  "prompt_tokens_median": 1204.0,
+  "no_target_correct": 1.0,
+  "no_target_correct_ci95": [
+   0.5655085052479191,
+   1.0000000000000002
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen2.5vl:3b-fp16",
+  "task": "grefcoco:val",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 30,
+  "n_target": 22,
+  "n_no_target": 8,
+  "coords": "norm1000",
+  "valid_rate": 0.7666666666666667,
+  "latency_s_median": 0.3788869499999237,
+  "latency_s_p90": 1.1964428399997815,
+  "prompt_tokens_median": 1219.0,
+  "acc_iou50": 0.13636363636363635,
+  "acc_iou50_ci95": [
+   0.04748917264236269,
+   0.3333541187947
+  ],
+  "centre_in_box": 0.13636363636363635,
+  "centre_in_box_ci95": [
+   0.04748917264236269,
+   0.3333541187947
+  ],
+  "said_not_found_on_target": 0.5454545454545454,
+  "x_err_median": 0.0015104166666666807,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 22,
+    "acc_iou50": 0.13636363636363635,
+    "ci95": [
+     0.04748917264236269,
+     0.3333541187947
+    ],
+    "centre_in_box": 0.13636363636363635
+   }
+  },
+  "no_target_correct": 0.75,
+  "no_target_correct_ci95": [
+   0.40926987910258916,
+   0.9285223111419724
+  ],
+  "no_target_false_found": 0.125,
+  "model": "qwen3-vl:2b-instruct",
+  "task": "refdrone:test",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.29027898980580713,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 30,
+  "n_target": 22,
+  "n_no_target": 8,
+  "coords": "norm1000",
+  "valid_rate": 0.9666666666666667,
+  "latency_s_median": 0.6082412999999178,
+  "latency_s_p90": 0.6564866400000483,
+  "prompt_tokens_median": 1219.0,
+  "acc_iou50": 0.5,
+  "acc_iou50_ci95": [
+   0.3072180469247956,
+   0.6927819530752044
+  ],
+  "centre_in_box": 0.5,
+  "centre_in_box_ci95": [
+   0.3072180469247956,
+   0.6927819530752044
+  ],
+  "said_not_found_on_target": 0.2727272727272727,
+  "x_err_median": 0.0009285714285714453,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 22,
+    "acc_iou50": 0.5,
+    "ci95": [
+     0.3072180469247956,
+     0.6927819530752044
+    ],
+    "centre_in_box": 0.5
+   }
+  },
+  "no_target_correct": 0.5,
+  "no_target_correct_ci95": [
+   0.21521252682444186,
+   0.7847874731755582
+  ],
+  "no_target_false_found": 0.5,
+  "model": "qwen3-vl:4b-instruct",
+  "task": "refdrone:test",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.7790110361783869,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 30,
+  "n_target": 22,
+  "n_no_target": 8,
+  "coords": "pixels_q25",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.46037619999992785,
+  "latency_s_p90": 0.5446640500001195,
+  "prompt_tokens_median": 1215.0,
+  "acc_iou50": 0.2727272727272727,
+  "acc_iou50_ci95": [
+   0.1315058201581444,
+   0.4815212369900198
+  ],
+  "centre_in_box": 0.2727272727272727,
+  "centre_in_box_ci95": [
+   0.1315058201581444,
+   0.4815212369900198
+  ],
+  "said_not_found_on_target": 0.5454545454545454,
+  "x_err_median": 0.002381753803112445,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 22,
+    "acc_iou50": 0.2727272727272727,
+    "ci95": [
+     0.1315058201581444,
+     0.4815212369900198
+    ],
+    "centre_in_box": 0.2727272727272727
+   }
+  },
+  "no_target_correct": 0.75,
+  "no_target_correct_ci95": [
+   0.40926987910258916,
+   0.9285223111419724
+  ],
+  "no_target_false_found": 0.25,
+  "model": "qwen2.5vl:3b",
+  "task": "refdrone:test",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.32320973044764645,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 30,
+  "n_target": 22,
+  "n_no_target": 8,
+  "coords": "norm1000",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.7938046000001577,
+  "latency_s_p90": 0.8821213400001398,
+  "prompt_tokens_median": 1219.0,
+  "acc_iou50": 0.5909090909090909,
+  "acc_iou50_ci95": [
+   0.38734477382893806,
+   0.7674444033117963
+  ],
+  "centre_in_box": 0.5909090909090909,
+  "centre_in_box_ci95": [
+   0.38734477382893806,
+   0.7674444033117963
+  ],
+  "said_not_found_on_target": 0.36363636363636365,
+  "x_err_median": 0.0013571428571428484,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 22,
+    "acc_iou50": 0.5909090909090909,
+    "ci95": [
+     0.38734477382893806,
+     0.7674444033117963
+    ],
+    "centre_in_box": 0.5909090909090909
+   }
+  },
+  "no_target_correct": 0.875,
+  "no_target_correct_ci95": [
+   0.5291051942301386,
+   0.9775830911367038
+  ],
+  "no_target_false_found": 0.125,
+  "model": "qwen3-vl:8b-instruct",
+  "task": "refdrone:test",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.6067233958304161,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ },
+ {
+  "n": 30,
+  "n_target": 22,
+  "n_no_target": 8,
+  "coords": "pixels_q25",
+  "valid_rate": 1.0,
+  "latency_s_median": 0.48187430000007225,
+  "latency_s_p90": 0.6746263400001226,
+  "prompt_tokens_median": 1215.0,
+  "acc_iou50": 0.2727272727272727,
+  "acc_iou50_ci95": [
+   0.1315058201581444,
+   0.4815212369900198
+  ],
+  "centre_in_box": 0.2727272727272727,
+  "centre_in_box_ci95": [
+   0.1315058201581444,
+   0.4815212369900198
+  ],
+  "said_not_found_on_target": 0.6363636363636364,
+  "x_err_median": 0.0017529674048321828,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 22,
+    "acc_iou50": 0.2727272727272727,
+    "ci95": [
+     0.1315058201581444,
+     0.4815212369900198
+    ],
+    "centre_in_box": 0.2727272727272727
+   }
+  },
+  "no_target_correct": 0.75,
+  "no_target_correct_ci95": [
+   0.40926987910258916,
+   0.9285223111419724
+  ],
+  "no_target_false_found": 0.25,
+  "model": "qwen2.5vl:3b-fp16",
+  "task": "refdrone:test",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.3243439411789888,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend; CUDA needs driver 550+, PC has 546.12"
+ }
+]

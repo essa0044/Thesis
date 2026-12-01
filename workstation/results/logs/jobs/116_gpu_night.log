@@ -1,0 +1,120 @@
+12 passed in 53.75s
+=== 1. tiles_confirm, qwen3-vl:4b-instruct  Mi 22:22:32
+
+refdrone:test: 1206 samples
+== qwen3-vl:4b-instruct   refdrone:test  full     acc@0.5=0.688 centre-in=0.717 no-target-ok=0.513 lat=0.75s
+== qwen3-vl:4b-instruct   refdrone:test  zoom     acc@0.5=0.719 centre-in=0.736 no-target-ok=0.513 lat=1.45s
+== qwen3-vl:4b-instruct   refdrone:test  confirm  acc@0.5=0.352 centre-in=0.362 no-target-ok=0.909 lat=1.25s
+== qwen3-vl:4b-instruct   refdrone:test  tiles    acc@0.5=0.735 centre-in=0.764 no-target-ok=0.292 lat=0.81s
+== qwen3-vl:4b-instruct   refdrone:test  tiles_confirm acc@0.5=0.701 centre-in=0.73 no-target-ok=0.5 lat=0.81s
+grefcoco:val: 1050 samples
+== qwen3-vl:4b-instruct   grefcoco:val   full     acc@0.5=0.875 centre-in=0.917 no-target-ok=0.744 lat=0.60s
+== qwen3-vl:4b-instruct   grefcoco:val   zoom     acc@0.5=0.863 centre-in=0.907 no-target-ok=0.744 lat=1.27s
+== qwen3-vl:4b-instruct   grefcoco:val   confirm  acc@0.5=0.44 centre-in=0.458 no-target-ok=0.942 lat=1.09s
+== qwen3-vl:4b-instruct   grefcoco:val   tiles    acc@0.5=0.885 centre-in=0.935 no-target-ok=0.607 lat=0.72s
+== qwen3-vl:4b-instruct   grefcoco:val   tiles_confirm acc@0.5=0.877 centre-in=0.921 no-target-ok=0.724 lat=0.72s
+refcoco:testA: 1050 samples
+== qwen3-vl:4b-instruct   refcoco:testA  full     acc@0.5=0.91 centre-in=0.951 no-target-ok=None lat=0.65s
+== qwen3-vl:4b-instruct   refcoco:testA  zoom     acc@0.5=0.896 centre-in=0.945 no-target-ok=None lat=1.32s
+== qwen3-vl:4b-instruct   refcoco:testA  confirm  acc@0.5=0.768 centre-in=0.802 no-target-ok=None lat=1.12s
+== qwen3-vl:4b-instruct   refcoco:testA  tiles    acc@0.5=0.911 centre-in=0.956 no-target-ok=None lat=0.65s
+== qwen3-vl:4b-instruct   refcoco:testA  tiles_confirm acc@0.5=0.91 centre-in=0.951 no-target-ok=None lat=0.65s
+=== 1. tiles_confirm, qwen3.5:4b  Mi 22:24:34
+refdrone:test: 1206 samples
+== qwen3.5:4b             refdrone:test  full     acc@0.5=0.613 centre-in=0.643 no-target-ok=0.74 lat=0.63s
+== qwen3.5:4b             refdrone:test  zoom     acc@0.5=0.636 centre-in=0.655 no-target-ok=0.74 lat=1.25s
+== qwen3.5:4b             refdrone:test  confirm  acc@0.5=0.333 centre-in=0.35 no-target-ok=0.948 lat=0.84s
+== qwen3.5:4b             refdrone:test  tiles    acc@0.5=0.682 centre-in=0.719 no-target-ok=0.455 lat=0.71s
+== qwen3.5:4b             refdrone:test  tiles_confirm acc@0.5=0.638 centre-in=0.67 no-target-ok=0.675 lat=0.71s
+grefcoco:val: 1050 samples
+== qwen3.5:4b             grefcoco:val   full     acc@0.5=0.655 centre-in=0.724 no-target-ok=0.861 lat=0.42s
+== qwen3.5:4b             grefcoco:val   zoom     acc@0.5=0.629 centre-in=0.714 no-target-ok=0.861 lat=0.42s
+== qwen3.5:4b             grefcoco:val   confirm  acc@0.5=0.367 centre-in=0.401 no-target-ok=0.95 lat=0.42s
+== qwen3.5:4b             grefcoco:val   tiles    acc@0.5=0.702 centre-in=0.839 no-target-ok=0.762 lat=1.16s
+== qwen3.5:4b             grefcoco:val   tiles_confirm acc@0.5=0.675 centre-in=0.768 no-target-ok=0.839 lat=1.36s
+refcoco:testA: 1050 samples
+== qwen3.5:4b             refcoco:testA  full     acc@0.5=0.815 centre-in=0.905 no-target-ok=None lat=0.46s
+== qwen3.5:4b             refcoco:testA  zoom     acc@0.5=0.808 centre-in=0.9 no-target-ok=None lat=1.05s
+== qwen3.5:4b             refcoco:testA  confirm  acc@0.5=0.712 centre-in=0.783 no-target-ok=None lat=0.64s
+== qwen3.5:4b             refcoco:testA  tiles    acc@0.5=0.827 centre-in=0.931 no-target-ok=None lat=0.46s
+== qwen3.5:4b             refcoco:testA  tiles_confirm acc@0.5=0.82 centre-in=0.918 no-target-ok=None lat=0.46s
+=== 2. thinking on, qwen3.5:4b, pass 1  Mi 22:26:51
+== qwen3.5:4b             refdrone:test  acc@0.5=0.527 no-target-ok=0.21212121212121213 valid=0.67 lat=11.19s 
+coords=norm1000
+== qwen3.5:4b             grefcoco:val   acc@0.5=0.429 no-target-ok=0.6438356164383562 valid=0.73 lat=7.40s 
+coords=norm1000
+=== 2. thinking on, qwen3.5:4b, pass 2  Do 01:37:18
+== qwen3.5:4b             refdrone:test  acc@0.5=0.527 no-target-ok=0.21212121212121213 valid=0.67 lat=11.19s 
+coords=norm1000
+== qwen3.5:4b             grefcoco:val   acc@0.5=0.429 no-target-ok=0.6438356164383562 valid=0.73 lat=7.40s 
+coords=norm1000
+=== 2. thinking on, qwen3.5:9b, pass 1  Do 01:37:23
+== qwen3.5:9b             refdrone:test  acc@0.5=0.514 no-target-ok=0.25252525252525254 valid=0.61 lat=24.78s 
+coords=norm1000
+== qwen3.5:9b             grefcoco:val   acc@0.5=0.234 no-target-ok=0.5684931506849316 valid=0.55 lat=32.14s 
+coords=norm1000
+=== 2. thinking on, qwen3.5:9b, pass 2  Do 07:05:56
+== qwen3.5:9b             refdrone:test  acc@0.5=0.514 no-target-ok=0.25252525252525254 valid=0.61 lat=24.78s 
+coords=norm1000
+== qwen3.5:9b             grefcoco:val   acc@0.5=0.234 no-target-ok=0.5684931506849316 valid=0.55 lat=32.14s 
+coords=norm1000
+=== 3. strategies, qwen3-vl:2b-instruct, pass 1  Do 07:06:02
+refdrone:test: 1206 samples
+== qwen3-vl:2b-instruct   refdrone:test  full     acc@0.5=0.441 centre-in=0.454 no-target-ok=0.799 lat=0.37s
+== qwen3-vl:2b-instruct   refdrone:test  zoom     acc@0.5=0.458 centre-in=0.465 no-target-ok=0.799 lat=0.71s
+== qwen3-vl:2b-instruct   refdrone:test  confirm  acc@0.5=0.361 centre-in=0.372 no-target-ok=0.909 lat=0.64s
+== qwen3-vl:2b-instruct   refdrone:test  tiles    acc@0.5=0.579 centre-in=0.601 no-target-ok=0.591 lat=1.07s
+== qwen3-vl:2b-instruct   refdrone:test  tiles_confirm acc@0.5=0.539 centre-in=0.558 no-target-ok=0.682 lat=1.09s
+grefcoco:val: 1050 samples
+== qwen3-vl:2b-instruct   grefcoco:val   full     acc@0.5=0.835 centre-in=0.883 no-target-ok=0.869 lat=0.43s
+== qwen3-vl:2b-instruct   grefcoco:val   zoom     acc@0.5=0.833 centre-in=0.885 no-target-ok=0.869 lat=0.92s
+== qwen3-vl:2b-instruct   grefcoco:val   confirm  acc@0.5=0.651 centre-in=0.694 no-target-ok=0.911 lat=0.77s
+== qwen3-vl:2b-instruct   grefcoco:val   tiles    acc@0.5=0.855 centre-in=0.913 no-target-ok=0.8 lat=1.10s
+== qwen3-vl:2b-instruct   grefcoco:val   tiles_confirm acc@0.5=0.849 centre-in=0.903 no-target-ok=0.817 lat=1.13s
+=== 3. strategies, qwen3-vl:2b-instruct, pass 2  Do 08:11:17
+refdrone:test: 1206 samples
+== qwen3-vl:2b-instruct   refdrone:test  full     acc@0.5=0.441 centre-in=0.454 no-target-ok=0.799 lat=0.37s
+== qwen3-vl:2b-instruct   refdrone:test  zoom     acc@0.5=0.458 centre-in=0.465 no-target-ok=0.799 lat=0.71s
+== qwen3-vl:2b-instruct   refdrone:test  confirm  acc@0.5=0.361 centre-in=0.372 no-target-ok=0.909 lat=0.64s
+== qwen3-vl:2b-instruct   refdrone:test  tiles    acc@0.5=0.579 centre-in=0.601 no-target-ok=0.591 lat=1.07s
+== qwen3-vl:2b-instruct   refdrone:test  tiles_confirm acc@0.5=0.539 centre-in=0.558 no-target-ok=0.682 lat=1.09s
+grefcoco:val: 1050 samples
+== qwen3-vl:2b-instruct   grefcoco:val   full     acc@0.5=0.835 centre-in=0.883 no-target-ok=0.869 lat=0.43s
+== qwen3-vl:2b-instruct   grefcoco:val   zoom     acc@0.5=0.833 centre-in=0.885 no-target-ok=0.869 lat=0.92s
+== qwen3-vl:2b-instruct   grefcoco:val   confirm  acc@0.5=0.651 centre-in=0.694 no-target-ok=0.911 lat=0.77s
+== qwen3-vl:2b-instruct   grefcoco:val   tiles    acc@0.5=0.855 centre-in=0.913 no-target-ok=0.8 lat=1.10s
+== qwen3-vl:2b-instruct   grefcoco:val   tiles_confirm acc@0.5=0.849 centre-in=0.903 no-target-ok=0.817 lat=1.13s
+=== 3. strategies, qwen3-vl:8b-instruct, pass 1  Do 08:11:30
+refdrone:test: 1206 samples
+== qwen3-vl:8b-instruct   refdrone:test  full     acc@0.5=0.628 centre-in=0.659 no-target-ok=0.747 lat=0.90s
+== qwen3-vl:8b-instruct   refdrone:test  zoom     acc@0.5=0.649 centre-in=0.666 no-target-ok=0.747 lat=1.78s
+== qwen3-vl:8b-instruct   refdrone:test  confirm  acc@0.5=0.3 centre-in=0.313 no-target-ok=0.935 lat=1.52s
+== qwen3-vl:8b-instruct   refdrone:test  tiles    acc@0.5=0.712 centre-in=0.746 no-target-ok=0.539 lat=0.96s
+== qwen3-vl:8b-instruct   refdrone:test  tiles_confirm acc@0.5=0.65 centre-in=0.683 no-target-ok=0.727 lat=0.96s
+grefcoco:val: 1050 samples
+== qwen3-vl:8b-instruct   grefcoco:val   full     acc@0.5=0.835 centre-in=0.881 no-target-ok=0.843 lat=0.78s
+== qwen3-vl:8b-instruct   grefcoco:val   zoom     acc@0.5=0.837 centre-in=0.883 no-target-ok=0.843 lat=1.61s
+== qwen3-vl:8b-instruct   grefcoco:val   confirm  acc@0.5=0.375 centre-in=0.399 no-target-ok=0.948 lat=1.39s
+== qwen3-vl:8b-instruct   grefcoco:val   tiles    acc@0.5=0.851 centre-in=0.905 no-target-ok=0.774 lat=0.84s
+== qwen3-vl:8b-instruct   grefcoco:val   tiles_confirm acc@0.5=0.839 centre-in=0.885 no-target-ok=0.833 lat=0.84s
+=== 3. strategies, qwen3-vl:8b-instruct, pass 2  Do 10:05:04
+refdrone:test: 1206 samples
+== qwen3-vl:8b-instruct   refdrone:test  full     acc@0.5=0.628 centre-in=0.659 no-target-ok=0.747 lat=0.90s
+== qwen3-vl:8b-instruct   refdrone:test  zoom     acc@0.5=0.649 centre-in=0.666 no-target-ok=0.747 lat=1.78s
+== qwen3-vl:8b-instruct   refdrone:test  confirm  acc@0.5=0.3 centre-in=0.313 no-target-ok=0.935 lat=1.52s
+== qwen3-vl:8b-instruct   refdrone:test  tiles    acc@0.5=0.712 centre-in=0.746 no-target-ok=0.539 lat=0.96s
+== qwen3-vl:8b-instruct   refdrone:test  tiles_confirm acc@0.5=0.65 centre-in=0.683 no-target-ok=0.727 lat=0.96s
+grefcoco:val: 1050 samples
+== qwen3-vl:8b-instruct   grefcoco:val   full     acc@0.5=0.835 centre-in=0.881 no-target-ok=0.843 lat=0.78s
+== qwen3-vl:8b-instruct   grefcoco:val   zoom     acc@0.5=0.837 centre-in=0.883 no-target-ok=0.843 lat=1.61s
+== qwen3-vl:8b-instruct   grefcoco:val   confirm  acc@0.5=0.375 centre-in=0.399 no-target-ok=0.948 lat=1.39s
+== qwen3-vl:8b-instruct   grefcoco:val   tiles    acc@0.5=0.851 centre-in=0.905 no-target-ok=0.774 lat=0.84s
+== qwen3-vl:8b-instruct   grefcoco:val   tiles_confirm acc@0.5=0.839 centre-in=0.885 no-target-ok=0.833 lat=0.84s
+=== summaries  Do 10:05:37
+qwen3.5:4b               refdrone:test  api=native n=416 acc@0.5=0.527 centre-in=0.584 no-target-ok=0.212 lat=11.191s coords=norm1000 valid=0.673 thinking=466 errors=0
+qwen3.5:4b               grefcoco:val   api=native n=300 acc@0.5=0.429 centre-in=0.474 no-target-ok=0.644 lat=7.402s coords=norm1000 valid=0.733 thinking=350 errors=0
+qwen3.5:9b               refdrone:test  api=native n=416 acc@0.5=0.514 centre-in=0.536 no-target-ok=0.253 lat=24.781s coords=norm1000 valid=0.613 thinking=466 errors=0
+qwen3.5:9b               grefcoco:val   api=native n=300 acc@0.5=0.234 centre-in=0.273 no-target-ok=0.568 lat=32.137s coords=norm1000 valid=0.553 thinking=350 errors=0
+=== job 116 finished  Do 10:05:37
+
+

@@ -1,0 +1,625 @@
+[
+ {
+  "n": 20,
+  "n_target": 20,
+  "n_no_target": 0,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "acc_iou50": 0.0,
+  "acc_iou50_ci95": [
+   -1.3877787807814457e-17,
+   0.16113012549493322
+  ],
+  "centre_in_box": 0.0,
+  "centre_in_box_ci95": [
+   -1.3877787807814457e-17,
+   0.16113012549493322
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": null,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 6,
+    "acc_iou50": 0.0,
+    "ci95": [
+     0.0,
+     0.3903430336530645
+    ],
+    "centre_in_box": 0.0
+   },
+   "large (>10%)": {
+    "n": 14,
+    "acc_iou50": 0.0,
+    "ci95": [
+     0.0,
+     0.21531701192718142
+    ],
+    "centre_in_box": 0.0
+   }
+  },
+  "model": "qwen3-vl:2b",
+  "task": "refcoco:testA",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 30
+ },
+ {
+  "n": 20,
+  "n_target": 20,
+  "n_no_target": 0,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "acc_iou50": 0.0,
+  "acc_iou50_ci95": [
+   -1.3877787807814457e-17,
+   0.16113012549493322
+  ],
+  "centre_in_box": 0.0,
+  "centre_in_box_ci95": [
+   -1.3877787807814457e-17,
+   0.16113012549493322
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": null,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 6,
+    "acc_iou50": 0.0,
+    "ci95": [
+     0.0,
+     0.3903430336530645
+    ],
+    "centre_in_box": 0.0
+   },
+   "large (>10%)": {
+    "n": 14,
+    "acc_iou50": 0.0,
+    "ci95": [
+     0.0,
+     0.21531701192718142
+    ],
+    "centre_in_box": 0.0
+   }
+  },
+  "model": "qwen3-vl:4b",
+  "task": "refcoco:testA",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 30
+ },
+ {
+  "n": 20,
+  "n_target": 20,
+  "n_no_target": 0,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "acc_iou50": 0.0,
+  "acc_iou50_ci95": [
+   -1.3877787807814457e-17,
+   0.16113012549493322
+  ],
+  "centre_in_box": 0.0,
+  "centre_in_box_ci95": [
+   -1.3877787807814457e-17,
+   0.16113012549493322
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": null,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 6,
+    "acc_iou50": 0.0,
+    "ci95": [
+     0.0,
+     0.3903430336530645
+    ],
+    "centre_in_box": 0.0
+   },
+   "large (>10%)": {
+    "n": 14,
+    "acc_iou50": 0.0,
+    "ci95": [
+     0.0,
+     0.21531701192718142
+    ],
+    "centre_in_box": 0.0
+   }
+  },
+  "model": "qwen2.5vl:3b",
+  "task": "refcoco:testA",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 30
+ },
+ {
+  "n": 20,
+  "n_target": 20,
+  "n_no_target": 0,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "acc_iou50": 0.0,
+  "acc_iou50_ci95": [
+   -1.3877787807814457e-17,
+   0.16113012549493322
+  ],
+  "centre_in_box": 0.0,
+  "centre_in_box_ci95": [
+   -1.3877787807814457e-17,
+   0.16113012549493322
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": null,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 6,
+    "acc_iou50": 0.0,
+    "ci95": [
+     0.0,
+     0.3903430336530645
+    ],
+    "centre_in_box": 0.0
+   },
+   "large (>10%)": {
+    "n": 14,
+    "acc_iou50": 0.0,
+    "ci95": [
+     0.0,
+     0.21531701192718142
+    ],
+    "centre_in_box": 0.0
+   }
+  },
+  "model": "qwen3-vl:8b",
+  "task": "refcoco:testA",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 30
+ },
+ {
+  "n": 20,
+  "n_target": 20,
+  "n_no_target": 0,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "acc_iou50": 0.0,
+  "acc_iou50_ci95": [
+   -1.3877787807814457e-17,
+   0.16113012549493322
+  ],
+  "centre_in_box": 0.0,
+  "centre_in_box_ci95": [
+   -1.3877787807814457e-17,
+   0.16113012549493322
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": null,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 6,
+    "acc_iou50": 0.0,
+    "ci95": [
+     0.0,
+     0.3903430336530645
+    ],
+    "centre_in_box": 0.0
+   },
+   "large (>10%)": {
+    "n": 14,
+    "acc_iou50": 0.0,
+    "ci95": [
+     0.0,
+     0.21531701192718142
+    ],
+    "centre_in_box": 0.0
+   }
+  },
+  "model": "qwen2.5vl:3b-fp16",
+  "task": "refcoco:testA",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 30
+ },
+ {
+  "n": 5,
+  "n_target": 0,
+  "n_no_target": 5,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "no_target_correct": 0.0,
+  "no_target_correct_ci95": [
+   -2.7755575615628914e-17,
+   0.43449149475208104
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen3-vl:2b",
+  "task": "grefcoco:val",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 15
+ },
+ {
+  "n": 5,
+  "n_target": 0,
+  "n_no_target": 5,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "no_target_correct": 0.0,
+  "no_target_correct_ci95": [
+   -2.7755575615628914e-17,
+   0.43449149475208104
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen3-vl:4b",
+  "task": "grefcoco:val",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 15
+ },
+ {
+  "n": 5,
+  "n_target": 0,
+  "n_no_target": 5,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "no_target_correct": 0.0,
+  "no_target_correct_ci95": [
+   -2.7755575615628914e-17,
+   0.43449149475208104
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen2.5vl:3b",
+  "task": "grefcoco:val",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 15
+ },
+ {
+  "n": 5,
+  "n_target": 0,
+  "n_no_target": 5,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "no_target_correct": 0.0,
+  "no_target_correct_ci95": [
+   -2.7755575615628914e-17,
+   0.43449149475208104
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen3-vl:8b",
+  "task": "grefcoco:val",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 15
+ },
+ {
+  "n": 5,
+  "n_target": 0,
+  "n_no_target": 5,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "no_target_correct": 0.0,
+  "no_target_correct_ci95": [
+   -2.7755575615628914e-17,
+   0.43449149475208104
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen2.5vl:3b-fp16",
+  "task": "grefcoco:val",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 15
+ },
+ {
+  "n": 30,
+  "n_target": 22,
+  "n_no_target": 8,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "acc_iou50": 0.0,
+  "acc_iou50_ci95": [
+   1.3877787807814457e-17,
+   0.14865952572596125
+  ],
+  "centre_in_box": 0.0,
+  "centre_in_box_ci95": [
+   1.3877787807814457e-17,
+   0.14865952572596125
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": null,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 22,
+    "acc_iou50": 0.0,
+    "ci95": [
+     1.3877787807814457e-17,
+     0.14865952572596125
+    ],
+    "centre_in_box": 0.0
+   }
+  },
+  "no_target_correct": 0.0,
+  "no_target_correct_ci95": [
+   0.0,
+   0.3244156195108769
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen3-vl:2b",
+  "task": "refdrone:test",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 40
+ },
+ {
+  "n": 30,
+  "n_target": 22,
+  "n_no_target": 8,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "acc_iou50": 0.0,
+  "acc_iou50_ci95": [
+   1.3877787807814457e-17,
+   0.14865952572596125
+  ],
+  "centre_in_box": 0.0,
+  "centre_in_box_ci95": [
+   1.3877787807814457e-17,
+   0.14865952572596125
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": null,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 22,
+    "acc_iou50": 0.0,
+    "ci95": [
+     1.3877787807814457e-17,
+     0.14865952572596125
+    ],
+    "centre_in_box": 0.0
+   }
+  },
+  "no_target_correct": 0.0,
+  "no_target_correct_ci95": [
+   0.0,
+   0.3244156195108769
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen3-vl:4b",
+  "task": "refdrone:test",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 40
+ },
+ {
+  "n": 30,
+  "n_target": 22,
+  "n_no_target": 8,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "acc_iou50": 0.0,
+  "acc_iou50_ci95": [
+   1.3877787807814457e-17,
+   0.14865952572596125
+  ],
+  "centre_in_box": 0.0,
+  "centre_in_box_ci95": [
+   1.3877787807814457e-17,
+   0.14865952572596125
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": null,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 22,
+    "acc_iou50": 0.0,
+    "ci95": [
+     1.3877787807814457e-17,
+     0.14865952572596125
+    ],
+    "centre_in_box": 0.0
+   }
+  },
+  "no_target_correct": 0.0,
+  "no_target_correct_ci95": [
+   0.0,
+   0.3244156195108769
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen2.5vl:3b",
+  "task": "refdrone:test",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 40
+ },
+ {
+  "n": 30,
+  "n_target": 22,
+  "n_no_target": 8,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "acc_iou50": 0.0,
+  "acc_iou50_ci95": [
+   1.3877787807814457e-17,
+   0.14865952572596125
+  ],
+  "centre_in_box": 0.0,
+  "centre_in_box_ci95": [
+   1.3877787807814457e-17,
+   0.14865952572596125
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": null,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 22,
+    "acc_iou50": 0.0,
+    "ci95": [
+     1.3877787807814457e-17,
+     0.14865952572596125
+    ],
+    "centre_in_box": 0.0
+   }
+  },
+  "no_target_correct": 0.0,
+  "no_target_correct_ci95": [
+   0.0,
+   0.3244156195108769
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen3-vl:8b",
+  "task": "refdrone:test",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 40
+ },
+ {
+  "n": 30,
+  "n_target": 22,
+  "n_no_target": 8,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "acc_iou50": 0.0,
+  "acc_iou50_ci95": [
+   1.3877787807814457e-17,
+   0.14865952572596125
+  ],
+  "centre_in_box": 0.0,
+  "centre_in_box_ci95": [
+   1.3877787807814457e-17,
+   0.14865952572596125
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": null,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 22,
+    "acc_iou50": 0.0,
+    "ci95": [
+     1.3877787807814457e-17,
+     0.14865952572596125
+    ],
+    "centre_in_box": 0.0
+   }
+  },
+  "no_target_correct": 0.0,
+  "no_target_correct_ci95": [
+   0.0,
+   0.3244156195108769
+  ],
+  "no_target_false_found": 0.0,
+  "model": "qwen2.5vl:3b-fp16",
+  "task": "refdrone:test",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 40
+ },
+ {
+  "n": 20,
+  "n_target": 20,
+  "n_no_target": 0,
+  "coords": "norm1000",
+  "valid_rate": 0.0,
+  "latency_s_median": NaN,
+  "latency_s_p90": NaN,
+  "prompt_tokens_median": null,
+  "acc_iou50": 0.0,
+  "acc_iou50_ci95": [
+   -1.3877787807814457e-17,
+   0.16113012549493322
+  ],
+  "centre_in_box": 0.0,
+  "centre_in_box_ci95": [
+   -1.3877787807814457e-17,
+   0.16113012549493322
+  ],
+  "said_not_found_on_target": 0.0,
+  "x_err_median": null,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 6,
+    "acc_iou50": 0.0,
+    "ci95": [
+     0.0,
+     0.3903430336530645
+    ],
+    "centre_in_box": 0.0
+   },
+   "large (>10%)": {
+    "n": 14,
+    "acc_iou50": 0.0,
+    "ci95": [
+     0.0,
+     0.21531701192718142
+    ],
+    "centre_in_box": 0.0
+   }
+  },
+  "model": "qwen3-vl:2b-instruct",
+  "task": "refcoco:testA",
+  "prompt": "drone",
+  "max_side": 1024,
+  "calib_mean_iou": 0.0,
+  "errors": 30
+ }
+]

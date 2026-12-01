@@ -1,0 +1,56 @@
+=== stopping job 092 (its download retries gave up too soon for Drive's quota)
+stopping 24528 powershell.exe
+stopping 37860 python.exe
+stopping 27280 python.exe
+Invoke-CimMethod : Nicht gefunden 
+In Zeile:1 Zeichen:231
++ ...  + $_.Name; Invoke-CimMethod -InputObject $_ -MethodName Terminate |  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Win32_Process: ...ndle = "27280"):CimInstance) [Invoke-CimMethod], CimE 
+   xception
+    + FullyQualifiedErrorId : HRESULT 0x80041002,Microsoft.Management.Infrastructure.CimCmdlets.InvokeCimMethodCommand
+ 
+=== 1. downloads  Fr 15:19:40
+
+15:46:23 FINISHED. 62 ok, 20 not ok
+--- downloads incomplete (attempt 1), next try in 45 min  Fr 15:46:23
+16:41:34 done C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\data\evttc\CCRs-side-high\CCRs-side-high.hdf5 
+5552990172
+16:42:52 done C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\data\evttc\CCRs-1-high-0%\CCRs-1-high-0%.hdf5 
+7496632361
+16:42:59 done C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\data\evttc\CCRs-2-high-100%\CCRs-2-high-100%.hdf5 
+6825396355
+16:59:00 FINISHED. 65 ok, 17 not ok
+--- downloads incomplete (attempt 2), next try in 45 min  Fr 16:59:00
+18:10:43 FINISHED. 65 ok, 17 not ok
+--- downloads incomplete (attempt 3), next try in 45 min  Fr 18:10:43
+19:20:34 done C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\data\evttc\CPNAO-high\CPNAO-high.hdf5 6291870413
+19:20:34 FINISHED. 66 ok, 16 not ok
+--- downloads incomplete (attempt 4), next try in 45 min  Fr 19:20:34
+20:26:57 FINISHED. 66 ok, 16 not ok
+--- downloads incomplete (attempt 5), next try in 45 min  Fr 20:26:57
+21:25:11 done C:\Users\esa0146\PycharmProjects\NeuroDrone-Thesis\data\evttc\CPLA-medium\CPLA-medium.hdf5 6585537003
+21:33:20 FINISHED. 67 ok, 15 not ok
+--- downloads incomplete (attempt 6), next try in 45 min  Fr 21:33:20
+22:39:43 FINISHED. 67 ok, 15 not ok
+--- downloads incomplete (attempt 7), next try in 45 min  Fr 22:39:43
+23:46:05 FINISHED. 67 ok, 15 not ok
+--- downloads incomplete (attempt 8), next try in 45 min  Fr 23:46:05
+00:52:28 FINISHED. 67 ok, 15 not ok
+--- downloads incomplete (attempt 9), next try in 45 min  Sa 00:52:28
+01:58:50 FINISHED. 67 ok, 15 not ok
+--- downloads incomplete (attempt 10), next try in 45 min  Sa 01:58:50
+03:05:13 FINISHED. 67 ok, 15 not ok
+--- downloads incomplete (attempt 11), next try in 45 min  Sa 03:05:13
+04:11:35 FINISHED. 67 ok, 15 not ok
+--- downloads incomplete (attempt 12), next try in 45 min  Sa 04:11:35
+05:17:58 FINISHED. 67 ok, 15 not ok
+--- downloads incomplete (attempt 13), next try in 45 min  Sa 05:17:58
+06:24:20 FINISHED. 67 ok, 15 not ok
+--- downloads incomplete (attempt 14), next try in 45 min  Sa 06:24:20
+07:30:42 FINISHED. 67 ok, 15 not ok
+--- downloads incomplete (attempt 15), next try in 45 min  Sa 07:30:42
+08:37:04 FINISHED. 67 ok, 15 not ok
+--- downloads incomplete (attempt 16), next try in 45 min  Sa 08:37:05
+09:43:27 FINISHED. 67 ok, 15 not ok
+--- downloads incomplete (attempt 17), next try in 45 min  Sa 09:43:27

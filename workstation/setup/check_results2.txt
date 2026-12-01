@@ -1,0 +1,124 @@
+﻿NeuroDrone workstation check 2, 2026-10-29T14:12:23.2692286+01:00
+
+=== CPU, RAM, disk
+CPU: AMD Ryzen Threadripper PRO 5955WX 16-Cores      | cores 16 | threads 32
+RAM: 127.9 GB
+drive C: type 3 free 1358,6 GB of 1906,6 GB
+drive G: type 4 free 1764,5 GB of 28569,6 GB
+drive H: type 4 free 1,9 GB of 3 GB
+drive I: type 4 free 185,9 GB of 25 GB
+drive P: type 4 free 49,6 GB of 50 GB
+drive S: type 4 free 79,8 GB of 150 GB
+
+=== Graphics
+NVIDIA RTX 6000 Ada Generation | driver 31.0.15.4612 | AdapterRAM 4293918720
+> nvidia-smi
+Thu Oct 29 14:12:24 2026       
++---------------------------------------------------------------------------------------+
+| NVIDIA-SMI 546.12                 Driver Version: 546.12       CUDA Version: 12.3     |
+|-----------------------------------------+----------------------+----------------------+
+| GPU  Name                     TCC/WDDM  | Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |         Memory-Usage | GPU-Util  Compute M. |
+|                                         |                      |               MIG M. |
+|=========================================+======================+======================|
+|   0  NVIDIA RTX 6000 Ada Gene...  WDDM  | 00000000:51:00.0  On |                  Off |
+| 30%   45C    P0              66W / 300W |    710MiB / 49140MiB |      5%      Default |
+|                                         |                      |                  N/A |
++-----------------------------------------+----------------------+----------------------+
+                                                                                         
++---------------------------------------------------------------------------------------+
+| Processes:                                                                            |
+|  GPU   GI   CI        PID   Type   Process name                            GPU Memory |
+|        ID   ID                                                             Usage      |
+|=======================================================================================|
+|    0   N/A  N/A      4788    C+G   ...opicClaude\app-2.37337.1\claude.exe    N/A      |
+|    0   N/A  N/A      8380    C+G   ...cw5n1h2txyewy\CrossDeviceResume.exe    N/A      |
+|    0   N/A  N/A      9072    C+G   ...siveControlPanel\SystemSettings.exe    N/A      |
+|    0   N/A  N/A      9700    C+G   C:\Windows\explorer.exe                   N/A      |
+|    0   N/A  N/A     10796    C+G   ...crosoft\Edge\Application\msedge.exe    N/A      |
+|    0   N/A  N/A     11060    C+G   C:\Windows\System32\ShellHost.exe         N/A      |
+|    0   N/A  N/A     11524    C+G   ...nt.CBS_cw5n1h2txyewy\SearchHost.exe    N/A      |
+|    0   N/A  N/A     11588    C+G   ...2txyewy\StartMenuExperienceHost.exe    N/A      |
+|    0   N/A  N/A     12784    C+G   ...s\System32\ApplicationFrameHost.exe    N/A      |
+|    0   N/A  N/A     13184    C+G   ....0_x64__8wekyb3d8bbwe\YourPhone.exe    N/A      |
+|    0   N/A  N/A     14720    C+G   ...on\156.0.4314.50\msedgewebview2.exe    N/A      |
+|    0   N/A  N/A     17560    C+G   ...__8wekyb3d8bbwe\Notepad\Notepad.exe    N/A      |
+|    0   N/A  N/A     18112    C+G   ...opicClaude\app-2.37337.1\claude.exe    N/A      |
++---------------------------------------------------------------------------------------+
+> where nvidia-smi
+C:\Windows\System32\nvidia-smi.exe
+
+=== Python
+> where python
+C:\Users\esa0146\AppData\Local\Microsoft\WindowsApps\python.exe
+C:\Users\esa0146\AppData\Local\Python\bin\python.exe
+> where py
+C:\Windows\py.exe
+C:\Users\esa0146\AppData\Local\Microsoft\WindowsApps\py.exe
+> py -0p
+Installed Pythons found by py Launcher for Windows *
+
+
+ -3.9-64        C:\Program Files (x86)\Microsoft Visual Studio\Shared\Python39_64\python.exe
+ -3.14-64       C:\Users\esa0146\AppData\Local\Python\pythoncore-3.14-64\python.exe
+> python --version
+Python 3.14.6
+> dir /b C:\PyEnv
+Tensorflow
+TF
+> dir /b C:\PyEnv\Scripts
+Datei nicht gefunden
+> C:\PyEnv\python.exe --version
+Der Befehl "C:\PyEnv\python.exe" ist entweder falsch geschrieben oder
+konnte nicht gefunden werden.
+> C:\PyEnv\Scripts\python.exe --version
+Das System kann den angegebenen Pfad nicht finden.
+> dir /b %LOCALAPPDATA%\Programs\Python
+Das System kann die angegebene Datei nicht finden.
+
+=== Other tools
+> where git
+C:\Program Files\Git\cmd\git.exe
+> where ollama
+INFORMATION: Es konnten keine Dateien mit dem angegebenen
+Muster gefunden werden.
+> dir /b %LOCALAPPDATA%\Programs\Ollama
+Das System kann die angegebene Datei nicht finden.
+> where conda
+INFORMATION: Es konnten keine Dateien mit dem angegebenen
+Muster gefunden werden.
+> where curl
+C:\Windows\System32\curl.exe
+> where tar
+C:\Windows\System32\tar.exe
+
+=== Proxy settings
+> netsh winhttp show proxy
+
+Aktuelle WinHTTP-Proxyeinstellungen:
+
+    DirectAccess (kein Proxyserver).
+HTTP_PROXY= HTTPS_PROXY=
+IE ProxyEnable=0 ProxyServer= AutoConfigURL=
+
+=== Internet reachability (HEAD requests)
+OK   200 https://huggingface.co
+OK   200 https://drive.google.com
+OK   200 https://ollama.com
+OK   200 https://pypi.org/simple/numpy/
+OK   200 https://www.python.org
+OK   200 https://github.com
+OK   200 http://images.cocodataset.org/train2014/COCO_train2014_000000000072.jpg
+
+=== Execution policy
+> powershell -NoProfile -Command Get-ExecutionPolicy -List
+
+        Scope ExecutionPolicy
+        ----- ---------------
+MachinePolicy    RemoteSigned
+   UserPolicy       Undefined
+      Process          Bypass
+  CurrentUser       Undefined
+ LocalMachine    RemoteSigned
+
+DONE

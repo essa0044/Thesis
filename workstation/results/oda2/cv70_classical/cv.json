@@ -1,0 +1,101 @@
+{
+ "impl": "classical",
+ "param": [
+  "cl_tau_alarm_s"
+ ],
+ "folds": 5,
+ "trials": 1329,
+ "min_hit": 0.7,
+ "settings_tested": [
+  [
+   0.5
+  ],
+  [
+   0.75
+  ],
+  [
+   1.0
+  ],
+  [
+   1.5
+  ],
+  [
+   2.0
+  ],
+  [
+   3.0
+  ],
+  [
+   4.0
+  ],
+  [
+   5.0
+  ],
+  [
+   6.0
+  ],
+  [
+   8.0
+  ]
+ ],
+ "chosen": {
+  "(3.0,)": 5
+ },
+ "held_out": {
+  "trials": 1329,
+  "threats": 976,
+  "hits": 787,
+  "hit_rate": 0.8063524590163934,
+  "median_first_alarm_ttc_s": 4.1623696225958495,
+  "false_per_min": 44.8505370673624,
+  "false_per_min_turning": 48.46454343226086,
+  "false_per_min_straight": 41.36297097829099,
+  "alarm_on_share_clear": 0.2763595992117461
+ },
+ "by_condition": {
+  "dim light": {
+   "trials": 83,
+   "threats": 63,
+   "hits": 43,
+   "hit_rate": 0.6825396825396826,
+   "median_first_alarm_ttc_s": 2.695857346945541,
+   "false_per_min": 16.613352595191415,
+   "false_per_min_turning": 19.572495493175378,
+   "false_per_min_straight": 12.155696366222681,
+   "alarm_on_share_clear": 0.25191758676435183
+  },
+  "full light": {
+   "trials": 1246,
+   "threats": 913,
+   "hits": 744,
+   "hit_rate": 0.8148959474260679,
+   "median_first_alarm_ttc_s": 4.249025950953401,
+   "false_per_min": 46.799172540497686,
+   "false_per_min_turning": 50.94293772413641,
+   "false_per_min_straight": 42.91997371214802,
+   "alarm_on_share_clear": 0.27804633156060143
+  },
+  "one pole": {
+   "trials": 704,
+   "threats": 509,
+   "hits": 405,
+   "hit_rate": 0.7956777996070727,
+   "median_first_alarm_ttc_s": 3.7498248147765576,
+   "false_per_min": 44.49380941491621,
+   "false_per_min_turning": 47.64722529522241,
+   "false_per_min_straight": 41.23902970112989,
+   "alarm_on_share_clear": 0.2797795999259525
+  },
+  "two poles": {
+   "trials": 625,
+   "threats": 467,
+   "hits": 382,
+   "hit_rate": 0.8179871520342612,
+   "median_first_alarm_ttc_s": 4.687620552748377,
+   "false_per_min": 45.221487453573694,
+   "false_per_min_turning": 49.375986228661596,
+   "false_per_min_straight": 41.48345738501915,
+   "alarm_on_share_clear": 0.27280324304737746
+  }
+ }
+}

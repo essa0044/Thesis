@@ -1,0 +1,190 @@
+=== tests  Mi 12:32:02
+..............                                                           [100%]
+14 passed in 22.31s
+=== 1. smaller designs, 426x240, theta0 96  Mi 12:32:25
+--- results\sweep\design_merged_polarity beta 0.12  Mi 12:32:25
+--- results\sweep\design_merged_polarity beta 0.14  Mi 12:35:59
+--- results\sweep\design_merged_polarity beta 0.16  Mi 12:39:20
+--- results\sweep\design_merged_polarity beta 0.18  Mi 12:42:38
+--- results\sweep\design_merged_polarity beta 0.2  Mi 12:46:26
+--- results\sweep\design_merged_polarity beta 0.22  Mi 12:49:44
+--- results\sweep\design_merged_polarity beta 0.25  Mi 12:53:16
+--- results\sweep\design_merged_polarity beta 0.3  Mi 12:56:37
+--- results\sweep\design_merged_polarity beta 0.35  Mi 12:59:58
+--- results\sweep\design_merged_polarity beta 0.4  Mi 13:03:07
+{"collision_hits": "16/18", "pedestrian_hits": "3/9", "near_miss_alarmed": "4/5", "early_onsets_total": 108, "median_first_alarm_ttc_s": 4.108237237999999, "median_first_alarm_ttc_s_true": 3.688361887450001, "pedestrian_median_first_alarm_ttc_s": 5.545729795} {"beta": 0.12, "false_per_min": 3.3451031383087613, "minutes": 4.484166669845581} {"0.12": 32}
+{"collision_hits": "16/18", "pedestrian_hits": "3/9", "near_miss_alarmed": "4/5", "early_onsets_total": 108, "median_first_alarm_ttc_s": 4.108237237999999, "median_first_alarm_ttc_s_true": 3.688361887450001, "pedestrian_median_first_alarm_ttc_s": 5.545729795} {"beta": 0.12, "false_per_min": 3.3451031383087613, "minutes": 4.484166669845581} {"0.12": 32}
+--- results\sweep\design_delta3 beta 0.12  Mi 13:06:22
+--- results\sweep\design_delta3 beta 0.14  Mi 13:09:06
+--- results\sweep\design_delta3 beta 0.16  Mi 13:11:28
+--- results\sweep\design_delta3 beta 0.18  Mi 13:13:40
+--- results\sweep\design_delta3 beta 0.2  Mi 13:16:04
+--- results\sweep\design_delta3 beta 0.22  Mi 13:18:27
+--- results\sweep\design_delta3 beta 0.25  Mi 13:20:34
+--- results\sweep\design_delta3 beta 0.3  Mi 13:22:39
+--- results\sweep\design_delta3 beta 0.35  Mi 13:24:45
+--- results\sweep\design_delta3 beta 0.4  Mi 13:26:51
+{"collision_hits": "16/18", "pedestrian_hits": "9/9", "near_miss_alarmed": "5/5", "early_onsets_total": 125, "median_first_alarm_ttc_s": 3.9909610419999995, "median_first_alarm_ttc_s_true": 3.9304587866, "pedestrian_median_first_alarm_ttc_s": 4.558483129800001} {"beta": 0.18, "false_per_min": 0.44601375177450153, "minutes": 4.484166669845581} {"0.18": 31, "0.16": 1}
+{"collision_hits": "16/18", "pedestrian_hits": "9/9", "near_miss_alarmed": "5/5", "early_onsets_total": 125, "median_first_alarm_ttc_s": 3.9909610419999995, "median_first_alarm_ttc_s_true": 3.9304587866, "pedestrian_median_first_alarm_ttc_s": 4.558483129800001} {"beta": 0.18, "false_per_min": 0.44601375177450153, "minutes": 4.484166669845581} {"0.18": 31, "0.16": 1}
+--- results\sweep\design_delta7 beta 0.12  Mi 13:29:27
+--- results\sweep\design_delta7 beta 0.14  Mi 13:31:36
+--- results\sweep\design_delta7 beta 0.16  Mi 13:33:58
+--- results\sweep\design_delta7 beta 0.18  Mi 13:36:17
+--- results\sweep\design_delta7 beta 0.2  Mi 13:38:22
+--- results\sweep\design_delta7 beta 0.22  Mi 13:40:29
+--- results\sweep\design_delta7 beta 0.25  Mi 13:42:46
+--- results\sweep\design_delta7 beta 0.3  Mi 13:44:50
+--- results\sweep\design_delta7 beta 0.35  Mi 13:46:52
+--- results\sweep\design_delta7 beta 0.4  Mi 13:49:36
+{"collision_hits": "17/18", "pedestrian_hits": "5/9", "near_miss_alarmed": "4/5", "early_onsets_total": 77, "median_first_alarm_ttc_s": 4.779289755, "median_first_alarm_ttc_s_true": 4.779289755, "pedestrian_median_first_alarm_ttc_s": 5.825253708800003} {"beta": 0.18, "false_per_min": 0.44601375177450153, "minutes": 4.484166669845581} {"0.18": 32}
+{"collision_hits": "18/18", "pedestrian_hits": "7/9", "near_miss_alarmed": "4/5", "early_onsets_total": 106, "median_first_alarm_ttc_s": 5.0289142615, "median_first_alarm_ttc_s_true": 4.90721899325, "pedestrian_median_first_alarm_ttc_s": 5.6575080952000025} {"beta": 0.16, "false_per_min": 0.6690206276617523, "minutes": 4.484166669845581} {"0.16": 32}
+--- results\sweep\design_merged_delta3 beta 0.12  Mi 13:52:23
+--- results\sweep\design_merged_delta3 beta 0.14  Mi 13:55:22
+--- results\sweep\design_merged_delta3 beta 0.16  Mi 13:57:43
+--- results\sweep\design_merged_delta3 beta 0.18  Mi 14:00:08
+--- results\sweep\design_merged_delta3 beta 0.2  Mi 14:02:19
+--- results\sweep\design_merged_delta3 beta 0.22  Mi 14:04:37
+--- results\sweep\design_merged_delta3 beta 0.25  Mi 14:07:00
+--- results\sweep\design_merged_delta3 beta 0.3  Mi 14:09:09
+--- results\sweep\design_merged_delta3 beta 0.35  Mi 14:11:28
+--- results\sweep\design_merged_delta3 beta 0.4  Mi 14:13:56
+{"collision_hits": "11/18", "pedestrian_hits": "2/9", "near_miss_alarmed": "4/5", "early_onsets_total": 63, "median_first_alarm_ttc_s": 4.2065276005, "median_first_alarm_ttc_s_true": 4.2065276005, "pedestrian_median_first_alarm_ttc_s": 4.391669307100002} {"beta": 0.12, "false_per_min": 0.6690206276617523, "minutes": 4.484166669845581} {"0.12": 30, "0.14": 2}
+{"collision_hits": "11/18", "pedestrian_hits": "2/9", "near_miss_alarmed": "4/5", "early_onsets_total": 53, "median_first_alarm_ttc_s": 4.5695276825, "median_first_alarm_ttc_s_true": 4.5695276825, "pedestrian_median_first_alarm_ttc_s": 4.372713984000001} {"beta": 0.14, "false_per_min": 0.44601375177450153, "minutes": 4.484166669845581} {"0.14": 30, "0.12": 2}
+=== 2. 5 ms event merge, beta by CV  Mi 14:16:13
+--- results\sweep\dedup5000 beta 0.12  Mi 14:16:13
+--- results\sweep\dedup5000 beta 0.14  Mi 14:18:17
+--- results\sweep\dedup5000 beta 0.16  Mi 14:20:23
+--- results\sweep\dedup5000 beta 0.18  Mi 14:22:26
+--- results\sweep\dedup5000 beta 0.2  Mi 14:24:41
+--- results\sweep\dedup5000 beta 0.22  Mi 14:26:58
+--- results\sweep\dedup5000 beta 0.25  Mi 14:29:04
+--- results\sweep\dedup5000 beta 0.3  Mi 14:31:32
+--- results\sweep\dedup5000 beta 0.35  Mi 14:33:42
+--- results\sweep\dedup5000 beta 0.4  Mi 14:36:03
+{"collision_hits": "15/18", "pedestrian_hits": "8/9", "near_miss_alarmed": "5/5", "early_onsets_total": 113, "median_first_alarm_ttc_s": 3.8807613375000005, "median_first_alarm_ttc_s_true": 3.8807613375000005, "pedestrian_median_first_alarm_ttc_s": 2.4065428241000015} {"beta": 0.12, "false_per_min": null, "minutes": 0} {"0.12": 32}
+{"collision_hits": "15/18", "pedestrian_hits": "8/9", "near_miss_alarmed": "5/5", "early_onsets_total": 113, "median_first_alarm_ttc_s": 3.8807613375000005, "median_first_alarm_ttc_s_true": 3.8807613375000005, "pedestrian_median_first_alarm_ttc_s": 2.4065428241000015} {"beta": 0.12, "false_per_min": null, "minutes": 0} {"0.12": 32}
+--- results\sweep\dedup5000_classical classical  Mi 14:38:25
+{"collision_hits": "14/18", "pedestrian_hits": "9/9", "near_miss_alarmed": "5/5", "early_onsets_total": 221, "median_first_alarm_ttc_s": 4.672015183799999, "median_first_alarm_ttc_s_true": 4.537194695149999, "pedestrian_median_first_alarm_ttc_s": 5.709684727500004} {"beta": 5.0, "false_per_min": null, "minutes": 0} {"5.0": 31, "4.0": 1}
+{"collision_hits": "14/18", "pedestrian_hits": "9/9", "near_miss_alarmed": "4/5", "early_onsets_total": 176, "median_first_alarm_ttc_s": 4.672015183799999, "median_first_alarm_ttc_s_true": 4.537194695149999, "pedestrian_median_first_alarm_ttc_s": 5.709684727500004} {"beta": 5.0, "false_per_min": null, "minutes": 0} {"4.0": 9, "5.0": 23}
+=== 3. resolution  Mi 14:41:25
+--- results\sweep\scale8\th96 beta 0.12  Mi 14:41:25
+--- results\sweep\scale8\th96 beta 0.14  Mi 14:45:05
+--- results\sweep\scale8\th96 beta 0.16  Mi 14:48:46
+--- results\sweep\scale8\th96 beta 0.18  Mi 14:52:17
+--- results\sweep\scale8\th96 beta 0.2  Mi 14:55:50
+--- results\sweep\scale8\th96 beta 0.22  Mi 14:59:25
+--- results\sweep\scale8\th96 beta 0.25  Mi 15:03:09
+--- results\sweep\scale8\th96 beta 0.3  Mi 15:06:51
+--- results\sweep\scale8\th96 beta 0.35  Mi 15:10:24
+--- results\sweep\scale8\th96 beta 0.4  Mi 15:14:16
+{"collision_hits": "18/18", "pedestrian_hits": "3/9", "near_miss_alarmed": "4/5", "early_onsets_total": 110, "median_first_alarm_ttc_s": 5.063521956999999, "median_first_alarm_ttc_s_true": 4.75223774905, "pedestrian_median_first_alarm_ttc_s": 4.371011242300001} {"beta": 0.12, "false_per_min": null, "minutes": 0} {"0.12": 32}
+{"collision_hits": "18/18", "pedestrian_hits": "3/9", "near_miss_alarmed": "4/5", "early_onsets_total": 110, "median_first_alarm_ttc_s": 5.063521956999999, "median_first_alarm_ttc_s_true": 4.75223774905, "pedestrian_median_first_alarm_ttc_s": 4.371011242300001} {"beta": 0.12, "false_per_min": null, "minutes": 0} {"0.12": 32}
+--- results\sweep\scale8\th14 beta 0.12  Mi 15:18:08
+--- results\sweep\scale8\th14 beta 0.14  Mi 15:21:45
+--- results\sweep\scale8\th14 beta 0.16  Mi 15:24:36
+--- results\sweep\scale8\th14 beta 0.18  Mi 15:27:56
+--- results\sweep\scale8\th14 beta 0.2  Mi 15:30:52
+--- results\sweep\scale8\th14 beta 0.22  Mi 15:34:08
+--- results\sweep\scale8\th14 beta 0.25  Mi 15:36:55
+--- results\sweep\scale8\th14 beta 0.3  Mi 15:40:30
+--- results\sweep\scale8\th14 beta 0.35  Mi 15:43:28
+--- results\sweep\scale8\th14 beta 0.4  Mi 15:46:19
+{"collision_hits": "18/18", "pedestrian_hits": "3/9", "near_miss_alarmed": "4/5", "early_onsets_total": 179, "median_first_alarm_ttc_s": 4.621447463000001, "median_first_alarm_ttc_s_true": 4.479052490500001, "pedestrian_median_first_alarm_ttc_s": 4.371011242300001} {"beta": 0.12, "false_per_min": null, "minutes": 0} {"0.12": 32}
+{"collision_hits": "18/18", "pedestrian_hits": "3/9", "near_miss_alarmed": "4/5", "early_onsets_total": 179, "median_first_alarm_ttc_s": 4.621447463000001, "median_first_alarm_ttc_s_true": 4.479052490500001, "pedestrian_median_first_alarm_ttc_s": 4.371011242300001} {"beta": 0.12, "false_per_min": null, "minutes": 0} {"0.12": 32}
+--- results\sweep\scale8\classical classical  Mi 15:49:16
+{"collision_hits": "18/18", "pedestrian_hits": "9/9", "near_miss_alarmed": "5/5", "early_onsets_total": 1002, "median_first_alarm_ttc_s": 5.736933507999999, "median_first_alarm_ttc_s_true": 5.711504636999999, "pedestrian_median_first_alarm_ttc_s": 5.8932005168} {"beta": 3.0, "false_per_min": null, "minutes": 0} {"3.0": 32}
+{"collision_hits": "18/18", "pedestrian_hits": "9/9", "near_miss_alarmed": "5/5", "early_onsets_total": 1002, "median_first_alarm_ttc_s": 5.736933507999999, "median_first_alarm_ttc_s_true": 5.711504636999999, "pedestrian_median_first_alarm_ttc_s": 5.8932005168} {"beta": 3.0, "false_per_min": null, "minutes": 0} {"3.0": 32}
+--- results\sweep\scale6\th96 beta 0.12  Mi 15:50:38
+--- results\sweep\scale6\th96 beta 0.14  Mi 15:53:27
+--- results\sweep\scale6\th96 beta 0.16  Mi 15:57:01
+--- results\sweep\scale6\th96 beta 0.18  Mi 16:00:37
+--- results\sweep\scale6\th96 beta 0.2  Mi 16:04:13
+--- results\sweep\scale6\th96 beta 0.22  Mi 16:07:56
+--- results\sweep\scale6\th96 beta 0.25  Mi 16:11:52
+--- results\sweep\scale6\th96 beta 0.3  Mi 16:15:38
+--- results\sweep\scale6\th96 beta 0.35  Mi 16:19:18
+--- results\sweep\scale6\th96 beta 0.4  Mi 16:23:03
+{"collision_hits": "17/18", "pedestrian_hits": "3/9", "near_miss_alarmed": "4/5", "early_onsets_total": 105, "median_first_alarm_ttc_s": 4.167287730000001, "median_first_alarm_ttc_s_true": 4.167287730000001, "pedestrian_median_first_alarm_ttc_s": 4.695577731400001} {"beta": 0.14, "false_per_min": null, "minutes": 0} {"0.14": 32}
+{"collision_hits": "17/18", "pedestrian_hits": "6/9", "near_miss_alarmed": "5/5", "early_onsets_total": 174, "median_first_alarm_ttc_s": 4.6020358643, "median_first_alarm_ttc_s_true": 4.6020358643, "pedestrian_median_first_alarm_ttc_s": 5.205120113700001} {"beta": 0.12, "false_per_min": null, "minutes": 0} {"0.12": 32}
+--- results\sweep\scale6\th24 beta 0.12  Mi 16:27:05
+--- results\sweep\scale6\th24 beta 0.14  Mi 16:31:03
+--- results\sweep\scale6\th24 beta 0.16  Mi 16:34:40
+--- results\sweep\scale6\th24 beta 0.18  Mi 16:38:29
+--- results\sweep\scale6\th24 beta 0.2  Mi 16:41:50
+--- results\sweep\scale6\th24 beta 0.22  Mi 16:45:18
+--- results\sweep\scale6\th24 beta 0.25  Mi 16:48:52
+--- results\sweep\scale6\th24 beta 0.3  Mi 16:52:40
+--- results\sweep\scale6\th24 beta 0.35  Mi 16:56:12
+--- results\sweep\scale6\th24 beta 0.4  Mi 17:00:13
+{"collision_hits": "15/18", "pedestrian_hits": "6/9", "near_miss_alarmed": "5/5", "early_onsets_total": 247, "median_first_alarm_ttc_s": 4.013124865600001, "median_first_alarm_ttc_s_true": 4.013124865600001, "pedestrian_median_first_alarm_ttc_s": 5.2303208517} {"beta": 0.12, "false_per_min": null, "minutes": 0} {"0.12": 29, "0.14": 3}
+{"collision_hits": "18/18", "pedestrian_hits": "6/9", "near_miss_alarmed": "5/5", "early_onsets_total": 251, "median_first_alarm_ttc_s": 4.234402443999999, "median_first_alarm_ttc_s_true": 4.123763654799999, "pedestrian_median_first_alarm_ttc_s": 5.2303208517} {"beta": 0.12, "false_per_min": null, "minutes": 0} {"0.12": 32}
+--- results\sweep\scale6\classical classical  Mi 17:03:50
+{"collision_hits": "17/18", "pedestrian_hits": "9/9", "near_miss_alarmed": "5/5", "early_onsets_total": 274, "median_first_alarm_ttc_s": 5.007280702000004, "median_first_alarm_ttc_s_true": 5.007280702000004, "pedestrian_median_first_alarm_ttc_s": 2.9582552550000005} {"beta": 3.0, "false_per_min": null, "minutes": 0} {"3.0": 32}
+{"collision_hits": "17/18", "pedestrian_hits": "9/9", "near_miss_alarmed": "5/5", "early_onsets_total": 274, "median_first_alarm_ttc_s": 5.007280702000004, "median_first_alarm_ttc_s_true": 5.007280702000004, "pedestrian_median_first_alarm_ttc_s": 2.9582552550000005} {"beta": 3.0, "false_per_min": null, "minutes": 0} {"3.0": 32}
+--- results\sweep\scale4\th96 beta 0.12  Mi 17:05:44
+--- results\sweep\scale4\th96 beta 0.14  Mi 17:09:41
+--- results\sweep\scale4\th96 beta 0.16  Mi 17:13:29
+--- results\sweep\scale4\th96 beta 0.18  Mi 17:18:32
+--- results\sweep\scale4\th96 beta 0.2  Mi 17:22:19
+--- results\sweep\scale4\th96 beta 0.22  Mi 17:25:27
+--- results\sweep\scale4\th96 beta 0.25  Mi 17:28:17
+--- results\sweep\scale4\th96 beta 0.3  Mi 17:31:24
+--- results\sweep\scale4\th96 beta 0.35  Mi 17:34:13
+--- results\sweep\scale4\th96 beta 0.4  Mi 17:37:01
+{"collision_hits": "17/18", "pedestrian_hits": "3/9", "near_miss_alarmed": "4/5", "early_onsets_total": 75, "median_first_alarm_ttc_s": 4.614642627499999, "median_first_alarm_ttc_s_true": 4.614642627499999, "pedestrian_median_first_alarm_ttc_s": 5.591577640800002} {"beta": 0.16, "false_per_min": null, "minutes": 0} {"0.16": 32}
+{"collision_hits": "18/18", "pedestrian_hits": "6/9", "near_miss_alarmed": "4/5", "early_onsets_total": 142, "median_first_alarm_ttc_s": 4.32035421, "median_first_alarm_ttc_s_true": 3.9331859694999998, "pedestrian_median_first_alarm_ttc_s": 5.1707780418} {"beta": 0.14, "false_per_min": null, "minutes": 0} {"0.14": 32}
+--- results\sweep\scale4\th54 beta 0.12  Mi 17:40:19
+--- results\sweep\scale4\th54 beta 0.14  Mi 17:43:50
+--- results\sweep\scale4\th54 beta 0.16  Mi 17:47:06
+--- results\sweep\scale4\th54 beta 0.18  Mi 17:50:09
+--- results\sweep\scale4\th54 beta 0.2  Mi 17:53:14
+--- results\sweep\scale4\th54 beta 0.22  Mi 17:56:29
+--- results\sweep\scale4\th54 beta 0.25  Mi 17:59:45
+--- results\sweep\scale4\th54 beta 0.3  Mi 18:02:52
+--- results\sweep\scale4\th54 beta 0.35  Mi 18:06:04
+--- results\sweep\scale4\th54 beta 0.4  Mi 18:08:55
+{"collision_hits": "18/18", "pedestrian_hits": "3/9", "near_miss_alarmed": "5/5", "early_onsets_total": 92, "median_first_alarm_ttc_s": 4.3340872850000025, "median_first_alarm_ttc_s_true": 4.248170170499998, "pedestrian_median_first_alarm_ttc_s": 5.6575080952000025} {"beta": 0.16, "false_per_min": null, "minutes": 0} {"0.16": 32}
+{"collision_hits": "18/18", "pedestrian_hits": "6/9", "near_miss_alarmed": "5/5", "early_onsets_total": 148, "median_first_alarm_ttc_s": 4.406271168500001, "median_first_alarm_ttc_s_true": 4.15205036175, "pedestrian_median_first_alarm_ttc_s": 5.000417785850001} {"beta": 0.14, "false_per_min": null, "minutes": 0} {"0.14": 32}
+--- results\sweep\scale4\classical classical  Mi 18:11:50
+{"collision_hits": "15/18", "pedestrian_hits": "9/9", "near_miss_alarmed": "5/5", "early_onsets_total": 488, "median_first_alarm_ttc_s": 5.05034733, "median_first_alarm_ttc_s_true": 5.05034733, "pedestrian_median_first_alarm_ttc_s": 4.911751182000001} {"beta": 6.0, "false_per_min": null, "minutes": 0} {"6.0": 29, "5.0": 3}
+{"collision_hits": "14/18", "pedestrian_hits": "9/9", "near_miss_alarmed": "5/5", "early_onsets_total": 363, "median_first_alarm_ttc_s": 5.0302856534000036, "median_first_alarm_ttc_s_true": 4.983929531700002, "pedestrian_median_first_alarm_ttc_s": 4.1586471835} {"beta": 5.0, "false_per_min": null, "minutes": 0} {"4.0": 9, "5.0": 23}
+--- results\sweep\scale2\th216 beta 0.12  Mi 18:13:38
+--- results\sweep\scale2\th216 beta 0.14  Mi 18:17:00
+--- results\sweep\scale2\th216 beta 0.16  Mi 18:20:19
+--- results\sweep\scale2\th216 beta 0.18  Mi 18:23:42
+--- results\sweep\scale2\th216 beta 0.2  Mi 18:27:13
+--- results\sweep\scale2\th216 beta 0.22  Mi 18:31:15
+--- results\sweep\scale2\th216 beta 0.25  Mi 18:34:41
+--- results\sweep\scale2\th216 beta 0.3  Mi 18:38:07
+--- results\sweep\scale2\th216 beta 0.35  Mi 18:41:14
+--- results\sweep\scale2\th216 beta 0.4  Mi 18:44:42
+{"collision_hits": "16/18", "pedestrian_hits": "7/9", "near_miss_alarmed": "4/5", "early_onsets_total": 64, "median_first_alarm_ttc_s": 4.082164734, "median_first_alarm_ttc_s_true": 3.9621776278000005, "pedestrian_median_first_alarm_ttc_s": 4.633263842600001} {"beta": 0.2, "false_per_min": null, "minutes": 0} {"0.2": 32}
+{"collision_hits": "16/18", "pedestrian_hits": "7/9", "near_miss_alarmed": "4/5", "early_onsets_total": 79, "median_first_alarm_ttc_s": 4.432706013900002, "median_first_alarm_ttc_s_true": 4.3837772587499995, "pedestrian_median_first_alarm_ttc_s": 4.6525661326000005} {"beta": 0.18, "false_per_min": null, "minutes": 0} {"0.2": 9, "0.18": 23}
+--- results\sweep\scale1\th96 beta 0.12  Mi 18:47:55
+--- results\sweep\scale1\th96 beta 0.14  Mi 18:51:37
+--- results\sweep\scale1\th96 beta 0.16  Mi 18:55:11
+--- results\sweep\scale1\th96 beta 0.18  Mi 18:58:49
+--- results\sweep\scale1\th96 beta 0.2  Mi 19:02:29
+--- results\sweep\scale1\th96 beta 0.22  Mi 19:06:18
+--- results\sweep\scale1\th96 beta 0.25  Mi 19:10:31
+--- results\sweep\scale1\th96 beta 0.3  Mi 19:14:10
+--- results\sweep\scale1\th96 beta 0.35  Mi 19:17:57
+--- results\sweep\scale1\th96 beta 0.4  Mi 19:21:24
+{"collision_hits": "16/18", "pedestrian_hits": "8/9", "near_miss_alarmed": "4/5", "early_onsets_total": 64, "median_first_alarm_ttc_s": 3.9791369300000015, "median_first_alarm_ttc_s_true": 3.8488297520000008, "pedestrian_median_first_alarm_ttc_s": 3.93744428875} {"beta": 0.25, "false_per_min": null, "minutes": 0} {"0.25": 32}
+{"collision_hits": "16/18", "pedestrian_hits": "8/9", "near_miss_alarmed": "4/5", "early_onsets_total": 64, "median_first_alarm_ttc_s": 3.9791369300000015, "median_first_alarm_ttc_s_true": 3.8488297520000008, "pedestrian_median_first_alarm_ttc_s": 3.93744428875} {"beta": 0.25, "false_per_min": null, "minutes": 0} {"0.25": 32}
+--- results\sweep\scale1\th864 beta 0.12  Mi 19:25:14
+--- results\sweep\scale1\th864 beta 0.14  Mi 19:28:44
+--- results\sweep\scale1\th864 beta 0.16  Mi 19:32:17
+--- results\sweep\scale1\th864 beta 0.18  Mi 19:36:12
+--- results\sweep\scale1\th864 beta 0.2  Mi 19:40:10
+--- results\sweep\scale1\th864 beta 0.22  Mi 19:43:41
+--- results\sweep\scale1\th864 beta 0.25  Mi 19:47:10
+--- results\sweep\scale1\th864 beta 0.3  Mi 19:51:01
+--- results\sweep\scale1\th864 beta 0.35  Mi 19:54:32
+--- results\sweep\scale1\th864 beta 0.4  Mi 19:58:02
+{"collision_hits": "16/18", "pedestrian_hits": "7/9", "near_miss_alarmed": "4/5", "early_onsets_total": 53, "median_first_alarm_ttc_s": 4.432706013900002, "median_first_alarm_ttc_s_true": 4.420619716950001, "pedestrian_median_first_alarm_ttc_s": 4.0256484772} {"beta": 0.25, "false_per_min": null, "minutes": 0} {"0.25": 32}
+{"collision_hits": "16/18", "pedestrian_hits": "7/9", "near_miss_alarmed": "4/5", "early_onsets_total": 56, "median_first_alarm_ttc_s": 4.409976579400001, "median_first_alarm_ttc_s_true": 4.2980498677000005, "pedestrian_median_first_alarm_ttc_s": 5.537056159999999} {"beta": 0.22, "false_per_min": null, "minutes": 0} {"0.25": 9, "0.22": 23}
+--- results\sweep\scale1\classical classical  Mi 20:01:33
+{"collision_hits": "16/18", "pedestrian_hits": "7/9", "near_miss_alarmed": "5/5", "early_onsets_total": 72, "median_first_alarm_ttc_s": 5.164925526800001, "median_first_alarm_ttc_s_true": 5.0209763954, "pedestrian_median_first_alarm_ttc_s": 1.6173347258000015} {"beta": 4.0, "false_per_min": null, "minutes": 0} {"4.0": 32}
+{"collision_hits": "16/18", "pedestrian_hits": "7/9", "near_miss_alarmed": "5/5", "early_onsets_total": 116, "median_first_alarm_ttc_s": 4.910566888199999, "median_first_alarm_ttc_s_true": 4.867923653700002, "pedestrian_median_first_alarm_ttc_s": 1.9750089021000008} {"beta": 5.0, "false_per_min": null, "minutes": 0} {"4.0": 9, "5.0": 23}
+=== job 103 finished  Mi 20:06:03

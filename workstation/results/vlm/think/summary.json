@@ -1,0 +1,268 @@
+[
+ {
+  "n": 416,
+  "n_target": 317,
+  "n_no_target": 99,
+  "coords": "norm1000",
+  "valid_rate": 0.6730769230769231,
+  "latency_s_median": 11.190561049999815,
+  "latency_s_p90": 27.782697650000046,
+  "prompt_tokens_median": 723.0,
+  "acc_iou50": 0.526813880126183,
+  "acc_iou50_ci95": [
+   0.4718588442393909,
+   0.581126803507036
+  ],
+  "centre_in_box": 0.583596214511041,
+  "centre_in_box_ci95": [
+   0.5286443291485999,
+   0.6365462197079076
+  ],
+  "said_not_found_on_target": 0.00946372239747634,
+  "x_err_median": 0.0021428571428571963,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 267,
+    "acc_iou50": 0.50187265917603,
+    "ci95": [
+     0.4422983432334619,
+     0.5613938517616939
+    ],
+    "centre_in_box": 0.5617977528089888
+   },
+   "medium (1-10%)": {
+    "n": 49,
+    "acc_iou50": 0.6530612244897959,
+    "ci95": [
+     0.5131093521943979,
+     0.7707579039068555
+    ],
+    "centre_in_box": 0.6938775510204082
+   },
+   "large (>10%)": {
+    "n": 1,
+    "acc_iou50": 1.0,
+    "ci95": [
+     0.20654329147389294,
+     1.0
+    ],
+    "centre_in_box": 1.0
+   }
+  },
+  "no_target_correct": 0.21212121212121213,
+  "no_target_correct_ci95": [
+   0.14313429916193274,
+   0.302615280774591
+  ],
+  "no_target_false_found": 0.3838383838383838,
+  "model": "qwen3.5:4b",
+  "task": "refdrone:test",
+  "prompt": "drone",
+  "max_side": 1024,
+  "api": "native",
+  "think": true,
+  "calib_mean_iou": 0.5088764254276673,
+  "thinking_answers": 466,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ },
+ {
+  "n": 300,
+  "n_target": 154,
+  "n_no_target": 146,
+  "coords": "norm1000",
+  "valid_rate": 0.7333333333333333,
+  "latency_s_median": 7.401846849999856,
+  "latency_s_p90": 26.48758995999888,
+  "prompt_tokens_median": 426.0,
+  "acc_iou50": 0.42857142857142855,
+  "acc_iou50_ci95": [
+   0.35308664485931474,
+   0.5075331157107756
+  ],
+  "centre_in_box": 0.474025974025974,
+  "centre_in_box_ci95": [
+   0.39675717052246195,
+   0.5525591060484799
+  ],
+  "said_not_found_on_target": 0.01948051948051948,
+  "x_err_median": 0.016153010670731605,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 26,
+    "acc_iou50": 0.23076923076923078,
+    "ci95": [
+     0.11033699683676687,
+     0.42051925751956787
+    ],
+    "centre_in_box": 0.23076923076923078
+   },
+   "large (>10%)": {
+    "n": 128,
+    "acc_iou50": 0.46875,
+    "ci95": [
+     0.38447328031492234,
+     0.5548478444287094
+    ],
+    "centre_in_box": 0.5234375
+   }
+  },
+  "multi_target": {
+   "n": 154,
+   "acc_iou50_any": 0.42857142857142855,
+   "ci95": [
+    0.35308664485931474,
+    0.5075331157107756
+   ]
+  },
+  "no_target_correct": 0.6438356164383562,
+  "no_target_correct_ci95": [
+   0.5633845775588833,
+   0.7169114150092688
+  ],
+  "no_target_false_found": 0.2808219178082192,
+  "model": "qwen3.5:4b",
+  "task": "grefcoco:val",
+  "prompt": "drone",
+  "max_side": 1024,
+  "api": "native",
+  "think": true,
+  "calib_mean_iou": 0.367052589340459,
+  "thinking_answers": 350,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ },
+ {
+  "n": 416,
+  "n_target": 317,
+  "n_no_target": 99,
+  "coords": "norm1000",
+  "valid_rate": 0.6129807692307693,
+  "latency_s_median": 24.781158850000793,
+  "latency_s_p90": 38.701100150003185,
+  "prompt_tokens_median": 723.0,
+  "acc_iou50": 0.5141955835962145,
+  "acc_iou50_ci95": [
+   0.459335636678049,
+   0.5687155885994712
+  ],
+  "centre_in_box": 0.5362776025236593,
+  "centre_in_box_ci95": [
+   0.48127393521243234,
+   0.5904125293856747
+  ],
+  "said_not_found_on_target": 0.012618296529968454,
+  "x_err_median": 0.0018476890756302655,
+  "by_size": {
+   "small (<1% of image)": {
+    "n": 267,
+    "acc_iou50": 0.49063670411985016,
+    "ci95": [
+     0.4312316406392879,
+     0.5503073843849329
+    ],
+    "centre_in_box": 0.5168539325842697
+   },
+   "medium (1-10%)": {
+    "n": 49,
+    "acc_iou50": 0.6326530612244898,
+    "ci95": [
+     0.49266811386889864,
+     0.7533501747521878
+    ],
+    "centre_in_box": 0.6326530612244898
+   },
+   "large (>10%)": {
+    "n": 1,
+    "acc_iou50": 1.0,
+    "ci95": [
+     0.20654329147389294,
+     1.0
+    ],
+    "centre_in_box": 1.0
+   }
+  },
+  "no_target_correct": 0.25252525252525254,
+  "no_target_correct_ci95": [
+   0.17729258424187705,
+   0.34624652833513464
+  ],
+  "no_target_false_found": 0.24242424242424243,
+  "model": "qwen3.5:9b",
+  "task": "refdrone:test",
+  "prompt": "drone",
+  "max_side": 1024,
+  "api": "native",
+  "think": true,
+  "calib_mean_iou": 0.39931347356841335,
+  "thinking_answers": 466,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ },
+ {
+  "n": 300,
+  "n_target": 154,
+  "n_no_target": 146,
+  "coords": "norm1000",
+  "valid_rate": 0.5533333333333333,
+  "latency_s_median": 32.13738635000118,
+  "latency_s_p90": 38.517829870000426,
+  "prompt_tokens_median": 426.0,
+  "acc_iou50": 0.23376623376623376,
+  "acc_iou50_ci95": [
+   0.1739024421385531,
+   0.3065893927136024
+  ],
+  "centre_in_box": 0.2727272727272727,
+  "centre_in_box_ci95": [
+   0.20855911916901462,
+   0.34795830082672785
+  ],
+  "said_not_found_on_target": 0.006493506493506494,
+  "x_err_median": 0.027640625000000085,
+  "by_size": {
+   "medium (1-10%)": {
+    "n": 26,
+    "acc_iou50": 0.11538461538461539,
+    "ci95": [
+     0.04003171821149494,
+     0.28976293086898336
+    ],
+    "centre_in_box": 0.19230769230769232
+   },
+   "large (>10%)": {
+    "n": 128,
+    "acc_iou50": 0.2578125,
+    "ci95": [
+     0.18986792282559609,
+     0.33987079393755004
+    ],
+    "centre_in_box": 0.2890625
+   }
+  },
+  "multi_target": {
+   "n": 154,
+   "acc_iou50_any": 0.23376623376623376,
+   "ci95": [
+    0.1739024421385531,
+    0.3065893927136024
+   ]
+  },
+  "no_target_correct": 0.5684931506849316,
+  "no_target_correct_ci95": [
+   0.4874134752002689,
+   0.6460608069750416
+  ],
+  "no_target_false_found": 0.2534246575342466,
+  "model": "qwen3.5:9b",
+  "task": "grefcoco:val",
+  "prompt": "drone",
+  "max_side": 1024,
+  "api": "native",
+  "think": true,
+  "calib_mean_iou": 0.2748055734394666,
+  "thinking_answers": 350,
+  "errors": 0,
+  "server": "0.40.13 Vulkan backend"
+ }
+]
