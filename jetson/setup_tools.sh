@@ -46,7 +46,8 @@ for d in "$VENV" "$DATA" "$HOME/nd_results"; do
 done
 
 echo "== Python environment $VENV (with the system packages: JetPack's OpenCV, a source-built pyrealsense2)"
-if [[ -x "$VENV/bin/python" ]]; then ok "venv exists"; else run python3 -m venv --system-site-packages "$VENV"; fi
+# python's venv refuses a path that is a symlink (~/nd_venv -> /ssd/nd_venv): create it at the real place
+if [[ -x "$VENV/bin/python" ]]; then ok "venv exists"; else run python3 -m venv --system-site-packages "$(readlink -f "$VENV")"; fi
 PY="$VENV/bin/python"
 if [[ $CHECK == 0 && ! -x "$PY" ]]; then
   echo "  FAIL  could not create the Python environment $VENV (see the message above)."
