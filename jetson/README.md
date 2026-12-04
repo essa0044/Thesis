@@ -44,7 +44,12 @@ DNS=$(awk '/^nameserver/{print $2; exit}' /run/systemd/resolve/resolv.conf); ssh
    8 GB the VLM needs (undo: `graphical.target`). The stage-1 report warns if it still runs.
 6. Power mode MAXN SUPER: `bash jetson/setup_vio.sh` sets it (step 2), or `sudo nvpmodel -m <id of MAXN_SUPER>`
    (`grep MAXN_SUPER /etc/nvpmodel.conf`) and `sudo jetson_clocks`. Check: `nvpmodel -q`.
-7. Check the tegrastats parser on the real board once:
+7. Swap on the SSD instead of zram (zram swaps into compressed RAM - counterproductive when RAM is what runs out; the
+   GPU's memory, i.e. the VLM, is never swapped, so this is a safety net for the rest of the system, not more VLM memory):
+   `sudo fallocate -l 16G /ssd/swapfile && sudo chmod 600 /ssd/swapfile && sudo mkswap /ssd/swapfile`,
+   `echo '/ssd/swapfile none swap sw,nofail 0 0' | sudo tee -a /etc/fstab`, `sudo systemctl disable nvzramconfig`,
+   `sudo reboot`; check `swapon --show` (16G file, no zram).
+8. Check the tegrastats parser on the real board once:
    `tegrastats --interval 1000 | head -1 | ~/nd_venv/bin/python -c "import sys; sys.path.insert(0,'neurodrone'); from neurodrone.jetson import parse_tegrastats as p; print(p(sys.stdin.readline()))"`
    (RAM, GPU clock, temperatures and VDD_IN must all appear).
 
