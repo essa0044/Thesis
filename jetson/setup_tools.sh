@@ -48,6 +48,11 @@ done
 echo "== Python environment $VENV (with the system packages: JetPack's OpenCV, a source-built pyrealsense2)"
 if [[ -x "$VENV/bin/python" ]]; then ok "venv exists"; else run python3 -m venv --system-site-packages "$VENV"; fi
 PY="$VENV/bin/python"
+if [[ $CHECK == 0 && ! -x "$PY" ]]; then
+  echo "  FAIL  could not create the Python environment $VENV (see the message above)."
+  echo "        Usually: sudo apt install -y python3-venv python3-pip   - then run this script again."
+  exit 1
+fi
 if [[ $CHECK == 0 ]]; then
   run "$PY" -m pip install -q --upgrade pip
   # numpy < 2: JetPack's OpenCV (system site-packages) is built against NumPy 1.x and fails to import with 2.x
