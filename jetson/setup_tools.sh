@@ -4,14 +4,18 @@
 #   bash jetson/setup_tools.sh --check        # report only
 #   bash jetson/setup_tools.sh                # venv + Python packages + unit tests
 #   bash jetson/setup_tools.sh --ollama --model --data    # also install Ollama, pull the model, download the data
+#   bash jetson/setup_tools.sh --listen       # stage 2: let the simulation PC reach the VLM (Ollama on 0.0.0.0)
 #
-# Safe to run again; never deletes anything. Run as the normal user from the repository (git clone of essa0044/Thesis).
+# With the work SSD mounted at /ssd (the SD-card set-up), Ollama keeps its models in /ssd/ollama (OLLAMA_MODELS),
+# so the 3.3 GB model does not fill the SD card. Safe to run again; never deletes anything.
+# Run as the normal user from the repository (git clone of essa0044/Thesis).
 set -uo pipefail
-CHECK=0; DO_OLLAMA=0; DO_MODEL=0; DO_DATA=0
+USER="${USER:-$(id -un)}"
+CHECK=0; DO_OLLAMA=0; DO_MODEL=0; DO_DATA=0; DO_LISTEN=0
 for arg in "$@"; do
   case "$arg" in
-    --check) CHECK=1 ;; --ollama) DO_OLLAMA=1 ;; --model) DO_MODEL=1 ;; --data) DO_DATA=1 ;;
-    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+    --check) CHECK=1 ;; --ollama) DO_OLLAMA=1 ;; --model) DO_MODEL=1 ;; --data) DO_DATA=1 ;; --listen) DO_LISTEN=1 ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) echo "unknown option $arg"; exit 2 ;;
   esac
 done
@@ -20,6 +24,8 @@ ND="$REPO/neurodrone"
 VENV="${ND_VENV:-$HOME/nd_venv}"
 DATA="${ND_DATA:-$HOME/nd_data}"
 MODEL="${ND_MODEL:-qwen3-vl:4b-instruct}"
+SSD="${ND_SSD:-/ssd}"
+OLLAMA_DIR="${OLLAMA_MODELS_DIR:-$SSD/ollama}"
 ok()   { printf '  \033[32mOK\033[0m    %s\n' "$*"; }
 miss() { printf '  \033[33mTODO\033[0m  %s\n' "$*"; }
 run()  { if [[ $CHECK == 1 ]]; then miss "would run: $*"; else echo "  + $*"; "$@"; fi; }
@@ -28,13 +34,25 @@ echo "== Board"
 [[ -f /etc/nv_tegra_release ]] && ok "$(head -1 /etc/nv_tegra_release)" || miss "not a Jetson?"
 command -v nvpmodel >/dev/null && ok "power mode: $(nvpmodel -q 2>/dev/null | head -1)  (stage 1 wants MAXN_SUPER: jetson/setup_vio.sh sets it)"
 free -m | awk '/Mem:/ {print "  memory: " $2 " MB total, " $7 " MB available"}'
+if [[ "$(systemctl get-default 2>/dev/null)" == graphical.target ]]; then
+  miss "desktop starts at boot (~1 GB of the 8 GB): sudo systemctl set-default multi-user.target && sudo reboot (undo: graphical.target)"
+else ok "boots without the desktop ($(systemctl get-default 2>/dev/null))"; fi
+if mountpoint -q "$SSD"; then ok "work SSD at $SSD ($(df -h --output=avail "$SSD" | tail -1 | tr -d ' ') free)"
+else miss "no work SSD mounted at $SSD: models, data and results will go on the SD card"; fi
+if id -nG "$USER" | grep -qw dialout; then ok "$USER may open serial ports (dialout: Pixhawk on /dev/ttyACM0, stages 5-6)"
+else run sudo usermod -aG dialout "$USER"; miss "log out and in again (dialout group, for the Pixhawk's serial port)"; fi
+for d in "$VENV" "$DATA" "$HOME/nd_results"; do
+  if [[ -L "$d" ]]; then ok "$d -> $(readlink -f "$d")"; fi
+done
 
 echo "== Python environment $VENV (with the system packages: JetPack's OpenCV, a source-built pyrealsense2)"
 if [[ -x "$VENV/bin/python" ]]; then ok "venv exists"; else run python3 -m venv --system-site-packages "$VENV"; fi
 PY="$VENV/bin/python"
 if [[ $CHECK == 0 ]]; then
   run "$PY" -m pip install -q --upgrade pip
-  run "$PY" -m pip install -q numpy pillow huggingface_hub "mavsdk<4" pytest
+  # numpy < 2: JetPack's OpenCV (system site-packages) is built against NumPy 1.x and fails to import with 2.x
+  # pyarrow: gRefCOCO's pictures are read from RefCOCO's parquet files (stage-1 accuracy)
+  run "$PY" -m pip install -q "numpy<2" pillow pyarrow huggingface_hub "mavsdk<4" pytest
 fi
 if [[ -x "$PY" ]] && "$PY" -c "import pyrealsense2" 2>/dev/null; then ok "pyrealsense2 importable"
 elif [[ $CHECK == 0 ]] && "$PY" -m pip install -q pyrealsense2 2>/dev/null && "$PY" -c "import pyrealsense2" 2>/dev/null; then ok "pyrealsense2 from pip"
@@ -53,6 +71,24 @@ elif [[ $DO_OLLAMA == 1 ]]; then
   if [[ $CHECK == 1 ]]; then miss "would install Ollama (curl -fsSL https://ollama.com/install.sh | sh)"
   else echo "  + Ollama's install script (detects JetPack)"; curl -fsSL https://ollama.com/install.sh | sh; fi
 else miss "Ollama missing: bash jetson/setup_tools.sh --ollama"; fi
+DROPIN=/etc/systemd/system/ollama.service.d/nd.conf
+if command -v ollama >/dev/null && mountpoint -q "$SSD"; then
+  WANT="[Service]"$'\n'"Environment=\"OLLAMA_MODELS=$OLLAMA_DIR\""
+  if [[ $DO_LISTEN == 1 ]] || grep -q OLLAMA_HOST "$DROPIN" 2>/dev/null; then WANT+=$'\n'"Environment=\"OLLAMA_HOST=0.0.0.0:11434\""; fi
+  if [[ "$(cat "$DROPIN" 2>/dev/null)" == "$WANT" ]]; then ok "Ollama: models in $OLLAMA_DIR$(grep -q OLLAMA_HOST "$DROPIN" && echo ', listening on the network (stage 2)')"
+  elif [[ $CHECK == 1 ]]; then miss "would keep Ollama's models in $OLLAMA_DIR (systemd drop-in $DROPIN)"
+  else
+    echo "  + Ollama: models in $OLLAMA_DIR$([[ $DO_LISTEN == 1 ]] && echo ', listening on 0.0.0.0:11434')"
+    sudo mkdir -p "$OLLAMA_DIR" /etc/systemd/system/ollama.service.d
+    if [[ -d /usr/share/ollama/.ollama/models && -z "$(ls -A "$OLLAMA_DIR" 2>/dev/null)" ]]; then
+      sudo cp -a /usr/share/ollama/.ollama/models/. "$OLLAMA_DIR"/   # models pulled before: copied, not moved
+    fi
+    sudo chown -R ollama:ollama "$OLLAMA_DIR"
+    printf '%s\n' "$WANT" | sudo tee "$DROPIN" >/dev/null
+    sudo systemctl daemon-reload && sudo systemctl restart ollama && sleep 3
+    ok "Ollama restarted with models in $OLLAMA_DIR"
+  fi
+fi
 if command -v ollama >/dev/null && ollama list 2>/dev/null | grep -q "^$MODEL"; then ok "model $MODEL ($(ollama list | awk -v m="$MODEL" '$1==m {print $2}'))"
 elif [[ $DO_MODEL == 1 ]]; then run ollama pull "$MODEL"
 else miss "model $MODEL not pulled: bash jetson/setup_tools.sh --model  (workstation digest 84f7ed8042fa)"; fi

@@ -204,8 +204,28 @@ def throttled(summary: dict, max_drop: float = 0.05, max_temp_c: float = 95.0) -
     return bool((drop is not None and drop > max_drop) or (temp is not None and temp >= max_temp_c))
 
 
+_L4T = re.compile(r"R(\d+)\s*\(release\),\s*REVISION:\s*(\d+)\.(\d+)")
+# L4T release -> JetPack (NVIDIA's release notes). JetPack 6.2.x all share L4T 36.4 and Isaac ROS 3.2.
+_JETPACK = {(36, 4, 3): "6.2", (36, 4, 4): "6.2.1", (36, 3, 0): "6.0", (36, 2, 0): "6.0 DP"}
+
+
+def jetpack_from_l4t(release_line: str) -> Optional[str]:
+    """'# R36 (release), REVISION: 4.4, ...' -> '6.2.1'; unknown 36.4.x -> '6.2.x (L4T 36.4.x)'; else None.
+    The SD-card image does not install the nvidia-jetpack meta-package, so dpkg cannot be asked."""
+    m = _L4T.search(release_line or "")
+    if not m:
+        return None
+    key = tuple(int(g) for g in m.groups())
+    if key in _JETPACK:
+        return _JETPACK[key]
+    if key[:2] == (36, 4):
+        return f"6.2.x (L4T {key[0]}.{key[1]}.{key[2]})"
+    return f"L4T {key[0]}.{key[1]}.{key[2]}"
+
+
 def board_info() -> dict:
-    """JetPack / L4T release, power mode and memory, read from the board (missing items are skipped)."""
+    """JetPack / L4T release, power mode, memory and whether the desktop runs, read from the board (missing items
+    are skipped)."""
     info: dict = {}
     try:
         info["l4t_release"] = open("/etc/nv_tegra_release").readline().strip()
@@ -215,11 +235,16 @@ def board_info() -> dict:
         info["model"] = open("/proc/device-tree/model").read().strip("\x00\n ")
     except OSError:
         pass
-    for key, cmd in (("nvpmodel", ["nvpmodel", "-q"]), ("jetpack", ["dpkg-query", "-W", "-f=${Version}", "nvidia-jetpack"])):
+    for key, cmd in (("nvpmodel", ["nvpmodel", "-q"]), ("jetpack", ["dpkg-query", "-W", "-f=${Version}", "nvidia-jetpack"]),
+                     ("default_target", ["systemctl", "get-default"])):
         try:
             info[key] = subprocess.run(cmd, capture_output=True, text=True, timeout=10).stdout.strip()
         except (OSError, subprocess.SubprocessError):
             pass
+    if not info.get("jetpack") and info.get("l4t_release"):
+        jp = jetpack_from_l4t(info["l4t_release"])
+        if jp:
+            info["jetpack"] = jp + " (from the L4T release)"
     try:
         with open("/proc/meminfo") as f:
             mem = {l.split(":")[0]: int(l.split()[1]) for l in f if l.split(":")[0] in ("MemTotal", "MemAvailable", "SwapTotal")}

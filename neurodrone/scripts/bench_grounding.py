@@ -29,17 +29,19 @@ import os
 import random
 import sys
 import time
+import urllib.error
 import urllib.request
 from typing import Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
 
-from neurodrone.vlm import SYSTEM_PROMPT, build_prompt, encode_jpeg, parse_goal
+from neurodrone.vlm import SYSTEM_PROMPT, Parsed, build_prompt, encode_jpeg, parse_goal
 
 # How a model's numbers map to the image. "pixels_q25" / "pixels_q3": pixels of the image as the server
 # resized it internally (Qwen smart_resize with patch grid 28 / 32 and at least 1024 image tokens, which
 # Ollama >= 0.30 applies; Qwen2.5-VL answers in those pixels). Chosen per model on the calibration samples.
-COORD_CANDIDATES = ("norm1000", "pixels", "unit", "pixels_q25", "pixels_q3")
+COORD_CANDIDATES = ("norm1000", "pixels", "unit", "pixels_q25", "pixels_q3", "norm1000_yx")
+# "norm1000_yx": [y1, x1, y2, x2] in 0-1000, the Gemini / PaliGemma convention that Gemma models may use
 RESIZE = {"pixels_q25": (28, 1024 * 28 * 28, 12845056), "pixels_q3": (32, 1024 * 32 * 32, 16777216)}
 
 
@@ -140,19 +142,27 @@ def load_grefcoco(root: str, split: str, n: int, seed: int) -> Tuple[List[dict],
     cache = os.path.join(root, "coco_train2014_cache")
     rc_dir = os.path.join(root, "refcoco")
     rc_images: Dict[str, bytes] = {}
+    needed = {s["image_key"] for s in out}
+    scanned = []
 
     def get(key: str) -> bytes:
         p = os.path.join(cache, key)
         if os.path.exists(p):
             return open(p, "rb").read()
-        if not rc_images and os.path.isdir(rc_dir):  # RefCOCO's own copies of the same COCO images
+        if not scanned and os.path.isdir(rc_dir):  # RefCOCO's own copies of the same COCO images
+            # Keep only the pictures these samples use, read batch by batch: all of RefCOCO's are ~1.1 GB, which on
+            # the Jetson (8 GB shared with the VLM) would push the model out of memory.
             import pyarrow.parquet as pq
+            scanned.append(True)
             for f in sorted(os.listdir(rc_dir)):
                 if f.endswith(".parquet"):
-                    for row in pq.read_table(os.path.join(rc_dir, f), columns=["image", "file_name"]).to_pylist():
-                        img = row["image"]
-                        rc_images.setdefault(row["file_name"], img["bytes"] if isinstance(img, dict) else img)
-        b = rc_images.get(key)
+                    for batch in pq.ParquetFile(os.path.join(rc_dir, f)).iter_batches(
+                            batch_size=256, columns=["image", "file_name"]):
+                        for row in batch.to_pylist():
+                            if row["file_name"] in needed and row["file_name"] not in rc_images:
+                                img = row["image"]
+                                rc_images[row["file_name"]] = img["bytes"] if isinstance(img, dict) else img
+        b = rc_images.pop(key, None)
         if b is None:  # last resort: the COCO image server
             with urllib.request.urlopen("http://images.cocodataset.org/train2014/" + key, timeout=60) as r:
                 b = r.read()
@@ -218,49 +228,97 @@ NATIVE = {
 
 
 class Client:
-    def __init__(self, base_url: str, model: str, max_tokens: int = 256, timeout: float = 300.0):
-        self.url = base_url.rstrip("/") + "/chat/completions"
+    """api="openai": /v1/chat/completions (any OpenAI-compatible server). api="native": Ollama's own
+    /api/chat with "think": false, so models with a thinking mode (Qwen3.5, Gemma 4) answer directly
+    instead of spending the token budget on reasoning; models without one ignore the flag (if the server
+    refuses it, the request is repeated without it and the flag stays off for that model)."""
+
+    def __init__(self, base_url: str, model: str, max_tokens: int = 256, timeout: float = 300.0, api: str = "openai"):
+        self.api = api
+        root = base_url.rstrip("/")
+        if api == "native":
+            root = root[:-3] if root.endswith("/v1") else root
+            self.url = root + "/api/chat"
+        else:
+            self.url = root + "/chat/completions"
         self.model, self.max_tokens, self.timeout = model, max_tokens, timeout
+        self.think_flag = True
+        self.think = False  # --think: let models with a thinking mode reason first (num_predict must cover it)
+
+    def _post(self, body: dict) -> dict:
+        req = urllib.request.Request(self.url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            return json.loads(r.read().decode())
 
     def ask(self, jpeg: bytes, expr: str, prompt: str) -> dict:
+        b64 = base64.b64encode(jpeg).decode()
         if prompt == "drone":
-            msgs = [{"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": [
-                        {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(jpeg).decode()}},
-                        {"type": "text", "text": build_prompt(expr)}]}]
+            system, text = SYSTEM_PROMPT, build_prompt(expr)
+        elif prompt == "strict":
+            system, text = SYSTEM_PROMPT, build_prompt_strict(expr)
         else:
-            msgs = [{"role": "user", "content": [
-                {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(jpeg).decode()}},
-                {"type": "text", "text": NATIVE["qwen"].format(e=expr.replace('"', "'"))}]}]
-        body = {"model": self.model, "temperature": 0, "max_tokens": self.max_tokens, "messages": msgs}
-        req = urllib.request.Request(self.url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+            system, text = None, NATIVE["qwen"].format(e=expr.replace('"', "'"))
         t0 = time.monotonic()
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
-            data = json.loads(r.read().decode())
+        if self.api == "native":
+            msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": text, "images": [b64]}]
+            body = {"model": self.model, "messages": msgs, "stream": False,
+                    "options": {"temperature": 0, "num_predict": self.max_tokens}}
+            if self.think_flag:
+                body["think"] = bool(self.think)
+            try:
+                data = self._post(body)
+            except urllib.error.HTTPError as e:
+                msg = e.read().decode(errors="replace") if hasattr(e, "read") else ""
+                if e.code == 400 and "think" in msg.lower() and self.think_flag:
+                    self.think_flag = False
+                    body.pop("think", None)
+                    t0 = time.monotonic()
+                    data = self._post(body)
+                else:
+                    raise urllib.error.HTTPError(e.url, e.code, f"{e.reason} {msg[:300]}", e.headers, None) from None
+            lat = time.monotonic() - t0
+            m = data.get("message") or {}
+            return dict(text=m.get("content") or "", latency_s=lat, prompt_tokens=data.get("prompt_eval_count"),
+                        completion_tokens=data.get("eval_count"), thinking_chars=len(m.get("thinking") or ""))
+        content = [{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b64}}, {"type": "text", "text": text}]
+        msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": content}]
+        body = {"model": self.model, "temperature": 0, "max_tokens": self.max_tokens, "messages": msgs}
+        data = self._post(body)
         lat = time.monotonic() - t0
         u = data.get("usage") or {}
         return dict(text=data["choices"][0]["message"].get("content") or "", latency_s=lat,
                     prompt_tokens=u.get("prompt_tokens"), completion_tokens=u.get("completion_tokens"))
 
 
+def build_prompt_strict(expr: str) -> str:
+    """The drone prompt plus an explicit rule for absent targets (the main error of small models on
+    RefDrone's no-target expressions was boxing a look-alike)."""
+    return build_prompt(expr) + (
+        "\nOnly answer found=true if an object matching EVERY detail of the description (type, colour, "
+        "position, count) is clearly visible. If you are unsure, or only something similar is there, answer {\"found\": false}.")
+
+
 class OllamaClient:
     """Ollama's native /api/chat (--api ollama): same system + user prompt as Client, plus a fixed num_ctx (the
-    missions' 2048, so a benchmark does not make Ollama reload the model with another context) and Ollama's own
-    timing split - prefill (reading the prompt, including the image) and decode (writing the answer). Added for the
-    Jetson (stage 1); the workstation numbers of Chapter 4 used Client (OpenAI-compatible endpoint)."""
+    missions' 2048, so a benchmark does not make Ollama reload the model with another context), keep_alive, thinking
+    off, and Ollama's own timing split - prefill (reading the prompt, including the image) and decode (writing the
+    answer). Added for the Jetson (stage 1); the workstation numbers of Chapter 4 used Client."""
 
     def __init__(self, base_url: str, model: str, max_tokens: int = 256, timeout: float = 300.0, num_ctx: int = 2048):
         self.base = base_url.rstrip("/")
         if self.base.endswith("/v1"):
             self.base = self.base[:-3]
         self.model, self.max_tokens, self.timeout, self.num_ctx = model, max_tokens, timeout, num_ctx
+        self.think = False
 
     def ask(self, jpeg: bytes, expr: str, prompt: str) -> dict:
         from neurodrone.ollama import timing_from_response
         img = base64.b64encode(jpeg).decode()
         if prompt == "drone":
+            msgs = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": build_prompt(expr), "images": [img]}]
+        elif prompt == "strict":
             msgs = [{"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": build_prompt(expr), "images": [img]}]
+                    {"role": "user", "content": build_prompt_strict(expr), "images": [img]}]
         else:
             msgs = [{"role": "user", "content": NATIVE["qwen"].format(e=expr.replace('"', "'")), "images": [img]}]
         body = {"model": self.model, "stream": False, "think": False, "keep_alive": "60m", "messages": msgs,
@@ -289,7 +347,10 @@ def iou(a, b) -> float:
 def score(text: str, sent_size: Tuple[int, int], coords: str, gt_boxes: List[list]) -> dict:
     if coords in RESIZE:
         sent_size, coords = smart_resize(sent_size[0], sent_size[1], *RESIZE[coords]), "pixels"
-    p = parse_goal(text, sent_size, coords)
+    yx = coords == "norm1000_yx"
+    p = parse_goal(text, sent_size, "norm1000" if yx else coords)
+    if p is not None and yx and p.found and not p.unit_answer:  # 0-1 answers follow the prompt's x-y order
+        p = Parsed(True, p.y, p.x, p.h, p.w)
     if p is None:
         return dict(valid=False, found=None, iou=0.0, centre_in=False, x_err=None, box=None)
     if not p.found:
@@ -362,7 +423,8 @@ def summarise(rows: List[dict], coords: str) -> dict:
 
 # ============================================================================ main
 def run_task(client: Client, model: str, task: str, samples: List[dict], get_img, a, out_dir: str) -> dict:
-    tag = f"{model.replace(':', '_').replace('/', '_')}__{task.replace(':', '_')}__{a.prompt}__{a.max_side}"
+    tag = (f"{model.replace(':', '_').replace('/', '_')}__{task.replace(':', '_')}__{a.prompt}__{a.max_side}"
+           + ({"native": "__native", "ollama": "__ollama"}.get(a.api, "")) + ("__think" if getattr(a, "think", False) else ""))
     path = os.path.join(out_dir, tag + ".jsonl")
     done = {}
     if os.path.exists(path):
@@ -394,7 +456,7 @@ def run_task(client: Client, model: str, task: str, samples: List[dict], get_img
                 n_err += 1
             else:
                 ok_any = True
-            r = dict(s, **res, sent_w=sent[0], sent_h=sent[1], calib=i < a.calib, model=model, prompt=a.prompt, max_side=a.max_side)
+            r = dict(s, **res, sent_w=sent[0], sent_h=sent[1], calib=i < a.calib, model=model, prompt=a.prompt, max_side=a.max_side, api=a.api)
             f.write(json.dumps(r) + "\n")
             f.flush()
             done[s["uid"]] = r
@@ -412,7 +474,10 @@ def run_task(client: Client, model: str, task: str, samples: List[dict], get_img
             best, best_iou = c, m
     scored = [dict(r, sc=score(r["text"], (r["sent_w"], r["sent_h"]), best, r["boxes"])) for r in rows if not r["calib"]]
     summ = summarise(scored, best)
-    summ.update(model=model, task=task, prompt=a.prompt, max_side=a.max_side, calib_mean_iou=best_iou,
+    th = [r.get("thinking_chars") or 0 for r in rows]
+    summ.update(model=model, task=task, prompt=a.prompt, max_side=a.max_side, api=a.api, think=bool(getattr(a, "think", False)),
+                calib_mean_iou=best_iou,
+                thinking_answers=sum(1 for x in th if x > 0),
                 errors=sum(1 for r in rows if r.get("error")))
     return summ
 
@@ -429,14 +494,16 @@ def main(argv=None):
                     help="every sample of each task instead of --n (RefCOCO: every expression); the first --calib still only calibrate")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-side", type=int, default=1024, help="longest image side sent to the VLM")
-    ap.add_argument("--prompt", choices=["drone", "native"], default="drone")
+    ap.add_argument("--prompt", choices=["drone", "native", "strict"], default="drone")
+    ap.add_argument("--think", action="store_true", help="native API: thinking ON (raise --max-tokens, e.g. 4096)")
+    ap.add_argument("--api", choices=["openai", "native", "ollama"], default="openai",
+                    help="openai: /v1/chat/completions (the Chapter 4 runs); native: Ollama /api/chat with thinking "
+                         "switched off (Qwen3.5 / Gemma 4); ollama: native /api/chat with --num-ctx and the "
+                         "prefill/decode split (the Jetson runs, stage 1)")
+    ap.add_argument("--num-ctx", type=int, default=2048, help="context length with --api ollama (the missions' value)")
     ap.add_argument("--base-url", default="http://127.0.0.1:11434/v1")
     ap.add_argument("--max-tokens", type=int, default=256)
     ap.add_argument("--server-note", default="", help="free text stored with the results, e.g. 'ollama 0.40.13, Vulkan'")
-    ap.add_argument("--api", choices=["openai", "ollama"], default="openai",
-                    help="openai: /v1/chat/completions (the Chapter 4 runs); ollama: native /api/chat with --num-ctx and "
-                         "the prefill/decode split (the Jetson runs)")
-    ap.add_argument("--num-ctx", type=int, default=2048, help="context length with --api ollama (the missions' value)")
     a = ap.parse_args(argv)
     server = a.server_note
     try:  # Ollama reports its version here; other servers simply do not
@@ -459,10 +526,13 @@ def main(argv=None):
         print(f"{task}: {len(samples)} samples loaded in {time.time() - t0:.0f}s", flush=True)
         for model in a.models:
             client = (OllamaClient(a.base_url, model, a.max_tokens, num_ctx=a.num_ctx) if a.api == "ollama"
-                      else Client(a.base_url, model, a.max_tokens))
+                      else Client(a.base_url, model, a.max_tokens, api=a.api))
+            client.think = a.think
             s = run_task(client, model, task, samples, get_img, a, a.out)
             s["server"] = server
-            summaries = [x for x in summaries if not (x["model"] == model and x["task"] == task and x["prompt"] == a.prompt and x["max_side"] == a.max_side)]
+            summaries = [x for x in summaries if not (x["model"] == model and x["task"] == task and x["prompt"] == a.prompt
+                                                      and x["max_side"] == a.max_side and x.get("api", "openai") == a.api
+                                                      and bool(x.get("think", False)) == a.think)]
             summaries.append(s)
             with open(sumfile, "w") as f:
                 json.dump(summaries, f, indent=1)

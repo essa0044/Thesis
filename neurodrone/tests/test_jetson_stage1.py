@@ -132,3 +132,42 @@ def test_stage1_accuracy_uses_bench_grounding(tmp_path, fake_tegra):
     assert s["acc_iou50"] == 1.0 and s["prefill_s_median"] == pytest.approx(0.7)
     checks = {c["name"]: c for c in json.load(open(os.path.join(out, "summary.json")))["checks"]}
     assert checks["accuracy refdrone:test vs workstation 0.683"]["ok"] is True
+
+
+def test_jetpack_from_l4t_release_line():
+    """The SD-card image has no nvidia-jetpack meta-package: the JetPack version comes from /etc/nv_tegra_release."""
+    line = "# R36 (release), REVISION: 4.4, GCID: 41062509, BOARD: generic, EABI: aarch64, DATE: Mon Jun 16 16:07:13 UTC 2025"
+    assert J.jetpack_from_l4t(line) == "6.2.1"
+    assert J.jetpack_from_l4t(line.replace("4.4,", "4.3,")) == "6.2"
+    assert J.jetpack_from_l4t(line.replace("4.4,", "4.7,")).startswith("6.2.x")
+    assert J.jetpack_from_l4t("not a release line") is None
+
+
+def test_preflight_warnings():
+    good = dict(board=dict(nvpmodel="NV Power Mode: MAXN_SUPER\n2", default_target="multi-user.target"),
+                server=dict(digest=jb.WORKSTATION_DIGEST + "abc", ollama_version="0.12.9"))
+    assert jb.preflight(good) == []
+    bad = dict(board=dict(nvpmodel="NV Power Mode: 25W\n1", default_target="graphical.target"),
+               server=dict(digest="0123456789ab", ollama_version_error="refused"))
+    w = " ".join(jb.preflight(bad))
+    assert "MAXN" in w and "desktop" in w and "digest" in w and "not reachable" in w
+
+
+def test_stage1_sizes_and_models(tmp_path, fake_tegra):
+    """The picture-size sweep sends each size, the model comparison skips models that are not pulled, and both
+    tables reach the report."""
+    with fakes.FakeOllama() as srv:
+        out = str(tmp_path / "s1")
+        common = ["--out", out, "--ollama", srv.url, "--size-calls", "3"]
+        assert jb.main(["sizes", "--sizes", "448", "896"] + common) == 0
+        sent = [c for c in srv.calls]
+        assert len(sent) == 6
+        assert jb.main(["models", "--compare-models", "qwen3-vl:4b-instruct", "lfm3-vl:2b"] + common) == 0
+        assert srv.loaded_ctx == 2048  # main model loaded again with the missions' context
+        jb.main(["report"] + common)
+    sizes = json.load(open(os.path.join(out, "sizes.json")))
+    assert set(sizes) == {"448", "896"} and sizes["448"]["n"] == 3
+    models = json.load(open(os.path.join(out, "models.json")))
+    assert models["lfm3-vl:2b"] == {"skipped": "not pulled"} and models["qwen3-vl:4b-instruct"]["calls"]["n"] == 3
+    rep = open(os.path.join(out, "report.md")).read()
+    assert "Picture size vs answer time" in rep and "Fallback models" in rep

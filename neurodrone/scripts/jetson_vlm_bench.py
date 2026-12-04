@@ -13,6 +13,11 @@ Phases (each writes into --out; `all` runs them in this order):
             answer) from Ollama's own timers, tokens
   soak      answers back to back for --minutes (default 30) while tegrastats logs memory, temperatures, GPU clock and
             power once a second: does the board throttle, how much memory is left
+  sizes     answer time against picture size (--sizes, default 448 640 896 1024; --size-calls each): what a smaller
+            picture saves in prefill on this board (Chapter 4 has the accuracy side of the same trade)
+  models    (not part of `all`) answer time, load time and memory of the fallback models that are pulled
+            (--compare-models, default qwen3-vl:2b-instruct, qwen3-vl:2b-instruct-q8_0, lfm3-vl:2b); the main model
+            is loaded again afterwards
   accuracy  scripts/bench_grounding.py at 896 px through Ollama's native API (num_ctx 2048): RefDrone test (all
             1,304 queries) and gRefCOCO val (seed 0, 500 + 50 calibration) - the same samples as on the workstation
   report    report.md + summary.json with the stage-1 pass checks:
@@ -37,6 +42,7 @@ from neurodrone import ollama as O
 from neurodrone.vlm import encode_jpeg, parse_goal
 
 # Workstation results to compare with (Chapter 4; Qwen3-VL-4B-Instruct q4_K_M, drone prompt, accuracy at IoU 0.5)
+REFERENCE_MODEL = "qwen3-vl:4b-instruct"
 REFERENCE = {
     "refdrone:test": (0.683, "RefDrone test, all queries, 896 px (workstation job 131)"),
     "grefcoco:val": (0.889, "gRefCOCO val, seed 0, 500 samples (workstation, Report 13.1)"),
@@ -91,6 +97,24 @@ def write_json(path, obj):
         json.dump(obj, f, indent=1, default=str)
 
 
+WORKSTATION_DIGEST = "84f7ed8042fa"  # qwen3-vl:4b-instruct as benchmarked in Chapter 4
+
+
+def preflight(info) -> list:
+    """Set-up problems that would make the stage-1 numbers unrepresentative (reported, not fatal)."""
+    b, s, w = info.get("board", {}), info.get("server", {}), []
+    if b.get("nvpmodel") and "MAXN" not in b["nvpmodel"]:
+        w.append(f"power mode is '{b['nvpmodel'].splitlines()[0]}', not MAXN SUPER (sudo nvpmodel -m <id>; sudo jetson_clocks)")
+    if b.get("default_target") == "graphical.target":
+        w.append("the desktop is running (~1 GB of the 8 GB): sudo systemctl set-default multi-user.target && sudo reboot")
+    if s.get("digest") and not str(s["digest"]).startswith(WORKSTATION_DIGEST):
+        w.append(f"model digest {str(s['digest'])[:12]} differs from the workstation's {WORKSTATION_DIGEST}: "
+                 "the Ollama library tag was updated; note it in the thesis or pull the same file")
+    if "ollama_version_error" in s:
+        w.append("Ollama not reachable at the given URL")
+    return w
+
+
 def phase_info(a):
     info = dict(board=J.board_info(), server=O.server_info(a.ollama, a.model), model=a.model, num_ctx=a.num_ctx,
                 max_side=a.max_side, time=time.strftime("%Y-%m-%d %H:%M:%S"))
@@ -98,8 +122,11 @@ def phase_info(a):
         info["loaded"] = O.loaded_info(a.ollama, a.model)
     except Exception as e:  # noqa: BLE001
         info["loaded_error"] = repr(e)
+    info["warnings"] = preflight(info)
     write_json(os.path.join(a.out, "info.json"), info)
     print(json.dumps(info, indent=1, default=str), flush=True)
+    for w in info["warnings"]:
+        print(f"WARNING: {w}", flush=True)
     return info
 
 
@@ -191,6 +218,68 @@ def run_calls(a, name, n_calls=None, minutes=None):
     return out
 
 
+def phase_sizes(a):
+    """Same calls at several picture sizes (no tegrastats; the model stays loaded with the same num_ctx)."""
+    import copy
+    out = {}
+    for side in a.sizes:
+        b = copy.copy(a)
+        b.max_side = side
+        pics, rows = Pictures(a.images), []
+        for k in range(1, a.size_calls + 1):
+            try:
+                rows.append(one_call(b, pics, k))
+            except Exception as e:  # noqa: BLE001
+                print(f"[sizes] {side} px call {k}: {e!r}", flush=True)
+        ok = [r for r in rows if r.get("latency_s") is not None]
+        out[str(side)] = calls_summary(ok)
+        c = out[str(side)]
+        print(f"[sizes] {side} px: median {c['latency_s_median']} s (prefill {c['prefill_s_median']} s for "
+              f"{c['prefill_tokens_median']} tokens, decode {c['decode_s_median']} s)", flush=True)
+    write_json(os.path.join(a.out, "sizes.json"), out)
+    return out
+
+
+def phase_models(a):
+    """The fallback models that are present: load time, GPU share, memory, answer time. Each is loaded alone (the
+    others unloaded first, like on the drone); the main model is loaded again at the end."""
+    present = {m.get("name") for m in O.get(a.ollama, "/api/tags").get("models", [])}
+    out = {}
+    for m in a.compare_models:
+        if m not in present:
+            print(f"[models] {m}: not pulled, skipped (ollama pull {m})", flush=True)
+            out[m] = dict(skipped="not pulled")
+            continue
+        for other in [a.model] + [x for x in a.compare_models if x != m]:
+            try:
+                O.unload(a.ollama, other)
+            except Exception:  # noqa: BLE001
+                pass
+        time.sleep(2)
+        free_before = J.board_info().get("MemAvailable_mb")
+        b = argparse.Namespace(**{**vars(a), "model": m})
+        load_s = O.load(a.ollama, m, num_ctx=a.num_ctx, num_gpu=a.num_gpu)
+        loaded = O.loaded_info(a.ollama, m)
+        pics, rows = Pictures(a.images), []
+        for k in range(1, a.size_calls + 1):
+            try:
+                rows.append(one_call(b, pics, k))
+            except Exception as e:  # noqa: BLE001
+                print(f"[models] {m} call {k}: {e!r}", flush=True)
+        out[m] = dict(load_s=load_s, loaded=loaded, mem_available_mb_before=free_before,
+                      mem_available_mb_loaded=J.board_info().get("MemAvailable_mb"),
+                      calls=calls_summary([r for r in rows if r.get("latency_s") is not None]),
+                      server=O.server_info(a.ollama, m))
+        c = out[m]["calls"]
+        print(f"[models] {m}: load {load_s:.1f} s, median answer {c['latency_s_median']} s, parsed {c['parsed_share']}",
+              flush=True)
+        O.unload(a.ollama, m)
+    time.sleep(2)
+    O.load(a.ollama, a.model, num_ctx=a.num_ctx, num_gpu=a.num_gpu)
+    write_json(os.path.join(a.out, "models.json"), out)
+    return out
+
+
 def phase_accuracy(a):
     import bench_grounding as B
     acc_dir = os.path.join(a.out, "accuracy")
@@ -216,6 +305,11 @@ def checks(a, latency, soak, acc):
     out.append(("median answer time (s)", med, f"<= {a.max_median}", None if med is None else med <= a.max_median))
     for s in acc or []:
         ref = REFERENCE.get(s.get("task"))
+        if s.get("model", a.model) != REFERENCE_MODEL and s.get("acc_iou50") is not None:
+            # the workstation references are the 4B's: for a fallback model report the value, do not judge it
+            out.append((f"accuracy {s['task']} ({s.get('model')}, no workstation reference)", round(s["acc_iou50"], 3),
+                        "-", None))
+            continue
         if ref and s.get("acc_iou50") is not None and s.get("max_side") == a.max_side:
             d = s["acc_iou50"] - ref[0]
             out.append((f"accuracy {s['task']} vs workstation {ref[0]:.3f}", round(s["acc_iou50"], 3),
@@ -231,16 +325,21 @@ def checks(a, latency, soak, acc):
 def phase_report(a):
     info, cold, lat, soak = (_load(os.path.join(a.out, f)) for f in ("info.json", "cold.json", "latency.json", "soak.json"))
     acc = _load(os.path.join(a.out, "accuracy", "summary.json"))
+    sizes, models = _load(os.path.join(a.out, "sizes.json")), _load(os.path.join(a.out, "models.json"))
     ch = checks(a, lat, soak, acc)
     L = [f"# Stage 1: VLM on the Jetson - {a.model}", "", f"Generated {time.strftime('%Y-%m-%d %H:%M')} from `{a.out}`.", ""]
     if info:
         b, s = info.get("board", {}), info.get("server", {})
         L += ["## Set-up", "", f"- Board: {b.get('model', '?')}; {b.get('l4t_release', '?')}; JetPack {b.get('jetpack', '?')}",
               f"- Power mode: {(b.get('nvpmodel') or '?').splitlines()[0] if b.get('nvpmodel') else '?'}; "
-              f"memory {b.get('MemTotal_mb', '?')} MB, swap {b.get('SwapTotal_mb', '?')} MB",
+              f"memory {b.get('MemTotal_mb', '?')} MB, swap {b.get('SwapTotal_mb', '?')} MB; "
+              f"boots to {b.get('default_target', '?')} (graphical = desktop running, ~1 GB less for the VLM)",
               f"- Ollama {s.get('ollama_version', '?')}; model digest {str(s.get('digest', '?'))[:12]}, "
               f"{s.get('quantization', '?')}, {s.get('parameter_size', '?')}; num_ctx {info.get('num_ctx')}, "
               f"images {info.get('max_side')} px", ""]
+        if info.get("warnings"):
+            L += ["**Set-up warnings** (the numbers may not be representative):", ""]
+            L += [f"- {w}" for w in info["warnings"]] + [""]
     L += ["## Pass checks", "", "| Check | Measured | Limit | Result |", "|---|---|---|---|"]
     for name, val, lim, ok in ch:
         L.append(f"| {name} | {val if val is not None else 'not measured'} | {lim} | "
@@ -270,6 +369,24 @@ def phase_report(a):
         if d.get("latency_by_5min"):
             L.append("- median answer time per 5 min: " + ", ".join(f"{k}: {v:.2f} s" for k, v in d["latency_by_5min"].items()))
         L.append("")
+    if sizes:
+        L += ["## Picture size vs answer time", "", "| Longest side (px) | Answers | Median (s) | p90 (s) | Prefill (s) | "
+              "Prefill tokens | Decode (s) |", "|---|---|---|---|---|---|---|"]
+        for side, c in sorted(sizes.items(), key=lambda kv: int(kv[0])):
+            L.append(f"| {side} | {c['n']} | {c['latency_s_median']} | {c['latency_s_p90']} | {c['prefill_s_median']} | "
+                     f"{c['prefill_tokens_median']} | {c['decode_s_median']} |")
+        L.append("")
+    if models:
+        L += ["## Fallback models", "", "| Model | Load (s) | On the GPU | Memory free when loaded (MB) | Median answer (s) | "
+              "Answers parsed |", "|---|---|---|---|---|---|"]
+        for m, d in models.items():
+            if d.get("skipped"):
+                L.append(f"| {m} | {d['skipped']} | | | | |")
+                continue
+            c = d["calls"]
+            L.append(f"| {m} | {d['load_s']:.1f} | {d.get('loaded', {}).get('gpu_share')} | "
+                     f"{d.get('mem_available_mb_loaded')} | {c['latency_s_median']} | {c['parsed_share']} |")
+        L.append("")
     if acc:
         L += ["## Accuracy (drone prompt, IoU >= 0.5)", "", "| Task | Px | n | Accuracy (95 % CI) | Not found when absent | "
               "Workstation | Median answer | Prefill / decode |", "|---|---|---|---|---|---|---|---|"]
@@ -290,7 +407,7 @@ def phase_report(a):
 # ----------------------------------------------------------------------------- main
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("phase", choices=["all", "info", "cold", "latency", "soak", "accuracy", "report"])
+    ap.add_argument("phase", choices=["all", "info", "cold", "latency", "soak", "sizes", "models", "accuracy", "report"])
     ap.add_argument("--out", required=True)
     ap.add_argument("--ollama", default="http://127.0.0.1:11434")
     ap.add_argument("--model", default="qwen3-vl:4b-instruct")
@@ -306,6 +423,10 @@ def main(argv=None):
     ap.add_argument("--tasks", nargs="+", default=["refdrone:test", "grefcoco:val"])
     ap.add_argument("--n", type=int, default=500, help="scored samples for tasks other than RefDrone (seed 0)")
     ap.add_argument("--skip-accuracy", action="store_true", help="with `all`: leave out the accuracy phase")
+    ap.add_argument("--sizes", type=int, nargs="+", default=[448, 640, 896, 1024])
+    ap.add_argument("--size-calls", type=int, default=20, help="answers per size (sizes) and per model (models)")
+    ap.add_argument("--compare-models", nargs="+",
+                    default=["qwen3-vl:2b-instruct", "qwen3-vl:2b-instruct-q8_0", "lfm3-vl:2b"])
     ap.add_argument("--max-median", type=float, default=10.0)
     ap.add_argument("--max-acc-drop", type=float, default=0.02)
     ap.add_argument("--min-free-mb", type=float, default=1024.0)
@@ -321,8 +442,12 @@ def main(argv=None):
         run_calls(a, "latency", n_calls=a.calls)
     if ph in ("all", "soak"):
         run_calls(a, "soak", minutes=a.minutes)
+    if ph in ("all", "sizes"):
+        phase_sizes(a)
     if ph == "accuracy" or (ph == "all" and not a.skip_accuracy):
         phase_accuracy(a)
+    if ph == "models":  # not in `all`: needs the fallback models pulled (about 5 GB more)
+        phase_models(a)
     if ph in ("all", "report"):
         ch = phase_report(a)
         return 1 if any(ok is False for *_, ok in ch) else 0

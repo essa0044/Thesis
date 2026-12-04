@@ -64,3 +64,21 @@ def test_summary_table(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "| nd_obstacles | the red box | sweep | 3 | 3/3 |" in out
     assert (tmp_path / "sum.csv").exists() and (tmp_path / "sum.json").exists()
+
+
+def test_control_loop_rate(tmp_path):
+    """Stage 2's '20 Hz held' check: median loop rate and the share of late steps (> 75 ms)."""
+    p = tmp_path / "run.jsonl"
+    _write_log(p)  # control rows every 50 ms
+    r = A.analyze_run(str(p), WORLDS)
+    assert r["loop_hz_median"] == 20.0 and r["loop_late_share"] == 0.0
+    rows = [json.loads(line) for line in open(p)]
+    ctl = [x for x in rows if x["kind"] == "ctl"]
+    for k, x in enumerate(ctl):  # every 10th step arrives 100 ms late
+        x["t"] = round(x["t"] + 0.1 * (k // 10), 3)
+    with open(p, "w") as f:
+        f.write("\n".join(json.dumps(x) for x in rows) + "\n")
+    r = A.analyze_run(str(p), WORLDS)
+    assert 0.08 < r["loop_late_share"] < 0.12
+    g = A.summarize([dict(r, world="nd_obstacles", instruction="the red box", search="sweep")])[0]
+    assert g["loop_hz_min"] == r["loop_hz_median"] and g["loop_late_max"] == r["loop_late_share"]

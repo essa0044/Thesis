@@ -1,20 +1,55 @@
-# Jetson day one: stages 1, 3, 4 and 6
+# Jetson day one: stages 1-4 and 6
 
 Tools to start the deployment plan (thesis Chapter 6, Table 6.2) the day the hardware arrives. Everything is tested
-on fakes (camera, Ollama, PX4) in `neurodrone/tests/`; nothing here has run on the real Jetson yet, so check every
-first result for plausibility.
+on fakes (camera, Ollama, PX4) in `neurodrone/tests/`; check every first result on the real board for plausibility.
 
 ## 0. Once
 
-1. Flash JetPack 6.2 onto the NVMe SSD (SDK Manager), boot from it, connect to the network.
-2. `git clone https://github.com/essa0044/Thesis.git && cd Thesis`
-3. `bash jetson/setup_tools.sh --check`, then `bash jetson/setup_tools.sh --ollama --model --data`
-   (venv `~/nd_venv`, Python packages, Ollama, `qwen3-vl:4b-instruct`, 2.2 GB of benchmark data, unit tests).
-4. Power mode MAXN SUPER: `bash jetson/setup_vio.sh` sets it (step 2), or `sudo nvpmodel -m <id of MAXN_SUPER>`
-   and `sudo jetson_clocks`. Check: `nvpmodel -q`.
-5. Check the tegrastats parser on the real board once:
+**As set up on 3-4 Dec 2026** (SD-card route; the NVMe route with SDK Manager is the alternative):
+
+| Part | State |
+|---|---|
+| System | JetPack 6.2.1 (L4T R36.4.4) SD-card image on a 32 GB microSD; user `essa04`, host name `jetson` |
+| Work SSD | Lexar NM620 2 TB, one ext4 partition `work`, mounted at **`/ssd`** by `/etc/fstab` (UUID, `nofail`) |
+| Link | USB-C to the workstation: `ssh essa04@192.168.55.1` (the Jetson is 192.168.55.1, the PC .100) |
+| Internet | through the workstation (NAT), see below; redo after every restart |
+
+The SD card has ~7 GB free, so everything big goes on `/ssd`: `~/nd_venv`, `~/nd_data`, `~/nd_results` are links to
+`/ssd/...`, the repository is `/ssd/Thesis`, Ollama's models `/ssd/ollama` and Docker's storage `/ssd/docker`
+(both set by the set-up scripts when `/ssd` is mounted).
+
+**Internet through the workstation** (Ubuntu side, `enp2s0` = its network; lost when either machine restarts):
+
+```
+# on the workstation, once per workstation start
+IF=$(ip route get 1.1.1.1 | awk '{for(i=1;i<NF;i++) if($i=="dev") print $(i+1)}')
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo iptables -t nat -A POSTROUTING -s 192.168.55.0/24 -o $IF -j MASQUERADE
+sudo iptables -I FORWARD 1 -s 192.168.55.0/24 -j ACCEPT
+sudo iptables -I FORWARD 1 -d 192.168.55.0/24 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+# on the workstation, after every Jetson start: gateway, name server and the clock (the Jetson has no RTC battery)
+DNS=$(awk '/^nameserver/{print $2; exit}' /run/systemd/resolve/resolv.conf); ssh -t essa04@192.168.55.1 "sudo ip route replace default via 192.168.55.100 dev l4tbr0 && sudo resolvectl dns l4tbr0 $DNS 1.1.1.1 && sudo resolvectl domain l4tbr0 '~.' && sudo date -u -s '$(date -u '+%Y-%m-%d %H:%M:%S')'"
+```
+
+**Steps:**
+
+1. `sudo apt update && sudo apt upgrade -y && sudo reboot` (stays on JetPack 6.2.x), then
+   `sudo apt install -y git python3-venv python3-pip screen`.
+2. `mkdir -p /ssd/nd_venv /ssd/nd_data /ssd/nd_results && ln -s /ssd/nd_venv ~/nd_venv && ln -s /ssd/nd_data ~/nd_data && ln -s /ssd/nd_results ~/nd_results`
+3. `cd /ssd && git clone https://github.com/essa0044/Thesis.git && cd Thesis`
+4. `bash jetson/setup_tools.sh --check`, then `bash jetson/setup_tools.sh --ollama --model --data`
+   (venv, Python packages, Ollama with its models on `/ssd/ollama`, `qwen3-vl:4b-instruct`, 2.2 GB of benchmark
+   data, unit tests).
+5. No desktop: `sudo systemctl set-default multi-user.target && sudo reboot` - the desktop takes ~1 GB of the
+   8 GB the VLM needs (undo: `graphical.target`). The stage-1 report warns if it still runs.
+6. Power mode MAXN SUPER: `bash jetson/setup_vio.sh` sets it (step 2), or `sudo nvpmodel -m <id of MAXN_SUPER>`
+   (`grep MAXN_SUPER /etc/nvpmodel.conf`) and `sudo jetson_clocks`. Check: `nvpmodel -q`.
+7. Check the tegrastats parser on the real board once:
    `tegrastats --interval 1000 | head -1 | ~/nd_venv/bin/python -c "import sys; sys.path.insert(0,'neurodrone'); from neurodrone.jetson import parse_tegrastats as p; print(p(sys.stdin.readline()))"`
    (RAM, GPU clock, temperatures and VDD_IN must all appear).
+
+Long runs (stage 1 takes 4-5 h) go inside `screen -S stage1` on the Jetson, so a dropped ssh does not stop them
+(Ctrl+A D to leave it running, `screen -r stage1` to come back).
 
 Below, `PY=~/nd_venv/bin/python` and `ND=neurodrone/scripts`.
 
@@ -24,17 +59,53 @@ Below, `PY=~/nd_venv/bin/python` and `ND=neurodrone/scripts`.
 $PY $ND/jetson_vlm_bench.py all --data ~/nd_data --out ~/nd_results/stage1
 ```
 
-About 4-5 hours; nothing else may run on the board. Phases: `info` (JetPack, power mode, Ollama version, model
-digest - must be 84f7ed8042fa as on the workstation), `cold` (load time, first answer), `latency` (50 answers, a new
-picture each), `soak` (30 min non-stop with tegrastats), `accuracy` (RefDrone test, all 1,304 queries, and gRefCOCO val
-seed 0, at 896 px through `bench_grounding.py --api ollama`), `report`. Each phase can be run alone.
+About 4-5 hours, inside `screen -S stage1`; nothing else may run on the board. Phases: `info` (JetPack, power mode,
+Ollama version, model digest; it warns if the power mode is not MAXN SUPER, the desktop is running, or the digest is not
+the workstation's 84f7ed8042fa), `cold` (load time, first answer), `latency` (50 answers, a new picture each), `soak`
+(30 min non-stop with tegrastats), `sizes` (20 answers each at 448, 640, 896 and 1024 px: what a smaller picture saves
+on this board), `accuracy` (RefDrone test, all 1,304 queries, and gRefCOCO val seed 0, at 896 px through
+`bench_grounding.py --api ollama`), `report`. Each phase can be run alone.
 
 Result: `~/nd_results/stage1/report.md` with the pass checks - median answer <= 10 s, accuracy within 2 points of the
-workstation (RefDrone 0.683 at 896 px), >= 1 GB memory free, no throttling - and the split of every answer into
-prefill (reading the prompt and the image) and decode (writing the answer). If it fails: LFM3-VL 2B or Qwen3-VL-2B q8
-(`--model ...`), or smaller pictures (`--max-side 640`).
+workstation (RefDrone 0.683 at 896 px), >= 1 GB memory free, no throttling - the split of every answer into
+prefill (reading the prompt and the image) and decode (writing the answer), and the picture-size table.
+
+Fallback models (not part of `all`; about 5 GB more on `/ssd`):
+```
+ollama pull qwen3-vl:2b-instruct && ollama pull qwen3-vl:2b-instruct-q8_0 && ollama pull lfm3-vl:2b
+$PY $ND/jetson_vlm_bench.py models --out ~/nd_results/stage1 && $PY $ND/jetson_vlm_bench.py report --out ~/nd_results/stage1
+```
+Load time, share on the GPU, free memory and answer time of each, the main model loaded again at the end. If the 4B
+fails a check, run the whole bench with the fallback (`--model ...`, a new `--out`) or with smaller pictures
+(`--max-side 640`).
 
 `vlm_warmup.py` (used by the simulation series) now prints the same prefill/decode split.
+
+## Stage 2: the Jetson's VLM in the closed loop with Gazebo
+
+**2a (ready): only the VLM on the Jetson.** PX4, Gazebo and the mission program run on the workstation's Ubuntu side
+(its RTX 6000 renders Gazebo); every VLM answer comes from the Jetson over the USB link. The VLM is the part whose
+delay changes from the workstation (0.6 s) to the Jetson (stage 1), so this gives the closed-loop result with the
+real delay - the main measurement of stage 2.
+
+1. Jetson: `bash jetson/setup_tools.sh --listen` (Ollama on 0.0.0.0:11434). Check from the workstation:
+   `curl http://192.168.55.1:11434/api/version`.
+2. Workstation, once: `OLLAMA_URL=http://192.168.55.1:11434 bash neurodrone/sim/setup_sim_ubuntu.sh` (PX4, Gazebo,
+   `~/nd-venv`).
+3. Network share of the delay: `~/nd-venv/bin/python neurodrone/scripts/vlm_warmup.py --ollama http://192.168.55.1:11434 --calls 10`
+   on the workstation; compare with stage 1's latency (the same call on the Jetson itself).
+4. The series (a subset of Chapter 5; nothing else may use the Jetson meanwhile):
+   `cd neurodrone && OLLAMA=http://192.168.55.1:11434 HEADLESS=1 RUNS=2 bash sim/run_series.sh`, then the same with
+   `SEARCH=active`. The table (`summary.md`) compares directly with Chapter 5; it now also lists the control-loop
+   rate per group (slowest run's median Hz, and the largest share of steps later than 75 ms).
+
+**2b (optional, untested): the mission program on the Jetson as well** ("20 Hz held on the Jetson"). The Jetson then
+needs Gazebo's transport library to receive the camera topics over the network: `python3-gz-transport13` (Gazebo
+Harmonic, arm64 packages from packages.osrfoundation.org), the same `GZ_PARTITION` on both machines and
+`GZ_IP=192.168.55.1` / `192.168.55.100`, and PX4's MAVLink sent to the Jetson
+(`sim_mission.py --connect udpin://0.0.0.0:14540` there; in the PX4 shell a second MAVLink instance
+`mavlink start -u 14581 -o 14540 -t 192.168.55.1 -m onboard -r 4000000`).
+The 20 Hz loop on the Jetson is also measured in stage 4 (replay) and stage 5 (bench), with the real camera.
 
 ## Stage 3: the RealSense on a tripod (no drone)
 

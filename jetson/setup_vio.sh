@@ -12,6 +12,7 @@
 # neurodrone/scripts/px4_params.py) and never deletes anything. Run it on the Jetson as the normal user (not root).
 # What it cannot do for you is listed at the end (camera firmware, IMU calibration, the launch itself).
 set -uo pipefail
+USER="${USER:-$(id -un)}"
 
 CHECK=0; BUILD_MAVROS=0
 for arg in "$@"; do
@@ -24,7 +25,10 @@ for arg in "$@"; do
 done
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ISAAC_ROS_WS="${ISAAC_ROS_WS:-$HOME/workspaces/isaac_ros-dev}"
+SSD="${ND_SSD:-/ssd}"
+if mountpoint -q "$SSD" 2>/dev/null; then DEF_WS="$SSD/workspaces/isaac_ros-dev"; else DEF_WS="$HOME/workspaces/isaac_ros-dev"; fi
+ISAAC_ROS_WS="${ISAAC_ROS_WS:-$DEF_WS}"
+DOCKER_ROOT="${DOCKER_ROOT:-$SSD/docker}"
 ISAAC_COMMON_BRANCH="release-3.2"
 VSLAM_UAV_URL="https://github.com/bandofpv/VSLAM-UAV.git"
 VSLAM_UAV_COMMIT="037198f0b10a85a1295da8e6cc7100e4fa121dec"   # the version read for the thesis (15 Jul 2025)
@@ -41,10 +45,14 @@ if [[ $(id -u) -eq 0 ]]; then echo "run as the normal user, not root (sudo is as
 echo "== 1. Board"
 if [[ -f /etc/nv_tegra_release ]]; then ok "$(head -1 /etc/nv_tegra_release)"; else bad "not a Jetson (/etc/nv_tegra_release missing)"; fi
 JP=$(dpkg-query -W -f='${Version}' nvidia-jetpack 2>/dev/null || true)
-if [[ "$JP" == ${WANT_JETPACK}* ]]; then ok "JetPack $JP"; else miss "JetPack $WANT_JETPACK expected (found '${JP:-none}'): Isaac ROS 3.2 needs JetPack 6.2"; fi
+L4T=$(head -1 /etc/nv_tegra_release 2>/dev/null | grep -oP 'R\K[0-9]+(?= \(release\), REVISION: )')$(head -1 /etc/nv_tegra_release 2>/dev/null | grep -oP 'REVISION: \K[0-9]+\.[0-9]+' | sed 's/^/./')
+if [[ "$JP" == ${WANT_JETPACK}* ]]; then ok "JetPack $JP"
+elif [[ "$L4T" == 36.4.* ]]; then ok "L4T $L4T = JetPack 6.2.x (SD-card image: no nvidia-jetpack meta-package; Isaac ROS 3.2 runs on it)"
+else miss "JetPack $WANT_JETPACK expected (found '${JP:-none}', L4T '${L4T:-?}'): Isaac ROS 3.2 needs JetPack 6.2"; fi
 ROOTDEV=$(findmnt -n -o SOURCE / 2>/dev/null || true)
 if [[ "$ROOTDEV" == *nvme* ]]; then ok "system on the NVMe SSD ($ROOTDEV): Docker images are on the SSD too"
-else miss "system not on the NVMe SSD ($ROOTDEV): put Docker's data-root on the SSD (Bernas: docker 'data-root' in /etc/docker/daemon.json), the images need ~30 GB"; fi
+elif mountpoint -q "$SSD" 2>/dev/null; then ok "system on $ROOTDEV, work SSD at $SSD: Docker's storage goes to $DOCKER_ROOT (step 3)"
+else miss "system on $ROOTDEV and no work SSD at $SSD: the Docker images (~30 GB) will not fit on the SD card"; fi
 
 echo "== 2. Power mode MAXN SUPER and clocks"
 MAXN_ID=$(grep -oP 'POWER_MODEL ID=\K[0-9]+(?= NAME=MAXN_SUPER)' /etc/nvpmodel.conf 2>/dev/null | head -1)
@@ -72,6 +80,23 @@ p = "/etc/docker/daemon.json"
 d = json.load(open(p)) if os.path.exists(p) and os.path.getsize(p) else {}
 d.setdefault("runtimes", {}).setdefault("nvidia", {"path": "nvidia-container-runtime", "runtimeArgs": []})
 d["default-runtime"] = "nvidia"
+json.dump(d, open(p, "w"), indent=4)
+PY
+    run sudo systemctl restart docker
+  fi
+fi
+ROOTDEV=$(findmnt -n -o SOURCE / 2>/dev/null || true)
+if [[ "$ROOTDEV" != *nvme* ]] && mountpoint -q "$SSD" 2>/dev/null; then
+  if grep -q "\"data-root\"[[:space:]]*:[[:space:]]*\"$DOCKER_ROOT\"" /etc/docker/daemon.json 2>/dev/null; then ok "docker data-root = $DOCKER_ROOT"
+  elif [[ $CHECK == 1 ]]; then miss "would set \"data-root\": \"$DOCKER_ROOT\" in /etc/docker/daemon.json (images ~30 GB on the SSD, not the SD card)"
+  else
+    echo "  + docker data-root -> $DOCKER_ROOT (images already pulled to the old place are not moved)"
+    sudo mkdir -p "$DOCKER_ROOT"
+    sudo DOCKER_ROOT="$DOCKER_ROOT" python3 - <<'PY' || bad "could not set data-root"
+import json, os
+p, root = "/etc/docker/daemon.json", os.environ["DOCKER_ROOT"]
+d = json.load(open(p)) if os.path.exists(p) and os.path.getsize(p) else {}
+d["data-root"] = root
 json.dump(d, open(p, "w"), indent=4)
 PY
     run sudo systemctl restart docker
