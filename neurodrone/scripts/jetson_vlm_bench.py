@@ -113,7 +113,22 @@ def preflight(info) -> list:
                  "the Ollama library tag was updated; note it in the thesis or pull the same file")
     if "ollama_version_error" in s:
         w.append("Ollama not reachable at the given URL")
+    env = info.get("ollama_service_env")
+    if env is not None and "LLAMA_ARG_CACHE_RAM=0" not in env:
+        w.append("Ollama's prompt cache is on (up to 8 GiB of RAM; it froze the board on 4 Dec): add "
+                 "Environment=\"LLAMA_ARG_CACHE_RAM=0\" to Ollama's service (bash jetson/setup_tools.sh does it)")
     return w
+
+
+def ollama_service_env():
+    """Environment of the local ollama systemd service, or None where there is none (not on the board, remote URL)."""
+    import subprocess
+    try:
+        r = subprocess.run(["systemctl", "show", "ollama", "-p", "Environment", "--value"], capture_output=True,
+                           text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
 
 
 def phase_info(a):
@@ -123,6 +138,8 @@ def phase_info(a):
         info["loaded"] = O.loaded_info(a.ollama, a.model)
     except Exception as e:  # noqa: BLE001
         info["loaded_error"] = repr(e)
+    if a.ollama.startswith(("http://127.0.0.1", "http://localhost")):
+        info["ollama_service_env"] = ollama_service_env()
     info["warnings"] = preflight(info)
     write_json(os.path.join(a.out, "info.json"), info)
     print(json.dumps(info, indent=1, default=str), flush=True)

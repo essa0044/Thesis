@@ -79,12 +79,15 @@ elif [[ $DO_OLLAMA == 1 ]]; then
 else miss "Ollama missing: bash jetson/setup_tools.sh --ollama"; fi
 DROPIN=/etc/systemd/system/ollama.service.d/nd.conf
 if command -v ollama >/dev/null && mountpoint -q "$SSD"; then
-  WANT="[Service]"$'\n'"Environment=\"OLLAMA_MODELS=$OLLAMA_DIR\""
+  # LLAMA_ARG_CACHE_RAM=0: Ollama's llama-server keeps every prompt (with its picture, ~160 MB each) in a RAM cache of
+  # up to 8 GiB by default - on the 8 GB Jetson that froze the board after ~15 answers (4 Dec 2026, jetson/memtest.sh).
+  # The drone never sends the same picture twice, so the cache only costs memory. ollama/ollama#18264.
+  WANT="[Service]"$'\n'"Environment=\"OLLAMA_MODELS=$OLLAMA_DIR\""$'\n'"Environment=\"LLAMA_ARG_CACHE_RAM=0\""
   if [[ $DO_LISTEN == 1 ]] || grep -q OLLAMA_HOST "$DROPIN" 2>/dev/null; then WANT+=$'\n'"Environment=\"OLLAMA_HOST=0.0.0.0:11434\""; fi
-  if [[ "$(cat "$DROPIN" 2>/dev/null)" == "$WANT" ]]; then ok "Ollama: models in $OLLAMA_DIR$(grep -q OLLAMA_HOST "$DROPIN" && echo ', listening on the network (stage 2)')"
+  if [[ "$(cat "$DROPIN" 2>/dev/null)" == "$WANT" ]]; then ok "Ollama: models in $OLLAMA_DIR, prompt cache off$(grep -q OLLAMA_HOST "$DROPIN" && echo ', listening on the network (stage 2)')"
   elif [[ $CHECK == 1 ]]; then miss "would keep Ollama's models in $OLLAMA_DIR (systemd drop-in $DROPIN)"
   else
-    echo "  + Ollama: models in $OLLAMA_DIR$([[ $DO_LISTEN == 1 ]] && echo ', listening on 0.0.0.0:11434')"
+    echo "  + Ollama: models in $OLLAMA_DIR, prompt cache off$([[ $DO_LISTEN == 1 ]] && echo ', listening on 0.0.0.0:11434')"
     sudo mkdir -p "$OLLAMA_DIR" /etc/systemd/system/ollama.service.d
     if [[ -d /usr/share/ollama/.ollama/models && -z "$(ls -A "$OLLAMA_DIR" 2>/dev/null)" ]]; then
       sudo cp -a /usr/share/ollama/.ollama/models/. "$OLLAMA_DIR"/   # models pulled before: copied, not moved

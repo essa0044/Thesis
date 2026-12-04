@@ -48,6 +48,11 @@ DNS=$(awk '/^nameserver/{print $2; exit}' /run/systemd/resolve/resolv.conf); ssh
    `tegrastats --interval 1000 | head -1 | ~/nd_venv/bin/python -c "import sys; sys.path.insert(0,'neurodrone'); from neurodrone.jetson import parse_tegrastats as p; print(p(sys.stdin.readline()))"`
    (RAM, GPU clock, temperatures and VDD_IN must all appear).
 
+**Ollama's prompt cache must be off** (`LLAMA_ARG_CACHE_RAM=0` in its service; `setup_tools.sh` sets it). Ollama
+0.40's llama-server keeps every prompt with its picture (~160 MB each) in a RAM cache of up to 8 GiB by default; with a
+new picture every answer this filled the 8 GB board after ~15 answers and froze it (4 Dec 2026; found with
+`bash jetson/memtest.sh`, see ollama/ollama#18264). The stage-1 report warns if the cache is still on.
+
 Long runs (stage 1 takes 4-5 h) go inside `screen -S stage1` on the Jetson, so a dropped ssh does not stop them
 (Ctrl+A D to leave it running, `screen -r stage1` to come back).
 

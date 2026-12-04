@@ -171,3 +171,11 @@ def test_stage1_sizes_and_models(tmp_path, fake_tegra):
     assert models["lfm3-vl:2b"] == {"skipped": "not pulled"} and models["qwen3-vl:4b-instruct"]["calls"]["n"] == 3
     rep = open(os.path.join(out, "report.md")).read()
     assert "Picture size vs answer time" in rep and "Fallback models" in rep
+
+
+def test_preflight_warns_about_the_prompt_cache():
+    base = dict(board={}, server={})
+    assert any("prompt cache" in w for w in jb.preflight(dict(base, ollama_service_env="OLLAMA_MODELS=/ssd/ollama")))
+    ok = dict(base, ollama_service_env="OLLAMA_MODELS=/ssd/ollama LLAMA_ARG_CACHE_RAM=0")
+    assert not any("prompt cache" in w for w in jb.preflight(ok))
+    assert not any("prompt cache" in w for w in jb.preflight(base))  # not on a board: nothing to say
