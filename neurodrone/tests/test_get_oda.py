@@ -55,7 +55,17 @@ def test_member_selection():
     assert get_oda.wanted("x/3/4.bag") is None
 
 
+def _plenty_of_disk(monkeypatch):
+    """get_oda keeps 25 GB of head-room for the real 25 GB extract; tmp_path can be on a small disk (the Jetson's SD
+    card has ~7 GB), so the check is told there is plenty."""
+    import collections
+    import shutil
+    du = collections.namedtuple("du", "total used free")
+    monkeypatch.setattr(shutil, "disk_usage", lambda p: du(10**13, 0, 10**13))
+
+
 def test_resumed_download_md5_and_extract(tmp_path, monkeypatch):
+    _plenty_of_disk(monkeypatch)
     zsrc = tmp_path / "src.zip"
     _zip(zsrc)
     data = zsrc.read_bytes()
@@ -74,6 +84,7 @@ def test_resumed_download_md5_and_extract(tmp_path, monkeypatch):
 
 
 def test_md5_mismatch_deletes_the_zip(tmp_path, monkeypatch):
+    _plenty_of_disk(monkeypatch)
     zsrc = tmp_path / "src.zip"
     _zip(zsrc)
     data = zsrc.read_bytes()
