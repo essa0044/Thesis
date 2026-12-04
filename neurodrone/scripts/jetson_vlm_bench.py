@@ -68,7 +68,7 @@ class Pictures:
 
     _instances = 0
 
-    def __init__(self, folder=None, seed=0):
+    def __init__(self, folder=None, seed=0, fresh_noise=True):
         Pictures._instances += 1
         self.base = (int(time.time() * 1000), Pictures._instances)  # every Pictures object draws its own pictures
         self.files = []
@@ -78,6 +78,7 @@ class Pictures:
             if not self.files:
                 raise SystemExit(f"no .jpg/.png in {folder}")
         self.k = seed
+        self.fresh_noise = fresh_noise  # False: the very same picture again (only for the memory test)
 
     def next(self) -> np.ndarray:
         self.k += 1
@@ -85,7 +86,7 @@ class Pictures:
             return synthetic_picture((*self.base, self.k))
         from PIL import Image
         img = np.asarray(Image.open(self.files[self.k % len(self.files)]).convert("RGB"))
-        if self.k >= len(self.files):
+        if self.k >= len(self.files) and self.fresh_noise:
             rng = np.random.default_rng(self.k)
             img = np.clip(img.astype(np.int16) + rng.integers(-2, 3, img.shape, dtype=np.int16), 0, 255).astype(np.uint8)
         return img
@@ -178,7 +179,7 @@ def calls_summary(rows):
 
 
 def run_calls(a, name, n_calls=None, minutes=None):
-    pics = Pictures(a.images)
+    pics = Pictures(a.images, fresh_noise=not a.repeat_picture)
     tl = J.TegraLogger(path=os.path.join(a.out, f"tegrastats_{name}.jsonl")).start()
     tl.wait_first()
     rows, t_start, k = [], time.time(), 0
@@ -417,6 +418,8 @@ def main(argv=None):
     ap.add_argument("--timeout", type=float, default=300.0)
     ap.add_argument("--instruction", default="the red box")
     ap.add_argument("--images", default=None, help="folder of real photos instead of synthetic pictures")
+    ap.add_argument("--repeat-picture", action="store_true",
+                    help="with --images: send the files unchanged every time (memory test; not for timing)")
     ap.add_argument("--calls", type=int, default=50)
     ap.add_argument("--minutes", type=float, default=30.0)
     ap.add_argument("--data", default="~/nd_data", help="benchmark data (scripts/get_vlm_data.py)")
