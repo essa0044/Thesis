@@ -109,6 +109,7 @@ else miss "data missing: bash jetson/setup_tools.sh --data"; fi
 
 echo "== Unit tests (fakes for camera, Ollama, PX4)"
 if [[ $CHECK == 1 ]]; then miss "would run the tests"
+elif [[ $DO_LISTEN == 1 && $DO_OLLAMA == 0 && $DO_MODEL == 0 && $DO_DATA == 0 ]]; then ok "skipped (--listen only)"
 else (cd "$ND" && "$PY" -m pytest -q tests 2>&1 | tail -3); fi
 
 cat <<EOT
