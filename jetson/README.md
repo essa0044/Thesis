@@ -123,8 +123,12 @@ The 20 Hz loop on the Jetson is also measured in stage 4 (replay) and stage 5 (b
 `sudo wget -O /etc/udev/rules.d/99-realsense-libusb.rules https://raw.githubusercontent.com/IntelRealSense/librealsense/master/config/99-realsense-libusb.rules && sudo udevadm control --reload-rules && sudo udevadm trigger`.
 The pip `pyrealsense2` (2.59.2) gives colour + depth but **no IMU**: it reads the IMU through kernel HID-sensor
 drivers that JetPack does not ship (`modinfo hid_sensor_accel_3d`: not found), so no "Motion Module" appears. The tools
-then fall back to colour + depth with a warning (`timing` reports no roll/pitch; `vlm` uses `--roll/--pitch`). For the
-camera's IMU, build librealsense with the RSUSB backend (reads the IMU over USB). The drone itself flies on the
+then fall back to colour + depth with a warning (`timing` reports no roll/pitch; `vlm` uses `--roll/--pitch`). **Decision (7 Dec):** no
+host build for now - stage 3 does not need the IMU. For stage 6 first try the Isaac ROS RealSense container (Bernas's
+proven set-up on the same hardware; it brings its own librealsense). Only if its IMU is missing: (a) JetsonHacks'
+prebuilt RealSense kernel modules (github.com/jetsonhacks/jetson-orin-librealsense; built for L4T 36.4.3, kernel
+5.15.148-tegra = ours, but we run 36.4.7), or (b) Intel's RSUSB build (`scripts/libuvc_installation.sh` in librealsense,
+plus `-DBUILD_PYTHON_BINDINGS=true -DPYTHON_EXECUTABLE=$HOME/nd_venv/bin/python`). The drone itself flies on the
 Pixhawk 6C's own IMUs; the camera's IMU is only for the VIO's IMU fusion (optional in Isaac ROS VSLAM, and its container
 has its own librealsense) and for levelling the camera in these tests.
 
