@@ -77,7 +77,9 @@ def main(argv=None):
         print(f"model loaded in {time.monotonic() - t0:.1f} s", flush=True)
     share, size = gpu_share(base, a.model)
     if share is not None:
-        print(f"on the GPU: {100 * share:.0f} % of {size / 1e9:.1f} GB (rest on the CPU)", flush=True)
+        # size = the loaded model (weights + context), not the GPU's free memory; the server is wherever --ollama points
+        rest = "all of it on the GPU" if share >= 0.995 else f"{100 * (1 - share):.0f} % on the server's CPU"
+        print(f"on the GPU: {100 * share:.0f} % of the model's {size / 1e9:.1f} GB ({rest}; server {a.ollama})", flush=True)
     lat, split = [], []
     for i in range(a.calls):
         jpeg, _ = encode_jpeg(test_image(int(time.time() * 1000) % 100000 + i), max_side=a.max_side, quality=90)
