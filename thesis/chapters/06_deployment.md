@@ -18,7 +18,7 @@ Table: Pipeline A (VLM on board) and pipeline B (VLM on a ground station). {#tbl
 | Depth guard | on board | on board (never over the network) |
 | Suits | independent operation, no infrastructure | large models, development, debugging |
 
-In both pipelines the safety-relevant part — the depth guard and the control loop — stays on board, so the network can only delay the goal, never the reaction to an obstacle. Chapter 4 showed that for drone views a larger model gives no better boxes (69 % for the 4B, 69 % for the 30B), so pipeline B's main advantage, model size, buys little for this task; it would help mainly with the correct "not found" answers. The thesis therefore deploys **pipeline A**. Pipeline B is supported by the code (the VLM is reached over HTTP, so the same program can use a model on another machine) and is used in stage 2 of the plan below.
+In both pipelines the safety-relevant part — the depth guard and the control loop — stays on board, so the network can only delay the goal, never the reaction to an obstacle. Chapter 4 showed that for drone views a larger model gives no better boxes (69 % for the 4B, 69 % for the 30B), so pipeline B's main advantage, model size, buys little for this task; it would help mainly with the correct "not found" answers. The thesis therefore deploys **pipeline A**. Pipeline B is supported by the code (the VLM is reached over HTTP, so the same program can use a model on another machine); stage 2 of the plan below uses the same path, with the mission program on the lab workstation and the VLM on the Jetson.
 
 ## Hardware integration
 
@@ -78,7 +78,7 @@ Table: Staged test plan from simulation to lab flights. {#tbl:stages}
 |---|---|---|---|---|
 | 0 | Laptop simulation | – | Chapter 5 | done |
 | 1 | VLM bench on the Jetson | the computer | latency per answer on new pictures (50+ calls), first-call time, memory, temperature and clock throttling over 30 min, power; accuracy on the Chapter 4 samples at 896 px | median ≤ 10 s; accuracy within about 2 points of the workstation; ≥ 1 GB free; no throttling - passed |
-| 2 | Jetson in the loop with Gazebo | VLM (2a) or mission code and VLM (2b) on the Jetson; PX4 and Gazebo on the lab workstation, over the USB-C link | a subset of the Chapter 5 series with the real VLM delay | success comparable to stage 0; 20 Hz held on the Jetson |
+| 2 | Jetson in the loop with Gazebo | VLM (2a) or mission code and VLM (2b) on the Jetson; PX4 and Gazebo on the lab workstation, over the USB-C link | a subset of the Chapter 5 series with the real VLM delay | success comparable to stage 0; 20 Hz held on the Jetson - 2a passed; the 20 Hz check moves to stages 3 and 5 |
 | 3 | RealSense bench | real RGB and depth, camera on a tripod | depth error against tape at 0.5–6 m on the lab's objects; RGB–depth alignment; VLM found rate and wrong-object rate on real pictures; goal distance against tape; guard stop distance with an object moved towards the camera; frame time stamps; dot projector on/off | errors and found rate known; guard stops at the set distance |
 | 4 | Record and replay | camera and Jetson carried by hand along the planned paths | recorded sequences replayed through the mission code: goals, consensus and guard decisions against measured truth | goals within about 0.5 m; guard triggers only where it should |
 | 5 | Flight controller on the bench, propellers off | real Pixhawk 6C and Jetson | link and message rates; OFFBOARD accepted; failsafes when the program is killed, the USB cable unplugged, the depth stale | every failsafe behaves as set |
@@ -120,4 +120,38 @@ Table: Stage 1: Qwen3-VL-4B-Instruct on the Jetson Orin Nano Super and on the wo
 
 **Caveat.** On this L4T version `tegrastats` printed no GPU clock, so the throttling check rested on the temperature (at most 65 °C, far from the limit of about 99 °C) and on the answer time, which stayed at 4.69 s through all 30 minutes. Later runs read the GPU clock from sysfs.
 
-Stages 2 and 3 are running.
+### Stage 2: the Jetson's VLM in the simulated mission {#sec:stage2}
+
+In stage 2a only the VLM moved to the Jetson. It ran as in stage 1 (MAXN SUPER with jetson_clocks, Ollama 0.40.21, the same model file, 2,048-token context, prompt cache off) and was reached over the USB-C link. PX4 v1.17.0, Gazebo Harmonic 8.15.0 (headless) and the mission program ran on the lab workstation. The series repeated the 60 runs of the Chapter 5 final series: two worlds (nd_test, and nd_obstacles with a pole in the way), three targets and five runs each, once with the sweep search and once with the active search, with a 360 s limit and a consensus of 2 of 3 answers. PX4 and Gazebo were restarted for every run. Table @tbl:stage2 compares the result with Chapter 5, where the VLM ran on the laptop's CPU; the full tables are in `results/jetson/stage2/`.
+
+Table: Stage 2a against the Chapter 5 final series (60 runs each). Ranges are over the group medians (world × target × search). {#tbl:stage2}
+
+| | Stage 2: Jetson VLM, lab workstation | Chapter 5: laptop CPU |
+|---|---|---|
+| Success, sweep / active | 30/30 / 30/30 | 28/30 / 29/30 |
+| Time to goal | 20.6–38.7 s | 113.0–262.7 s |
+| VLM answer time | 4.61–5.19 s | 49.2–55.2 s |
+| VLM answers per run | 4–7 | 2–6 |
+| Closest propeller pass at the pole | 0.40 m | 0.04 m |
+| Stand-off (aim 1.5 m) | 1.57–2.11 m | 1.88–2.05 m |
+| Failed VLM calls | 0 | – |
+| Control loop (slowest run per group) | 19.6 Hz; ≤ 0.2 % of steps > 75 ms late | – |
+| Simulation speed (real-time factor) | 0.93–0.96 | – |
+
+**Every run reached the right target.** Success was 60/60, against 57/60 on the laptop. There were no simulator errors, no frozen-depth steps and no failed VLM calls. The closest propeller pass at the pole was 0.40 m, against 0.04 m on the laptop.
+
+**The mission is about six times faster.** The median time to goal over the twelve groups fell from 211.9 s to 31.7 s; per group it was 4.9 to 11.7 times shorter. The answer itself is about ten times faster. The USB link and the picture encoding add at most about 0.5 s to the 4.69 s of stage 1.
+
+**The answer is no longer the only big cost.** The flight and the going-around do not get faster, so the time to goal shrank less than the answer time. In nd_test, for the red box, a run took 21.1 s: two matching answers (about 10 s) before the drone set off, and about 11 s of flying.
+
+**More answers arrive during the flight.** The median number of answers per run rose from 2–6 to 4–7. Each accepted answer updates the goal. The stand-off was closer to the aim in nd_obstacles (1.57–2.00 m against 1.92–2.05 m) and about the same in nd_test, but with five runs per group this is not a clear difference.
+
+**The choice of search matters much less.** On the laptop the active search saved about one answer (about 50 s) for the blue barrel. On the Jetson both searches took about the same time (median of group medians 28.0 s for the sweep, 31.7 s for the active search). With 5-s answers, a turn costs about as much as an answer.
+
+**The Jetson had room to spare.** Over the 81 minutes it used at most 5,905 of 7,620 MB (at least 1.7 GB free), reached at most 60.4 °C and drew 10.6 W on average. The GPU clock stayed at 1,020 MHz from the first to the last minute, so there was no throttling.
+
+**Caveat.** The VLM's delay is wall-clock time. At a real-time factor of 0.93–0.96 it was about 4–7 % shorter in simulated time than measured. This does not change the comparison.
+
+Stage 2a passed: success was comparable to stage 0. The 20 Hz check on the Jetson is not covered, because the mission program ran on the workstation; it moves to stage 3 (frame timing and the depth guard on the Jetson while the VLM answers non-stop) and stage 5 (the full program on the Jetson with the real flight controller). Stage 2b, the mission program on the Jetson against the simulator, was not run.
+
+Stage 3 follows.

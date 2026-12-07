@@ -1131,6 +1131,45 @@ Stages 1–5 need no flying and can start the day the hardware arrives; stage 3 
 
 Next: stages 2 and 3 are running.
 
+### 18.3 Stage 2: the Jetson's VLM in the simulation loop (7 Dec)
+
+**What was run (stage 2a).** The VLM on the Jetson (MAXN SUPER + jetson_clocks, Ollama 0.40.21, qwen3-vl:4b-instruct q4_K_M digest 84f7ed8042fa, num_ctx 2048, prompt cache off), reached over the USB-C link (192.168.55.1). PX4 v1.17.0, Gazebo Harmonic 8.15.0 (headless) and the mission program on the lab workstation (Ubuntu 22.04). The same 60 runs as the Ch. 5 final series (15.8): 2 worlds × 3 targets × 5 runs, sweep and active; 360 s limit; consensus 2 of 3. PX4 and Gazebo restarted for every run; ~11:23–12:41, both series ~80 min; commit 063c739. tegrastats logged every second by `neurodrone/scripts/jetson_tegra_log.py`. Stage 2b (mission program on the Jetson) was not run.
+
+**Problems and fixes.**
+
+- **Gazebo Garden 7.9 on the workstation**; PX4 v1.17 needs Harmonic (gz-transport13). Installed gz-harmonic beside it and removed the stale PX4 build folder.
+- **PX4's Python requirements missing** (kconfiglib): installed from `Tools/setup/requirements.txt`.
+- **protobuf clash** between Ubuntu's old python3-gz-msgs10 and MAVSDK 3.x (needs protobuf >= 6.32.1): the scripts choose protobuf's pure-Python implementation when the old messages are installed (0.4 ms instead of 0.3 ms per camera message).
+- **PX4 waited for a ground station** ("No connection to the GCS"): the x500 airframe sets NAV_DLL_ACT=2 by default, which overrode the environment setting. `run_series.sh` now sets NAV_DLL_ACT=0 with px4-param after start-up.
+- **Warm-up line said "(rest on the CPU)"**; it now says "all of it on the GPU" and names the server.
+- **Gazebo window open: real-time factor 0.53** in a test, so the series ran headless.
+- Two HTTP 500 errors in an earlier check run did not come back; the series table now counts failed calls and the run logs keep Ollama's error text.
+
+**Result: 60/60, stage 2a passed.** Report: `results/jetson/stage2/report.md`; tables `summary_sweep.md`, `summary_active.md`, `tegra_summary.json`.
+
+| | Jetson VLM (stage 2a) | Laptop CPU (Ch. 5, 15 Nov) |
+|---|---|---|
+| success sweep / active | 30/30 / 30/30 | 28/30 / 29/30 |
+| time to goal, group medians | 20.6–38.7 s (median 31.7 s) | 113.0–262.7 s (median 211.9 s) |
+| VLM answer, group medians | 4.61–5.19 s | 49.2–55.2 s |
+| VLM answers per run (median) | 4–7 | 2–6 |
+| stand-off, group medians | 1.57–2.11 m | 1.88–2.05 m |
+| closest propeller pass at the pole | 0.40 m | 0.04 m |
+| failed VLM calls | 0 | – |
+| control loop (workstation) | 19.6 Hz, ≤ 0.2 % steps > 75 ms late | – |
+| real-time factor (slowest run) | 0.93–0.96 | – |
+
+**Findings.**
+
+1. Time to goal ~6x shorter (per group 4.9–11.7x, median 6.3x); the answer ~10x faster. USB link + picture encoding add at most ~0.5 s to stage 1's 4.69 s.
+2. Flight and going-around do not get faster, so they are now a large part of the time (nd_test red box: 21.1 s = 2 answers ~10 s + ~11 s flying).
+3. Several answers now arrive during the flight and update the goal. Stand-off closer to the aim in nd_obstacles, same in nd_test; not a clear difference with 5 runs.
+4. Sweep vs active about equal (28.0 vs 31.7 s); barrel: active 7.7 s faster in nd_test, 11.8 s slower in nd_obstacles. A turn now costs about as much as an answer.
+5. Jetson over 81 min (4,837 samples): RAM max 5,905/7,620 MB (≥ 1,715 MB free), swap max 127 MB, max 60.4 °C (median 56.5), 10.6 W mean / 18.8 W max, GPU busy 38 %, GPU clock 1,020 MHz throughout: no throttling.
+6. VLM delay is wall-clock; at RTF 0.93–0.96 it is ~4–7 % shorter in sim time. Does not change the comparison.
+
+Next: the 20 Hz check on the Jetson is not covered by 2a; it moves to stage 3 (frame timing and depth guard on the Jetson with the VLM answering non-stop) and stage 5 (full program on the Jetson with the real flight controller). Stage 3 follows.
+
 ## 19. Open questions and sources
 
 **Open questions.**
