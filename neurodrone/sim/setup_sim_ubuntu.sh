@@ -41,7 +41,9 @@ else
 fi
 
 step "3. PX4 toolchain + Gazebo (PX4's own script; simulation only, no NuttX/ARM toolchain)"
-if command -v gz >/dev/null; then ok "Gazebo already installed: $(gz sim --versions 2>/dev/null | tail -1)"
+# A `gz` command alone is not enough (lab workstation, 7 Dec 2026: gz present, but PX4 then failed with "Gazebo
+# simulation dependencies not found"): PX4 needs Gazebo Harmonic with its development files (package gz-harmonic).
+if dpkg -s gz-harmonic >/dev/null 2>&1; then ok "Gazebo Harmonic already installed: $(gz sim --versions 2>/dev/null | tail -1)"
   # PX4's script was skipped, so its Python build packages (kconfiglib, empy, jinja2, ...) may be missing
   # (lab workstation, 7 Dec 2026: "kconfiglib is not installed")
   python3 -m pip install --user -q -r "$PX4_DIR/Tools/setup/requirements.txt" && ok "PX4 Python build packages" \
