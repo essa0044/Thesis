@@ -113,6 +113,10 @@ class GzCameras:
             pass
         return self.node.subscribe(Image, topic, cb)
 
+    def sim_now(self) -> Optional[float]:
+        """Latest simulation time (s) from the world clock, or None (no clock topic)."""
+        return self._sim_now
+
     def _on_clock(self, msg):
         sim = getattr(msg, "sim", None)
         if sim is not None:

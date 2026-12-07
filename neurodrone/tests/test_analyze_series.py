@@ -82,3 +82,20 @@ def test_control_loop_rate(tmp_path):
     assert 0.08 < r["loop_late_share"] < 0.12
     g = A.summarize([dict(r, world="nd_obstacles", instruction="the red box", search="sweep")])[0]
     assert g["loop_hz_min"] == r["loop_hz_median"] and g["loop_late_max"] == r["loop_late_share"]
+
+
+def test_simulation_speed(tmp_path):
+    """RTF from the simulation clock logged with each control step; the VLM delay in simulated seconds."""
+    p = tmp_path / "run.jsonl"
+    _write_log(p)
+    rows = [json.loads(line) for line in open(p)]
+    ctl = [x for x in rows if x["kind"] == "ctl"]
+    t0 = ctl[0]["t"]
+    for x in ctl:
+        x["sim"] = round(100.0 + 0.5 * (x["t"] - t0), 4)  # half speed
+    with open(p, "w") as f:
+        f.write("\n".join(json.dumps(x) for x in rows) + "\n")
+    r = A.analyze_run(str(p), WORLDS)
+    assert r["rtf"] == 0.5
+    g = A.summarize([dict(r, world="nd_obstacles", instruction="the red box", search="sweep")])[0]
+    assert g["rtf_min"] == 0.5

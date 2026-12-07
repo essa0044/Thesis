@@ -203,7 +203,8 @@ async def main_async(a):
                 w.release_t = time.monotonic()
             w.hold = turning
             await veh.send_velocity(VelocityCmd(cmd.vx, cmd.vy, cmd.vz, cmd.yaw_rate))
-            log.log("ctl", phase=cmd.phase, note=cmd.note, depth_frozen=watchdog.frozen, depth_age=round(dage, 3)
+            log.log("ctl", sim=getattr(cams, "sim_now", lambda: None)(), phase=cmd.phase, note=cmd.note,
+                    depth_frozen=watchdog.frozen, depth_age=round(dage, 3)
                     if dage != float("inf") else None, vx=cmd.vx, vy=cmd.vy, yaw_rate=cmd.yaw_rate, n=s.north_m, e=s.east_m,
                     d=s.down_m, yaw=s.yaw_deg, guard_dist=g.dist_ahead_m, guard_ttc=g.ttc_s, guard_blocked=g.blocked,
                     goal=None if w.goal is None else w.goal.tolist())

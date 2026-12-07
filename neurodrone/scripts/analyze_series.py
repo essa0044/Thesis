@@ -128,6 +128,16 @@ def analyze_run(path, worlds_dir):
     # control loop rate (stage 2: "20 Hz held"): median rate and the share of steps later than 1.5 periods of 20 Hz
     res["loop_hz_median"] = round(1.0 / dt, 1) if ivs and dt > 0 else None
     res["loop_late_share"] = round(sum(x > LATE_STEP_S for x in ivs) / len(ivs), 3) if ivs else None
+    # simulation speed (real-time factor): simulated seconds per real second over the run. The VLM delay is real time,
+    # so at RTF < 1 the drone sees a shorter delay (stage 2 found 53 % with the Gazebo window open, 7 Dec 2026).
+    sims = [(r["t"], r["sim"]) for r in ctl if r.get("sim") is not None]
+    if len(sims) > 1 and sims[-1][0] > sims[0][0]:
+        res["rtf"] = round((sims[-1][1] - sims[0][1]) / (sims[-1][0] - sims[0][0]), 3)
+        vl = [r.get("latency_s") for r in rows if r.get("kind") == "vlm" and r.get("latency_s") is not None]
+        if vl:
+            res["vlm_delay_sim_s_median"] = round(statistics.median(vl) * res["rtf"], 2)
+    else:
+        res["rtf"] = None
     res["depth_frozen_steps"] = sum(bool(r.get("depth_frozen")) for r in ctl)
     res["blocked_s"] = round(sum(r.get("phase") == "blocked" for r in ctl) * dt, 1)
     res["avoid_s"] = round(sum(r.get("phase") == "avoid" for r in ctl) * dt, 1)
@@ -155,7 +165,8 @@ def summarize(runs):
             out.append(dict(world=world, instruction=instr, search=search, runs=0, success=0, arrived=0, right_target=0,
                             t_arrive_median_s=None, standoff_median_m=None, prop_clear_min_m=None,
                             avoid_median_s=None, vlm_median_s=None, vlm_calls_median=None,
-                            sim_errors=len(rs_all), depth_frozen_steps=0, loop_hz_min=None, loop_late_max=None))
+                            sim_errors=len(rs_all), depth_frozen_steps=0, loop_hz_min=None, loop_late_max=None,
+                            rtf_min=None))
             continue
         def med(k):
             v = [r[k] for r in rs if r[k] is not None]
@@ -173,7 +184,7 @@ def summarize(runs):
                         vlm_median_s=round(statistics.median(lat), 2) if lat else None,
                         vlm_calls_median=med("vlm_n"), sim_errors=len(rs_all) - len(rs),
                         depth_frozen_steps=sum(r.get("depth_frozen_steps", 0) for r in rs),
-                        loop_hz_min=mn("loop_hz_median"),
+                        loop_hz_min=mn("loop_hz_median"), rtf_min=mn("rtf"),
                         loop_late_max=max((r["loop_late_share"] for r in rs if r.get("loop_late_share") is not None),
                                           default=None)))
     return out
@@ -183,7 +194,7 @@ def markdown(groups):
     head = ["world", "target", "search", "runs", "success", "arrived", "right target", "time to goal (s, median)",
             "stand-off (m, median)", "min prop clearance (m)", "going around (s, median)", "VLM latency (s, median)",
             "VLM calls (median)", "sim errors (not counted)", "frozen-depth steps", "control loop (Hz, slowest run)",
-            "late steps (max share)"]
+            "late steps (max share)", "sim speed (RTF, slowest run)"]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for g in groups:
         f = lambda v: "–" if v is None else str(v)  # noqa: E731
@@ -193,7 +204,7 @@ def markdown(groups):
                                          f(g["standoff_median_m"]), f(g["prop_clear_min_m"]),
                                          f(g["avoid_median_s"]), f(g["vlm_median_s"]), f(g["vlm_calls_median"]),
                                          f(g["sim_errors"]), f(g["depth_frozen_steps"]), f(g.get("loop_hz_min")),
-                                         f(g.get("loop_late_max"))]) + " |")
+                                         f(g.get("loop_late_max")), f(g.get("rtf_min"))]) + " |")
     return "\n".join(lines)
 
 
