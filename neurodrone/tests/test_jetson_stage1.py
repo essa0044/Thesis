@@ -68,6 +68,17 @@ def test_ollama_chat_timing_split():
     assert body["options"]["num_ctx"] == 2048 and body["think"] is False and body["messages"][-1]["images"]
 
 
+def test_ollama_chat_keeps_the_server_reason_on_http_500():
+    """An HTTP 500 from the Jetson's Ollama (seen in stage 2's checks) must say why: the mission logs repr(e)."""
+    import urllib.error
+    with fakes.FakeOllama() as srv:
+        srv.errors.append((500, "llama runner process has terminated"))
+        with pytest.raises(urllib.error.HTTPError) as ei:
+            O.chat(srv.url, "qwen3-vl:4b-instruct", b"\xff\xd8jpeg", "the red box")
+        assert ei.value.code == 500 and "llama runner process has terminated" in repr(ei.value)
+        assert O.chat(srv.url, "qwen3-vl:4b-instruct", b"\xff\xd8jpeg", "the red box")["text"]  # next call fine
+
+
 @pytest.fixture
 def fake_tegra(monkeypatch, tmp_path):
     cmd = fakes.fake_tegrastats_cmd(tmp_path, n=100000, interval=0.01)
@@ -192,3 +203,17 @@ def test_gpu_clock_from_sysfs_when_tegrastats_has_none(tmp_path, monkeypatch):
     assert log.wait_first()
     log._thread.join(timeout=3)
     assert log.records and all(r["gpu_freq_mhz"] == 1020 and r["gpu_load_pct"] == 99 for r in log.records)
+
+
+def test_tegra_log_script_records_and_summarizes(tmp_path, monkeypatch):
+    """scripts/jetson_tegra_log.py (stage 2: the Jetson's health while the simulation series uses its VLM)."""
+    import jetson_tegra_log as tlog
+    cmd = fakes.fake_tegrastats_cmd(tmp_path, n=100000, interval=0.01, f_start=1020, f_end=1020)
+    orig = J.TegraLogger.__init__
+    monkeypatch.setattr(J.TegraLogger, "__init__", lambda self, interval_ms=1000, path=None, cmd_=None:
+                        orig(self, interval_ms, path, cmd))
+    out = tmp_path / "stage2" / "tegra.jsonl"
+    assert tlog.main(["--out", str(out), "--seconds", "1.2"]) == 0
+    s = json.load(open(tmp_path / "stage2" / "tegra_summary.json"))
+    assert s["n"] > 10 and s["ram_used_mb_max"] == 5123 and s["throttled"] is False
+    assert tlog.main(["--summary", str(out)]) == 0

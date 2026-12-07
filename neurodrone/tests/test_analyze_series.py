@@ -99,3 +99,17 @@ def test_simulation_speed(tmp_path):
     assert r["rtf"] == 0.5
     g = A.summarize([dict(r, world="nd_obstacles", instruction="the red box", search="sweep")])[0]
     assert g["rtf_min"] == 0.5
+
+
+def test_vlm_errors_counted(tmp_path):
+    """A failed VLM call (HTTP 500, reset) is logged as kind=vlm_error; the table sums them per group."""
+    p = tmp_path / "run.jsonl"
+    _write_log(p)
+    with open(p, "a") as f:
+        for t in (13.0, 14.5):
+            f.write(json.dumps(dict(t=t, kind="vlm_error", error="<HTTPError 500: 'Internal Server Error'>")) + "\n")
+    r = A.analyze_run(str(p), WORLDS)
+    assert r["vlm_errors"] == 2 and r["vlm_n"] == 3
+    g = A.summarize([dict(r, world="nd_obstacles", instruction="the red box", search="sweep")] * 2)[0]
+    assert g["vlm_errors"] == 4
+    assert A.markdown([g]).splitlines()[2].endswith("| 4 |")

@@ -55,11 +55,12 @@ def chat(url: str, model: str, jpeg: bytes, instruction: str, timeout: float = 2
     try:
         data = _post(full, body, timeout)
     except urllib.error.HTTPError as e:  # models without a thinking switch reject "think"
-        if e.code == 400 and "think" in e.read().decode(errors="replace").lower():
+        msg = e.read().decode(errors="replace") if hasattr(e, "read") else ""
+        if e.code == 400 and "think" in msg.lower():
             body.pop("think")
             data = _post(full, body, timeout)
-        else:
-            raise
+        else:  # keep Ollama's own reason (e.g. an HTTP 500's '{"error": "..."}'): repr(HTTPError) alone drops it
+            raise urllib.error.HTTPError(e.url, e.code, f"{e.reason} {msg[:300]}", e.headers, None) from None
     out = dict(text=(data.get("message") or {}).get("content") or "", latency_s=time.monotonic() - t0)
     out.update(timing_from_response(data))
     return out

@@ -40,15 +40,16 @@ class FakeOllama:
     def __init__(self, answer=None, model="qwen3-vl:4b-instruct"):
         self.answer = answer or (lambda instr, img: '{"found": true, "box": [450, 450, 550, 550]}')
         self.model, self.calls, self.loaded_ctx = model, [], None
+        self.errors = []  # (status, message) answered to the next /api/chat calls, like Ollama's '{"error": "..."}'
         srv = self
 
         class H(BaseHTTPRequestHandler):
             def log_message(self, *a):
                 pass
 
-            def _send(self, obj):
+            def _send(self, obj, status=200):
                 b = json.dumps(obj).encode()
-                self.send_response(200)
+                self.send_response(status)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(b)))
                 self.end_headers()
@@ -71,6 +72,9 @@ class FakeOllama:
                 if self.path == "/api/generate":
                     srv.loaded_ctx = (body.get("options") or {}).get("num_ctx", srv.loaded_ctx)
                     self._send({"done": True})
+                elif self.path == "/api/chat" and srv.errors:
+                    status, message = srv.errors.pop(0)
+                    self._send({"error": message}, status)
                 elif self.path == "/api/chat":
                     msg = body["messages"][-1]
                     img = base64.b64decode(msg["images"][0]) if msg.get("images") else b""

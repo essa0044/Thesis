@@ -104,10 +104,20 @@ real delay - the main measurement of stage 2.
    `~/nd-venv`).
 3. Network share of the delay: `~/nd-venv/bin/python neurodrone/scripts/vlm_warmup.py --ollama http://192.168.55.1:11434 --calls 10`
    on the workstation; compare with stage 1's latency (the same call on the Jetson itself).
-4. The series (a subset of Chapter 5; nothing else may use the Jetson meanwhile):
-   `cd neurodrone && OLLAMA=http://192.168.55.1:11434 HEADLESS=1 RUNS=2 bash sim/run_series.sh`, then the same with
-   `SEARCH=active`. The table (`summary.md`) compares directly with Chapter 5; it now also lists the control-loop
-   rate per group (slowest run's median Hz, and the largest share of steps later than 75 ms).
+4. Jetson, before the series (inside `screen -S stage2`): `sudo nvpmodel -q` (MAXN_SUPER) and `sudo jetson_clocks`
+   (does not survive a reboot), then log its health for the whole series:
+   `$PY $ND/jetson_tegra_log.py --out ~/nd_results/stage2/tegra_$(date +%m%d_%H%M).jsonl` (Ctrl+C after the series:
+   peak memory, temperature, power, GPU busy share and whether the busy GPU clock fell, in `*_summary.json`).
+5. The series, workstation, inside `screen -S series` (nothing else may use the Jetson meanwhile): the same 60 runs
+   as Chapter 5's final series (3 targets x 2 worlds x 5 runs, sweep then active search), so the two tables compare
+   one to one and only the VLM's delay differs (laptop CPU ~50 s, Jetson ~5 s):
+   `cd neurodrone && OLLAMA=http://192.168.55.1:11434 HEADLESS=1 bash sim/run_series.sh && OLLAMA=http://192.168.55.1:11434 HEADLESS=1 SEARCH=active bash sim/run_series.sh`
+   (about 2-3 h; `RUNS=2` for a quicker subset). The table (`summary.md`) also lists the control-loop rate per group
+   (slowest run's median Hz, and the largest share of steps later than 75 ms), the simulation speed (RTF; must stay
+   near 1, the VLM delay is real time) and the failed VLM calls (an HTTP error or reset from the Jetson's Ollama;
+   each costs an answer's time; `vlm_error` lines in the run logs carry Ollama's own reason).
+   Check on the first run that the warm-up line says `all of it on the GPU` and `server http://192.168.55.1:11434`,
+   and a median near 5 s (the workstation's own GPU answers in ~0.6 s, so the delay shows which machine answered).
 
 **2b (optional, untested): the mission program on the Jetson as well** ("20 Hz held on the Jetson"). The Jetson then
 needs Gazebo's transport library to receive the camera topics over the network: `python3-gz-transport13` (Gazebo

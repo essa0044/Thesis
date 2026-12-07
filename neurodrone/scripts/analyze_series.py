@@ -143,6 +143,8 @@ def analyze_run(path, worlds_dir):
     res["avoid_s"] = round(sum(r.get("phase") == "avoid" for r in ctl) * dt, 1)
     lat = [r["latency_s"] for r in vlm if r.get("latency_s") is not None]
     res["vlm_n"] = len(vlm)
+    # failed VLM calls (an HTTP error or a reset from the server): each one costs an answer's time and is retried
+    res["vlm_errors"] = sum(r.get("kind") == "vlm_error" for r in rows)
     res["vlm_found"] = round(sum(r.get("box") is not None for r in vlm) / len(vlm), 2) if vlm else None
     res["vlm_first_s"] = round(lat[0], 2) if lat else None
     rest = lat[1:]
@@ -166,7 +168,7 @@ def summarize(runs):
                             t_arrive_median_s=None, standoff_median_m=None, prop_clear_min_m=None,
                             avoid_median_s=None, vlm_median_s=None, vlm_calls_median=None,
                             sim_errors=len(rs_all), depth_frozen_steps=0, loop_hz_min=None, loop_late_max=None,
-                            rtf_min=None))
+                            rtf_min=None, vlm_errors=0))
             continue
         def med(k):
             v = [r[k] for r in rs if r[k] is not None]
@@ -185,6 +187,7 @@ def summarize(runs):
                         vlm_calls_median=med("vlm_n"), sim_errors=len(rs_all) - len(rs),
                         depth_frozen_steps=sum(r.get("depth_frozen_steps", 0) for r in rs),
                         loop_hz_min=mn("loop_hz_median"), rtf_min=mn("rtf"),
+                        vlm_errors=sum(r.get("vlm_errors") or 0 for r in rs),
                         loop_late_max=max((r["loop_late_share"] for r in rs if r.get("loop_late_share") is not None),
                                           default=None)))
     return out
@@ -194,7 +197,7 @@ def markdown(groups):
     head = ["world", "target", "search", "runs", "success", "arrived", "right target", "time to goal (s, median)",
             "stand-off (m, median)", "min prop clearance (m)", "going around (s, median)", "VLM latency (s, median)",
             "VLM calls (median)", "sim errors (not counted)", "frozen-depth steps", "control loop (Hz, slowest run)",
-            "late steps (max share)", "sim speed (RTF, slowest run)"]
+            "late steps (max share)", "sim speed (RTF, slowest run)", "VLM errors (all runs)"]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for g in groups:
         f = lambda v: "–" if v is None else str(v)  # noqa: E731
@@ -204,7 +207,8 @@ def markdown(groups):
                                          f(g["standoff_median_m"]), f(g["prop_clear_min_m"]),
                                          f(g["avoid_median_s"]), f(g["vlm_median_s"]), f(g["vlm_calls_median"]),
                                          f(g["sim_errors"]), f(g["depth_frozen_steps"]), f(g.get("loop_hz_min")),
-                                         f(g.get("loop_late_max")), f(g.get("rtf_min"))]) + " |")
+                                         f(g.get("loop_late_max")), f(g.get("rtf_min")),
+                                         f(g.get("vlm_errors"))]) + " |")
     return "\n".join(lines)
 
 
