@@ -42,8 +42,11 @@ Holidays: university break about 23 Dec - 6 Jan (6 Jan is a holiday in Bavaria);
 2. **Remote control for the safety pilot.** The RadioMaster Pocket + ER8 receiver were only on the *optional* list
    (O3, O4). Check whether they were ordered; otherwise borrow the lab's or order now (about a week). Needed for
    stage 5 (RC-loss failsafe) and every flight.
-3. **USB-to-serial adapter, 3.3 V** (FTDI FT232RL or CP2102) **and a JST-GH 6-pin cable** for the Pixhawk's TELEM2:
-   the VIO's link to PX4 (Bernas: the Jetson's own serial pins were too noisy). About 15 EUR; needed by stage 6.
+3. **Not urgent - USB-to-serial adapter (3.3 V) + JST-GH 6-pin cable** (~15 EUR, not on the order list): only for
+   stage 6, as a second, separate cable from the Jetson to the Pixhawk's TELEM2 port that carries the VIO position
+   (Bernas's set-up; the mission keeps the USB cable). Try the free ways first in stage 6: the Jetson's own serial pins
+   (`/dev/ttyTHS1`, Bernas found them noisy) or sharing the one USB link with `mavlink-router`. Buy it only if those
+   fail (next-day delivery).
 4. **LiPo safety bag** (optional item O6): lab safety rules, before the battery is first charged.
 5. **Camera mount.** The order included the Holybro Depth Camera Mount (item 2, SKU 31110): 3D printed, 36 g,
    125 x 43 x 20 mm, clamps onto the X500's 10 mm payload rails - it is made for the drone, not to stand on a table
@@ -279,3 +282,4 @@ submission, citation style (IEEE in use).
 ## Changes to this plan
 
 - 7 Dec 2026: first version (after stage 2a).
+- 7 Dec 2026: USB-to-serial adapter moved from "arrange now" to "only if the free ways fail" (stage 6).
