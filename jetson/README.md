@@ -129,39 +129,122 @@ The 20 Hz loop on the Jetson is also measured in stage 4 (replay) and stage 5 (b
 
 ## Stage 3: the RealSense on a tripod (no drone)
 
-**Camera set-up (7 Dec 2026):** D435i, firmware 5.16.0.1, on a blue USB-A port (USB 3.2). librealsense's udev rules:
-`sudo wget -O /etc/udev/rules.d/99-realsense-libusb.rules https://raw.githubusercontent.com/IntelRealSense/librealsense/master/config/99-realsense-libusb.rules && sudo udevadm control --reload-rules && sudo udevadm trigger`.
-The pip `pyrealsense2` (2.59.2) gives colour + depth but **no IMU**: it reads the IMU through kernel HID-sensor
-drivers that JetPack does not ship (`modinfo hid_sensor_accel_3d`: not found), so no "Motion Module" appears. The tools
-then fall back to colour + depth with a warning (`timing` reports no roll/pitch; `vlm` uses `--roll/--pitch`). **Decision (7 Dec):** no
-host build for now - stage 3 does not need the IMU. For stage 6 first try the Isaac ROS RealSense container (Bernas's
-proven set-up on the same hardware; it brings its own librealsense). Only if its IMU is missing: (a) JetsonHacks'
-prebuilt RealSense kernel modules (github.com/jetsonhacks/jetson-orin-librealsense; built for L4T 36.4.3, kernel
-5.15.148-tegra = ours, but we run 36.4.7), or (b) Intel's RSUSB build (`scripts/libuvc_installation.sh` in librealsense,
-plus `-DBUILD_PYTHON_BINDINGS=true -DPYTHON_EXECUTABLE=$HOME/nd_venv/bin/python`). The drone itself flies on the
-Pixhawk 6C's own IMUs; the camera's IMU is only for the VIO's IMU fusion (optional in Isaac ROS VSLAM, and its container
-has its own librealsense) and for levelling the camera in these tests.
+**Camera set-up (7 Dec 2026):** D435i, firmware 5.16.0.1 as delivered, on a blue USB-A port (USB 3.2). librealsense's
+udev rules: `sudo wget -O /etc/udev/rules.d/99-realsense-libusb.rules https://raw.githubusercontent.com/IntelRealSense/librealsense/master/config/99-realsense-libusb.rules && sudo udevadm control --reload-rules && sudo udevadm trigger`.
+The pip `pyrealsense2` (2.59.2) on the host gives colour + depth but **no IMU**: it reads the IMU through kernel
+HID-sensor drivers that JetPack does not ship (`modinfo hid_sensor_accel_3d`: not found), so no "Motion Module" appears.
+On a level tripod the tools can do without it (`--no-imu --roll 0 --pitch 0`).
+
+### Route 1 (decided 7 Dec, done before the stage-3 tests): the IMU through the Isaac ROS container
+
+NVIDIA's Isaac ROS 3.2 RealSense image (the VIO container of stage 6, Bernas's set-up) builds librealsense 2.55.1 from
+source with `-DFORCE_RSUSB_BACKEND=true` and the Python bindings (`isaac_ros_common` release-3.2,
+`docker/scripts/build-librealsense.sh`): RSUSB talks to the camera through libusb and needs no kernel drivers, so the IMU
+works inside the container. Doing it now also tests the stage-6 container early. Isaac ROS 3.2 is still NVIDIA's
+supported path for Orin on JetPack 6.2 (NVIDIA forum, July 2026; 4.x needs JetPack 7.2). It **requires D435i firmware
+5.13.0.50** with librealsense 2.55.1 ("any deviation from these versions will break Isaac ROS examples"; release notes:
+firmware 5.16.0.1 brought breaking changes), and our camera came with 5.16.0.1, so the firmware goes back first.
+**Not on the Jetson:** firmware updates on JetPack 6 with IMU cameras can hang in the update mode ("bad optional
+access", RealSense support forum) - use a PC.
+
+**A. [LAPTOP] Firmware 5.16.0.1 -> 5.13.0.50** (Windows, ~15 min; the viewer is a single program file, no installation)
+1. Download `Intel.RealSense.Viewer.exe` of SDK 2.55.1 (the container's version):
+   https://github.com/realsenseai/librealsense/releases/download/v2.55.1/Intel.RealSense.Viewer.exe
+2. Download firmware 5.13.0.50: https://dev.realsenseai.com/docs/firmware-releases-d400/ - the row "5.13.0.50"
+   (Sep 2022, download ID 19295); unzip it: you need `Signed_Image_UVC_5_13_0_50.bin`.
+3. Unplug the camera from the Jetson and plug it into the laptop (USB 3 port, the camera's own cable).
+4. Start `Intel.RealSense.Viewer.exe`. If it offers to update to the "recommended" firmware: **no** (that would go to
+   the newest). In the camera's panel open the menu **More (the ≡ button) -> Update Firmware...**, choose the `.bin`,
+   wait for 100 % (about a minute) without touching the cable. **Info** must then show firmware 5.13.0.50.
+5. Close the viewer, plug the camera back into the Jetson's blue USB-A port.
+   If the camera shows up as "recovery" after a failed update: same menu again, or
+   `Intel.RealSense.FW.Update.exe -r -f Signed_Image_UVC_5_13_0_50.bin` (same release page).
+
+**B. [WORKSTATION] internet for the Jetson** (only if the workstation or the Jetson restarted since the last time): the
+two blocks under "Internet through the workstation" at the top of this file. Check **[JETSON]** `ping -c 2 nvcr.io`.
+
+**C. [JETSON] host set-up** (normal ssh window, ~10 min + downloads)
+```
+cd /ssd/Thesis && git pull
+bash jetson/setup_vio.sh --check      # what is missing; changes nothing
+bash jetson/setup_vio.sh              # asks for the sudo password
+```
+It sets Docker's storage to `/ssd/docker` with the NVIDIA runtime, installs buildx if missing, raises the USB buffer for
+the camera (usbfs 1000 MB, service `nd-usbfs`), installs the udev rules, clones `isaac_ros_common` (release-3.2) and
+Bernas's VSLAM-UAV into `/ssd/workspaces/isaac_ros-dev`, writes the image key `ros2_humble.realsense`, and mounts
+`/ssd/Thesis` and `/ssd/nd_results` into the container (`~/.isaac_ros_dev-dockerargs`). Step 8 must report
+**firmware 5.13.0.50**. If it says "log out and in again (docker group)": `exit`, ssh in again, run it once more.
+Then `source ~/.bashrc`.
+
+**D. [JETSON] build and enter the container** (first time 30-90 min: NVIDIA's base image, then librealsense compiles)
+```
+screen -S ros                         # a dropped ssh must not stop the build
+cd $ISAAC_ROS_WS/src/isaac_ros_common && ./scripts/run_dev.sh -d $ISAAC_ROS_WS
+```
+The camera must be plugged in **before** the container starts. At the end the prompt is
+`admin@jetson:/workspaces/isaac_ros-dev$` = inside the container. A second shell in the same container: in `screen`
+Ctrl+A C, then the same `run_dev.sh` line (it attaches to the running container). `exit` leaves the container (it is
+deleted; the image stays, so the next start takes seconds).
+
+**E. [JETSON, in the container] IMU check** (camera on its tripod, level - phone spirit level on top of the camera)
+```
+bash /ssd/Thesis/jetson/vio/nd_py.sh scripts/imu_check.py --level --tilt-test
+```
+First lines: the camera with firmware 5.13.0.50, USB 3.2 and a sensor list that includes **Motion Module**. Then 20 s
+still, then it asks you to tilt the camera nose-down and right-side-down. Must end with `PASS` (rates, gravity
+9.81 +- 0.3 m/s^2, gyro bias < 0.05 rad/s, roll/pitch within 2 deg when level, tilt signs right). A FAIL on the level
+or tilt check means the axis convention in `neurodrone/realsense.py` (`attitude_from_accel`) is wrong for this camera:
+stop and fix it before the IMU levels the guard. The ROS driver as the VIO will use it (same container):
+```
+ros2 launch realsense2_camera rs_launch.py enable_gyro:=true enable_accel:=true unite_imu_method:=2 enable_color:=false enable_depth:=false
+# second shell in the container:
+ros2 topic list | grep imu && ros2 topic hz /camera/camera/imu      # about 200 Hz
+```
+Ctrl+C both. **F (optional, overnight): still IMU data for the Allan variance** (only needed if the VIO with IMU fusion
+is unstable on the default noise values, which NVIDIA advises to keep):
+`bash /ssd/Thesis/jetson/vio/nd_py.sh scripts/imu_check.py --seconds 10800 --csv --out ~/nd_results/stage6/imu_static`
+(camera on a firm table, nothing touching it, nothing else running).
+
+If route 1 fails (no Motion Module even in the container): (a) JetsonHacks' prebuilt RealSense kernel modules
+(github.com/jetsonhacks/jetson-orin-librealsense; built for L4T 36.4.3, kernel 5.15.148-tegra = ours, but we run 36.4.7),
+or (b) Intel's RSUSB build on the host (`scripts/libuvc_installation.sh` in librealsense, plus
+`-DBUILD_PYTHON_BINDINGS=true -DPYTHON_EXECUTABLE=$HOME/nd_venv/bin/python`). The drone itself flies on the Pixhawk 6C's
+own IMUs; the camera's IMU serves the VIO's IMU fusion (optional in Isaac ROS VSLAM) and the levelling of the guard.
+
+**Host or container?** Only one process can own the camera. The stage-3 tools run in either: in the container with
+`bash /ssd/Thesis/jetson/vio/nd_py.sh scripts/realsense_bench.py ...` (IMU levelling), or on the host with
+`$PY $ND/realsense_bench.py ... --no-imu` (level tripod). The host's Ollama serves both (the container uses the host
+network). If the host tools find no camera after the container used it, unplug and replug it.
+
+### The stage-3 tests
+
+How many, in which order and how to set them up: **docs/PLAN.md, "Stage 3 measurement protocol"**. The commands
+(in the container put `bash /ssd/Thesis/jetson/vio/nd_py.sh` in front; on the host write `$PY $ND/realsense_bench.py`
+instead of `scripts/realsense_bench.py` and add `--no-imu`):
 
 ```
-$PY $ND/realsense_bench.py depth  --emitter both --out ~/nd_results/stage3/depth
-$PY $ND/realsense_bench.py vlm    --instructions "the red box" "the blue barrel" --out ~/nd_results/stage3/vlm
-$PY $ND/realsense_bench.py vlm-score ~/nd_results/stage3/vlm/review.csv
-$PY $ND/realsense_bench.py guard  --duration 60 --out ~/nd_results/stage3/guard
-$PY $ND/realsense_bench.py timing --duration 60 --out ~/nd_results/stage3/timing [--vlm-load]
+scripts/realsense_bench.py depth  --emitter both --surface "plain wall" --out ~/nd_results/stage3/depth
+scripts/realsense_bench.py vlm    --instructions "the red box" "the green box" "the blue barrel" --condition "distractors" --out ~/nd_results/stage3/vlm
+scripts/realsense_bench.py vlm-score ~/nd_results/stage3/vlm/review.csv
+scripts/realsense_bench.py guard  --duration 180 --out ~/nd_results/stage3/guard_box_on
+scripts/realsense_bench.py timing --duration 60 --out ~/nd_results/stage3/timing            # then again with --vlm-load
 ```
 
-- `depth`: camera square on to a wall or board; type the tape distance (0.5, 1, 1.5, 2, 3, 4, 5, 6 m) at each step.
-  Measures error, noise, spread and fill with the dot projector on AND off: the visual odometry wants it off, so this
-  decides what the guard loses (fill on plain walls!). Ends with the noise model sigma = a Z^2.
-- `vlm`: the lab's objects; per position type the tape distance or `absent`; 5 answers per position; then open
-  `index.html`, fill `correct` (y/n) in `review.csv` and run `vlm-score` (found rate, wrong-object rate, not-found
-  when absent, distance from box + depth vs tape).
-- `guard`: move a box towards the camera; it beeps at the first stop; compare with the tape (should be 1.2 m or
+- `depth`: camera square on to a wall or board; type the distance measured with the tape **from the camera's front
+  glass** (0.5, 1, 1.5, 2, 3, 4, 5, 6 m); the script adds the 4.2 mm by which the depth origin lies behind the glass
+  (D400 datasheet). The same distance typed again = a repetition. Measures error, noise, spread and fill with the dot
+  projector on AND off (the visual odometry wants it off, so this decides what the guard loses - fill on plain walls!),
+  saves a depth-over-colour overlay per distance (RGB-depth alignment) and ends with the noise model sigma = a Z^2.
+- `vlm`: the three targets (+ distractors) in view; per target type its **forward** distance (along the floor line
+  straight ahead of the camera, front glass to the object's front face) or `absent`; 5 answers per position; one run
+  per arrangement, all into the same folder (positions keep counting). Then open `index.html`, fill `correct` (y/n)
+  in `review.csv` and run `vlm-score` (found rate, wrong-object rate, not-found when absent, per position whether most
+  answers were right - what the 2-of-3 consensus needs - and distance from box + depth against the truth).
+- `guard`: move an object towards the camera; it beeps at the first stop; compare with the tape (should be 1.2 m or
   the 2 s time to contact at `--speed`). Pointed at an empty floor or wall it must not block (false stops).
-- `timing`: frame age, frames missed, with and without the VLM running; also prints roll/pitch from the IMU -
-  **on a level tripod both must be near 0**. If not, the IMU axis convention in `neurodrone/realsense.py`
-  (`attitude_from_accel`) is wrong for this camera and must be fixed before the guard is used with the IMU
-  (meanwhile `--no-imu`).
+- `timing`: frame age, frames missed, the guard's time per frame and the gaps between frames, with and without the VLM
+  running: `loop_20hz_ok` must be true with `--vlm-load` (the 20 Hz check stage 2 left open). Also roll/pitch from the
+  IMU - **on a level tripod both near 0**.
 
 ## Stage 4: record and replay (camera + Jetson carried by hand)
 

@@ -7,25 +7,31 @@
     python scripts/realsense_bench.py guard   --out ~/nd_results/stage3/guard --duration 60
     python scripts/realsense_bench.py timing  --out ~/nd_results/stage3/timing --duration 60 [--vlm-load]
 
-depth      Camera facing a flat target (wall, board) square on. For each distance you measured with the tape (type it,
-           press Enter) the script takes --frames pictures and reports, for the centre of the image: measured depth,
-           error against the tape, noise (frame to frame), spread across the target and the share of pixels with a
-           depth. With --emitter both every distance is measured with the IR dot projector on and off (the visual
-           odometry wants it off). At the end: error and noise against distance, and the noise model sigma = a * Z^2
-           compared with the one the cloud SIH test assumed (a = 0.01).
-vlm        The lab's objects in front of the camera. For each target and each position you type the tape distance (or
-           'absent' if the target is not in view); the script asks the VLM --shots times (a new picture each time),
-           draws the box, takes the distance from the aligned depth in the box exactly as the mission does, and writes
-           review.csv + index.html. Open index.html, fill the column 'correct' in review.csv (y = box on the named
-           object, n = on something else), then run vlm-score.
+depth      Camera facing a flat target (wall, board) square on. For each distance you measured with the tape from the
+           camera's FRONT GLASS (type it, press Enter) the script takes --frames pictures and reports, for the centre of
+           the image: measured depth, error against the truth (tape + --glass-offset, the depth origin 4.2 mm behind
+           the glass), noise (frame to frame), spread across the target and the share of pixels with a depth. Typing
+           the same distance again (after moving the camera away and back) is a repetition. With --emitter both every
+           distance is measured with the IR dot projector on and off (the visual odometry wants it off). Also saves an
+           overlay of depth on colour per distance (RGB-depth alignment check). At the end: error and noise against
+           distance, and the noise model sigma = a * Z^2 compared with the one the cloud SIH test assumed (a = 0.01).
+vlm        The lab's objects in front of the camera. For each target and each position you type the FORWARD distance
+           (along the camera's axis, from the front glass to the object's front face; e.g. a floor line straight ahead
+           of the camera with cross lines every metre) or 'absent' if the target is not in view; the script asks the VLM
+           --shots times (a new picture each time), draws the box, takes the distance from the aligned depth in the box
+           exactly as the mission does, and writes review.csv + index.html. Open index.html, fill the column 'correct'
+           in review.csv (y = box on the named object, n = on something else), then run vlm-score.
 vlm-score  Found rate on present targets, wrong-object rate, "not found" rate on absent targets, distance from box +
-           depth against the tape.
+           depth against the truth, per target and per --condition, and per position whether most shots were right
+           (the consensus rule needs 2 of 3).
 guard      The mission's depth guard on the live depth (corridor 0.8 m, stop 1.2 m, time to contact 2 s at --speed),
            levelled with the camera's IMU. Move an object towards the camera (or carry the camera towards it): the
            script beeps and logs the distance when the guard first blocks; type the tape distance when it beeps.
            Point it at an empty floor/wall to count false stops.
 timing     Frame age (camera time stamp to now), frame rate, frames missed - optionally while the VLM answers non-stop
-           (--vlm-load) - and the camera attitude from the IMU (check: level tripod -> roll and pitch near 0).
+           (--vlm-load) - the time the depth guard takes on every frame and the gaps between frames (loop_20hz_ok:
+           the 20 Hz control loop holds on this computer), and the camera attitude from the IMU (check: level tripod
+           -> roll and pitch near 0).
 
 Needs pyrealsense2 (librealsense) and, for vlm, Ollama with the model loaded (scripts/jetson_vlm_bench.py cold).
 """
@@ -47,6 +53,9 @@ from neurodrone import mission as M
 from neurodrone import ollama as O
 from neurodrone.realsense import attitude_from_accel
 from neurodrone.vlm import encode_jpeg, parse_goal
+
+LATE_STEP_S = 0.075  # a control step later than this after the one before counts as late (as in analyze_series)
+D435_GLASS_OFFSET_M = 0.0042  # D435/D435i depth origin behind the front cover glass (D400 datasheet, Mar 2026)
 
 
 # ----------------------------------------------------------------------------- pure helpers (tested)
@@ -78,10 +87,17 @@ def depth_stats(frames, frac=0.1):
     return dict(measured_m=float(np.median(per_frame)), noise_m=noise, spread_m=spread, fill=fill, n_frames=len(frames))
 
 
+def truth(r):
+    """Ground-truth depth of a row: 'truth_m' (tape + the depth origin's offset behind the front glass) if present,
+    else the tape distance itself (rows written before 7 Dec 2026)."""
+    v = r.get("truth_m")
+    return v if v not in (None, "") else r.get("tape_m")
+
+
 def noise_fit(rows):
     """sigma = a * Z^2 by least squares over the rows with a noise value; bias and RMS of the error."""
-    pts = [(r["tape_m"], r["noise_m"]) for r in rows if r.get("noise_m") is not None and r.get("tape_m")]
-    errs = [r["measured_m"] - r["tape_m"] for r in rows if r.get("measured_m") is not None and r.get("tape_m")]
+    pts = [(truth(r), r["noise_m"]) for r in rows if r.get("noise_m") is not None and truth(r)]
+    errs = [r["measured_m"] - truth(r) for r in rows if r.get("measured_m") is not None and truth(r)]
     out = {}
     if pts:
         z, s = np.array(pts).T
@@ -110,18 +126,34 @@ def score_review(rows):
         unreviewed = len(found) - len(right) - len(wrong)
         out.update(found_rate=len(found) / len(present), correct_rate=len(right) / len(present),
                    wrong_object_rate=len(wrong) / len(present), unreviewed=unreviewed)
-        errs = [float(r["dist_m"]) - float(r["tape_m"]) for r in right if r.get("dist_m") and r.get("tape_m")]
+        errs = [float(r["dist_m"]) - float(truth(r)) for r in right if r.get("dist_m") and truth(r)]
         if errs:
             e = np.array(errs)
             out.update(dist_bias_m=float(e.mean()), dist_rms_m=float(np.sqrt((e ** 2).mean())), n_dist=len(errs))
     if absent:
         out["not_found_when_absent"] = sum(r["found"] == "False" for r in absent) / len(absent)
+
+    def rates(v):
+        return dict(n=len(v), found_rate=sum(x["found"] == "True" for x in v) / len(v),
+                    correct_rate=sum(x.get("correct", "").strip().lower() in ("y", "yes", "1") for x in v) / len(v))
     by = {}
     for r in present:
         by.setdefault(r["instruction"], []).append(r)
-    out["by_target"] = {k: dict(n=len(v), found_rate=sum(x["found"] == "True" for x in v) / len(v),
-                                correct_rate=sum(x.get("correct", "").strip().lower() in ("y", "yes", "1") for x in v) / len(v))
-                        for k, v in by.items()}
+    out["by_target"] = {k: rates(v) for k, v in by.items()}
+    conds = {}
+    for r in present:
+        conds.setdefault(r.get("condition") or "", []).append(r)
+    if len(conds) > 1 or "" not in conds:
+        out["by_condition"] = {k: rates(v) for k, v in conds.items()}
+    # Per position (the unit of analysis: the shots at one position share the scene) - how often the consensus rule
+    # (2 matching answers out of 3) would get a right answer from this position's shots.
+    pos = {}
+    for r in present:
+        pos.setdefault((r["instruction"], r["position"]), []).append(r.get("correct", "").strip().lower() in ("y", "yes", "1"))
+    if pos:
+        shares = [sum(v) / len(v) for v in pos.values()]
+        out["positions"] = len(shares)
+        out["positions_right_majority"] = sum(s > 0.5 for s in shares) / len(shares)
     return out
 
 
@@ -151,7 +183,20 @@ def grab(cams, n, after=None):
 
 
 def save_jpg(path, rgb, box=None, text=None):
-    from PIL import Image, ImageDraw
+    """JPEG with an optional red box and a caption. Pillow if present, else OpenCV (the Isaac ROS container has
+    OpenCV but not necessarily Pillow)."""
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        import cv2  # type: ignore
+        im = np.ascontiguousarray(rgb[:, :, ::-1])
+        h, w = im.shape[:2]
+        if box:
+            cv2.rectangle(im, (int(box[0] * w), int(box[1] * h)), (int(box[2] * w), int(box[3] * h)), (0, 0, 255), 4)
+        if text:
+            cv2.putText(im, text, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
+        cv2.imwrite(path, im, [cv2.IMWRITE_JPEG_QUALITY, 88])
+        return
     im = Image.fromarray(rgb)
     if box:
         w, h = im.size
@@ -159,6 +204,18 @@ def save_jpg(path, rgb, box=None, text=None):
     if text:
         ImageDraw.Draw(im).text((10, 10), text, fill=(255, 255, 0))
     im.save(path, quality=88)
+
+
+def depth_overlay(rgb, depth_m, near=0.3, far=6.0, alpha=0.5):
+    """Colour picture with the aligned depth blended over it (near = red, far = blue, no depth = no tint): object
+    edges in the depth must sit on the object edges in the colour picture, or the RGB-depth alignment is off."""
+    d = np.asarray(depth_m, dtype=np.float32)
+    ok = np.isfinite(d) & (d > 0)
+    t = np.clip((np.where(ok, d, far) - near) / max(1e-6, far - near), 0.0, 1.0)
+    tint = np.stack([1.0 - t, 1.0 - np.abs(2.0 * t - 1.0), t], axis=-1) * 255.0
+    out = rgb.astype(np.float32)
+    out[ok] = (1.0 - alpha) * out[ok] + alpha * tint[ok]
+    return np.clip(out, 0, 255).astype(np.uint8)
 
 
 # ----------------------------------------------------------------------------- subcommands
@@ -175,19 +232,24 @@ def cmd_depth(a, cams, ask=input):
         except ValueError:
             print("  not a number", flush=True)
             continue
+        true_m = tape + a.glass_offset  # the depth origin lies behind the front glass (D435/D435i: 4.2 mm)
+        rep = 1 + sum(1 for r in rows if r["tape_m"] == tape and r["emitter"] == modes[0])
         for mode in modes:
             cams.set_emitter(mode == "on")
             time.sleep(a.settle)
             fr = grab(cams, a.frames)
             st = depth_stats([f.depth_m for f in fr], a.roi)
-            st.update(tape_m=tape, emitter=mode, error_m=None if st["measured_m"] is None else st["measured_m"] - tape)
-            tag = f"{tape:.2f}m_emitter_{mode}"
+            st.update(tape_m=tape, truth_m=round(true_m, 4), emitter=mode, surface=a.surface, rep=rep,
+                      error_m=None if st["measured_m"] is None else st["measured_m"] - true_m)
+            tag = f"{tape:.2f}m_emitter_{mode}_{rep}"
             save_jpg(os.path.join(a.out, f"rgb_{tag}.jpg"), fr[-1].rgb)
+            save_jpg(os.path.join(a.out, f"overlay_{tag}.jpg"), depth_overlay(fr[-1].rgb, fr[-1].depth_m))
             np.save(os.path.join(a.out, f"depth_{tag}.npy"), fr[-1].depth_m.astype(np.float32))
             rows.append(st)
             print(f"  emitter {mode}: measured {st['measured_m']} m, error {st['error_m']}, noise {st['noise_m']}, "
                   f"spread {st['spread_m']}, fill {st['fill']:.2f}", flush=True)
-    keys = ["tape_m", "emitter", "measured_m", "error_m", "noise_m", "spread_m", "fill", "n_frames"]
+    keys = ["tape_m", "truth_m", "surface", "rep", "emitter", "measured_m", "error_m", "noise_m", "spread_m", "fill",
+            "n_frames"]
     with open(os.path.join(a.out, "depth.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
@@ -203,14 +265,19 @@ def cmd_depth(a, cams, ask=input):
 def cmd_vlm(a, cams, ask=input):
     os.makedirs(os.path.join(a.out, "frames"), exist_ok=True)
     review = os.path.join(a.out, "review.csv")
-    keys = ["instruction", "position", "tape_m", "absent", "shot", "found", "box", "dist_m", "latency_s", "prefill_s",
-            "decode_s", "frame", "text", "correct"]
+    keys = ["instruction", "condition", "position", "tape_m", "truth_m", "absent", "shot", "found", "box", "dist_m",
+            "range_m", "latency_s", "prefill_s", "decode_s", "frame", "text", "correct"]
     new = not os.path.exists(review)
+    pos = 0  # positions keep counting across runs into the same review.csv (one run per arrangement of the objects)
+    if not new:
+        old = list(csv.DictReader(open(review)))
+        pos = max([int(r["position"]) for r in old if str(r.get("position", "")).isdigit()] or [0])
+        if old and "truth_m" not in old[0]:
+            raise SystemExit(f"{review} was written by an older version (no truth_m column): use a new --out folder")
     fh = open(review, "a", newline="")
     w = csv.DictWriter(fh, fieldnames=keys)
     if new:
         w.writeheader()
-    pos = 0
     print("For each position type the tape distance to the target in m, 'absent' if it is not in view, "
           "or an empty line to go to the next target.", flush=True)
     for instr in a.instructions:
@@ -232,15 +299,20 @@ def cmd_vlm(a, cams, ask=input):
                 jpeg, sent = encode_jpeg(f.rgb, max_side=a.max_side, quality=90)
                 r = O.chat(a.ollama, a.model, jpeg, instr, num_ctx=a.num_ctx)
                 p = parse_goal(r["text"], sent, "norm1000")
-                box = dist = None
+                box = dist = rng = None
                 if p is not None and p.found and p.w is not None:
                     box = [p.x - p.w / 2, p.y - p.h / 2, p.x + p.w / 2, p.y + p.h / 2]
                     dist = box_distance(f.depth_m, cams.cam, box)
+                    if dist is not None:  # straight-line distance to the box centre at that depth
+                        u, v = (box[0] + box[2]) / 2 * cams.cam.width, (box[1] + box[3]) / 2 * cams.cam.height
+                        rng = float(np.linalg.norm(cams.cam.ray(u, v) * dist))
                 name = f"p{pos:03d}_s{shot}_{instr.replace(' ', '_')[:30]}.jpg"
                 save_jpg(os.path.join(a.out, "frames", name), f.rgb, box, f"{instr} | tape {tape} | depth {dist}")
-                row = dict(instruction=instr, position=pos, tape_m=tape, absent=absent, shot=shot,
+                row = dict(instruction=instr, condition=a.condition, position=pos, tape_m=tape,
+                           truth_m=None if tape is None else round(tape + a.glass_offset, 4), absent=absent, shot=shot,
                            found=bool(p and p.found), box=None if box is None else [round(v, 4) for v in box],
-                           dist_m=None if dist is None else round(dist, 3), latency_s=round(r["latency_s"], 3),
+                           dist_m=None if dist is None else round(dist, 3),
+                           range_m=None if rng is None else round(rng, 3), latency_s=round(r["latency_s"], 3),
                            prefill_s=r.get("prefill_s"), decode_s=r.get("decode_s"), frame=os.path.join("frames", name),
                            text=r["text"][:200], correct="")
                 w.writerow(row)
@@ -347,26 +419,47 @@ def cmd_timing(a, cams):
     th = threading.Thread(target=vlm_load, daemon=True) if a.vlm_load else None
     if th:
         th.start()
-    ages, idx, nos, t0, last = [], [], [], time.monotonic(), 0
+    use_imu = a.imu and getattr(cams, "has_imu", True)
+    v = np.array([a.speed, 0.0, 0.0])
+    ages, idx, nos, guard_ms, t0, last = [], [], [], [], time.monotonic(), 0
     while time.monotonic() - t0 < a.duration:
         f = cams.wait_new(last, timeout_s=2.0)
         if f is None:
             break
         last = f.idx
-        ages.append(time.time() - f.depth_ts_ms / 1000.0)
+        age = time.time() - f.depth_ts_ms / 1000.0
+        ages.append(age)
         idx.append(time.monotonic())
         nos.append(f.depth_no)
+        # The control loop's own work on every new depth picture, timed: the depth guard as the mission runs it.
+        # Its time per frame, with the VLM answering in the same process (--vlm-load), shows whether the 20 Hz loop
+        # holds on the Jetson (stage 2 left this check to stage 3).
+        att = level_att(cams.accel_mean()) if use_imu else (a.roll, a.pitch)
+        tg = time.perf_counter()
+        M.guard(f.depth_m, cams.cam, v, age, radius_m=a.radius, stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=att)
+        guard_ms.append((time.perf_counter() - tg) * 1000.0)
     stop.set()
-    att = level_att(cams.accel_mean()) if a.imu and getattr(cams, "has_imu", True) else None
+    att = level_att(cams.accel_mean()) if use_imu else None
     nos = np.array(nos)
     step = float(np.median(np.diff(nos))) if len(nos) > 2 else 1.0
+    gaps = np.diff(np.array(idx)) if len(idx) > 1 else np.array([])
+    gm = np.array(guard_ms)
     s = dict(frames=len(ages), fps=(len(idx) - 1) / (idx[-1] - idx[0]) if len(idx) > 1 else None,
              age_median_s=float(np.median(ages)) if ages else None, age_p99_s=float(np.percentile(ages, 99)) if ages else None,
              age_max_s=float(max(ages)) if ages else None,
              camera_frames_missed=int(np.sum(np.maximum(0, np.diff(nos) - step)) // max(1, step)) if len(nos) > 2 else None,
              processing_dropped=getattr(cams, "n_dropped", None), vlm_load=bool(a.vlm_load),
              vlm_answers=len(vlm_lat), vlm_median_s=float(np.median(vlm_lat)) if vlm_lat else None,
+             guard_ms_median=float(np.median(gm)) if gm.size else None,
+             guard_ms_p99=float(np.percentile(gm, 99)) if gm.size else None,
+             guard_ms_max=float(gm.max()) if gm.size else None,
+             step_p99_s=float(np.percentile(gaps, 99)) if gaps.size else None,
+             late_share=float(np.mean(gaps > LATE_STEP_S)) if gaps.size else None,
              imu_roll_pitch_deg=att)
+    # 20 Hz control loop (50 ms per step) holds if the guard needs at most half a step and almost no new depth
+    # picture comes later than 75 ms after the one before (the threshold analyze_series uses for late steps)
+    s["loop_20hz_ok"] = (s["guard_ms_p99"] is not None and s["guard_ms_p99"] <= 25.0
+                         and s["late_share"] is not None and s["late_share"] <= 0.01)
     json.dump(s, open(os.path.join(a.out, f"timing{'_vlm' if a.vlm_load else ''}.json"), "w"), indent=1)
     print(json.dumps(s, indent=1), flush=True)
     return s
@@ -384,6 +477,10 @@ def build_parser():
     ap.add_argument("--settle", type=float, default=1.0, help="s to wait after switching the emitter")
     ap.add_argument("--frames", type=int, default=30)
     ap.add_argument("--roi", type=float, default=0.1, help="centre region, fraction of the image width/height")
+    ap.add_argument("--glass-offset", type=float, default=D435_GLASS_OFFSET_M,
+                    help="m to add to a tape distance measured from the camera's front glass (depth origin)")
+    ap.add_argument("--surface", default="", help="depth: label of the target surface (e.g. 'white wall', 'board')")
+    ap.add_argument("--condition", default="", help="vlm: label of the condition (e.g. 'lights on', 'distractors')")
     ap.add_argument("--instructions", nargs="+", default=["the red box"])
     ap.add_argument("--shots", type=int, default=5)
     ap.add_argument("--skip", type=int, default=5, help="frames between two shots")

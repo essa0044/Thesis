@@ -1170,11 +1170,36 @@ Next: stages 2 and 3 are running.
 
 Next: the 20 Hz check on the Jetson is not covered by 2a; it moves to stage 3 (frame timing and depth guard on the Jetson with the VLM answering non-stop) and stage 5 (full program on the Jetson with the real flight controller). Stage 3 follows.
 
+### 18.4 Plan to the end of the thesis (7 Dec)
+
+The full plan is `docs/PLAN.md` (milestones, calendar, protocols, risks); it replaces the older lists above where they
+differ. Proposed milestones, to agree with the supervisor: M1 18 Dec stage 3 + recordings; M2 15 Jan bench test with
+the Pixhawk; M3 29 Jan indoor position decided (VIO or fallback); M4 12 Feb first flights; M5 26 Feb lab series; M6
+19 Mar draft to the supervisor; **M7 9 Apr 2027 submission** (latest 30 Apr).
+
+Decisions and preparations of 7 Dec:
+
+1. **Camera IMU by route 1, before stage 3.** NVIDIA's Isaac ROS 3.2 RealSense container builds librealsense 2.55.1
+   with the RSUSB backend (libusb, no kernel drivers) and Python bindings, so the IMU works there although JetPack lacks
+   the HID drivers. Isaac ROS 3.2 requires D435i firmware 5.13.0.50 (ours: 5.16.0.1); the downgrade is done on the
+   laptop with the RealSense Viewer, not on the Jetson (firmware updates on JetPack 6 with IMU cameras can hang).
+   Steps: `jetson/README.md`, route 1. New: `scripts/imu_check.py` (rates, gravity, gyro bias, level and tilt signs),
+   `jetson/vio/nd_py.sh` (our tools inside the container), `setup_vio.sh` (buildx, usbfs 1000 MB, mounts, firmware).
+2. **Stage 3 protocol** (`docs/PLAN.md` 4.2): depth at 0.5-6 m on a plain wall, two repetitions, projector on/off;
+   the VLM on real red/green boxes and a blue barrel in 12 arrangements (each target at every distance and lane once)
+   plus an absent object, 240 answers; the guard with 35 approaches, the corridor edge and false stops; timing with the
+   VLM running. Tool changes: distances measured from the front glass + 4.2 mm (depth origin, D400 datasheet), a
+   depth-over-colour overlay (alignment), conditions and per-position majority in the VLM score, position numbers that
+   continue across runs, and the guard's time per frame (`loop_20hz_ok`: the 20 Hz check left open by stage 2).
+3. **To arrange now:** the remote control for the safety pilot (only on the optional list), a 3.3 V USB-serial adapter
+   for TELEM2 (VIO), the LiPo bag, the camera mount's screws, the real targets, and the supervisor's answers on flight
+   space, safety pilot and permission.
+
 ## 19. Open questions and sources
 
 **Open questions.**
 
-- Deadline and milestones: not set yet.
+- Deadline and milestones: proposed in `docs/PLAN.md` (submission 9 Apr 2027), to agree with the supervisor.
 - Can the lab lend a Jetson Orin and an event camera?
 - Does the supervisor accept bench + simulation as the core, with real flight as a stretch goal?
 - Can IT or the supervisor provide WSL2 or a Linux PC for Gazebo (the driver cannot be updated)?
