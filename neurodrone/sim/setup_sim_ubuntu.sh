@@ -42,6 +42,10 @@ fi
 
 step "3. PX4 toolchain + Gazebo (PX4's own script; simulation only, no NuttX/ARM toolchain)"
 if command -v gz >/dev/null; then ok "Gazebo already installed: $(gz sim --versions 2>/dev/null | tail -1)"
+  # PX4's script was skipped, so its Python build packages (kconfiglib, empy, jinja2, ...) may be missing
+  # (lab workstation, 7 Dec 2026: "kconfiglib is not installed")
+  python3 -m pip install --user -q -r "$PX4_DIR/Tools/setup/requirements.txt" && ok "PX4 Python build packages" \
+    || fail "pip install -r $PX4_DIR/Tools/setup/requirements.txt"
 else
   bash "$PX4_DIR/Tools/setup/ubuntu.sh" --no-nuttx && ok "PX4 setup script" || { fail "PX4 setup script"; exit 1; }
   echo "NOTE: log out and back in (or reboot) once after this step, then run this script again."
