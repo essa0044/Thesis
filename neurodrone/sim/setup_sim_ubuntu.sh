@@ -60,7 +60,14 @@ cp "$KIT"/sim/worlds/nd_*.sdf "$WD"/ && ok "copied to $WD" || fail "copy worlds"
 step "5. Build PX4 SITL for gz_x500_depth (first build ~10-20 min)"
 # Newer PX4 releases start PX4 + Gazebo after the build even with DONT_RUN=1, so build with ninja directly once
 # CMake has configured the tree, and use 4 jobs (16 parallel jobs ran WSL out of memory).
-if [ -x "$PX4_DIR/build/px4_sitl_default/bin/px4" ]; then ok "PX4 SITL already built"
+BUILD="$PX4_DIR/build/px4_sitl_default"
+# A build tree configured before Gazebo Harmonic was installed keeps gz-transport as NOTFOUND in its CMake cache and
+# fails with "Gazebo simulation dependencies not found" even after the install (lab workstation, 7 Dec 2026): start
+# that tree again (it holds only build output).
+if [ ! -x "$BUILD/bin/px4" ] && grep -q "gz-transport_DIR:PATH=gz-transport_DIR-NOTFOUND" "$BUILD/CMakeCache.txt" 2>/dev/null; then
+  echo "stale build tree (configured without Gazebo Harmonic): removing $BUILD"; rm -rf "$BUILD"
+fi
+if [ -x "$BUILD/bin/px4" ]; then ok "PX4 SITL already built"
 else
   ( cd "$PX4_DIR" && timeout 300 env DONT_RUN=1 HEADLESS=1 make px4_sitl j=4 </dev/null ) >/tmp/px4_build.log 2>&1
   ninja -C "$PX4_DIR/build/px4_sitl_default" -j4 >>/tmp/px4_build.log 2>&1
