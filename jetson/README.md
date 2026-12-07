@@ -112,7 +112,7 @@ real delay - the main measurement of stage 2.
    as Chapter 5's final series (3 targets x 2 worlds x 5 runs, sweep then active search), so the two tables compare
    one to one and only the VLM's delay differs (laptop CPU ~50 s, Jetson ~5 s):
    `cd neurodrone && OLLAMA=http://192.168.55.1:11434 HEADLESS=1 bash sim/run_series.sh && OLLAMA=http://192.168.55.1:11434 HEADLESS=1 SEARCH=active bash sim/run_series.sh`
-   (about 2-3 h; `RUNS=2` for a quicker subset). The table (`summary.md`) also lists the control-loop rate per group
+   (about 80 min on 7 Dec 2026 - passed, `results/jetson/stage2/`; `RUNS=2` for a quicker subset). The table (`summary.md`) also lists the control-loop rate per group
    (slowest run's median Hz, and the largest share of steps later than 75 ms), the simulation speed (RTF; must stay
    near 1, the VLM delay is real time) and the failed VLM calls (an HTTP error or reset from the Jetson's Ollama;
    each costs an answer's time; `vlm_error` lines in the run logs carry Ollama's own reason).

@@ -1,0 +1,19 @@
+{
+ "n": 4837,
+ "duration_s": 4860.0,
+ "ram_total_mb": 7620,
+ "ram_used_mb_max": 5905,
+ "ram_free_mb_min": 1715,
+ "ram_used_mb_median": 5856.0,
+ "swap_used_mb_max": 127,
+ "temp_max_c": 60.375,
+ "temp_median_c": 56.468,
+ "power_mean_w": 10.61579367376473,
+ "power_max_w": 18.761,
+ "gpu_busy_share": 0.37709323961132934,
+ "gpu_freq_max_mhz": 1020,
+ "gpu_freq_first_mhz": 1020.0,
+ "gpu_freq_last_mhz": 1020.0,
+ "gpu_freq_drop": 0.0,
+ "throttled": false
+}
