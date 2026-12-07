@@ -1096,6 +1096,7 @@ Stages 1–5 need no flying and can start the day the hardware arrives; stage 3 
 ### 18.2 Jetson set-up and stage 1 (3–7 Dec)
 
 **Set-up as done.**
+
 - SD-card image JetPack 6.2.1, then `apt upgrade` to L4T 36.4.7 (JetPack 6.2.x); user `essa04`.
 - Work SSD: Lexar NM620 2 TB, mounted at `/ssd`; Ollama models on `/ssd`.
 - Internet through the lab workstation by NAT over the USB-C link.
@@ -1103,6 +1104,7 @@ Stages 1–5 need no flying and can start the day the hardware arrives; stage 3 
 - Ollama 0.40.21 with `LLAMA_ARG_CACHE_RAM=0`; Qwen3-VL-4B-Instruct q4_K_M, the workstation's exact file (digest 84f7ed8042fa); num_ctx 2048, 896 px JPEG (quality 90).
 
 **Problems and fixes.**
+
 - **Prompt cache froze the board.** Ollama 0.40's llama-server keeps each prompt with its picture (~160 MB) in a RAM cache of up to 8 GiB by default; with a new picture every answer the 8 GB board ran out of memory after ~15 answers and the watchdog restarted it. Found with `jetson/memtest.sh`; fixed with `LLAMA_ARG_CACHE_RAM=0` (memory then flat over 400+ answers); ollama/ollama#18264. The frozen attempt is kept in `~/nd_results/stage1_froze_cache_on` on the Jetson.
 - **Python venv refused a symlinked path** (created on the resolved path instead).
 - **tegrastats on L4T 36.4.7 prints no GPU clock**; the clock is now read from sysfs (devfreq) for later runs.
@@ -1120,6 +1122,7 @@ Stages 1–5 need no flying and can start the day the hardware arrives; stage 3 
 | 30 min soak | 367 answers, median flat at 4.69 s, max 65 °C, 17 W mean | – |
 
 **Findings.**
+
 1. Accuracy carries over: the same model file gives the same accuracy within 0.4 points (well inside the CIs).
 2. An answer takes ~8x longer than on the workstation; two thirds of it is prefill (prompt + picture).
 3. Picture size does not change the cost: 448 and 896 px both give 1,142 prompt tokens and ~3.2 s prefill, 640 and 1,024 px 1,185 tokens and ~3.4 s. As on the workstation, the runner scales every picture to roughly the same number of image tokens (~1,000); only a lower image-token setting could shorten the prefill (effect on accuracy to be measured).
