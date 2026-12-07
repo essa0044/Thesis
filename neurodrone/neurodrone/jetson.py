@@ -14,6 +14,7 @@ CHECK it against the real board on day one: `tegrastats --interval 1000 | head -
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import threading
@@ -93,6 +94,27 @@ def max_temp(rec: dict) -> Optional[float]:
     return max(vals) if vals else None
 
 
+def gpu_freq_path() -> Optional[str]:
+    """sysfs file with the GPU's current clock in Hz. tegrastats on L4T 36.4.7 prints 'GR3D_FREQ 99%' without the
+    clock (stage 1, 4 Dec 2026), so the clock is read from devfreq instead (Orin: /sys/class/devfreq/17000000.gpu)."""
+    import glob
+    for pat in ("/sys/class/devfreq/*.gpu/cur_freq", "/sys/class/devfreq/*gpu*/cur_freq",
+                "/sys/devices/platform/*/*.gpu/devfreq/*/cur_freq"):
+        for f in sorted(glob.glob(pat)):
+            if os.access(f, os.R_OK):
+                return f
+    return None
+
+
+def read_gpu_freq_mhz(path: Optional[str]) -> Optional[int]:
+    if not path:
+        return None
+    try:
+        return int(int(open(path).read().strip()) / 1e6)
+    except (OSError, ValueError):
+        return None
+
+
 class TegraLogger:
     """Runs `tegrastats` in the background and keeps every parsed line (and writes them to a JSONL file).
     On a machine without tegrastats it records nothing (self.available is False)."""
@@ -106,6 +128,7 @@ class TegraLogger:
         self._thread: Optional[threading.Thread] = None
         self._stop = threading.Event()
         self._marks: List[tuple] = []
+        self._gpu_freq_file = gpu_freq_path()
 
     def start(self) -> "TegraLogger":
         try:
@@ -129,7 +152,7 @@ class TegraLogger:
         self._marks.append((time.time(), label))
 
     def _run(self) -> None:
-        f = open(self.path, "a") if self.path else None
+        f = open(self.path, "w") if self.path else None  # one file per phase; a re-run replaces it
         try:
             for line in self._proc.stdout:  # type: ignore[union-attr]
                 if self._stop.is_set():
@@ -138,6 +161,10 @@ class TegraLogger:
                 if rec is None:
                     continue
                 rec["t"] = time.time()
+                if "gpu_freq_mhz" not in rec:
+                    f_mhz = read_gpu_freq_mhz(self._gpu_freq_file)
+                    if f_mhz is not None:
+                        rec["gpu_freq_mhz"] = f_mhz
                 self.records.append(rec)
                 if f:
                     f.write(json.dumps(rec) + "\n")

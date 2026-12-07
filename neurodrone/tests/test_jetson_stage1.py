@@ -179,3 +179,16 @@ def test_preflight_warns_about_the_prompt_cache():
     ok = dict(base, ollama_service_env="OLLAMA_MODELS=/ssd/ollama LLAMA_ARG_CACHE_RAM=0")
     assert not any("prompt cache" in w for w in jb.preflight(ok))
     assert not any("prompt cache" in w for w in jb.preflight(base))  # not on a board: nothing to say
+
+
+def test_gpu_clock_from_sysfs_when_tegrastats_has_none(tmp_path, monkeypatch):
+    """L4T 36.4.7's tegrastats prints 'GR3D_FREQ 99%' without '@[clock]': the clock then comes from devfreq."""
+    f = tmp_path / "cur_freq"
+    f.write_text("1020000000\n")
+    assert J.read_gpu_freq_mhz(str(f)) == 1020 and J.read_gpu_freq_mhz(None) is None
+    line = "RAM 5863/7620MB (lfb 2x4MB) SWAP 0/16383MB CPU [1%@1728,2%@1728] GR3D_FREQ 99% cpu@56.3C gpu@56.1C tj@58C VDD_IN 15138mW/15138mW"
+    monkeypatch.setattr(J, "gpu_freq_path", lambda: str(f))
+    log = J.TegraLogger(cmd=["sh", "-c", f"for i in 1 2 3; do echo '{line}'; sleep 0.05; done"]).start()
+    assert log.wait_first()
+    log._thread.join(timeout=3)
+    assert log.records and all(r["gpu_freq_mhz"] == 1020 and r["gpu_load_pct"] == 99 for r in log.records)
