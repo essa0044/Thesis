@@ -113,21 +113,39 @@ class RealSenseCameras:
                  serial: Optional[str] = None, on_frame=None, on_imu=None):
         import pyrealsense2 as rs  # type: ignore
         self.rs = rs
-        self.pipeline, cfg = rs.pipeline(), rs.config()
-        if serial:
-            cfg.enable_device(serial)
-        cfg.enable_stream(rs.stream.color, color[0], color[1], rs.format.rgb8, color[2])
-        cfg.enable_stream(rs.stream.depth, depth[0], depth[1], rs.format.z16, depth[2])
-        if imu:
-            cfg.enable_stream(rs.stream.accel)
-            cfg.enable_stream(rs.stream.gyro)
+        self.pipeline = rs.pipeline()
+
+        def config(with_imu):
+            cfg = rs.config()
+            if serial:
+                cfg.enable_device(serial)
+            cfg.enable_stream(rs.stream.color, color[0], color[1], rs.format.rgb8, color[2])
+            cfg.enable_stream(rs.stream.depth, depth[0], depth[1], rs.format.z16, depth[2])
+            if with_imu:
+                cfg.enable_stream(rs.stream.accel)
+                cfg.enable_stream(rs.stream.gyro)
+            return cfg
         self.on_frame, self.on_imu = on_frame, on_imu
         self._q: "queue.Queue" = queue.Queue(maxsize=2)
         self.lock = threading.Lock()
         self.latest: Optional[Frame] = None
         self.n_frames, self.n_dropped, self.idx = 0, 0, 0
         self.imu: List[tuple] = []  # (t_wall, ts_ms, kind, x, y, z), newest last (kept for 60 s)
-        self.profile = self.pipeline.start(cfg, self._callback)
+        self.has_imu = bool(imu)
+        try:
+            self.profile = self.pipeline.start(config(imu), self._callback)
+        except RuntimeError as e:
+            # The pip build of librealsense on the Jetson reads the IMU through kernel HID drivers that JetPack does
+            # not ship: the camera then shows no "Motion Module" and asking for accel/gyro fails with "Couldn't
+            # resolve requests" (stage 3, 7 Dec 2026). Colour + depth still work; the IMU needs librealsense built
+            # with the RSUSB backend (jetson/README.md).
+            if not imu or "resolve" not in str(e):
+                raise
+            print("WARNING: the camera's IMU is not available (no Motion Module in this librealsense build); "
+                  "continuing with colour + depth only", flush=True)
+            self.has_imu = False
+            self.pipeline = rs.pipeline()
+            self.profile = self.pipeline.start(config(False), self._callback)
         dev = self.profile.get_device()
         self.depth_sensor = dev.first_depth_sensor()
         self.depth_scale = float(self.depth_sensor.get_depth_scale())

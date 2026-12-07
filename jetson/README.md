@@ -119,6 +119,15 @@ The 20 Hz loop on the Jetson is also measured in stage 4 (replay) and stage 5 (b
 
 ## Stage 3: the RealSense on a tripod (no drone)
 
+**Camera set-up (7 Dec 2026):** D435i, firmware 5.16.0.1, on a blue USB-A port (USB 3.2). librealsense's udev rules:
+`sudo wget -O /etc/udev/rules.d/99-realsense-libusb.rules https://raw.githubusercontent.com/IntelRealSense/librealsense/master/config/99-realsense-libusb.rules && sudo udevadm control --reload-rules && sudo udevadm trigger`.
+The pip `pyrealsense2` (2.59.2) gives colour + depth but **no IMU**: it reads the IMU through kernel HID-sensor
+drivers that JetPack does not ship (`modinfo hid_sensor_accel_3d`: not found), so no "Motion Module" appears. The tools
+then fall back to colour + depth with a warning (`timing` reports no roll/pitch; `vlm` uses `--roll/--pitch`). For the
+camera's IMU, build librealsense with the RSUSB backend (reads the IMU over USB). The drone itself flies on the
+Pixhawk 6C's own IMUs; the camera's IMU is only for the VIO's IMU fusion (optional in Isaac ROS VSLAM, and its container
+has its own librealsense) and for levelling the camera in these tests.
+
 ```
 $PY $ND/realsense_bench.py depth  --emitter both --out ~/nd_results/stage3/depth
 $PY $ND/realsense_bench.py vlm    --instructions "the red box" "the blue barrel" --out ~/nd_results/stage3/vlm

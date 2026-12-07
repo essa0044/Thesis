@@ -287,7 +287,7 @@ def guard_loop(a, cams, out_path, duration_s):
                 break
             last = f.idx
             depth, age = cams.depth()
-            att = level_att(cams.accel_mean()) if a.imu else (a.roll, a.pitch)
+            att = level_att(cams.accel_mean()) if a.imu and getattr(cams, "has_imu", True) else (a.roll, a.pitch)
             g = M.guard(depth, cams.cam, v, age, radius_m=a.radius, stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=att)
             rec = dict(t=time.time(), idx=f.idx, dist_m=None if not math.isfinite(g.dist_ahead_m) else round(g.dist_ahead_m, 3),
                        ttc_s=None if not math.isfinite(g.ttc_s) else round(g.ttc_s, 2), blocked=g.blocked, reason=g.reason,
@@ -357,7 +357,7 @@ def cmd_timing(a, cams):
         idx.append(time.monotonic())
         nos.append(f.depth_no)
     stop.set()
-    att = level_att(cams.accel_mean()) if a.imu else None
+    att = level_att(cams.accel_mean()) if a.imu and getattr(cams, "has_imu", True) else None
     nos = np.array(nos)
     step = float(np.median(np.diff(nos))) if len(nos) > 2 else 1.0
     s = dict(frames=len(ages), fps=(len(idx) - 1) / (idx[-1] - idx[0]) if len(idx) > 1 else None,
@@ -410,7 +410,7 @@ def main(argv=None, cams=None, ask=input):
         return 0 if cmd_vlm_score(a.review) else 1
     a.out = os.path.expanduser(a.out)
     own = cams is None
-    cams = cams or open_camera(a, imu=a.imu or a.cmd in ("guard", "timing"))
+    cams = cams or open_camera(a, imu=a.imu)  # --no-imu switches it off; without a Motion Module it falls back
     try:
         if a.cmd == "depth":
             cmd_depth(a, cams, ask)
