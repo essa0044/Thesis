@@ -53,8 +53,11 @@ fi
 # No ground station (QGroundControl) runs during a series: PX4's data-link-loss failsafe then keeps the preflight check
 # "No connection to the GCS" failing, PX4 never says "Ready for takeoff" and the run never starts (lab workstation,
 # 7 Dec 2026; on the laptop QGroundControl was open). NAV_DLL_ACT=0 switches that failsafe off; the mission's own
-# MAVSDK link and PX4's offboard-loss failsafe are unchanged. PX4 v1.17's rcS sets PX4_PARAM_* variables as parameters.
-export PX4_PARAM_NAV_DLL_ACT="${PX4_PARAM_NAV_DLL_ACT:-0}"
+# MAVSDK link and PX4's offboard-loss failsafe are unchanged. It has to be set AFTER the start-up scripts: the x500
+# airframe (4001_gz_x500) does `param set-default NAV_DLL_ACT 2`, which overrides a PX4_PARAM_NAV_DLL_ACT=0 set earlier
+# (0 is PX4's built-in default, so that earlier set does not count as a change). So it is set with PX4's parameter client
+# once the start-up script has finished. DLL_ACT= (empty) leaves PX4 as it is.
+DLL_ACT="${DLL_ACT-0}"
 VLM_MAX_MEDIAN="${VLM_MAX_MEDIAN:-120}"  # flag (TOO SLOW) if the first-run VLM check takes longer than this (s)
 
 mkdir -p "$OUT/px4" "$OUT/frames"
@@ -62,7 +65,7 @@ cp "$KIT"/sim/worlds/nd_*.sdf "$PX4_DIR/Tools/simulation/gz/worlds/"
 curl -s --max-time 5 "$OLLAMA/api/version" >/dev/null || { echo "no Ollama at $OLLAMA"; exit 1; }
 {
   echo "date: $(date -Is)"; echo "neurodrone commit: $(git -C "$KIT" rev-parse HEAD 2>/dev/null)"
-  echo "px4: $(git -C "$PX4_DIR" describe --tags --always)"; echo "gazebo: $(gz sim --versions 2>/dev/null | sort -V | tail -1) (newest installed; PX4 uses it)"; echo "px4 params from env: $(env | grep ^PX4_PARAM_ | tr '\n' ' ')"
+  echo "px4: $(git -C "$PX4_DIR" describe --tags --always)"; echo "gazebo: $(gz sim --versions 2>/dev/null | sort -V | tail -1) (newest installed; PX4 uses it)"; echo "NAV_DLL_ACT set after start-up: ${DLL_ACT:-(not changed)}"
   echo "ollama: $(curl -s "$OLLAMA/api/version")"; echo "model: $MODEL"
   echo "runs: $RUNS  worlds: $WORLDS  targets: $TARGETS  max_time: $MAX_TIME  search: $SEARCH  num_gpu: ${NUM_GPU:-auto}  search_yaw: $SEARCH_YAW  headless: $HEADLESS"
   command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,driver_version --format=csv,noheader
@@ -121,9 +124,14 @@ for i in $(seq 1 "$RUNS"); do
         cleanup
         ( cd "$PX4_DIR" && sleep infinity | env PX4_GZ_WORLD="$w" HEADLESS="$([ "$HEADLESS" = 1 ] && echo 1)" \
             make px4_sitl gz_x500_depth ) > "$OUT/px4/$name.log" 2>&1 &
-        ok=0
+        ok=0; dll_done=0
         for _ in $(seq 1 120); do
-          grep -q "Ready for takeoff" "$OUT/px4/$name.log" 2>/dev/null && { ok=1; break; }; sleep 1
+          grep -q "Ready for takeoff" "$OUT/px4/$name.log" 2>/dev/null && { ok=1; break; }
+          if [ $dll_done = 0 ] && [ -n "$DLL_ACT" ] && grep -q "Startup script returned successfully" "$OUT/px4/$name.log" 2>/dev/null; then
+            ( cd "$PX4_DIR/build/px4_sitl_default" && ./bin/px4-param set NAV_DLL_ACT "$DLL_ACT" ) >> "$OUT/px4/$name.log" 2>&1
+            dll_done=1
+          fi
+          sleep 1
         done
         if [ $ok = 0 ]; then echo "PX4 not ready after 120 s (see $OUT/px4/$name.log)"; continue; fi
         sleep 5  # let the estimator settle
