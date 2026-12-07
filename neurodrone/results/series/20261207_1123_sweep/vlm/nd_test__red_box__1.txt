@@ -1,0 +1,5 @@
+model loaded in 4.4 s
+on the GPU: 100 % of the model's 3.3 GB (all of it on the GPU; server http://192.168.55.1:11434)
+call 1: 4.8 s (prefill 3.33 s for 1142 tokens, decode 1.43 s)  {"found": true, "box": [297, 530, 363, 646]}
+median 4.8 s
+{"gpu_share": 1.0, "size_bytes": 3267803217, "latencies_s": [4.8], "prefill_decode_s": [[3.330839, 1.4250630000000002]], "num_ctx": 2048, "num_gpu": null, "max_side": 896, "model": "qwen3-vl:4b-instruct"}

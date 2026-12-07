@@ -16,8 +16,9 @@ Runs on 7 Dec 2026, about 11:23 to 12:41. Code commit 063c739.
 - Stage 2b (mission program on the Jetson against the simulator) was not run.
 - Reference: Chapter 5 final series, 15 Nov, laptop with the VLM on its CPU (`docs/Report_for_Thesis.md` section 15.8,
   `neurodrone/results/series/final_20261115.md`).
-- Raw runs (logs per run, PX4 logs, VLM frames): `neurodrone/results/series/20261207_1123_sweep` and
-  `20261207_1202_active` on the lab workstation.
+- Raw runs (log per run, PX4 log per run, VLM check, run_info.txt): `neurodrone/results/series/20261207_1123_sweep`
+  and `20261207_1202_active`. Re-running `analyze_series.py` on them gives the two tables exactly. The VLM pictures
+  (`frames/`) stayed on the lab workstation.
 
 ## Raw tables
 
