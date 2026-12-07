@@ -50,6 +50,11 @@ blk = re.sub(r"<update_rate>[^<]*</update_rate>", f"<update_rate>{hz}</update_ra
 open(dst, "w").write(s[:i] + blk + s[j:])
 PY
 fi
+# No ground station (QGroundControl) runs during a series: PX4's data-link-loss failsafe then keeps the preflight check
+# "No connection to the GCS" failing, PX4 never says "Ready for takeoff" and the run never starts (lab workstation,
+# 7 Dec 2026; on the laptop QGroundControl was open). NAV_DLL_ACT=0 switches that failsafe off; the mission's own
+# MAVSDK link and PX4's offboard-loss failsafe are unchanged. PX4 v1.17's rcS sets PX4_PARAM_* variables as parameters.
+export PX4_PARAM_NAV_DLL_ACT="${PX4_PARAM_NAV_DLL_ACT:-0}"
 VLM_MAX_MEDIAN="${VLM_MAX_MEDIAN:-120}"  # flag (TOO SLOW) if the first-run VLM check takes longer than this (s)
 
 mkdir -p "$OUT/px4" "$OUT/frames"
@@ -57,7 +62,7 @@ cp "$KIT"/sim/worlds/nd_*.sdf "$PX4_DIR/Tools/simulation/gz/worlds/"
 curl -s --max-time 5 "$OLLAMA/api/version" >/dev/null || { echo "no Ollama at $OLLAMA"; exit 1; }
 {
   echo "date: $(date -Is)"; echo "neurodrone commit: $(git -C "$KIT" rev-parse HEAD 2>/dev/null)"
-  echo "px4: $(git -C "$PX4_DIR" describe --tags --always)"; echo "gazebo: $(gz sim --versions 2>/dev/null | tail -1)"
+  echo "px4: $(git -C "$PX4_DIR" describe --tags --always)"; echo "gazebo: $(gz sim --versions 2>/dev/null | sort -V | tail -1) (newest installed; PX4 uses it)"; echo "px4 params from env: $(env | grep ^PX4_PARAM_ | tr '\n' ' ')"
   echo "ollama: $(curl -s "$OLLAMA/api/version")"; echo "model: $MODEL"
   echo "runs: $RUNS  worlds: $WORLDS  targets: $TARGETS  max_time: $MAX_TIME  search: $SEARCH  num_gpu: ${NUM_GPU:-auto}  search_yaw: $SEARCH_YAW  headless: $HEADLESS"
   command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,driver_version --format=csv,noheader
