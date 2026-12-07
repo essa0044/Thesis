@@ -1093,6 +1093,41 @@ Stages 1–5 need no flying and can start the day the hardware arrives; stage 3 
 - Found while writing them: **only one process can own the D435i.** Once the VIO runs, the mission must read colour and depth from the RealSense ROS 2 node instead of opening the camera; `jetson/vio/nd_vslam_realsense.py` switches those streams on (untested), and a ROS 2 camera class for the mission is still to be written. With the dot projector off for the VIO, the guard's depth on plain walls is the open risk stage 3 measures.
 - **25 Nov - GPS indoors, measured (stage 6, before switching GPS off).** `vio_check.py gps`: the drone stands still on a table in the lab on PX4's default GPS parameters for 5 min (near a window and in the middle of the room); it logs the receiver's position, satellites, fix type, HDOP and PX4's estimate. Since nothing moves, the wander and the jumps are GPS error - the measured reason for flying on VIO. Also written into Chapter 6: why not fly without any position source (PX4 needs a velocity estimate to execute OFFBOARD velocity commands, including "zero", and refuses OFFBOARD/Position mode without a local position; IMU-only drifts metres within seconds; goals and arrival are defined by position).
 
+### 18.2 Jetson set-up and stage 1 (3–7 Dec)
+
+**Set-up as done.**
+- SD-card image JetPack 6.2.1, then `apt upgrade` to L4T 36.4.7 (JetPack 6.2.x); user `essa04`.
+- Work SSD: Lexar NM620 2 TB, mounted at `/ssd`; Ollama models on `/ssd`.
+- Internet through the lab workstation by NAT over the USB-C link.
+- Desktop off (boots to multi-user.target); swap = 16 GB file on the SSD, zram off; power mode MAXN SUPER (+ jetson_clocks).
+- Ollama 0.40.21 with `LLAMA_ARG_CACHE_RAM=0`; Qwen3-VL-4B-Instruct q4_K_M, the workstation's exact file (digest 84f7ed8042fa); num_ctx 2048, 896 px JPEG (quality 90).
+
+**Problems and fixes.**
+- **Prompt cache froze the board.** Ollama 0.40's llama-server keeps each prompt with its picture (~160 MB) in a RAM cache of up to 8 GiB by default; with a new picture every answer the 8 GB board ran out of memory after ~15 answers and the watchdog restarted it. Found with `jetson/memtest.sh`; fixed with `LLAMA_ARG_CACHE_RAM=0` (memory then flat over 400+ answers); ollama/ollama#18264. The frozen attempt is kept in `~/nd_results/stage1_froze_cache_on` on the Jetson.
+- **Python venv refused a symlinked path** (created on the resolved path instead).
+- **tegrastats on L4T 36.4.7 prints no GPU clock**; the clock is now read from sysfs (devfreq) for later runs.
+
+**Result (4 Dec): all five pass checks pass.** Report and notes: `results/jetson/stage1/report.md`, `NOTES.md`; raw files in `~/nd_results/stage1` on the Jetson.
+
+| | Jetson | Workstation (Ch. 4, RTX 6000 Ada) |
+|---|---|---|
+| answer, median (p90) | 4.69 s (5.24 s) | 0.6 s |
+| of which prefill / decode | 3.19 s / 1.43 s (1,142 / 29 tokens; 20.4 tokens/s) | – |
+| RefDrone test, IoU ≥ 0.5 | 0.681 (0.65–0.71) | 0.683 |
+| gRefCOCO val, IoU ≥ 0.5 | 0.885 (0.84–0.92) | 0.889 |
+| model load (cold) | 5.3 s | – |
+| memory | 5.9 GB used max, ≥ 1.7 GB free, no swap | – |
+| 30 min soak | 367 answers, median flat at 4.69 s, max 65 °C, 17 W mean | – |
+
+**Findings.**
+1. Accuracy carries over: the same model file gives the same accuracy within 0.4 points (well inside the CIs).
+2. An answer takes ~8x longer than on the workstation; two thirds of it is prefill (prompt + picture).
+3. Picture size does not change the cost: 448 and 896 px both give 1,142 prompt tokens and ~3.2 s prefill, 640 and 1,024 px 1,185 tokens and ~3.4 s. As on the workstation, the runner scales every picture to roughly the same number of image tokens (~1,000); only a lower image-token setting could shorten the prefill (effect on accuracy to be measured).
+4. Memory budget: the VLM takes ~5.1 GB; ~1.7 GB is left for the operating system, the VIO (Isaac ROS) and the mission program - the tightest point for stage 6.
+5. Caveat: with no GPU clock from tegrastats, "no throttling" rested on the temperature (max 65 °C, far from ~99 °C) and on the answer time staying at 4.69 s through all 30 minutes.
+
+Next: stages 2 and 3 are running.
+
 ## 19. Open questions and sources
 
 **Open questions.**

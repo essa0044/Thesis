@@ -13,7 +13,7 @@ Table: Pipeline A (VLM on board) and pipeline B (VLM on a ground station). {#tbl
 | Where the VLM runs | Jetson Orin Nano (8 GB, shared with everything else) | desktop GPU on the ground |
 | Data sent over the radio | none needed (telemetry only) | the RGB stream (e.g. RTSP, H.264) down, goal candidates up |
 | Model size | ≤ 4 B parameters at 4 bit (Chapter 4) | any; e.g. a 30 B model |
-| Expected VLM delay | about 1–10 s per answer (to be measured, stage 1) | about 0.6 s on the GPU plus network and video encoding |
+| Expected VLM delay | 4.7 s per answer (measured, stage 1) | about 0.6 s on the GPU plus network and video encoding |
 | Behaviour if the link fails | unaffected | no new goals; the guard and the control loop stay on board, so the drone stops or holds |
 | Depth guard | on board | on board (never over the network) |
 | Suits | independent operation, no infrastructure | large models, development, debugging |
@@ -25,7 +25,7 @@ In both pipelines the safety-relevant part — the depth guard and the control l
 Figure @fig:wiring shows how the parts are connected.
 
 - **Flight controller.** The Pixhawk 6C runs PX4 and keeps the drone stable. It is connected to the Jetson by USB (MAVLink); the mission code uses MAVSDK as in simulation.
-- **Companion computer.** The Jetson Orin Nano Super developer kit with a 500 GB NVMe SSD sits on the X500's payload platform. It is fed from the battery through an XT30 output of the power board and a 5.5 × 2.5 mm barrel plug. The voltage at the carrier board's DC input is checked with a bench supply before the first connection (stage 5).
+- **Companion computer.** The Jetson Orin Nano Super developer kit sits on the X500's payload platform. Its system runs from a microSD card (JetPack 6.2.x); a 2 TB NVMe SSD (Lexar NM620) is mounted as a work disk for the models, the Docker storage and the data. It is fed from the battery through an XT30 output of the power board and a 5.5 × 2.5 mm barrel plug. The voltage at the carrier board's DC input is checked with a bench supply before the first connection (stage 5).
 - **Camera.** The RealSense D435i is mounted forward-looking on the depth-camera mount and connected to the Jetson by USB 3. It provides the RGB image (VLM), the depth image (3-D goal and guard), the two infrared images and the IMU (visual-inertial odometry).
 - **Battery.** A 4S 5000 mAh LiPo powers motors, flight controller and Jetson.
 
@@ -35,7 +35,7 @@ Figure @fig:wiring shows how the parts are connected.
 
 The same Python code as in simulation runs on the Jetson; only the camera source changes (the RealSense SDK instead of Gazebo's transport). The software stack is:
 
-- JetPack (Ubuntu with CUDA), headless, on the NVMe SSD;
+- JetPack 6.2.x (Ubuntu with CUDA), headless, on the microSD card; models, Docker storage and data on the NVMe SSD;
 - the VLM server: Ollama or llama.cpp [@ggml_llamacpp] with CUDA, Qwen3-VL-4B-Instruct q4_K_M (3.3 GB), kept loaded;
 - the RealSense SDK (librealsense) for RGB, depth, infrared and IMU streams with hardware time stamps;
 - visual-inertial odometry (below);
@@ -77,8 +77,8 @@ Table: Staged test plan from simulation to lab flights. {#tbl:stages}
 | # | Stage | What changes | Measured | Pass check |
 |---|---|---|---|---|
 | 0 | Laptop simulation | – | Chapter 5 | done |
-| 1 | VLM bench on the Jetson | the computer | latency per answer on new pictures (50+ calls), first-call time, memory, temperature and clock throttling over 30 min, power; accuracy on the Chapter 4 samples at 896 px | median ≤ 10 s; accuracy within about 2 points of the workstation; ≥ 1 GB free; no throttling |
-| 2 | Jetson in the loop with Gazebo | mission code and VLM on the Jetson; PX4 and Gazebo on the laptop, over Ethernet | a subset of the Chapter 5 series with the real VLM delay | success comparable to stage 0; 20 Hz held on the Jetson |
+| 1 | VLM bench on the Jetson | the computer | latency per answer on new pictures (50+ calls), first-call time, memory, temperature and clock throttling over 30 min, power; accuracy on the Chapter 4 samples at 896 px | median ≤ 10 s; accuracy within about 2 points of the workstation; ≥ 1 GB free; no throttling - passed |
+| 2 | Jetson in the loop with Gazebo | mission code and VLM on the Jetson; PX4 and Gazebo on the laptop, over the USB-C link (2a: only the VLM on the Jetson; 2b: mission code too) | a subset of the Chapter 5 series with the real VLM delay | success comparable to stage 0; 20 Hz held on the Jetson |
 | 3 | RealSense bench | real RGB and depth, camera on a tripod | depth error against tape at 0.5–6 m on the lab's objects; RGB–depth alignment; VLM found rate and wrong-object rate on real pictures; goal distance against tape; guard stop distance with an object moved towards the camera; frame time stamps; dot projector on/off | errors and found rate known; guard stops at the set distance |
 | 4 | Record and replay | camera and Jetson carried by hand along the planned paths | recorded sequences replayed through the mission code: goals, consensus and guard decisions against measured truth | goals within about 0.5 m; guard triggers only where it should |
 | 5 | Flight controller on the bench, propellers off | real Pixhawk 6C and Jetson | link and message rates; OFFBOARD accepted; failsafes when the program is killed, the USB cable unplugged, the depth stale | every failsafe behaves as set |
@@ -88,6 +88,36 @@ Table: Staged test plan from simulation to lab flights. {#tbl:stages}
 
 Stage 3 also provides the real-depth data for the sim-to-real comparison even if flights are delayed.
 
-## Status
+## Results of the stages {#sec:stage-results}
 
-At the time of this draft the hardware has been ordered and stages 1–8 have not started. The results of the stages will be added here: the Jetson's VLM latency and memory (stage 1), the closed-loop result with the real delay (stage 2), the real depth and VLM found rates (stage 3), and the lab series compared with Chapter 5 (stage 8).
+This section gives the results of the stages run so far. The other stages follow.
+
+### Stage 1: the VLM on the Jetson {#sec:stage1}
+
+The Jetson ran JetPack 6.2.x (L4T 36.4.7) in the MAXN SUPER power mode, with Ollama 0.40.21 and the same model file as the workstation (Qwen3-VL-4B-Instruct q4_K_M, digest 84f7ed8042fa). Pictures were sent at 896 px with a 2,048-token context; the desktop was switched off and a 16 GB swap file lay on the SSD. Table @tbl:stage1 compares the result with the workstation of Chapter 4.
+
+Table: Stage 1: Qwen3-VL-4B-Instruct on the Jetson Orin Nano Super and on the workstation (Chapter 4, RTX 6000 Ada). Accuracy at IoU ≥ 0.5 with 95 % confidence interval. {#tbl:stage1}
+
+| | Jetson Orin Nano Super | Workstation |
+|---|---|---|
+| Answer time, median (p90) | 4.69 s (5.24 s) | 0.6 s |
+| of which prefill / decode | 3.19 s / 1.43 s (1,142 / 29 tokens; 20.4 tokens/s) | – |
+| RefDrone test (n = 1,102) | 68.1 % (65–71 %) | 68.3 % |
+| gRefCOCO val (n = 252) | 88.5 % (84–92 %) | 88.9 % |
+| Model load (cold) | 5.3 s | – |
+| Memory | 5.9 GB used at most, ≥ 1.7 GB free, no swap | – |
+| 30-min soak | 367 answers, median flat at 4.69 s, max 65 °C, 17 W mean | – |
+
+**Accuracy carries over.** The same model file gives the same accuracy on the Jetson: the differences are 0.2 and 0.4 points, well inside the confidence intervals. All five pass checks of stage 1 were met.
+
+**About eight times slower.** An answer takes 4.69 s against 0.6 s on the workstation. Two thirds of it is prefill, the reading of the prompt and the picture (3.19 s); writing the short answer takes 1.43 s.
+
+**Picture size does not change the cost.** At 448 and 896 px the prompt held 1,142 tokens and the prefill took about 3.2 s; at 640 and 1,024 px 1,185 tokens and about 3.4 s. As on the workstation (Chapter 4), Ollama scales every picture to roughly the same number of image tokens, so smaller pictures save nothing. Only a lower image-token setting in the runner could shorten the prefill, and its effect on accuracy would have to be measured.
+
+**The prompt cache froze the board.** In the first attempt the board ran out of memory after about 15 answers and the watchdog restarted it. The llama-server inside Ollama 0.40 keeps each prompt with its picture (about 160 MB) in a RAM cache of up to 8 GiB by default; with a new picture for every answer, this fills the 8 GB board. Setting `LLAMA_ARG_CACHE_RAM=0` switches the cache off, and memory then stayed flat over more than 400 answers (ollama/ollama#18264).
+
+**Memory is the tightest point.** The VLM takes about 5.1 GB. About 1.7 GB is left for the operating system, the VIO and the mission program. This is the tightest point for stage 6, where the VIO runs beside the VLM.
+
+**Caveat.** On this L4T version `tegrastats` printed no GPU clock, so the throttling check rested on the temperature (at most 65 °C, far from the limit of about 99 °C) and on the answer time, which stayed at 4.69 s through all 30 minutes. Later runs read the GPU clock from sysfs.
+
+Stages 2 and 3 are running.
