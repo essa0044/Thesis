@@ -164,3 +164,16 @@ def test_vlm_positions_continue_across_runs(tmp_path):
     rows = list(csv.DictReader(open(tmp_path / "review.csv")))
     assert [int(r["position"]) for r in rows] == [1, 2, 3, 4]
     assert [r["instruction"] for r in rows] == ["the red box", "the green box"] * 2
+
+
+def test_rs_fw_update_loads_zip_and_bin(tmp_path):
+    import zipfile
+    import rs_fw_update as fw
+    z = tmp_path / "D400_Series_FW_5_13_0_50.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("D400_Series_FW_5_13_0_50/Signed_Image_UVC_5_13_0_50.bin", b"\x01\x02\x03")
+        f.writestr("D400_Series_FW_5_13_0_50/ReleaseNotes.pdf", b"x")
+    assert fw.load_image(str(z)) == ("Signed_Image_UVC_5_13_0_50.bin", b"\x01\x02\x03")
+    b = tmp_path / "Signed_Image_UVC_5_13_0_50.bin"
+    b.write_bytes(b"\x04")
+    assert fw.load_image(str(b)) == ("Signed_Image_UVC_5_13_0_50.bin", b"\x04")

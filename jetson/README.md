@@ -160,6 +160,11 @@ access", RealSense support forum) - use a PC.
    If the camera shows up as "recovery" after a failed update: same menu again, or
    `Intel.RealSense.FW.Update.exe -r -f Signed_Image_UVC_5_13_0_50.bin` (same release page).
 
+**A' (instead of A, no laptop needed). [WORKSTATION] Firmware with `neurodrone/scripts/rs_fw_update.py`** (pip
+pyrealsense2, does what Intel's rs-fw-update does): firmware zip from the page in A.2 into ~/Downloads, camera on a
+blue USB port of the workstation, then `python3 -m venv ~/rs_venv && ~/rs_venv/bin/pip install pyrealsense2`, the udev
+rules (command under "Camera set-up" above) and `~/rs_venv/bin/python ~/Thesis/neurodrone/scripts/rs_fw_update.py ~/Downloads/<the zip>`.
+
 **B. [WORKSTATION] internet for the Jetson** (only if the workstation or the Jetson restarted since the last time): the
 two blocks under "Internet through the workstation" at the top of this file. Check **[JETSON]** `ping -c 2 nvcr.io`.
 
