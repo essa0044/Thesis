@@ -20,10 +20,14 @@ fi
 [[ $# -ge 1 ]] || { sed -n '2,13p' "$0"; exit 2; }
 if [[ -d /ssd/nd_results && ! -e "$HOME/nd_results" ]]; then ln -s /ssd/nd_results "$HOME/nd_results"; fi
 export PYTHONNOUSERSITE=1
-if ! python3 -c "import pyrealsense2" 2>/dev/null; then  # librealsense's make install may put the module in /usr/local/lib
-  PYRS=$(find /usr/local/lib /usr/lib/python3/dist-packages -maxdepth 4 -name 'pyrealsense2*.so' 2>/dev/null | head -1 || true)
-  [[ -n "$PYRS" ]] || { echo "pyrealsense2 not found in the container (was it built with the realsense image key?)"; exit 1; }
+# librealsense's make install can leave a folder named pyrealsense2 that Python imports as an empty namespace package
+# ("module 'pyrealsense2' has no attribute 'context'", 8 Dec): then put the folder holding the compiled module first.
+if ! python3 -c "import pyrealsense2 as rs; rs.context" 2>/dev/null; then
+  PYRS=$(find /usr/local/lib /usr/lib /opt -maxdepth 6 -name 'pyrealsense2*.so' 2>/dev/null | head -1 || true)
+  [[ -n "$PYRS" ]] || { echo "pyrealsense2 (compiled module) not found in the container"; exit 1; }
   export PYTHONPATH="$(dirname "$PYRS")${PYTHONPATH:+:$PYTHONPATH}"
+  python3 -c "import pyrealsense2 as rs; rs.context" 2>/dev/null || {
+    echo "found $PYRS but it still does not load:"; python3 -c "import pyrealsense2 as rs; print(rs.__file__, getattr(rs, '__path__', None)); rs.context"; exit 1; }
 fi
 python3 - <<'EOF'
 import pyrealsense2 as rs
