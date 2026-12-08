@@ -216,6 +216,16 @@ or (b) Intel's RSUSB build on the host (`scripts/libuvc_installation.sh` in libr
 `-DBUILD_PYTHON_BINDINGS=true -DPYTHON_EXECUTABLE=$HOME/nd_venv/bin/python`). The drone itself flies on the Pixhawk 6C's
 own IMUs; the camera's IMU serves the VIO's IMU fusion (optional in Isaac ROS VSLAM) and the levelling of the guard.
 
+**Result 8 Dec 2026 (route 1 done):** firmware 5.13.0.50 flashed on the Windows laptop with the RealSense Viewer
+2.55.1; Docker 29 needed `"features": {"containerd-snapshotter": false}` (else the image filled the SD card; now in
+`setup_vio.sh`); container built in ~50 min. `rs-enumerate-devices`: Motion Module, accel 100/200 Hz, gyro 200/400 Hz.
+ROS driver: `/camera/imu` (not `/camera/camera/imu`) at 198-200 Hz; still: gyro ~0.005 rad/s; upright and level the
+accelerometer reads **(0.25, -9.70, -0.13) m/s^2** (|g| 9.70), lenses down z = -10.2: the "up" convention that
+`attitude_from_accel` assumes - confirmed. (On the lab's printed bracket the camera hangs upside down: y = +9.2.)
+**But** the container's librealsense build installs only `pyrsutils`, not the `pyrealsense2` module itself, so
+`nd_py.sh` / `imu_check.py` cannot run there; stage 3 runs on the host with `--no-imu` (level tripod). If our own
+tools need the IMU later (stage 4 recordings), either build the Python wrapper into `/ssd` or read `/camera/imu` via ROS.
+
 **Host or container?** Only one process can own the camera. The stage-3 tools run in either: in the container with
 `bash /ssd/Thesis/jetson/vio/nd_py.sh scripts/realsense_bench.py ...` (IMU levelling), or on the host with
 `$PY $ND/realsense_bench.py ... --no-imu` (level tripod). The host's Ollama serves both (the container uses the host

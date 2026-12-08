@@ -281,5 +281,8 @@ submission, citation style (IEEE in use).
 
 ## Changes to this plan
 
+- 8 Dec 2026: route 1 done (firmware 5.13.0.50, container built, IMU at 200 Hz, axis convention confirmed). The
+  container has no pyrealsense2 module, so stage 3 runs on the host with `--no-imu`; IMU for our own tools later via ROS.
+
 - 7 Dec 2026: first version (after stage 2a).
 - 7 Dec 2026: USB-to-serial adapter moved from "arrange now" to "only if the free ways fail" (stage 6).
