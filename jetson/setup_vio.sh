@@ -106,6 +106,23 @@ json.dump(d, open(p, "w"), indent=4)
 PY
     run sudo systemctl restart docker
   fi
+  # Docker >= 29 keeps images in containerd's own store (/var/lib/containerd, on the SD card) and ignores data-root for
+  # them: the Isaac ROS pull filled the SD card on 8 Dec ("no space left on device"). The classic store (overlay2)
+  # keeps everything under data-root on the SSD.
+  if docker info --format '{{.DockerRootDir}} {{.Driver}}' 2>/dev/null | grep -q "^$DOCKER_ROOT overlay2$"; then
+    ok "docker stores images in $DOCKER_ROOT (overlay2)"
+  elif [[ $CHECK == 1 ]]; then miss "would set \"features\": {\"containerd-snapshotter\": false} (images on the SSD; now: $(docker info --format '{{.DockerRootDir}} {{.Driver}}' 2>/dev/null))"
+  else
+    echo "  + containerd image store off -> images under $DOCKER_ROOT (overlay2)"
+    sudo python3 - <<'PY' || bad "could not edit /etc/docker/daemon.json"
+import json, os
+p = "/etc/docker/daemon.json"
+d = json.load(open(p)) if os.path.exists(p) and os.path.getsize(p) else {}
+d.setdefault("features", {})["containerd-snapshotter"] = False
+json.dump(d, open(p, "w"), indent=4)
+PY
+    run sudo systemctl restart docker
+  fi
 fi
 
 echo "== 4. Tools"
