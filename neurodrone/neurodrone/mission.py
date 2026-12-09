@@ -128,27 +128,38 @@ def level_rotation(att_deg: Optional[Tuple[float, float]]) -> Optional[np.ndarra
 
 
 def corridor_distance(depth_m: np.ndarray, cam: Pinhole, dir_frd: np.ndarray, radius_m: float = 0.6,
-                      dmin: float = 0.2, dmax: float = 15.0, step: int = 2, k_robust: int = 8,
-                      R_level: Optional[np.ndarray] = None) -> float:
+                      dmin: float = 0.2, dmax: float = 15.0, step: Optional[int] = None, k_robust: int = 8,
+                      R_level: Optional[np.ndarray] = None, samples_across: int = 320) -> float:
     """Distance to the closest obstacle inside a corridor of radius_m around the direction dir_frd (body FRD, from
     the camera): the k_robust-th closest along-track distance, so single noisy pixels do not count. inf = clear
     (as far as the camera sees: only directions inside its field of view are covered)."""
     n = float(np.linalg.norm(dir_frd))
     if n < 1e-6:
         return math.inf
-    dvec = np.asarray(dir_frd, float) / n
-    d = depth_m[::step, ::step].astype(np.float64)
+    dvec = np.asarray(dir_frd, np.float32) / np.float32(n)
     h, w = depth_m.shape[:2]
-    vs, us = np.mgrid[0:h:step, 0:w:step]
+    # Sample about `samples_across` columns whatever the picture size: the simulation's 640x480 depth -> every 2nd
+    # pixel (as before); the real D435i's depth aligned to the 1280x720 colour picture -> every 4th. At step 2 the real
+    # picture gave 3x the points and the guard took 27 ms per frame on the Jetson (33 ms with the VLM running), too
+    # slow for the 20 Hz loop (stage 3, 9 Dec 2026). Same angle between samples as in the simulation.
+    if step is None:
+        step = max(2, int(math.ceil(w / samples_across)))
+    d = depth_m[::step, ::step]
     ok = np.isfinite(d) & (d >= dmin) & (d <= dmax)
-    Z = d[ok]
-    P = np.stack([Z, (us[ok] + 0.5 - w / 2) / cam.f * Z, (vs[ok] + 0.5 - h / 2) / cam.f * Z], -1)  # FRD
+    vs, us = np.nonzero(ok)
+    Z = d[ok].astype(np.float32)
+    P = np.empty((Z.size, 3), np.float32)  # FRD
+    P[:, 0] = Z
+    P[:, 1] = (us * step + 0.5 - w / 2) / cam.f * Z
+    P[:, 2] = (vs * step + 0.5 - h / 2) / cam.f * Z
     if R_level is not None:  # points into the level frame, so the corridor stays horizontal when the drone tilts
-        P = P @ R_level.T
+        P = P @ R_level.T.astype(np.float32)
     s = P @ dvec
-    miss = np.linalg.norm(P - s[:, None] * dvec, axis=-1)
-    sel = np.sort(s[(s > 0) & (miss < radius_m)])
-    return float(sel[k_robust - 1]) if sel.size >= k_robust else math.inf
+    miss2 = np.einsum("ij,ij->i", P, P) - s * s  # squared distance from the corridor's axis
+    sel = s[(s > 0) & (miss2 < radius_m * radius_m)]
+    if sel.size < k_robust:
+        return math.inf
+    return float(np.partition(sel, k_robust - 1)[k_robust - 1])
 
 
 def guard(depth_m: Optional[np.ndarray], cam: Pinhole, v_frd: np.ndarray, depth_age_s: float,
