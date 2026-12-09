@@ -197,3 +197,26 @@ def test_rs_preview_serves_a_stream(tmp_path):
     th.join(5)
     jpg, med = pv.render(np.zeros((120, 160, 3), np.uint8), np.full((120, 160), 1.5, np.float32), 0.05)
     assert med == pytest.approx(1.5) and jpg[:2] == b"\xff\xd8"
+
+
+def test_depth_with_preview(tmp_path):
+    """depth --preview: the browser preview runs while the test uses the same camera."""
+    import threading
+    import time
+    import urllib.request
+    cams = fakes.FakeRealSense(wall_m=1.0042, noise_m=0.0)
+    seen = {}
+
+    def ask(_p):
+        if "page" not in seen:
+            time.sleep(0.8)
+            seen["page"] = urllib.request.urlopen("http://127.0.0.1:18091/stream", timeout=3).read(500)
+            return "1.0"
+        return ""
+    try:
+        rb.main(["depth", "--out", str(tmp_path), "--frames", "3", "--settle", "0", "--roi", "0.05",
+                 "--preview", "18091"], cams=cams, ask=ask)
+    finally:
+        cams.stop()
+    assert b"image/jpeg" in seen["page"]
+    assert (tmp_path / "depth.csv").exists()

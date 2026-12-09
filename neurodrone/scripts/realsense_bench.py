@@ -480,6 +480,8 @@ def build_parser():
     ap.add_argument("--glass-offset", type=float, default=D435_GLASS_OFFSET_M,
                     help="m to add to a tape distance measured from the camera's front glass (depth origin)")
     ap.add_argument("--surface", default="", help="depth: label of the target surface (e.g. 'white wall', 'board')")
+    ap.add_argument("--preview", type=int, nargs="?", const=8090, default=None, metavar="PORT",
+                    help="depth/vlm/guard: live preview in the browser meanwhile (http://192.168.55.1:8090)")
     ap.add_argument("--condition", default="", help="vlm: label of the condition (e.g. 'lights on', 'distractors')")
     ap.add_argument("--instructions", nargs="+", default=["the red box"])
     ap.add_argument("--shots", type=int, default=5)
@@ -508,6 +510,10 @@ def main(argv=None, cams=None, ask=input):
     a.out = os.path.expanduser(a.out)
     own = cams is None
     cams = cams or open_camera(a, imu=a.imu)  # --no-imu switches it off; without a Motion Module it falls back
+    stop_preview = None
+    if a.preview and a.cmd != "timing":  # timing measures the loop: no extra load there
+        import rs_preview
+        stop_preview = rs_preview.start(cams, roi=a.roi, port=a.preview)
     try:
         if a.cmd == "depth":
             cmd_depth(a, cams, ask)
@@ -518,6 +524,8 @@ def main(argv=None, cams=None, ask=input):
         elif a.cmd == "timing":
             cmd_timing(a, cams)
     finally:
+        if stop_preview:
+            stop_preview()
         if own:
             cams.stop()
     return 0

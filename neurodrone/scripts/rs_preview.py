@@ -98,6 +98,35 @@ def make_handler(state):
     return H
 
 
+def start(cams, roi=0.1, port=8090, fps=5.0):
+    """Serve the preview in background threads while another program uses the same camera object (e.g.
+    realsense_bench.py depth --preview). Returns a stop() function."""
+    state = {"jpg": None, "stop": False}
+    srv = ThreadingHTTPServer(("0.0.0.0", port), make_handler(state))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    def loop():
+        last = 0
+        while not state["stop"]:
+            f = cams.wait_new(last, timeout_s=1.0)
+            if f is None:
+                continue
+            last = f.idx
+            try:
+                state["jpg"], _ = render(f.rgb, f.depth_m, roi)
+            except Exception:
+                pass
+            time.sleep(max(0.0, 1.0 / fps - 0.01))
+    threading.Thread(target=loop, daemon=True).start()
+    print(f"preview at http://192.168.55.1:{port}", flush=True)
+
+    def stop():
+        state["stop"] = True
+        srv.shutdown()
+        srv.server_close()
+    return stop
+
+
 def main(argv=None, cams=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--roi", type=float, default=0.1)
