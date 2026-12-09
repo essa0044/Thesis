@@ -178,3 +178,22 @@ def test_rs_fw_update_loads_zip_and_bin(tmp_path):
     b = tmp_path / "Signed_Image_UVC_5_13_0_50.bin"
     b.write_bytes(b"\x04")
     assert fw.load_image(str(b)) == ("Signed_Image_UVC_5_13_0_50.bin", b"\x04")
+
+
+def test_rs_preview_serves_a_stream(tmp_path):
+    import threading
+    import time
+    import urllib.request
+    import rs_preview as pv
+    cams = fakes.FakeRealSense(wall_m=2.0, noise_m=0.0)
+    th = threading.Thread(target=pv.main, args=(["--port", "18090", "--seconds", "2.0", "--roi", "0.05"],),
+                          kwargs=dict(cams=cams), daemon=True)
+    th.start()
+    time.sleep(1.0)
+    assert b"<img" in urllib.request.urlopen("http://127.0.0.1:18090/", timeout=3).read()
+    with urllib.request.urlopen("http://127.0.0.1:18090/stream", timeout=3) as r:
+        head = r.read(2000)
+    assert b"--frame" in head and b"image/jpeg" in head
+    th.join(5)
+    jpg, med = pv.render(np.zeros((120, 160, 3), np.uint8), np.full((120, 160), 1.5, np.float32), 0.05)
+    assert med == pytest.approx(1.5) and jpg[:2] == b"\xff\xd8"
