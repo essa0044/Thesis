@@ -278,16 +278,16 @@ def cmd_vlm(a, cams, ask=input):
     w = csv.DictWriter(fh, fieldnames=keys)
     if new:
         w.writeheader()
-    print("For each position type the tape distance to the target in m, 'absent' if it is not in view, "
-          "or an empty line to go to the next target.", flush=True)
+    print("For each position type the tape distance to the target in m, 'p' if it is in view but not measured, "
+          "'absent' if it is not in view, or an empty line to go to the next target.", flush=True)
     for instr in a.instructions:
         while True:
-            s = ask(f"[{instr}] tape distance (m) / absent / empty = next target: ").strip().lower()
+            s = ask(f"[{instr}] tape distance (m) / p = present, not measured / absent / empty = next target: ").strip().lower()
             if not s:
                 break
             absent = s == "absent"
-            try:
-                tape = None if absent else float(s.replace(",", "."))
+            try:  # 'p' / 'present': the target is in view, distance not measured (found and right-object rates only)
+                tape = None if absent or s in ("p", "present") else float(s.replace(",", "."))
             except ValueError:
                 print("  not a number", flush=True)
                 continue

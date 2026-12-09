@@ -220,3 +220,20 @@ def test_depth_with_preview(tmp_path):
         cams.stop()
     assert b"image/jpeg" in seen["page"]
     assert (tmp_path / "depth.csv").exists()
+
+
+def test_vlm_present_without_distance(tmp_path):
+    cams = fakes.FakeRealSense(wall_m=6.0, target_m=2.5, noise_m=0.0)
+    try:
+        with fakes.FakeOllama(lambda instr, img: '{"found": true, "box": [440, 420, 560, 580]}') as srv:
+            answers = iter(["p", ""])
+            rb.main(["vlm", "--out", str(tmp_path), "--ollama", srv.url, "--shots", "2", "--skip", "1",
+                     "--instructions", "the red box"], cams=cams, ask=lambda _p: next(answers))
+    finally:
+        cams.stop()
+    rows = list(csv.DictReader(open(tmp_path / "review.csv")))
+    assert [r["absent"] for r in rows] == ["False", "False"] and rows[0]["tape_m"] == "" and rows[0]["dist_m"]
+    for r in rows:
+        r["correct"] = "y"
+    s = rb.score_review(rows)
+    assert s["by_target"]["the red box"]["correct_rate"] == 1.0 and "dist_bias_m" not in s
