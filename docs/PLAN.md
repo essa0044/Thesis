@@ -281,6 +281,11 @@ submission, citation style (IEEE in use).
 
 ## Changes to this plan
 
+- 10 Dec 2026: stage 3.1 depth accuracy ends with the 9 Dec data (0.5-2 m usable after the 6 cm floor-mark offset).
+  No far-range (3-6 m) depth test: the guard stops at 1.2 m (time-to-contact 2 s), so the range it acts on is
+  covered; beyond 2 m the thesis cites the D400 datasheet. Stage 3.2 uses the lab objects (blue bin, cardboard box,
+  chair; "the yellow ball" absent) in 12 arrangements, distances read from the floor marks.
+
 - 8 Dec 2026: route 1 done (firmware 5.13.0.50, container built, IMU at 200 Hz, axis convention confirmed). The
   container has no pyrealsense2 module, so stage 3 runs on the host with `--no-imu`; IMU for our own tools later via ROS.
 
