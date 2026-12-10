@@ -1,0 +1,141 @@
+instruction,condition,position,tape_m,truth_m,absent,shot,found,box,dist_m,range_m,latency_s,prefill_s,decode_s,frame,text,correct
+the black box,lab,1,,,False,0,True,"[0.117, 0.578, 0.328, 0.873]",1.983,2.153,12.273,4.827072,1.4963540000000002,frames/p001_s0_the_black_box.jpg,"{""found"": true, ""box"": [117, 578, 328, 873]}",y
+the black box,lab,1,,,False,1,True,"[0.117, 0.578, 0.328, 0.872]",2.012,2.184,4.944,3.4016430000000004,1.4909810000000001,frames/p001_s1_the_black_box.jpg,"{""found"": true, ""box"": [117, 578, 328, 872]}",y
+the black box,lab,1,,,False,2,True,"[0.117, 0.578, 0.328, 0.872]",2.042,2.217,4.932,3.3909960000000003,1.4914390000000002,frames/p001_s2_the_black_box.jpg,"{""found"": true, ""box"": [117, 578, 328, 872]}",y
+the black box,lab,1,,,False,3,True,"[0.117, 0.578, 0.328, 0.872]",2.085,2.263,4.914,3.370731,1.4958740000000001,frames/p001_s3_the_black_box.jpg,"{""found"": true, ""box"": [117, 578, 328, 872]}",y
+the black box,lab,1,,,False,4,True,"[0.117, 0.578, 0.328, 0.872]",2.048,2.223,4.922,3.378136,1.496558,frames/p001_s4_the_black_box.jpg,"{""found"": true, ""box"": [117, 578, 328, 872]}",y
+the cardboard box,lab,2,,,False,0,True,"[0.486, 0.472, 0.57, 0.612]",4.084,4.087,4.903,3.3668820000000004,1.494919,frames/p002_s0_the_cardboard_box.jpg,"{""found"": true, ""box"": [486, 472, 570, 612]}",y
+the cardboard box,lab,2,,,False,1,True,"[0.486, 0.472, 0.57, 0.612]",3.876,3.878,4.901,3.373647,1.485757,frames/p002_s1_the_cardboard_box.jpg,"{""found"": true, ""box"": [486, 472, 570, 612]}",y
+the cardboard box,lab,2,,,False,2,True,"[0.486, 0.472, 0.57, 0.612]",3.854,3.856,4.888,3.358654,1.4876170000000002,frames/p002_s2_the_cardboard_box.jpg,"{""found"": true, ""box"": [486, 472, 570, 612]}",y
+the cardboard box,lab,2,,,False,3,True,"[0.486, 0.472, 0.57, 0.612]",3.688,3.69,4.898,3.368897,1.4881630000000001,frames/p002_s3_the_cardboard_box.jpg,"{""found"": true, ""box"": [486, 472, 570, 612]}",y
+the cardboard box,lab,2,,,False,4,True,"[0.486, 0.472, 0.57, 0.612]",4.012,4.014,4.895,3.3641810000000003,1.4889340000000002,frames/p002_s4_the_cardboard_box.jpg,"{""found"": true, ""box"": [486, 472, 570, 612]}",y
+the chair,lab,3,,,False,0,True,"[0.747, 0.342, 0.845, 0.618]",5.197,5.622,4.902,3.368119,1.489654,frames/p003_s0_the_chair.jpg,"{""found"": true, ""box"": [747, 342, 845, 618]}",y
+the chair,lab,3,,,False,1,True,"[0.747, 0.342, 0.845, 0.618]",5.318,5.753,4.914,3.38565,1.486949,frames/p003_s1_the_chair.jpg,"{""found"": true, ""box"": [747, 342, 845, 618]}",y
+the chair,lab,3,,,False,2,True,"[0.747, 0.342, 0.845, 0.619]",5.237,5.665,4.893,3.3644160000000003,1.487902,frames/p003_s2_the_chair.jpg,"{""found"": true, ""box"": [747, 342, 845, 619]}",y
+the chair,lab,3,,,False,3,True,"[0.747, 0.342, 0.845, 0.618]",5.197,5.622,4.883,3.3534260000000002,1.488326,frames/p003_s3_the_chair.jpg,"{""found"": true, ""box"": [747, 342, 845, 618]}",y
+the chair,lab,3,,,False,4,True,"[0.747, 0.342, 0.845, 0.619]",5.237,5.665,4.909,3.368952,1.491851,frames/p003_s4_the_chair.jpg,"{""found"": true, ""box"": [747, 342, 845, 619]}",y
+the yellow ball,lab,4,,,True,0,False,,,,3.692,3.380398,0.270228,frames/p004_s0_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,4,,,True,1,False,,,,3.69,3.3725660000000004,0.272114,frames/p004_s1_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,4,,,True,2,False,,,,3.693,3.379951,0.27134800000000003,frames/p004_s2_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,4,,,True,3,False,,,,3.683,3.372316,0.27021500000000004,frames/p004_s3_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,4,,,True,4,False,,,,3.675,3.362096,0.270314,frames/p004_s4_the_yellow_ball.jpg,"{""found"": false}",
+the black box,lab,5,,,False,0,True,"[0.464, 0.507, 0.581, 0.674]",3.09,3.094,4.884,3.355201,1.485443,frames/p005_s0_the_black_box.jpg,"{""found"": true, ""box"": [464, 507, 581, 674]}",y
+the black box,lab,5,,,False,1,True,"[0.464, 0.506, 0.581, 0.674]",3.147,3.151,4.906,3.372185,1.4927030000000001,frames/p005_s1_the_black_box.jpg,"{""found"": true, ""box"": [464, 506, 581, 674]}",y
+the black box,lab,5,,,False,2,True,"[0.464, 0.506, 0.581, 0.674]",3.104,3.108,4.902,3.374191,1.485324,frames/p005_s2_the_black_box.jpg,"{""found"": true, ""box"": [464, 506, 581, 674]}",y
+the black box,lab,5,,,False,3,True,"[0.464, 0.506, 0.581, 0.674]",3.118,3.122,4.899,3.3668910000000003,1.4908510000000001,frames/p005_s3_the_black_box.jpg,"{""found"": true, ""box"": [464, 506, 581, 674]}",y
+the black box,lab,5,,,False,4,True,"[0.464, 0.506, 0.58, 0.674]",3.076,3.08,4.91,3.3798280000000003,1.49031,frames/p005_s4_the_black_box.jpg,"{""found"": true, ""box"": [464, 506, 580, 674]}",y
+the cardboard box,lab,6,,,False,0,True,"[0.755, 0.47, 0.843, 0.605]",4.06,4.395,4.891,3.362232,1.487923,frames/p006_s0_the_cardboard_box.jpg,"{""found"": true, ""box"": [755, 470, 843, 605]}",y
+the cardboard box,lab,6,,,False,1,True,"[0.755, 0.47, 0.844, 0.605]",4.514,4.888,4.9,3.3707570000000002,1.4871370000000002,frames/p006_s1_the_cardboard_box.jpg,"{""found"": true, ""box"": [755, 470, 844, 605]}",y
+the cardboard box,lab,6,,,False,2,True,"[0.755, 0.47, 0.844, 0.605]",4.261,4.614,4.889,3.3611220000000004,1.4873910000000001,frames/p006_s2_the_cardboard_box.jpg,"{""found"": true, ""box"": [755, 470, 844, 605]}",y
+the cardboard box,lab,6,,,False,3,True,"[0.755, 0.47, 0.843, 0.605]",4.342,4.7,4.93,3.3966290000000003,1.4918690000000001,frames/p006_s3_the_cardboard_box.jpg,"{""found"": true, ""box"": [755, 470, 843, 605]}",y
+the cardboard box,lab,6,,,False,4,False,,,,3.688,3.3768510000000003,0.27236,frames/p006_s4_the_cardboard_box.jpg,"{""found"": false}",
+the chair,lab,7,,,False,0,True,"[0.452, 0.244, 0.53, 0.494]",7.539,7.603,4.903,3.372713,1.488375,frames/p007_s0_the_chair.jpg,"{""found"": true, ""box"": [452, 244, 530, 494]}",n
+the chair,lab,7,,,False,1,True,"[0.452, 0.244, 0.532, 0.494]",7.539,7.603,4.907,3.378677,1.488302,frames/p007_s1_the_chair.jpg,"{""found"": true, ""box"": [452, 244, 532, 494]}",n
+the chair,lab,7,,,False,2,True,"[0.452, 0.244, 0.534, 0.494]",7.457,7.52,4.909,3.376701,1.4893340000000002,frames/p007_s2_the_chair.jpg,"{""found"": true, ""box"": [452, 244, 534, 494]}",n
+the chair,lab,7,,,False,3,True,"[0.452, 0.244, 0.535, 0.494]",7.222,7.283,4.932,3.39984,1.4912640000000001,frames/p007_s3_the_chair.jpg,"{""found"": true, ""box"": [452, 244, 535, 494]}",n
+the chair,lab,7,,,False,4,True,"[0.452, 0.244, 0.533, 0.494]",7.539,7.603,4.89,3.35855,1.4903160000000002,frames/p007_s4_the_chair.jpg,"{""found"": true, ""box"": [452, 244, 533, 494]}",n
+the yellow ball,lab,8,,,True,0,False,,,,3.68,3.367172,0.271996,frames/p008_s0_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,8,,,True,1,False,,,,3.719,3.4052510000000002,0.27185600000000004,frames/p008_s1_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,8,,,True,2,False,,,,3.692,3.378136,0.272167,frames/p008_s2_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,8,,,True,3,False,,,,3.666,3.3560860000000003,0.269253,frames/p008_s3_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,8,,,True,4,False,,,,3.686,3.372541,0.270498,frames/p008_s4_the_yellow_ball.jpg,"{""found"": false}",
+the black box,lab,9,,,False,0,True,"[0.748, 0.488, 0.85, 0.614]",4.261,4.613,4.902,3.365186,1.4944350000000002,frames/p009_s0_the_black_box.jpg,"{""found"": true, ""box"": [748, 488, 850, 614]}",y
+the black box,lab,9,,,False,1,True,"[0.748, 0.488, 0.849, 0.614]",4.084,4.42,4.892,3.3617980000000003,1.4879490000000002,frames/p009_s1_the_black_box.jpg,"{""found"": true, ""box"": [748, 488, 849, 614]}",y
+the black box,lab,9,,,False,2,True,"[0.748, 0.488, 0.848, 0.614]",4.209,4.555,4.885,3.3529240000000002,1.490129,frames/p009_s2_the_black_box.jpg,"{""found"": true, ""box"": [748, 488, 848, 614]}",y
+the black box,lab,9,,,False,3,True,"[0.748, 0.488, 0.85, 0.614]",4.209,4.557,4.91,3.373186,1.495967,frames/p009_s3_the_black_box.jpg,"{""found"": true, ""box"": [748, 488, 850, 614]}",y
+the black box,lab,9,,,False,4,True,"[0.748, 0.488, 0.849, 0.614]",3.876,4.195,4.917,3.3849880000000003,1.490637,frames/p009_s4_the_black_box.jpg,"{""found"": true, ""box"": [748, 488, 849, 614]}",y
+the cardboard box,lab,10,,,False,0,True,"[0.18, 0.41, 0.252, 0.528]",5.717,6.171,4.891,3.359245,1.4917520000000002,frames/p010_s0_the_cardboard_box.jpg,"{""found"": true, ""box"": [180, 410, 252, 528]}",y
+the cardboard box,lab,10,,,False,1,True,"[0.18, 0.41, 0.252, 0.528]",6.018,6.496,4.889,3.356155,1.491066,frames/p010_s1_the_cardboard_box.jpg,"{""found"": true, ""box"": [180, 410, 252, 528]}",y
+the cardboard box,lab,10,,,False,2,True,"[0.18, 0.41, 0.253, 0.528]",6.534,7.052,4.887,3.3561080000000003,1.491095,frames/p010_s2_the_cardboard_box.jpg,"{""found"": true, ""box"": [180, 410, 253, 528]}",y
+the cardboard box,lab,10,,,False,3,True,"[0.18, 0.41, 0.253, 0.528]",5.533,5.971,4.942,3.3994150000000003,1.496801,frames/p010_s3_the_cardboard_box.jpg,"{""found"": true, ""box"": [180, 410, 253, 528]}",y
+the cardboard box,lab,10,,,False,4,True,"[0.18, 0.41, 0.252, 0.528]",5.765,6.223,4.892,3.363105,1.4863490000000001,frames/p010_s4_the_cardboard_box.jpg,"{""found"": true, ""box"": [180, 410, 252, 528]}",y
+the chair,lab,11,,,False,0,True,"[0.427, 0.333, 0.614, 0.957]",2.69,2.701,4.88,3.349644,1.489057,frames/p011_s0_the_chair.jpg,"{""found"": true, ""box"": [427, 333, 614, 957]}",y
+the chair,lab,11,,,False,1,True,"[0.427, 0.333, 0.614, 0.957]",2.755,2.766,4.89,3.3590430000000002,1.4895720000000001,frames/p011_s1_the_chair.jpg,"{""found"": true, ""box"": [427, 333, 614, 957]}",y
+the chair,lab,11,,,False,2,True,"[0.427, 0.333, 0.614, 0.956]",2.8,2.812,4.877,3.352024,1.4841360000000001,frames/p011_s2_the_chair.jpg,"{""found"": true, ""box"": [427, 333, 614, 956]}",y
+the chair,lab,11,,,False,3,True,"[0.427, 0.333, 0.614, 0.957]",2.722,2.733,4.934,3.40269,1.4905380000000001,frames/p011_s3_the_chair.jpg,"{""found"": true, ""box"": [427, 333, 614, 957]}",y
+the chair,lab,11,,,False,4,True,"[0.427, 0.333, 0.614, 0.957]",2.823,2.835,4.921,3.388666,1.4918630000000002,frames/p011_s4_the_chair.jpg,"{""found"": true, ""box"": [427, 333, 614, 957]}",y
+the yellow ball,lab,12,,,True,0,False,,,,3.686,3.37284,0.271442,frames/p012_s0_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,12,,,True,1,False,,,,3.709,3.3950410000000004,0.270739,frames/p012_s1_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,12,,,True,2,False,,,,3.678,3.364195,0.272166,frames/p012_s2_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,12,,,True,3,False,,,,3.671,3.358877,0.270183,frames/p012_s3_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,12,,,True,4,False,,,,3.664,3.3518320000000004,0.270098,frames/p012_s4_the_yellow_ball.jpg,"{""found"": false}",
+the black box,lab,13,,,False,0,True,"[0.159, 0.424, 0.247, 0.532]",5.197,5.645,4.929,3.3918980000000003,1.494861,frames/p013_s0_the_black_box.jpg,"{""found"": true, ""box"": [159, 424, 247, 532]}",y
+the black box,lab,13,,,False,1,True,"[0.159, 0.424, 0.247, 0.532]",5.623,6.107,4.92,3.391242,1.4873480000000001,frames/p013_s1_the_black_box.jpg,"{""found"": true, ""box"": [159, 424, 247, 532]}",y
+the black box,lab,13,,,False,2,True,"[0.16, 0.424, 0.247, 0.532]",5.488,5.959,4.889,3.3619570000000003,1.485546,frames/p013_s2_the_black_box.jpg,"{""found"": true, ""box"": [160, 424, 247, 532]}",y
+the black box,lab,13,,,False,3,True,"[0.159, 0.42, 0.247, 0.532]",5.623,6.108,4.886,3.3558790000000003,1.490471,frames/p013_s3_the_black_box.jpg,"{""found"": true, ""box"": [159, 420, 247, 532]}",y
+the black box,lab,13,,,False,4,True,"[0.159, 0.42, 0.247, 0.532]",5.623,6.108,4.912,3.3651690000000003,1.493907,frames/p013_s4_the_black_box.jpg,"{""found"": true, ""box"": [159, 420, 247, 532]}",y
+the cardboard box,lab,14,,,False,0,True,"[0.466, 0.604, 0.648, 0.948]",1.741,1.777,4.898,3.364224,1.4926430000000002,frames/p014_s0_the_cardboard_box.jpg,"{""found"": true, ""box"": [466, 604, 648, 948]}",y
+the cardboard box,lab,14,,,False,1,True,"[0.466, 0.604, 0.648, 0.948]",1.746,1.783,4.887,3.3550210000000003,1.4911340000000002,frames/p014_s1_the_cardboard_box.jpg,"{""found"": true, ""box"": [466, 604, 648, 948]}",y
+the cardboard box,lab,14,,,False,2,True,"[0.466, 0.604, 0.648, 0.948]",1.746,1.783,4.913,3.383045,1.489397,frames/p014_s2_the_cardboard_box.jpg,"{""found"": true, ""box"": [466, 604, 648, 948]}",y
+the cardboard box,lab,14,,,False,3,True,"[0.466, 0.604, 0.648, 0.95]",1.737,1.774,4.884,3.354676,1.4892830000000001,frames/p014_s3_the_cardboard_box.jpg,"{""found"": true, ""box"": [466, 604, 648, 950]}",y
+the cardboard box,lab,14,,,False,4,True,"[0.466, 0.602, 0.648, 0.948]",1.746,1.782,4.903,3.3736200000000003,1.488772,frames/p014_s4_the_cardboard_box.jpg,"{""found"": true, ""box"": [466, 602, 648, 948]}",y
+the chair,lab,15,,,False,0,True,"[0.755, 0.344, 0.887, 0.722]",5.158,5.647,4.881,3.3548570000000004,1.485997,frames/p015_s0_the_chair.jpg,"{""found"": true, ""box"": [755, 344, 887, 722]}",y
+the chair,lab,15,,,False,1,True,"[0.755, 0.344, 0.885, 0.722]",5.277,5.774,4.907,3.371855,1.4936090000000002,frames/p015_s1_the_chair.jpg,"{""found"": true, ""box"": [755, 344, 885, 722]}",y
+the chair,lab,15,,,False,2,True,"[0.755, 0.344, 0.885, 0.722]",5.158,5.644,4.907,3.370426,1.4879280000000001,frames/p015_s2_the_chair.jpg,"{""found"": true, ""box"": [755, 344, 885, 722]}",y
+the chair,lab,15,,,False,3,True,"[0.755, 0.344, 0.885, 0.722]",4.971,5.439,4.885,3.357591,1.48678,frames/p015_s3_the_chair.jpg,"{""found"": true, ""box"": [755, 344, 885, 722]}",y
+the chair,lab,15,,,False,4,True,"[0.755, 0.344, 0.887, 0.722]",4.971,5.442,4.926,3.398225,1.486388,frames/p015_s4_the_chair.jpg,"{""found"": true, ""box"": [755, 344, 887, 722]}",y
+the yellow ball,lab,16,,,True,0,False,,,,3.658,3.346992,0.269747,frames/p016_s0_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,16,,,True,1,False,,,,3.692,3.380462,0.269667,frames/p016_s1_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,16,,,True,2,False,,,,3.695,3.3808990000000003,0.27126300000000003,frames/p016_s2_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,16,,,True,3,False,,,,3.664,3.3509490000000004,0.270949,frames/p016_s3_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,16,,,True,4,False,,,,3.69,3.374168,0.272812,frames/p016_s4_the_yellow_ball.jpg,"{""found"": false}",
+the black box,lab,17,,,False,0,True,"[0.434, 0.635, 0.645, 0.952]",1.686,1.723,4.918,3.38289,1.492493,frames/p017_s0_the_black_box.jpg,"{""found"": true, ""box"": [434, 635, 645, 952]}",y
+the black box,lab,17,,,False,1,True,"[0.435, 0.635, 0.645, 0.952]",1.669,1.706,4.907,3.374759,1.490874,frames/p017_s1_the_black_box.jpg,"{""found"": true, ""box"": [435, 635, 645, 952]}",y
+the black box,lab,17,,,False,2,True,"[0.435, 0.635, 0.645, 0.953]",1.677,1.714,4.884,3.3564570000000002,1.4861060000000001,frames/p017_s2_the_black_box.jpg,"{""found"": true, ""box"": [435, 635, 645, 953]}",y
+the black box,lab,17,,,False,3,True,"[0.435, 0.635, 0.645, 0.952]",1.69,1.727,4.908,3.3727500000000004,1.4949590000000001,frames/p017_s3_the_black_box.jpg,"{""found"": true, ""box"": [435, 635, 645, 952]}",y
+the black box,lab,17,,,False,4,True,"[0.435, 0.635, 0.645, 0.952]",1.677,1.714,4.882,3.350728,1.488402,frames/p017_s4_the_black_box.jpg,"{""found"": true, ""box"": [435, 635, 645, 952]}",y
+the cardboard box,lab,18,,,False,0,True,"[0.763, 0.518, 0.886, 0.717]",2.996,3.292,4.879,3.3524390000000004,1.48442,frames/p018_s0_the_cardboard_box.jpg,"{""found"": true, ""box"": [763, 518, 886, 717]}",y
+the cardboard box,lab,18,,,False,1,True,"[0.763, 0.518, 0.886, 0.716]",2.957,3.249,4.882,3.353597,1.4869020000000002,frames/p018_s1_the_cardboard_box.jpg,"{""found"": true, ""box"": [763, 518, 886, 716]}",y
+the cardboard box,lab,18,,,False,2,True,"[0.763, 0.518, 0.886, 0.717]",2.919,3.207,4.881,3.352901,1.486815,frames/p018_s2_the_cardboard_box.jpg,"{""found"": true, ""box"": [763, 518, 886, 717]}",y
+the cardboard box,lab,18,,,False,3,True,"[0.763, 0.518, 0.886, 0.716]",2.957,3.249,4.896,3.361521,1.493063,frames/p018_s3_the_cardboard_box.jpg,"{""found"": true, ""box"": [763, 518, 886, 716]}",y
+the cardboard box,lab,18,,,False,4,True,"[0.763, 0.518, 0.887, 0.716]",2.957,3.25,4.905,3.3759750000000004,1.4872230000000002,frames/p018_s4_the_cardboard_box.jpg,"{""found"": true, ""box"": [763, 518, 887, 716]}",y
+the chair,lab,19,,,False,0,True,"[0.183, 0.302, 0.265, 0.545]",6.597,7.109,4.899,3.373648,1.485343,frames/p019_s0_the_chair.jpg,"{""found"": true, ""box"": [183, 302, 265, 545]}",y
+the chair,lab,19,,,False,1,True,"[0.183, 0.302, 0.266, 0.545]",6.726,7.246,4.894,3.364088,1.4866620000000002,frames/p019_s1_the_chair.jpg,"{""found"": true, ""box"": [183, 302, 266, 545]}",y
+the chair,lab,19,,,False,2,True,"[0.183, 0.302, 0.266, 0.545]",6.661,7.176,4.88,3.352342,1.486898,frames/p019_s2_the_chair.jpg,"{""found"": true, ""box"": [183, 302, 266, 545]}",y
+the chair,lab,19,,,False,3,True,"[0.183, 0.302, 0.266, 0.545]",6.597,7.107,4.894,3.3634510000000004,1.4897790000000002,frames/p019_s3_the_chair.jpg,"{""found"": true, ""box"": [183, 302, 266, 545]}",y
+the chair,lab,19,,,False,4,True,"[0.183, 0.302, 0.266, 0.545]",6.661,7.176,4.903,3.3691950000000004,1.4923440000000001,frames/p019_s4_the_chair.jpg,"{""found"": true, ""box"": [183, 302, 266, 545]}",y
+the yellow ball,lab,20,,,True,0,False,,,,3.667,3.3559080000000003,0.269506,frames/p020_s0_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,20,,,True,1,False,,,,3.674,3.3610580000000003,0.270488,frames/p020_s1_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,20,,,True,2,False,,,,3.667,3.35563,0.269372,frames/p020_s2_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,20,,,True,3,False,,,,3.666,3.3548220000000004,0.270113,frames/p020_s3_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,20,,,True,4,False,,,,3.662,3.349521,0.270417,frames/p020_s4_the_yellow_ball.jpg,"{""found"": false}",
+the black box,lab,21,,,False,0,True,"[0.763, 0.535, 0.907, 0.722]",2.8,3.095,4.898,3.3642980000000002,1.491487,frames/p021_s0_the_black_box.jpg,"{""found"": true, ""box"": [763, 535, 907, 722]}",y
+the black box,lab,21,,,False,1,True,"[0.763, 0.535, 0.907, 0.722]",2.722,3.009,4.892,3.36648,1.485017,frames/p021_s1_the_black_box.jpg,"{""found"": true, ""box"": [763, 535, 907, 722]}",y
+the black box,lab,21,,,False,2,True,"[0.763, 0.535, 0.907, 0.722]",2.835,3.134,4.892,3.3633930000000003,1.4876710000000002,frames/p021_s2_the_black_box.jpg,"{""found"": true, ""box"": [763, 535, 907, 722]}",y
+the black box,lab,21,,,False,3,True,"[0.763, 0.535, 0.907, 0.722]",2.835,3.134,4.9,3.3702900000000002,1.489368,frames/p021_s3_the_black_box.jpg,"{""found"": true, ""box"": [763, 535, 907, 722]}",y
+the black box,lab,21,,,False,4,True,"[0.763, 0.536, 0.907, 0.722]",2.883,3.187,4.925,3.396367,1.4886130000000002,frames/p021_s4_the_black_box.jpg,"{""found"": true, ""box"": [763, 536, 907, 722]}",y
+the cardboard box,lab,22,,,False,0,True,"[0.155, 0.445, 0.248, 0.584]",4.261,4.628,4.877,3.346654,1.4886380000000001,frames/p022_s0_the_cardboard_box.jpg,"{""found"": true, ""box"": [155, 445, 248, 584]}",y
+the cardboard box,lab,22,,,False,1,True,"[0.155, 0.445, 0.248, 0.584]",4.37,4.747,4.89,3.3577310000000002,1.4916090000000002,frames/p022_s1_the_cardboard_box.jpg,"{""found"": true, ""box"": [155, 445, 248, 584]}",y
+the cardboard box,lab,22,,,False,2,True,"[0.155, 0.445, 0.248, 0.584]",4.288,4.657,4.899,3.3735410000000003,1.4852450000000001,frames/p022_s2_the_cardboard_box.jpg,"{""found"": true, ""box"": [155, 445, 248, 584]}",y
+the cardboard box,lab,22,,,False,3,True,"[0.155, 0.445, 0.248, 0.584]",4.235,4.6,4.882,3.353832,1.4868640000000002,frames/p022_s3_the_cardboard_box.jpg,"{""found"": true, ""box"": [155, 445, 248, 584]}",y
+the cardboard box,lab,22,,,False,4,True,"[0.154, 0.445, 0.248, 0.584]",4.108,4.463,4.885,3.359659,1.48486,frames/p022_s4_the_cardboard_box.jpg,"{""found"": true, ""box"": [154, 445, 248, 584]}",y
+the chair,lab,23,,,False,0,True,"[0.462, 0.32, 0.535, 0.536]",8.167,8.195,4.91,3.382212,1.4865730000000001,frames/p023_s0_the_chair.jpg,"{""found"": true, ""box"": [462, 320, 535, 536]}",y
+the chair,lab,23,,,False,1,True,"[0.462, 0.32, 0.535, 0.538]",8.266,8.294,4.905,3.379792,1.485441,frames/p023_s1_the_chair.jpg,"{""found"": true, ""box"": [462, 320, 535, 538]}",y
+the chair,lab,23,,,False,2,True,"[0.462, 0.32, 0.535, 0.536]",7.796,7.823,4.927,3.39555,1.490031,frames/p023_s2_the_chair.jpg,"{""found"": true, ""box"": [462, 320, 535, 536]}",y
+the chair,lab,23,,,False,3,True,"[0.462, 0.32, 0.535, 0.536]",8.071,8.099,4.925,3.390463,1.491937,frames/p023_s3_the_chair.jpg,"{""found"": true, ""box"": [462, 320, 535, 536]}",y
+the chair,lab,23,,,False,4,True,"[0.462, 0.32, 0.535, 0.536]",8.47,8.499,4.909,3.3788400000000003,1.489721,frames/p023_s4_the_chair.jpg,"{""found"": true, ""box"": [462, 320, 535, 536]}",y
+the yellow ball,lab,24,,,True,0,False,,,,3.679,3.3678950000000003,0.271723,frames/p024_s0_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,24,,,True,1,False,,,,3.667,3.353695,0.27175,frames/p024_s1_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,24,,,True,2,False,,,,3.674,3.3615340000000002,0.272087,frames/p024_s2_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,24,,,True,3,False,,,,3.709,3.3963080000000003,0.272289,frames/p024_s3_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,24,,,True,4,False,,,,3.691,3.37693,0.27163200000000004,frames/p024_s4_the_yellow_ball.jpg,"{""found"": false}",
+the black box,lab,25,,,False,0,True,"[0.121, 0.457, 0.228, 0.59]",4.315,4.753,4.902,3.372247,1.486741,frames/p025_s0_the_black_box.jpg,"{""found"": true, ""box"": [121, 457, 228, 590]}",y
+the black box,lab,25,,,False,1,True,"[0.121, 0.457, 0.229, 0.59]",4.235,4.663,4.907,3.378994,1.487298,frames/p025_s1_the_black_box.jpg,"{""found"": true, ""box"": [121, 457, 229, 590]}",y
+the black box,lab,25,,,False,2,True,"[0.121, 0.455, 0.228, 0.59]",4.209,4.636,4.905,3.3772080000000004,1.4866210000000002,frames/p025_s2_the_black_box.jpg,"{""found"": true, ""box"": [121, 455, 228, 590]}",y
+the black box,lab,25,,,False,3,True,"[0.121, 0.456, 0.228, 0.59]",4.012,4.419,4.886,3.354512,1.4898440000000002,frames/p025_s3_the_black_box.jpg,"{""found"": true, ""box"": [121, 456, 228, 590]}",y
+the black box,lab,25,,,False,4,True,"[0.121, 0.458, 0.228, 0.59]",4.514,4.972,4.909,3.3790780000000002,1.48909,frames/p025_s4_the_black_box.jpg,"{""found"": true, ""box"": [121, 458, 228, 590]}",y
+the cardboard box,lab,26,,,False,0,True,"[0.462, 0.425, 0.523, 0.532]",5.318,5.324,4.874,3.3462590000000003,1.4861440000000001,frames/p026_s0_the_cardboard_box.jpg,"{""found"": true, ""box"": [462, 425, 523, 532]}",y
+the cardboard box,lab,26,,,False,1,True,"[0.462, 0.425, 0.522, 0.532]",5.402,5.408,4.909,3.374006,1.494545,frames/p026_s1_the_cardboard_box.jpg,"{""found"": true, ""box"": [462, 425, 522, 532]}",y
+the cardboard box,lab,26,,,False,2,True,"[0.462, 0.425, 0.522, 0.532]",5.578,5.584,4.89,3.359767,1.4887970000000001,frames/p026_s2_the_cardboard_box.jpg,"{""found"": true, ""box"": [462, 425, 522, 532]}",y
+the cardboard box,lab,26,,,False,3,True,"[0.462, 0.425, 0.523, 0.532]",5.318,5.324,4.889,3.3600890000000003,1.4884240000000002,frames/p026_s3_the_cardboard_box.jpg,"{""found"": true, ""box"": [462, 425, 523, 532]}",y
+the cardboard box,lab,26,,,False,4,True,"[0.462, 0.425, 0.523, 0.532]",5.623,5.629,4.91,3.372898,1.493808,frames/p026_s4_the_cardboard_box.jpg,"{""found"": true, ""box"": [462, 425, 523, 532]}",y
+the chair,lab,27,,,False,0,True,"[0.733, 0.348, 0.93, 0.952]",2.847,3.145,4.882,3.353933,1.4869100000000002,frames/p027_s0_the_chair.jpg,"{""found"": true, ""box"": [733, 348, 930, 952]}",y
+the chair,lab,27,,,False,1,True,"[0.733, 0.348, 0.929, 0.953]",2.459,2.716,4.921,3.3886480000000003,1.492842,frames/p027_s1_the_chair.jpg,"{""found"": true, ""box"": [733, 348, 929, 953]}",y
+the chair,lab,27,,,False,2,True,"[0.733, 0.348, 0.93, 0.953]",2.599,2.871,4.924,3.389234,1.4937470000000002,frames/p027_s2_the_chair.jpg,"{""found"": true, ""box"": [733, 348, 930, 953]}",y
+the chair,lab,27,,,False,3,True,"[0.733, 0.348, 0.93, 0.953]",2.823,3.119,4.904,3.3706790000000004,1.492896,frames/p027_s3_the_chair.jpg,"{""found"": true, ""box"": [733, 348, 930, 953]}",y
+the chair,lab,27,,,False,4,True,"[0.733, 0.348, 0.93, 0.952]",2.755,3.043,4.906,3.372704,1.4910610000000002,frames/p027_s4_the_chair.jpg,"{""found"": true, ""box"": [733, 348, 930, 952]}",y
+the yellow ball,lab,28,,,True,0,False,,,,3.676,3.3630880000000003,0.27153700000000003,frames/p028_s0_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,28,,,True,1,False,,,,3.671,3.358652,0.2721,frames/p028_s1_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,28,,,True,2,False,,,,3.67,3.3568770000000003,0.271843,frames/p028_s2_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,28,,,True,3,False,,,,3.689,3.3749710000000004,0.27156800000000003,frames/p028_s3_the_yellow_ball.jpg,"{""found"": false}",
+the yellow ball,lab,28,,,True,4,False,,,,3.708,3.3957040000000003,0.271766,frames/p028_s4_the_yellow_ball.jpg,"{""found"": false}",

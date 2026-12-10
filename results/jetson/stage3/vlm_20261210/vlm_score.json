@@ -1,0 +1,35 @@
+{
+ "n_present": 105,
+ "n_absent": 35,
+ "found_rate": 0.9904761904761905,
+ "correct_rate": 0.9428571428571428,
+ "wrong_object_rate": 0.047619047619047616,
+ "unreviewed": 0,
+ "not_found_when_absent": 1.0,
+ "by_target": {
+  "the black box": {
+   "n": 35,
+   "found_rate": 1.0,
+   "correct_rate": 1.0
+  },
+  "the cardboard box": {
+   "n": 35,
+   "found_rate": 0.9714285714285714,
+   "correct_rate": 0.9714285714285714
+  },
+  "the chair": {
+   "n": 35,
+   "found_rate": 1.0,
+   "correct_rate": 0.8571428571428571
+  }
+ },
+ "by_condition": {
+  "lab": {
+   "n": 105,
+   "found_rate": 0.9904761904761905,
+   "correct_rate": 0.9428571428571428
+  }
+ },
+ "positions": 21,
+ "positions_right_majority": 0.9523809523809523
+}

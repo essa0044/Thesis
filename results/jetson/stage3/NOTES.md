@@ -33,3 +33,30 @@ Median depth in the centre region (m); repetitions = chair rolled away and back.
 Fill 0.95-1.0 on the cardboard with the projector on and off. Decision 9 Dec: no separate far-range test; the far-range
 depth error comes from the VLM test (box + depth against rough floor-mark distances). Open: measure the floor-tape
 zero to camera-glass gap to correct 0.5-2 m.
+
+## 10 Dec 2026 - VLM on the real targets (`vlm --no-imu --condition lab`), folder `vlm_20261210/`
+
+Objects: black plastic storage box, cardboard box, wooden lab chair; "the yellow ball" never in the room. Set-ups 1-7
+of the 12 (PLAN 4.2): every object at every distance class (1.5 / 3 / 4.5 / 6 m, eyeballed) and in every lane at
+least once. Distances typed as `p`; distance = camera depth under the VLM box. 5 shots per position: 105 answers on
+present objects, 35 on the absent one. Lab in normal use (people walking, other furniture). Review (`correct`) by
+Claude from the saved pictures (boxes identical within +-0.005 across the 5 shots of a position; sheets
+`setupN_shot0.jpg`), to be confirmed by Essa.
+
+| | black box | cardboard box | chair | all |
+|---|---|---|---|---|
+| found | 35/35 | 34/35 | 35/35 | 104/105 (99.0 %) |
+| box on the right object | 35/35 | 34/35 | 30/35 | 99/105 (94.3 %) |
+| positions right by majority | 7/7 | 7/7 | 6/7 | 20/21 |
+
+- Absent "yellow ball": not found 35/35 (no invented objects).
+- The one miss (p006 shot 4): a person walked in front of the cardboard box; the box was hidden, so "not found" was
+  right (`p006_s3_s4_occluded.jpg`). Counted as a miss in vlm_score.json.
+- The wrong object (set-up 2, position 7, all 5 shots): "the chair" boxed a blue office chair in the background
+  (~7.5 m) instead of the wooden chair placed at ~6 m on the left. The instruction was ambiguous (office chairs are in
+  view in every set-up); every other chair answer picked the wooden chair. Lesson for the flight tests: name targets
+  uniquely ("the wooden chair").
+- Latency: 4.90 s median with a box (max 4.94; first call 12.3 s = model warm-up), 3.68 s for "not found".
+- Distance from the box: steady across shots on solid objects (e.g. cardboard 1.74-1.75 m, black box 1.67-1.69 m);
+  on the open-frame chair the median depth in the box partly sees through to the background (set-up 6: 7.8-8.5 m
+  for a chair at ~6 m). The goal distance should use a near percentile in the box, not the median, for open objects.
