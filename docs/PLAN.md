@@ -281,6 +281,12 @@ submission, citation style (IEEE in use).
 
 ## Changes to this plan
 
+- 10 Dec 2026 (later): flights in the lab's dedicated fly zone; no RC transmitter planned (Essa: control from the PC).
+  Open: an independent way to stop the motors that does not depend on the Jetson (QGroundControl kill over a
+  telemetry radio, or an RC kill switch); check the fly zone's rules. Camera mount ordered, screws available.
+  Stage 3.2 done (7 of 12 set-ups, enough: every object at every distance and lane). Code still to write for stage 5:
+  RealSense camera option in the mission program, a bench mode (OFFBOARD without take-off), failsafe test logging.
+
 - 10 Dec 2026: stage 3.1 depth accuracy ends with the 9 Dec data (0.5-2 m usable after the 6 cm floor-mark offset).
   No far-range (3-6 m) depth test: the guard stops at 1.2 m (time-to-contact 2 s), so the range it acts on is
   covered; beyond 2 m the thesis cites the D400 datasheet. Stage 3.2 uses the lab objects (blue bin, cardboard box,
