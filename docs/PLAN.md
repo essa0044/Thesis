@@ -282,8 +282,9 @@ submission, citation style (IEEE in use).
 ## Changes to this plan
 
 - 10 Dec 2026 (later): flights in the lab's dedicated fly zone; no RC transmitter planned (Essa: control from the PC).
-  Open: an independent way to stop the motors that does not depend on the Jetson (QGroundControl kill over a
-  telemetry radio, or an RC kill switch); check the fly zone's rules. Camera mount ordered, screws available.
+  Stop path independent of the Jetson: QGroundControl on the PC over a telemetry radio pair (Pixhawk TELEM1),
+  its Kill button (decided 10 Dec; the lab has no RC requirement). Check that the radio pair is in the X500 kit
+  (EU: 433 MHz version). Propellers stay off through stage 5; fitted for the first hover (stage 6). Camera mount ordered, screws available.
   Stage 3.2 done (7 of 12 set-ups, enough: every object at every distance and lane). Code still to write for stage 5:
   RealSense camera option in the mission program, a bench mode (OFFBOARD without take-off), failsafe test logging.
 
