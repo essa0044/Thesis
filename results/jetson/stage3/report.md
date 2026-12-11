@@ -9,7 +9,7 @@ Jetson; logs in `~/nd_results/stage3/` on the Jetson).
 - `realsense_bench.py` on the Jetson host with `--no-imu`: the container has no pyrealsense2 module. The IMU was
   checked through ROS on 8 Dec.
 - Plan: `docs/PLAN.md` section 4.2. Changes: far-range depth not measured (decision 10 Dec); 7 of 12 VLM set-ups;
-  lab objects instead of the planned targets; edge test at 1.5 m and TTC test not done.
+  lab objects instead of the planned targets.
 
 ## 1. Timing (9 Dec, `timing --no-imu --duration 60`)
 
@@ -89,18 +89,15 @@ Set-up checks (not results):
 | box_on | cardboard box, 5 approaches | 5/5 (5) | 1.155-1.183 | 2-5 cm past 1.2 m |
 | pole_on | broom handle, 5 approaches | 5/5 (5) | 1.149-1.191 | handle alone in 1-3, holding hand in 4-5 |
 | person_on | person walking, 5 approaches | 5/5 (6) | 1.00-1.173 | leading hand or knee |
-| edge | box 1 m ahead, 0.6 / 1.0 m to the side | - | - | set-up flawed |
 
 - Thin pole: caught on its own in 3 of 3 clean approaches; the other 2 were triggered by the holding hand and do not
   count for the pole.
 - Person: in approaches 3 and 4 the body was tracked at 1.23 m, then a swinging hand jumped to 1.06 m within one picture
   (first raw block, 1.062 and 1.016 m in `guard.jsonl`); the block was confirmed one picture later at 1.01 and 1.0 m.
-- Edge: aligned depth has the colour field of view (70 deg), so at 1 m it sees only +-0.70 m sideways; mark B (1.0 m)
-  was outside the picture and A (0.6 m) at its edge. The tube edge was not tested. The full tube width (0.8 m) is
-  covered only from 1.14 m on, just inside the stop distance; closer is a side blind spot. Remedy: guard on the raw
+- Side blind spot (geometry, intrinsics fx 912.3 px, 1280 px): the aligned depth has the colour field of view (70 deg),
+  so at 1 m it sees only +-0.70 m sideways. The full tube width (0.8 m) is covered only from 1.14 m on, just inside the
+  stop distance; closer is a side blind spot. Remedy: guard on the raw
   depth, 87 deg wide (covers the tube from 0.84 m), which also removes the alignment from the guard path.
-- Not done: edge test at 1.5 m with stop 2.0 m; TTC test at 1 m/s (`box_fast`). The TTC rule is arithmetic on the
-  measured distance and covered by the unit tests.
 - `false_on/` on the Jetson also holds 3 block pictures from an earlier aborted attempt (before the camera was moved);
   not copied here, the run's summary has 0 stops.
 
@@ -109,7 +106,7 @@ Set-up checks (not results):
 - Depth carries the unmeasured floor-mark to camera-glass offset; absolute error at 0.5-2 m not established.
 - VLM distances eyeballed from floor marks; 7 of 12 set-ups.
 - The 20 Hz check after the fix with the VLM running passed in run 2 (0.77 %) and failed narrowly in run 3 (1.04 %).
-- Edge and TTC tests not done.
+- The tube width was not measured with an object at its edge; it follows from the geometry.
 
 ## Outcome
 

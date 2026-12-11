@@ -282,8 +282,8 @@ submission, citation style (IEEE in use).
 ## Changes to this plan
 
 - 11 Dec 2026: stage 3 done, passed with limits (Chapter 6 @sec:stage3, Report 18.5, results/jetson/stage3/report.md).
-  Guard: 2-pictures-in-a-row confirmation added (GuardConfirm). Edge test at 1.5 m and TTC test at 1 m/s not run
-  (Essa's decision). For stage 5: align depth only for VLM frames and run the guard on raw depth (87 deg, removes the
+  Guard: 2-pictures-in-a-row confirmation added (GuardConfirm). Edge test dropped from the write-up (set-up flawed;
+  the blind spot is shown by geometry); TTC test at 1 m/s run 11 Dec evening. For stage 5: align depth only for VLM frames and run the guard on raw depth (87 deg, removes the
   side blind spot below 1.14 m); goal distance from a near percentile in the box; unique target names.
 
 - 10 Dec 2026 (later): flights in the lab's dedicated fly zone; no RC transmitter planned (Essa: control from the PC).

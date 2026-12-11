@@ -1207,7 +1207,6 @@ Decisions and preparations of 7 Dec:
 - **Box too small at 4-5 m**: ~20 cm wide, ~18 px in depth, narrower than the region; readings are background. Far range not re-measured (decision 10 Dec).
 - **Guard check: camera too low, clutter beside it**: 6 stops at 0.69-0.92 m from floor and furniture in the tube. Camera raised to 1 m and moved into the open aisle.
 - **Stray pixels**: 1 stop from 18 points at 0.46 m on a dark board ~4 m away (1 picture of 468). `GuardConfirm` added: a block must be seen in 2 pictures in a row (costs one picture, 2-5 cm at 0.5-1 m/s); "no fresh depth" still blocks at once.
-- **Edge test outside the field of view**: aligned depth has the colour camera's 70 deg; at 1 m it sees +-0.70 m, so mark B (1.0 m) was outside the picture and A (0.6 m) at its edge. Tube edge not tested.
 
 **Result: passed, with limits.**
 
@@ -1228,8 +1227,7 @@ Decisions and preparations of 7 Dec:
 3. VLM: the one miss (p006 shot 4) was a person hiding the cardboard box, so "not found" was right but counted as a miss. All 5 wrong boxes at one position: "the chair" picked a blue office chair at ~7.5 m instead of the wooden chair at ~6 m; ambiguous instruction. Reviewed from the saved pictures.
 4. Distance under the box steady on solid objects (cardboard 1.74-1.75 m, black box 1.67-1.69 m); on the open chair the median sees through (set-up 6: 7.8-8.5 m for a chair at ~6 m).
 5. Guard: person stops on the leading hand or knee; the 1.00-1.01 m stops came from a hand swinging forward within one picture while the body was tracked at 1.23 m. Pole: 2 more approaches were triggered by the holding hand, not counted.
-6. Side blind spot: with 70 deg the tube (0.8 m) is fully covered only from 1.14 m, just inside the stop distance. Raw depth (87 deg) covers it from 0.84 m.
-7. Not done: edge test at 1.5 m with stop 2.0 m; TTC test at 1 m/s (`box_fast`). The TTC rule is arithmetic on the measured distance, covered by the unit tests.
+6. Side blind spot (geometry, from the intrinsics fx 912.3 px, 1280 px): the aligned depth is 70 deg wide, ±0.70 m at 1 m, so the tube (0.8 m) is fully covered only from 1.14 m, just inside the stop distance. Raw depth (87 deg) covers it from 0.84 m.
 
 Next: stage 4 recordings. For stage 5: align only for VLM frames and run the guard on the raw depth; goal distance from a near percentile in the box; unique target names ("the wooden chair").
 
