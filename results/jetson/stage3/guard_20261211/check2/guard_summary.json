@@ -1,0 +1,10 @@
+{
+ "n": 468,
+ "blocked_share": 0.002136752136752137,
+ "block_events": 1,
+ "first_block_dist_m": [
+  0.456
+ ],
+ "dist_min_m": 0.456,
+ "age_median_s": 0.054
+}

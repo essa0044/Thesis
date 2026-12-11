@@ -60,3 +60,40 @@ Claude from the saved pictures (boxes identical within +-0.005 across the 5 shot
 - Distance from the box: steady across shots on solid objects (e.g. cardboard 1.74-1.75 m, black box 1.67-1.69 m);
   on the open-frame chair the median depth in the box partly sees through to the background (set-up 6: 7.8-8.5 m
   for a chair at ~6 m). The goal distance should use a near percentile in the box, not the median, for open objects.
+
+## 11 Dec 2026 - guard on the real camera (`guard --no-imu`), folder `guard_20261211/`
+
+Camera on its tripod, lens ~1 m above the floor, level, looking down a clear strip of the lab (people further back).
+Guard as in the mission: corridor radius 0.8 m, stop 1.2 m, TTC 2 s at 0.5 m/s. Every new BLOCKED saves
+`block_NNN.jpg` with the points that caused it in red. Loop ~22 Hz (2596-3394 pictures per 120-150 s run), depth age
+median 0.051-0.053 s.
+
+Set-up checks (not results):
+- `check`: lens too low / clutter beside the camera: 6 stops at 0.69-0.92 m from the floor and furniture inside the
+  tube. Camera raised to 1 m and moved into the open aisle.
+- `check2`: 1 stop in 20 s from 18 stray points at 0.46 m on a dark board ~4 m away, in 1 picture of 468 (block_001).
+  -> `GuardConfirm` added to the mission code: a block must be seen in 2 pictures in a row (costs one picture,
+  2-5 cm at 0.5-1 m/s); "no fresh depth" still blocks at once. All runs below use it; `raw_*` = without it.
+
+| run | what | stops | stop distance (m) | notes |
+|---|---|---|---|---|
+| false_on | empty strip, 2 min, projector on | 0 (raw 0) | - | nearest in tube 3.38 m |
+| false_off | empty strip, 2 min, projector off | 0 (raw 0) | - | nearest in tube 2.35 m |
+| box_on | cardboard box at chest, 5 approaches | 5/5 (raw 5) | 1.155-1.183 | 2-5 cm past 1.2 m |
+| pole_on | broom handle at arm's length, 5 approaches | 5/5 (raw 5) | 1.149-1.191 | 49-300 points; handle itself red in 1-3, holding hand in 4-5 |
+| person_on | Essa walking, 5 approaches | 5/5 (raw 6) | 1.00-1.173 | leading hand or knee; in 3 and 4 the body was tracked at 1.23 m, then a swinging hand jumped to 1.06 m within one picture |
+| edge | box held 1 m ahead, 0.6 m / 1.0 m to the side (A/B) | see below | - | test set-up flawed |
+
+- Thin pole: caught on its own in 3 of 3 clean approaches; in 2 more the holding hand (same distance) was what
+  triggered, so those 2 do not prove the pole alone.
+- Edge run: at 1 m the aligned depth (colour field of view 69 deg) sees only +-0.70 m sideways, so mark B (1.0 m) was
+  outside the picture and A (0.6 m) at its edge. First A hold blocked for the whole 5.5 s; A holds 2 and 3 blocked
+  2.3 s and 1.3 s (box further out, mostly outside the picture); B holds never blocked (not visible). The tube's
+  edge was therefore not tested. Finding: the camera covers the full tube width (0.8 m) only from 0.8/tan(34.6 deg)
+  = 1.16 m on - just inside the stop distance; closer, objects entering from the side are in a blind spot. Remedy for
+  stage 5: run the guard on the raw (unaligned) depth, 87 deg wide (covers the tube from 0.84 m) - also removes the
+  CPU-bound alignment from the guard path (see timing, 9 Dec).
+- Not done (Essa's decision): edge test at 1.5 m with stop 2.0 m; TTC test at 1 m/s (`box_fast`). The TTC rule is
+  arithmetic on the measured distance and covered by the unit tests.
+- `false_on/` on the Jetson also holds 3 block pictures from an earlier aborted attempt (before the camera was
+  moved); not copied here, the run's summary has 0 stops.

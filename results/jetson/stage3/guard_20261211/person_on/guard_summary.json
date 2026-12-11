@@ -1,0 +1,16 @@
+{
+ "n": 3394,
+ "blocked_share": 0.13406010606953447,
+ "block_events": 5,
+ "raw_blocked_share": 0.13582793164407778,
+ "raw_block_events": 6,
+ "first_block_dist_m": [
+  1.121,
+  1.165,
+  1.01,
+  1.0,
+  1.173
+ ],
+ "dist_min_m": 0.217,
+ "age_median_s": 0.052
+}
