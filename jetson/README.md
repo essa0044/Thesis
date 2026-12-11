@@ -261,21 +261,89 @@ scripts/realsense_bench.py timing --duration 60 --out ~/nd_results/stage3/timing
   running: `loop_20hz_ok` must be true with `--vlm-load` (the 20 Hz check stage 2 left open). Also roll/pitch from the
   IMU - **on a level tripod both near 0**.
 
-## Stage 4: record and replay (camera + Jetson carried by hand)
+## Stage 4: record and replay (camera + Jetson on a cart)
+
+Plan and pass check: `docs/PLAN.md` 4.3. The camera and the Jetson ride on a cart at flight height; the Jetson
+records colour, aligned depth **and the raw depth** (the depth camera's own 87-degree picture, for the stage-5 guard)
+to `/ssd/nd_rec/`. Afterwards the recordings are replayed through the mission code on the Jetson, unattended.
+Everything runs on the Jetson's host (`$PY`); the IMU is not recorded there (host librealsense has none), so keep the
+camera level on the cart.
+
+**A. Before the cart day, at the workstation (Jetson on its desk, internet via NAT):**
+
+1. [JETSON] `cd /ssd/Thesis && git pull`
+2. [JETSON] a 20-s test recording with the camera on the desk, to see that the writer keeps up:
+   ```
+   PY=~/nd_venv/bin/python; ND=neurodrone/scripts
+   $PY $ND/record_replay.py record --out /ssd/nd_rec/test01 --instruction "the cardboard box" --duration 20
+   $PY $ND/record_replay.py info /ssd/nd_rec/test01
+   ```
+   Good: about 300 frames (15/s), `dropped` 0 (at most a few), `raw_depth: true`. If more than 5 % are dropped:
+   add `--writers 4` to every record command.
+3. [LAPTOP] the link test: plug the Jetson's USB-C into the Windows laptop, open PowerShell, `ssh essa04@192.168.55.1`.
+   If it asks for the password, the laptop can drive the cart. If not: a long data USB-C cable (5 m) to the
+   workstation instead.
+
+**B. The cart (about 30 min):**
+
+- Camera on its tripod on the cart, lens at about **1.2 m** above the floor, level, looking forward over the front
+  edge (nothing of the cart in the picture). Measure the height once: it goes into the replay as `--alt`.
+- Jetson on the cart, camera in its **blue** USB port, power through an extension lead long enough for 8 m of travel.
+  Laptop on the cart, USB-C to the Jetson. Tape the cables so they cannot catch in the wheels.
+- [LAPTOP, PowerShell] `ssh essa04@192.168.55.1`, then [JETSON] `sudo jetson_clocks`,
+  `cd /ssd/Thesis`, `PY=~/nd_venv/bin/python; ND=neurodrone/scripts`, and **`screen -S rec`**: the recording keeps
+  going if the laptop's link drops (`screen -r rec` gets back in; Ctrl+A then D leaves it running).
+
+**C. The floor:** the target at the end of a clear strip; tape lines across the strip at **6.0, 4.0, 2.5 and 1.5 m**
+from the target's front, measured once along the floor. For the pole runs a thin stand-alone pole (coat stand, lamp
+stand) on the centre line **3.0 m** from the target. Only one of each target in view; keep office chairs out of the
+picture for the chair runs.
+
+**D. The 8 recordings** (one folder each; the command refuses a folder that is not empty):
+
+| run | `--out` | `--instruction` | what |
+|---|---|---|---|
+| 1 | `/ssd/nd_rec/run01_black_free` | "the black box" | straight to the target |
+| 2 | `/ssd/nd_rec/run02_black_pole` | "the black box" | pole in the way |
+| 3 | `/ssd/nd_rec/run03_cardboard_free` | "the cardboard box" | straight |
+| 4 | `/ssd/nd_rec/run04_cardboard_pole` | "the cardboard box" | pole |
+| 5 | `/ssd/nd_rec/run05_chair_free` | "the wooden chair" | straight |
+| 6 | `/ssd/nd_rec/run06_chair_pole` | "the wooden chair" | pole |
+| 7 | `/ssd/nd_rec/run07_turn_black` | "the black box" | turning on the spot at the 6.0 line |
+| 8 | `/ssd/nd_rec/run08_turn_chair` | "the wooden chair" | turning on the spot at the 6.0 line |
 
 ```
-$PY $ND/record_replay.py record --out ~/nd_rec/run01 --notes "red box ahead, pole at 3 m"
-    # walk the planned path; at each measured point stand still and type e.g.  d=4.0  or  d=2.5 o=1.5  or  absent
-    # q + Enter stops
-$PY $ND/record_replay.py info   ~/nd_rec/run01
-$PY $ND/record_replay.py replay ~/nd_rec/run01 --instruction "the red box"
+$PY $ND/record_replay.py record --out /ssd/nd_rec/run01_black_free --instruction "the black box" --notes "free path"
 ```
 
-The replay runs the mission's own functions on the recording: guard on every frame, VLM -> box -> edge rule -> depth ->
-goal -> 2-of-3 consensus every `--vlm-period` s. `replay/marks.csv` compares, at each mark, the target distance and the
-guard's obstacle distance with the tape. Recordings are plain files (JPEG, 16-bit PNG, CSV), so they also replay on the
-laptop and are the real-world data set for the sim-to-real comparison. Without odometry the camera position is
-unknown: compare at the marks (standing still). With stage 6 running, `--pose` takes the VIO track.
+While it records (a status line every 5 s: frames written, dropped, GB free), push the cart slowly (half walking
+pace) and type a mark + Enter whenever the **camera is over a tape line, on the centre line**:
+
+- free path: `d=6.0` at the start, `d=4.0`, `d=2.5`, `d=1.5`, then `q`.
+- pole: `d=6.0 o=3.0`, then `d=4.0 o=1.0` (the guard should block here), then push the cart 1 m to the side, past the
+  pole, back onto the centre line, `d=2.5`, `d=1.5`, `q`.
+- turning: at the 6.0 line, turn the cart slowly once round (about a minute); type `d=6.0` while the target is
+  straight ahead and `absent` while it is out of the picture; `q`.
+
+**E. Replay (unattended, about 10 min per recording; in `screen`):** each recording twice - as in stage 3 (aligned
+depth, median in the box) and with the stage-3 fixes (raw depth for guard and box, 20th percentile in the box):
+
+```
+for r in /ssd/nd_rec/run0*; do
+  $PY $ND/record_replay.py replay $r --alt 1.2 --out $r/replay_aligned
+  $PY $ND/record_replay.py replay $r --alt 1.2 --use-depth raw --box-q 20 --out $r/replay_raw_q20
+done
+```
+
+(`--alt` = the measured camera height.) Each replay folder has `summary.json`, `marks.csv` (truth at each mark
+against what the stack saw) and `replay.jsonl` (every decision). To bring them home:
+[LAPTOP, PowerShell] `scp -r essa04@192.168.55.1:/ssd/nd_rec ./nd_rec_replays` copies everything (about 2-3 GB per
+recording); for the results only, copy the `replay_*` folders.
+
+The replay runs the mission's own functions: guard on every frame (with the 2-pictures-in-a-row confirmation), VLM ->
+box -> edge rule -> depth -> goal -> 2-of-3 consensus every `--vlm-period` s (2 s). Without odometry the camera
+position is unknown, so compare at the marks (cart standing on the line). With stage 6 running, `--pose` takes the
+VIO track. Recordings are plain files (JPEG, 16-bit PNG, CSV) and also replay on the laptop.
 
 ## Stage 5: Pixhawk on the bench, propellers off
 

@@ -2,14 +2,15 @@
 """Stage 4 of the deployment plan: record the RealSense while carrying it (with the Jetson) along the planned paths,
 then replay the recording through the mission code offline (thesis Chapter 6).
 
-    python scripts/record_replay.py record --out ~/nd_rec/run01 --notes "red box straight ahead, pole at 3 m"
+    python scripts/record_replay.py record --out /ssd/nd_rec/run01 --instruction "the black box" --notes "pole at 3 m"
         while it records, type a mark + Enter whenever you stand at a measured point, e.g.
             d=4.0            target 4.0 m away (tape)
             d=2.5 o=1.5      target 2.5 m, obstacle 1.5 m ahead
             absent           target not in view here
         and q + Enter to stop.
-    python scripts/record_replay.py info   ~/nd_rec/run01
-    python scripts/record_replay.py replay ~/nd_rec/run01 --instruction "the red box" --out ~/nd_rec/run01/replay
+    python scripts/record_replay.py info   /ssd/nd_rec/run01
+    python scripts/record_replay.py replay /ssd/nd_rec/run01 --out /ssd/nd_rec/run01/replay
+        (the instruction comes from the recording; --use-depth raw / --box-q 20 test the stage-3 fixes)
 
 replay  goes through the recording in time order and, as in flight:
         - every frame: the depth guard (corridor, stop distance, time to contact at --speed, levelled with the IMU)
@@ -46,6 +47,12 @@ def cmd_record(a, open_cams=None, lines=None):
     """Record until q + Enter (or --duration). open_cams(on_frame, on_imu) -> camera (tests pass a fake one)."""
     from neurodrone.realsense import Recorder
     os.makedirs(a.out, exist_ok=True)
+    if os.listdir(a.out):
+        raise SystemExit(f"{a.out} is not empty: give every recording its own folder (run01, run02, ...)")
+    free = free_gb(a.out)
+    if free < a.min_free_gb:
+        raise SystemExit(f"only {free:.1f} GB free at {a.out} (need {a.min_free_gb} GB; a minute takes about 1-2 GB). "
+                         "Record onto the SSD: --out /ssd/nd_rec/runNN")
     rec_box = {}
 
     def on_frame(f):
@@ -61,11 +68,11 @@ def cmd_record(a, open_cams=None, lines=None):
         def open_cams(of, oi):
             from neurodrone.realsense import RealSenseCameras
             c = RealSenseCameras(color=tuple(a.color), depth=tuple(a.depth), emitter=not a.emitter_off, imu=True,
-                                 on_frame=of, on_imu=oi)
+                                 on_frame=of, on_imu=oi, raw_depth=not a.no_raw_depth)
             c.wait()
             return c
     cams = open_cams(on_frame, on_imu)
-    rec = Recorder(a.out, dict(cams.meta(), notes=a.notes), every=a.every)
+    rec = Recorder(a.out, dict(cams.meta(), notes=a.notes, instruction=a.instruction), every=a.every, writers=a.writers)
     rec_box["r"] = rec
     print(f"recording to {a.out} - type a mark (d=4.0, o=1.5, absent, any text) + Enter; q + Enter to stop", flush=True)
     t0 = time.time()
@@ -82,18 +89,33 @@ def cmd_record(a, open_cams=None, lines=None):
                 print(f"  mark at {time.time() - t0:.1f} s: {line}", flush=True)
         stop.set()
     threading.Thread(target=read_lines, daemon=True).start()
+    last_status = t0
     try:
         while not stop.is_set() and (a.duration is None or time.time() - t0 < a.duration):
             time.sleep(0.5)
-            if a.verbose:
-                print(f"  {rec.n_written} frames written, {rec.n_dropped} dropped", flush=True)
+            now = time.time()
+            if a.verbose or now - last_status >= a.status_every:
+                last_status = now
+                free = free_gb(a.out)
+                print(f"  {now - t0:5.0f} s: {rec.n_written} frames written, {rec.n_dropped} dropped, {free:.0f} GB free",
+                      flush=True)
+                if free < 1.0:
+                    print("STOPPING: less than 1 GB free", flush=True)
+                    break
     except KeyboardInterrupt:
         pass
     rec_box.pop("r", None)
     rec.close()
     cams.stop()
     print(f"done: {rec.n_written} frames, {rec.n_dropped} dropped by the writer", flush=True)
+    if rec.n_dropped > 0.05 * max(1, rec.n_written + rec.n_dropped):
+        print("WARNING: more than 5 % of the frames were dropped - try --writers 4 or --every 2", flush=True)
     return Recording(a.out).summary()
+
+
+def free_gb(path):
+    import shutil
+    return shutil.disk_usage(path).free / 1e9
 
 
 # ----------------------------------------------------------------------------- replay
@@ -112,6 +134,9 @@ def load_pose(path):
 
 
 def default_ask(a):
+    if not a.instruction:
+        raise SystemExit("no instruction: record with --instruction \"the ...\" or give --instruction to replay")
+
     def ask(rgb):
         jpeg, sent = encode_jpeg(rgb, max_side=a.max_side, quality=90)
         r = O.chat(a.ollama, a.model, jpeg, a.instruction, num_ctx=a.num_ctx)
@@ -120,8 +145,15 @@ def default_ask(a):
 
 
 def replay(rec: Recording, a, ask=None, out_dir=None):
-    """Run the guard on every frame and the VLM goal chain every --vlm-period s of recording time."""
+    """Run the guard on every frame and the VLM goal chain every --vlm-period s of recording time.
+    --use-depth aligned (as in stage 3) or raw (the depth camera's own 87-degree picture: no side blind spot, no
+    alignment cost); --box-q the percentile of the depth in the box; --confirm pictures in a row for a guard block."""
+    a.instruction = a.instruction or rec.meta.get("instruction")
     ask = ask or default_ask(a)
+    use_raw = getattr(a, "use_depth", "aligned") == "raw"
+    if use_raw and not (rec.has_raw_depth and rec.depth_cam is not None):
+        raise SystemExit("this recording has no raw depth (recorded before 11 Dec 2026 or with --no-raw-depth)")
+    confirm = M.GuardConfirm(getattr(a, "confirm", 2))
     pose_at = load_pose(a.pose) if a.pose else None
     cons = M.Consensus(need=a.consensus_need, window=a.consensus_window, tol_m=a.consensus_tol)
     watchdog = M.DepthWatchdog()
@@ -140,10 +172,14 @@ def replay(rec: Recording, a, ask=None, out_dir=None):
             st = types.SimpleNamespace(north_m=0.0, east_m=0.0, down_m=-a.alt, roll_deg=roll, pitch_deg=pitch, yaw_deg=0.0)
         age = max(0.0, f.t_wall - f.depth_ts_ms / 1000.0) if f.depth_ts_ms > 1e9 else 0.0  # age when it arrived
         frozen = watchdog.update(f.depth_m, st.north_m, st.east_m) if pose_at else False
-        g = M.guard(f.depth_m, rec.cam, v, float("inf") if frozen else age, radius_m=a.radius, stop_dist_m=a.stop_dist,
-                    ttc_s=a.ttc, att_deg=(st.roll_deg, st.pitch_deg))
+        dep, dcam = (f.depth_raw_m, rec.depth_cam) if use_raw else (f.depth_m, rec.cam)
+        if dep is None:  # a frame whose raw picture was not written
+            dep, dcam = f.depth_m, rec.cam
+        graw = M.guard(dep, dcam, v, float("inf") if frozen else age, radius_m=a.radius, stop_dist_m=a.stop_dist,
+                       ttc_s=a.ttc, att_deg=(st.roll_deg, st.pitch_deg))
+        g = confirm(graw)
         gr = dict(kind="guard", t=f.t_wall, idx=f.idx, dist_m=None if not math.isfinite(g.dist_ahead_m) else round(g.dist_ahead_m, 3),
-                  blocked=g.blocked, reason=g.reason, roll=round(st.roll_deg, 1), pitch=round(st.pitch_deg, 1),
+                  blocked=g.blocked, raw_blocked=graw.blocked, reason=g.reason, roll=round(st.roll_deg, 1), pitch=round(st.pitch_deg, 1),
                   age_s=round(age, 3), frozen=frozen)
         guard_recs.append(gr)
         log.write(json.dumps(gr) + "\n")
@@ -161,7 +197,7 @@ def replay(rec: Recording, a, ask=None, out_dir=None):
         if p is not None and p.found and p.w is not None:
             box = [p.x - p.w / 2, p.y - p.h / 2, p.x + p.w / 2, p.y + p.h / 2]
             edge = M.box_at_edge(box)
-            dist = None if edge else M.box_depth(f.depth_m, rec.cam, rec.cam, box)
+            dist = None if edge else M.box_depth(dep, dcam, rec.cam, box, q=a.box_q)
             if dist is not None:
                 goal = M.goal_from_box(box, dist, rec.cam, st, cam_offset_frd=tuple(a.cam_offset), standoff_m=a.standoff)
         acc_goal = cons.add(goal)
@@ -188,6 +224,9 @@ def replay(rec: Recording, a, ask=None, out_dir=None):
         for m in marks:
             w.writerow({k: m.get(k) for k in keys})
     summ = replay_summary(rec, guard_recs, vlm_recs, marks, accepted)
+    summ["settings"] = dict(instruction=a.instruction, use_depth="raw" if use_raw else "aligned", box_q=a.box_q,
+                            confirm=getattr(a, "confirm", 2), speed=a.speed, stop_dist=a.stop_dist, radius=a.radius,
+                            vlm_period=a.vlm_period, alt=a.alt)
     json.dump(summ, open(os.path.join(out_dir, "summary.json"), "w"), indent=1, default=float)
     print(json.dumps(summ, indent=1, default=float), flush=True)
     return summ
@@ -227,6 +266,8 @@ def _nearest(ts, t):
 def replay_summary(rec, guard_recs, vlm_recs, marks, accepted):
     s = dict(recording=rec.summary(), frames=len(guard_recs),
              guard_blocked_share=(sum(g["blocked"] for g in guard_recs) / len(guard_recs)) if guard_recs else None,
+             guard_raw_blocked_share=(sum(g.get("raw_blocked", g["blocked"]) for g in guard_recs) / len(guard_recs))
+             if guard_recs else None,
              vlm_calls=len(vlm_recs), vlm_found_share=(sum(v["found"] for v in vlm_recs) / len(vlm_recs)) if vlm_recs else None,
              vlm_edge_share=(sum(v["at_edge"] for v in vlm_recs) / len(vlm_recs)) if vlm_recs else None,
              goal_accepted=None if accepted is None else [round(x, 3) for x in accepted], marks=len(marks))
@@ -255,7 +296,15 @@ def build_parser():
     ap.add_argument("--every", type=int, default=1, help="record every n-th frame")
     ap.add_argument("--duration", type=float, default=None, help="stop after this many s (default: when you type q)")
     ap.add_argument("--verbose", action="store_true")
-    ap.add_argument("--instruction", default="the red box")
+    ap.add_argument("--status-every", type=float, default=5.0, help="record: status line every n s")
+    ap.add_argument("--writers", type=int, default=3, help="record: threads writing pictures to disk")
+    ap.add_argument("--min-free-gb", type=float, default=5.0, help="record: refuse to start with less free space")
+    ap.add_argument("--no-raw-depth", action="store_true", help="record: skip the raw (unaligned) depth pictures")
+    ap.add_argument("--instruction", default=None,
+                    help="record: stored with the recording; replay: overrides the stored one")
+    ap.add_argument("--use-depth", choices=["aligned", "raw"], default="aligned", help="replay: depth for guard and box")
+    ap.add_argument("--box-q", type=float, default=50.0, help="replay: percentile of the depth in the box (50 = median)")
+    ap.add_argument("--confirm", type=int, default=2, help="replay: pictures in a row before a guard block counts")
     ap.add_argument("--ollama", default="http://127.0.0.1:11434")
     ap.add_argument("--model", default="qwen3-vl:4b-instruct")
     ap.add_argument("--num-ctx", type=int, default=2048)

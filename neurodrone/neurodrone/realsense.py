@@ -102,6 +102,7 @@ class Frame:
     depth_m: Optional[np.ndarray] = None  # aligned to rgb; NaN = no depth
     color_no: int = -1
     depth_no: int = -1
+    depth_raw_m: Optional[np.ndarray] = None  # raw depth in the depth camera's own pixels (wider, 87 deg); NaN = none
 
 
 # ----------------------------------------------------------------------------- live camera
@@ -110,7 +111,7 @@ class RealSenseCameras:
     its age in seconds, like GzCameras. Needs pyrealsense2 (librealsense with Python bindings) on the Jetson."""
 
     def __init__(self, color=(1280, 720, 15), depth=(848, 480, 15), emitter: bool = True, imu: bool = False,
-                 serial: Optional[str] = None, on_frame=None, on_imu=None):
+                 serial: Optional[str] = None, on_frame=None, on_imu=None, raw_depth: bool = False):
         import pyrealsense2 as rs  # type: ignore
         self.rs = rs
         self.pipeline = rs.pipeline()
@@ -158,6 +159,17 @@ class RealSenseCameras:
         self.intrinsics = dict(width=it.width, height=it.height, fx=it.fx, fy=it.fy, ppx=it.ppx, ppy=it.ppy,
                                model=str(it.model), coeffs=list(it.coeffs))
         self.cam = Pinhole.from_intrinsics(it.width, it.height, it.fx, it.ppx, it.ppy)
+        ds = self.profile.get_stream(rs.stream.depth).as_video_stream_profile()
+        di = ds.get_intrinsics()
+        self.depth_intrinsics = dict(width=di.width, height=di.height, fx=di.fx, fy=di.fy, ppx=di.ppx, ppy=di.ppy,
+                                     model=str(di.model), coeffs=list(di.coeffs))
+        self.depth_cam = Pinhole.from_intrinsics(di.width, di.height, di.fx, di.ppx, di.ppy)
+        try:
+            ex = ds.get_extrinsics_to(cs)
+            self.depth_to_color = dict(rotation=list(ex.rotation), translation=list(ex.translation))
+        except Exception:  # noqa: BLE001
+            self.depth_to_color = None
+        self.raw_depth = bool(raw_depth)
         self.device = dict(name=dev.get_info(rs.camera_info.name), serial=dev.get_info(rs.camera_info.serial_number),
                            firmware=dev.get_info(rs.camera_info.firmware_version))
         self.settings = dict(color=list(color), depth=list(depth), imu=imu)
@@ -198,6 +210,12 @@ class RealSenseCameras:
                 t_wall, t_mono, fs = self._q.get(timeout=0.5)
             except queue.Empty:
                 continue
+            raw = None
+            if self.raw_depth:  # before alignment: the depth camera's own, wider picture (stage 4 recordings)
+                rd = fs.get_depth_frame()
+                if rd:
+                    raw = np.asanyarray(rd.get_data()).astype(np.float32) * self.depth_scale
+                    raw[raw <= 0] = np.nan
             al = self.align.process(fs)
             c, d = al.get_color_frame(), al.get_depth_frame()
             if not c or not d:
@@ -207,7 +225,7 @@ class RealSenseCameras:
             dm[dm <= 0] = np.nan
             self.idx += 1
             f = Frame(self.idx, t_wall, t_mono, c.get_timestamp(), d.get_timestamp(), rgb, dm,
-                      c.get_frame_number(), d.get_frame_number())
+                      c.get_frame_number(), d.get_frame_number(), raw)
             with self.lock:
                 self.latest = f
                 self.n_frames += 1
@@ -253,7 +271,8 @@ class RealSenseCameras:
 
     def meta(self) -> dict:
         return dict(device=self.device, intrinsics=self.intrinsics, depth_scale=self.depth_scale, emitter=self.emitter,
-                    aligned_to="color", settings=self.settings)
+                    aligned_to="color", settings=self.settings, depth_intrinsics=self.depth_intrinsics,
+                    depth_to_color=self.depth_to_color, has_imu=self.has_imu)
 
     def stop(self) -> None:
         self._stop = True
@@ -266,10 +285,12 @@ class RealSenseCameras:
 
 # ----------------------------------------------------------------------------- recording
 class Recorder:
-    """Writes frames, IMU samples and marks to a recording folder. Frames go to disk in a writer thread; if the disk
-    falls behind, frames are dropped and counted (never the IMU)."""
+    """Writes frames, IMU samples and marks to a recording folder. Frames go to disk in `writers` threads (PNG encoding
+    of the 1280x720 depth takes ~45 ms on a workstation core, more on the Jetson: one thread alone falls behind at
+    15 frames/s); if the disk still falls behind, frames are dropped and counted (never the IMU). Frames that carry
+    raw depth (depth_raw_m) also get depth_raw/NNNNNN.png."""
 
-    def __init__(self, path: str, meta: dict, every: int = 1):
+    def __init__(self, path: str, meta: dict, every: int = 1, writers: int = 3):
         self.path, self.every = path, max(1, int(every))
         os.makedirs(os.path.join(path, "rgb"), exist_ok=True)
         os.makedirs(os.path.join(path, "depth"), exist_ok=True)
@@ -288,8 +309,10 @@ class Recorder:
         self.n_written, self.n_dropped, self._seen = 0, 0, 0
         self._q: "queue.Queue" = queue.Queue(maxsize=64)
         self._lock = threading.Lock()
-        self._thread = threading.Thread(target=self._run, name="recorder", daemon=True)
-        self._thread.start()
+        self._threads = [threading.Thread(target=self._run, name=f"recorder{k}", daemon=True)
+                         for k in range(max(1, int(writers)))]
+        for th in self._threads:
+            th.start()
 
     def add_frame(self, f: Frame) -> None:
         self._seen += 1
@@ -317,14 +340,19 @@ class Recorder:
             name = f"{f.idx:06d}"
             _imwrite(os.path.join(self.path, "rgb", name + ".jpg"), f.rgb)
             _imwrite(os.path.join(self.path, "depth", name + ".png"), depth_to_png16(f.depth_m))
+            if getattr(f, "depth_raw_m", None) is not None:
+                os.makedirs(os.path.join(self.path, "depth_raw"), exist_ok=True)
+                _imwrite(os.path.join(self.path, "depth_raw", name + ".png"), depth_to_png16(f.depth_raw_m))
             with self._lock:
                 self._fw.writerow([f.idx, f"{f.t_wall:.6f}", f"{f.t_mono:.6f}", f"{f.color_ts_ms:.3f}",
                                    f"{f.depth_ts_ms:.3f}", f.color_no, f.depth_no])
                 self.n_written += 1
 
     def close(self) -> None:
-        self._q.put(None)
-        self._thread.join(timeout=30)
+        for _ in self._threads:
+            self._q.put(None)
+        for th in self._threads:
+            th.join(timeout=60)
         for fh in (self._frames, self._imu, self._marks):
             fh.close()
 
@@ -337,6 +365,9 @@ class Recording:
         self.meta = json.load(open(os.path.join(path, "meta.json")))
         it = self.meta["intrinsics"]
         self.cam = Pinhole.from_intrinsics(it["width"], it["height"], it["fx"], it["ppx"], it["ppy"])
+        di = self.meta.get("depth_intrinsics")
+        self.depth_cam = Pinhole.from_intrinsics(di["width"], di["height"], di["fx"], di["ppx"], di["ppy"]) if di else None
+        self.has_raw_depth = os.path.isdir(os.path.join(path, "depth_raw"))
         with open(os.path.join(path, "frames.csv")) as f:
             self.frames = [dict(idx=int(r["idx"]), t_wall=float(r["t_wall"]), t_mono=float(r["t_mono"]),
                                 color_ts_ms=float(r["color_ts_ms"]), depth_ts_ms=float(r["depth_ts_ms"]),
@@ -364,8 +395,12 @@ class Recording:
         name = f"{r['idx']:06d}"
         rgb = _imread(os.path.join(self.path, "rgb", name + ".jpg"))
         dep = png16_to_depth(_imread(os.path.join(self.path, "depth", name + ".png"), depth=True))
+        raw = None
+        pr = os.path.join(self.path, "depth_raw", name + ".png")
+        if self.has_raw_depth and os.path.exists(pr):
+            raw = png16_to_depth(_imread(pr, depth=True))
         return Frame(r["idx"], r["t_wall"], r["t_mono"], r["color_ts_ms"], r["depth_ts_ms"], rgb, dep,
-                     r["color_no"], r["depth_no"])
+                     r["color_no"], r["depth_no"], raw)
 
     def __iter__(self) -> Iterator[Frame]:
         for i in range(len(self.frames)):
@@ -380,7 +415,8 @@ class Recording:
     def summary(self) -> dict:
         t = np.array([r["t_wall"] for r in self.frames])
         out = dict(path=self.path, frames=len(self.frames), marks=len(self.marks), device=self.meta.get("device"),
-                   emitter=self.meta.get("emitter"), notes=self.meta.get("notes"))
+                   emitter=self.meta.get("emitter"), notes=self.meta.get("notes"),
+                   instruction=self.meta.get("instruction"), raw_depth=self.has_raw_depth)
         if len(t) > 1:
             dt = np.diff(t)
             out.update(duration_s=float(t[-1] - t[0]), fps=float((len(t) - 1) / (t[-1] - t[0])),

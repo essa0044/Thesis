@@ -62,16 +62,18 @@ def R_ned_from_frd(roll_deg: float, pitch_deg: float, yaw_deg: float) -> np.ndar
 
 
 def box_depth(depth_m: np.ndarray, depth_cam: Pinhole, rgb_cam: Pinhole, box: Sequence[float],
-              shrink: float = 0.5, min_valid: int = 5, dmin: float = 0.2, dmax: float = 20.0) -> Optional[float]:
+              shrink: float = 0.5, min_valid: int = 5, dmin: float = 0.2, dmax: float = 20.0,
+              q: float = 50.0) -> Optional[float]:
     """Distance (along the camera axis) of the object in a normalised RGB box [x1, y1, x2, y2] (0..1): the median
-    depth of the central part of the box (shrink = fraction of the box kept), mapped into the depth image by ray
-    angle (the two cameras share an origin and axis but can differ in size and field of view)."""
+    (q = 50) or another percentile of the depth in the central part of the box (shrink = fraction of the box kept),
+    mapped into the depth image by ray angle (the two cameras share an origin and axis but can differ in size and field
+    of view). A near percentile (q = 20) keeps open objects - a chair frame - from reading the wall behind them
+    (stage 3, 10 Dec 2026: the median gave 7.8-8.5 m for a chair at about 6 m)."""
     x1, y1, x2, y2 = box
     cx, cy, hw, hh = (x1 + x2) / 2, (y1 + y2) / 2, (x2 - x1) * shrink / 2, (y2 - y1) * shrink / 2
     corners = []
     for ux, vy in ((cx - hw, cy - hh), (cx + hw, cy + hh)):
-        q = depth_cam.pixel(rgb_cam.ray(ux * rgb_cam.width, vy * rgb_cam.height))
-        corners.append(q)
+        corners.append(depth_cam.pixel(rgb_cam.ray(ux * rgb_cam.width, vy * rgb_cam.height)))
     (u0, v0), (u1, v1) = corners
     h, w = depth_m.shape[:2]
     a0, a1 = int(max(0, math.floor(min(u0, u1)))), int(min(w, math.ceil(max(u0, u1)) + 1))
@@ -82,7 +84,7 @@ def box_depth(depth_m: np.ndarray, depth_cam: Pinhole, rgb_cam: Pinhole, box: Se
     ok = np.isfinite(win) & (win >= dmin) & (win <= dmax)
     if ok.sum() < min_valid:
         return None
-    return float(np.median(win[ok]))
+    return float(np.median(win[ok])) if q == 50.0 else float(np.percentile(win[ok], q))
 
 
 def box_at_edge(box: Sequence[float], margin: float = 0.02) -> bool:

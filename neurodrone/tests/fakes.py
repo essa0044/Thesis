@@ -153,7 +153,9 @@ class FakeRealSense:
             now = self._t.time()
             with self.lock:
                 self.idx += 1
-                f = self._Frame(self.idx, now, self._t.monotonic(), now * 1000 - 20, now * 1000 - 20, rgb, d, self.idx, self.idx)
+                # raw depth: the depth camera's own picture, here half the size with the same field of view
+                f = self._Frame(self.idx, now, self._t.monotonic(), now * 1000 - 20, now * 1000 - 20, rgb, d, self.idx, self.idx,
+                                d[::2, ::2].copy())
                 self.latest = f
             if self.on_imu:
                 self.on_imu((now, now * 1000, "a", 0.0, -9.81, 0.0))
@@ -194,7 +196,8 @@ class FakeRealSense:
 
     def meta(self):
         return dict(device=self.device, intrinsics=self.intrinsics, depth_scale=self.depth_scale, emitter=self.emitter,
-                    aligned_to="color", settings={})
+                    aligned_to="color", settings={},
+                    depth_intrinsics=dict(width=80, height=60, fx=55.0, fy=55.0, ppx=40.0, ppy=30.0, model="fake", coeffs=[0] * 5))
 
     def stop(self):
         self._stop = True

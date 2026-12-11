@@ -186,15 +186,16 @@ with the VLM.
 
 ### 4.3 Stage 4: record and replay (14-15 Dec)
 
-- Camera + Jetson on a cart (office trolley) at 1.2 m, powered from the mains via an extension lead; recorded in the
-  container (IMU): `bash /ssd/Thesis/jetson/vio/nd_py.sh scripts/record_replay.py record --out ~/nd_rec/runNN --notes "..."`.
-- **6 recordings:** each target ahead at 6 m, once with a free path and once with the pole half-way; push the cart
-  towards the target at walking pace, stop at the cross lines and type marks (`d=4.0`, `d=2.5 o=1.5`, `absent` when
-  turning away). Plus 2 recordings turning on the spot (the search).
-- Replay every recording on the Jetson with the VLM (`record_replay.py replay`): goals, consensus and guard decisions
-  against the marks.
-- Pass: accepted goals within about 0.5 m of the target's true position; the guard triggers at the pole and nowhere
-  else.
+- Camera + Jetson + Windows laptop (ssh over USB-C) on a cart, lens at ~1.2 m, Jetson on an extension lead; recorded
+  on the Jetson host (no IMU there: keep the camera level) to `/ssd/nd_rec/`, colour + aligned depth + raw depth.
+  Step by step: `jetson/README.md`, stage 4 (A: test recording and laptop link test before the day).
+- **8 recordings:** the black box, the cardboard box and the wooden chair (unique names), each at the end of a strip
+  with tape lines at 6.0 / 4.0 / 2.5 / 1.5 m, once with a free path and once with a thin pole 3.0 m from the target;
+  plus 2 turning on the spot at 6 m. Marks typed on the lines (`d=4.0`, `d=4.0 o=1.0`, `absent`).
+- Replay every recording twice on the Jetson, unattended: as in stage 3 (aligned depth, median) and with the stage-3
+  fixes (`--use-depth raw --box-q 20`).
+- Pass: accepted goals within about 0.5 m of the target's true position; the guard blocks at the pole (o=1.0 mark)
+  and nowhere on the free paths.
 
 ### 4.4 Stage 5: flight controller on the bench, propellers off (16 Dec, 7-15 Jan)
 

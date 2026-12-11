@@ -178,7 +178,8 @@ def test_record_and_replay(tmp_path):
     assert summ["vlm_calls"] >= 2 and summ["vlm_found_share"] == 1.0 and summ["goal_accepted"] is not None
     goal = summ["goal_accepted"]
     assert goal[0] == pytest.approx(3.0 - 1.5, abs=0.1) and abs(goal[1]) < 0.1  # 1.5 m short of the target, ahead
-    assert summ["guard_blocked_share"] == 1.0  # wall at 1.0 m around the target, inside the corridor
+    # wall at 1.0 m around the target, inside the corridor: blocked from the 2nd picture on (2 in a row)
+    assert summ["guard_raw_blocked_share"] == 1.0 and summ["guard_blocked_share"] > 0.9
     m = list(csv.DictReader(open(tmp_path / "replay" / "marks.csv")))[0]
     assert float(m["d"]) == 3.0 and float(m["dist_error"]) == pytest.approx(0.0, abs=0.01)
     assert m["guard_blocked"] == "True"
@@ -199,3 +200,61 @@ def test_replay_with_pose_file(tmp_path):
     g = summ["goal_accepted"]
     assert g[0] == pytest.approx(10.0, abs=0.1) and g[1] == pytest.approx(20.0 + 2.5, abs=0.1)  # facing east
     assert summ["guard_blocked_share"] == 0.0
+
+
+# ----------------------------------------------------------------------------- stage 4 preparation (11 Dec 2026)
+def test_recording_keeps_raw_depth_and_instruction(tmp_path):
+    out = str(tmp_path / "rec")
+
+    def open_cams(on_frame, on_imu):
+        return fakes.FakeRealSense(wall_m=9.0, target_m=3.0, noise_m=0.0, fps=40, on_frame=on_frame, on_imu=on_imu)
+
+    def lines():
+        import time as _t
+        _t.sleep(0.4)
+        yield "d=3.0"
+        _t.sleep(0.3)
+        yield "q"
+    rr.main(["record", "--out", out, "--instruction", "the wooden chair", "--min-free-gb", "0"], open_cams=open_cams,
+            lines=lines())
+    rec = R.Recording(out)
+    assert rec.has_raw_depth and rec.depth_cam is not None and rec.meta["instruction"] == "the wooden chair"
+    f = rec.load(0)
+    assert f.depth_raw_m.shape == (60, 80) and f.depth_raw_m[30, 40] == pytest.approx(3.0, abs=1e-3)
+    seen = {}
+
+    def ask(rgb):
+        return '{"found": true, "box": [440, 420, 560, 580]}', (160, 120), 0.5
+    for use in ("aligned", "raw"):
+        a = rr.build_parser().parse_args(["replay", out, "--vlm-period", "0.05", "--use-depth", use])
+        seen[use] = rr.replay(rec, a, ask=ask, out_dir=str(tmp_path / use))
+        assert seen[use]["settings"]["instruction"] == "the wooden chair"  # from the recording
+        assert seen[use]["goal_accepted"][0] == pytest.approx(1.5, abs=0.1)  # 3.0 m - stand-off 1.5 m
+    # an empty folder is required: a second recording into the same folder is refused
+    with pytest.raises(SystemExit):
+        rr.main(["record", "--out", out, "--min-free-gb", "0"], open_cams=open_cams, lines=iter(["q"]))
+
+
+def test_record_refuses_without_free_space(tmp_path, monkeypatch):
+    monkeypatch.setattr(rr, "free_gb", lambda p: 2.0)
+    with pytest.raises(SystemExit, match="SSD"):
+        rr.main(["record", "--out", str(tmp_path / "r")], open_cams=lambda a, b: None, lines=iter(["q"]))
+
+
+def test_box_depth_near_percentile():
+    from neurodrone.mission import Pinhole, box_depth
+    cam = Pinhole.from_intrinsics(160, 120, 110.0, 80.0, 60.0)
+    d = np.full((120, 160), 8.0, np.float32)  # wall behind
+    d[40:80, 60:100:3] = 6.0  # an open frame: a third of the box is the object, the rest the wall
+    box = [0.3, 0.25, 0.7, 0.75]
+    assert box_depth(d, cam, cam, box) == pytest.approx(8.0)
+    assert box_depth(d, cam, cam, box, q=20) == pytest.approx(6.0)
+
+
+def test_replay_guard_confirm_and_raw_flag(tmp_path):
+    out = _record(tmp_path, wall_m=1.0, target_m=3.0)
+    rec = R.Recording(out)
+    a = rr.build_parser().parse_args(["replay", out, "--no-vlm"])
+    s = rr.replay(rec, a, out_dir=str(tmp_path / "rp"), ask=lambda rgb: None)
+    # wall at 1.0 m in every picture: blocked from the second picture on (2 in a row)
+    assert s["guard_raw_blocked_share"] == 1.0 and s["guard_blocked_share"] == pytest.approx(1.0 - 1.0 / s["frames"])
