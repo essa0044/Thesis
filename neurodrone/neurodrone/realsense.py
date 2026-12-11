@@ -420,7 +420,8 @@ class Recording:
         if len(t) > 1:
             dt = np.diff(t)
             out.update(duration_s=float(t[-1] - t[0]), fps=float((len(t) - 1) / (t[-1] - t[0])),
-                       gap_max_s=float(dt.max()))
+                       gap_max_s=float(dt.max()), gap_max_at_s=float(t[int(np.argmax(dt))] - t[0]),
+                       gaps_over_0p2s=int(np.sum(dt > 0.2)))
             nos = np.array([r["color_no"] for r in self.frames])
             if (nos >= 0).all():
                 step = np.median(np.diff(nos)) if len(nos) > 1 else 1
