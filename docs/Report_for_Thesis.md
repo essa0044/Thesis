@@ -1195,6 +1195,44 @@ Decisions and preparations of 7 Dec:
    for TELEM2 (VIO), the LiPo bag, the camera mount's screws, the real targets, and the supervisor's answers on flight
    space, safety pilot and permission.
 
+### 18.5 Stage 3: the RealSense bench (9-11 Dec)
+
+**What was run.** RealSense on its tripod, firmware 5.13.0.50, colour 1280x720@15, depth 848x480@30, `realsense_bench.py` on the Jetson host with `--no-imu`. 9 Dec: `timing --duration 60` (5 runs, with and without the VLM answering) and `depth --emitter both --roi 0.05` (cardboard box on an office chair, floor marks 0.5-5 m, two placements, projector on and off). 10 Dec: `vlm --condition lab`, black storage box, cardboard box, wooden lab chair, "the yellow ball" absent; set-ups 1-7 of the 12, 5 shots per position, 140 answers. 11 Dec: `guard`, lens ~1 m above the floor, corridor radius 0.8 m, stop 1.2 m, TTC 2 s at 0.5 m/s. Raw numbers: `results/jetson/stage3/NOTES.md`; report `results/jetson/stage3/report.md`.
+
+**Problems and fixes.**
+
+- **Guard 27-33 ms per frame on the Jetson**: it sampled every 2nd pixel of the depth aligned to 1280x720 colour (~230k points). Fix (commit 4a6be21): ~320 samples whatever the size, float32, partition; 7x faster on the workstation, same distances; now 3.8-4.3 ms median.
+- **Container has no pyrealsense2**, so stage 3 ran on the host with `--no-imu`; the IMU was checked through ROS on 8 Dec.
+- **Floor-mark offset**: every depth read 5.2-6.7 cm beyond the mark at 0.5-1 m (5.4-9.2 cm at 2 m); the gap between the tape zero and the camera glass was not measured.
+- **Box too small at 4-5 m**: ~20 cm wide, ~18 px in depth, narrower than the region; readings are background. Far range not re-measured (decision 10 Dec).
+- **Guard check: camera too low, clutter beside it**: 6 stops at 0.69-0.92 m from floor and furniture in the tube. Camera raised to 1 m and moved into the open aisle.
+- **Stray pixels**: 1 stop from 18 points at 0.46 m on a dark board ~4 m away (1 picture of 468). `GuardConfirm` added: a block must be seen in 2 pictures in a row (costs one picture, 2-5 cm at 0.5-1 m/s); "no fresh depth" still blocks at once.
+- **Edge test outside the field of view**: aligned depth has the colour camera's 70 deg; at 1 m it sees +-0.70 m, so mark B (1.0 m) was outside the picture and A (0.6 m) at its edge. Tube edge not tested.
+
+**Result: passed, with limits.**
+
+| part | result |
+|---|---|
+| timing, VLM answering, after the fix | late steps 0.77 % (run 2) and 1.04 % (run 3), limit 1 %; frame age max 0.132 / 0.155 s |
+| depth 0.5-2 m | ~6 cm set-up offset; after 6 cm: -0.8 to +3.2 cm (largest at 2 m, projector on); 4-5 m not usable |
+| VLM found / right object | 104/105 (99.0 %) / 99/105 (94.3 %); majority 20/21 positions |
+| VLM absent ball | not found 35/35 |
+| VLM latency | 4.90 s median with a box, 3.68 s "not found" |
+| guard false stops | 0 in 2 x 2 min (projector on and off) |
+| guard box / pole / person | 5/5 at 1.155-1.183 m / 5/5 at 1.149-1.191 m (pole alone 3 of 3 clean) / 5/5 at 1.00-1.173 m |
+
+**Findings.**
+
+1. 20 Hz holds after the sampling fix, but with the VLM running ~1 % of depth frames arrive > 75 ms late (run 3: 1.04 %, just over the limit). Cause: software depth-to-colour alignment per frame on the CPU. The guard was never blind (max age 0.155 s < 0.5 s).
+2. Depth at 0.5-2 m: readings 5.2-6.7 cm beyond the floor marks at 0.5-1 m, 5.4-9.2 cm at 2 m; absolute error not established; after a 6 cm offset -0.8 to +3.2 cm. Projector on/off: fill 0.95-1.0 both; same within 1.2 cm up to 1 m, at 2 m 2.6-3.8 cm further with the projector on.
+3. VLM: the one miss (p006 shot 4) was a person hiding the cardboard box, so "not found" was right but counted as a miss. All 5 wrong boxes at one position: "the chair" picked a blue office chair at ~7.5 m instead of the wooden chair at ~6 m; ambiguous instruction. Reviewed from the saved pictures.
+4. Distance under the box steady on solid objects (cardboard 1.74-1.75 m, black box 1.67-1.69 m); on the open chair the median sees through (set-up 6: 7.8-8.5 m for a chair at ~6 m).
+5. Guard: person stops on the leading hand or knee; the 1.00-1.01 m stops came from a hand swinging forward within one picture while the body was tracked at 1.23 m. Pole: 2 more approaches were triggered by the holding hand, not counted.
+6. Side blind spot: with 70 deg the tube (0.8 m) is fully covered only from 1.14 m, just inside the stop distance. Raw depth (87 deg) covers it from 0.84 m.
+7. Not done: edge test at 1.5 m with stop 2.0 m; TTC test at 1 m/s (`box_fast`). The TTC rule is arithmetic on the measured distance, covered by the unit tests.
+
+Next: stage 4 recordings. For stage 5: align only for VLM frames and run the guard on the raw depth; goal distance from a near percentile in the box; unique target names ("the wooden chair").
+
 ## 19. Open questions and sources
 
 **Open questions.**

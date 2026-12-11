@@ -79,7 +79,7 @@ Table: Staged test plan from simulation to lab flights. {#tbl:stages}
 | 0 | Laptop simulation | – | Chapter 5 | done |
 | 1 | VLM bench on the Jetson | the computer | latency per answer on new pictures (50+ calls), first-call time, memory, temperature and clock throttling over 30 min, power; accuracy on the Chapter 4 samples at 896 px | median ≤ 10 s; accuracy within about 2 points of the workstation; ≥ 1 GB free; no throttling - passed |
 | 2 | Jetson in the loop with Gazebo | VLM (2a) or mission code and VLM (2b) on the Jetson; PX4 and Gazebo on the lab workstation, over the USB-C link | a subset of the Chapter 5 series with the real VLM delay | success comparable to stage 0; 20 Hz held on the Jetson - 2a passed; the 20 Hz check moves to stages 3 and 5 |
-| 3 | RealSense bench | real RGB and depth, camera on a tripod | depth error against tape at 0.5–6 m on the lab's objects; RGB–depth alignment; VLM found rate and wrong-object rate on real pictures; goal distance against tape; guard stop distance with an object moved towards the camera; frame time stamps; dot projector on/off | errors and found rate known; guard stops at the set distance |
+| 3 | RealSense bench | real RGB and depth, camera on a tripod | depth error against tape at 0.5–6 m on the lab's objects; RGB–depth alignment; VLM found rate and wrong-object rate on real pictures; goal distance against tape; guard stop distance with an object moved towards the camera; frame time stamps; dot projector on/off | errors and found rate known; guard stops at the set distance - passed, with limits (Section @sec:stage3) |
 | 4 | Record and replay | camera and Jetson carried by hand along the planned paths | recorded sequences replayed through the mission code: goals, consensus and guard decisions against measured truth | goals within about 0.5 m; guard triggers only where it should |
 | 5 | Flight controller on the bench, propellers off | real Pixhawk 6C and Jetson | link and message rates; OFFBOARD accepted; failsafes when the program is killed, the USB cable unplugged, the depth stale | every failsafe behaves as set |
 | 6 | Indoor position, first without and then with the VLM running | first GPS standing still (why not GPS), then VIO into PX4 (set-up of Section @sec:vio) | GPS wander and jumps with the drone standing still; VIO drift by hand and on a cart; hover and position hold with a safety pilot; drift over 2 min; VIO rate and tracking losses with the VLM answering continuously | stable hold; drift known; VIO ≥ 30 Hz with the VLM running |
@@ -154,4 +154,82 @@ Table: Stage 2a against the Chapter 5 final series (60 runs each). Ranges are ov
 
 Stage 2a passed: success was comparable to stage 0. The 20 Hz check on the Jetson is not covered, because the mission program ran on the workstation; it moves to stage 3 (frame timing and the depth guard on the Jetson while the VLM answers non-stop) and stage 5 (the full program on the Jetson with the real flight controller). Stage 2b, the mission program on the Jetson against the simulator, was not run.
 
-Stage 3 follows.
+### Stage 3: the RealSense camera on the bench {#sec:stage3}
+
+The RealSense camera (firmware 5.13.0.50) stood on its tripod in the lab and was connected to the Jetson. The colour stream ran at 1280x720 and 15 frames/s, the depth stream at 848x480 and 30 frames/s. The container built for the VIO has no pyrealsense2 module, so the bench tool ran on the Jetson's host with `--no-imu`; the IMU itself had been checked through ROS on 8 Dec. Stage 3 had four parts: the timing of the guard loop with and without the VLM answering (9 Dec), depth accuracy against floor marks (9 Dec), the VLM on real objects (10 Dec) and the depth guard with objects moved towards the camera (11 Dec). The raw numbers and pictures are in `results/jetson/stage3/`.
+
+Table: Stage 3 timing on the Jetson, 60 s per run. Late steps: loop steps more than 75 ms after the one before. Frame age: time from the camera to the guard. {#tbl:stage3-timing}
+
+| Run | VLM answering | Guard time per frame, median / p99 | Late steps | Frame age, median / max | 20 Hz check |
+|---|---|---|---|---|---|
+| 1, before the fix | no | 26.6 / 29.6 ms | 0.0 % | 0.054 / 0.128 s | failed |
+| 1, before the fix | yes | 33.3 / 72.6 ms | 1.6 % | 0.061 / 0.149 s | failed |
+| 2, after the fix | no | 3.8 / 6.3 ms | 0.0 % | 0.053 / 0.127 s | passed |
+| 2, after the fix | yes | 4.1 / 20.6 ms | 0.77 % | 0.058 / 0.132 s | passed |
+| 3, after the fix | yes | 4.3 / 19.0 ms | 1.04 % | 0.061 / 0.155 s | failed (just over 1 %) |
+
+**The guard was too slow on real pictures, and one fix solved it.** The guard sampled every second pixel of the depth after alignment to the 1280x720 colour picture, about 230,000 points and three times the simulation's 640x480. On the Jetson this took 27-33 ms per frame. The guard now takes about 320 samples whatever the picture size, which was 7 times faster on the workstation with the same distances. After the fix it needed 3.8-4.3 ms per frame (median).
+
+**20 Hz holds, but only just with the VLM running.** With the VLM answering, 0.77 % and 1.04 % of the loop steps came more than 75 ms late, against a limit of 1 %. The cause is the software alignment of depth to colour, done for every frame on the CPU while the VLM competes for it. The guard was never blind: the oldest frame it used was 0.155 s old, against the limit of 0.5 s. For stage 5 the alignment should be done only for the frames the VLM needs.
+
+Table: Stage 3 depth against the floor marks: median depth in the centre region of a cardboard box, two placements each. {#tbl:stage3-depth}
+
+| Floor mark | Projector on | Projector off | Note |
+|---|---|---|---|
+| 0.5 m | 0.566, 0.565 m | 0.565, 0.567 m | 5.2-6.7 cm beyond the mark at 0.5-1 m: set-up offset |
+| 1.0 m | 1.062, 1.052 m | 1.064, 1.058 m | |
+| 2.0 m | 2.092, 2.092 m | 2.054, 2.066 m | 5.4-9.2 cm beyond the mark |
+| 3.0 m | 3.147, 3.104 m | 3.090, 3.104 m | borderline |
+| 4.0 m | 4.27, 4.26 m | 4.34, 4.37 m | not usable |
+| 5.0 m | 5.69, 5.77 m | 5.94, 5.99 m | not usable |
+
+**Depth is usable from 0.5 to 2 m; its absolute error is not established.** At 0.5 and 1 m every reading lay 5.2-6.7 cm beyond the floor mark, at 2 m 5.4-9.2 cm. Most of this is the gap between the zero of the floor tape and the camera's front glass, which was not measured. With 6 cm taken off, the error is -0.8 to +3.2 cm over 0.5-2 m; the largest, +3.2 cm (1.6 %), is at 2 m with the projector on.
+
+**At 4 and 5 m the test measured the background.** The box was about 20 cm wide, about 18 pixels in the depth picture, narrower than the centre region. At 5 m the region saw the background at 5.7-6.6 m. The far range was not measured again: on 10 Dec it was decided that the guard acts within about 1.2 m (2 s to contact), so the range it uses is covered, and beyond 2 m the thesis relies on the datasheet.
+
+**The dot projector made little difference on cardboard up to 1 m.** The fill was 0.95-1.0 with the projector on and off. At 0.5 and 1 m the readings agreed within 1.2 cm; at 2 m the readings with the projector on lay 2.6-3.8 cm further than without it.
+
+Table: Stage 3 VLM answers on real objects, 7 set-ups, 5 answers per position (140 answers). {#tbl:stage3-vlm}
+
+| | Black box | Cardboard box | Wooden chair | All |
+|---|---|---|---|---|
+| Found | 35/35 | 34/35 | 35/35 | 104/105 (99.0 %) |
+| Box on the right object | 35/35 | 34/35 | 30/35 | 99/105 (94.3 %) |
+| Positions right by majority | 7/7 | 7/7 | 6/7 | 20/21 |
+| "The yellow ball" (absent): not found | | | | 35/35 |
+
+The objects were a black plastic storage box, a cardboard box and a wooden lab chair; "the yellow ball" was never in the room. Seven of the twelve planned set-ups were run, enough to put every object at every distance class (1.5, 3, 4.5 and 6 m, eyeballed) and in every lane at least once. The lab was in normal use, with people walking and other furniture in view. The answers were reviewed from the saved pictures.
+
+**The VLM found the real objects and invented none.** It found 104 of 105 present objects and never reported the absent ball. The one miss was right: a person had walked in front of the cardboard box and hidden it, but the score counts it as a miss.
+
+**The wrong boxes came from an ambiguous instruction.** All five wrong answers were at one position: "the chair" boxed a blue office chair about 7.5 m away instead of the wooden chair at about 6 m. Office chairs were in view in every set-up, and every other chair answer picked the wooden chair. For the flight tests the targets must be named uniquely, for example "the wooden chair".
+
+**An answer took 4.90 s.** This is the median with a box found (at most 4.94 s); a "not found" answer took 3.68 s. The first call took 12.3 s while the model warmed up.
+
+**The goal distance needs a near percentile for open objects.** The distance under the box was steady across shots on solid objects (cardboard box 1.74-1.75 m, black box 1.67-1.69 m). On the open frame of the chair the median depth in the box partly saw through to the background: 7.8-8.5 m for a chair at about 6 m.
+
+Table: Stage 3 depth guard on the real camera: corridor radius 0.8 m, stop at 1.2 m, a block confirmed in 2 pictures in a row. Raw: without the confirmation. {#tbl:stage3-guard}
+
+| Run | Stops (raw) | Distance at the stop | Note |
+|---|---|---|---|
+| Empty strip, 2 min, projector on | 0 (0) | - | nearest point in the tube 3.38 m |
+| Empty strip, 2 min, projector off | 0 (0) | - | nearest point in the tube 2.35 m |
+| Cardboard box, 5 approaches | 5/5 (5) | 1.155-1.183 m | |
+| Broom handle, 5 approaches | 5/5 (5) | 1.149-1.191 m | handle alone in 3, holding hand in 2 |
+| Person walking, 5 approaches | 5/5 (6) | 1.00-1.173 m | leading hand or knee |
+
+The lens was about 1 m above the floor, level, looking down a clear strip of the lab. The guard ran as in the mission at about 22 Hz, with a median depth age of 0.051-0.053 s.
+
+**Two set-up checks changed the test and the code.** With the lens too low and furniture beside it, the floor and the furniture fell inside the tube and caused 6 stops at 0.69-0.92 m; the camera was raised to 1 m and moved into the open aisle. In the next check, 18 stray points at 0.46 m on a dark board about 4 m away caused one stop in one picture out of 468. A block must now be seen in two pictures in a row. This costs one picture, 2-5 cm at 0.5-1 m/s; missing fresh depth still stops the drone at once.
+
+**No false stops, and every approach stopped.** The empty strip gave no stop in 2 x 2 min, with and without the projector, also without the confirmation. The box stopped all five approaches 2-5 cm inside 1.2 m.
+
+**A thin pole is seen.** The broom handle alone triggered the stop in 3 of 3 clean approaches. In the other 2 the holding hand, at the same distance, triggered it, so those do not count for the pole.
+
+**A person is stopped by the nearest limb.** All five approaches stopped on the leading hand or knee. Two stops at 1.00-1.01 m came from a hand swinging forward within one picture while the body was tracked at 1.23 m.
+
+**The side of the tube is blind close in.** The edge test was flawed: after alignment the depth has the colour camera's 70° field of view, which at 1 m covers only ±0.70 m to the side, so the far side mark (1.0 m) was outside the picture and the near one (0.6 m) at its edge. The camera covers the full tube width of 0.8 m only from 1.14 m on, just inside the stop distance; closer, an object entering from the side is in a blind spot. Running the guard on the raw depth, 87° wide, covers the tube from 0.84 m and also takes the alignment out of the guard's path.
+
+**Caveat.** The depth distances carry the unmeasured offset between the floor marks and the camera glass, so stage 3 gives the depth noise and the constant offset but not the absolute error. The VLM distances were eyeballed from floor marks. The proper edge test (at 1.5 m with a 2.0 m stop) and the time-to-contact test at 1 m/s were not run; the time-to-contact rule is arithmetic on the measured distance and covered by the unit tests.
+
+Stage 3 passed, with limits: the depth error at 0.5-2 m and the found rate on real objects are known, and the guard stopped at the set distance in every approach. The 20 Hz check was met in one of the two runs with the VLM answering after the fix and just missed in the other (1.04 % late steps against 1 %). Stage 4 records the planned paths by hand. For stage 5 three changes follow: the depth is aligned only for the frames the VLM needs and the guard runs on the raw depth, the goal distance uses a near percentile in the box, and the targets are named uniquely.

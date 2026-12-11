@@ -281,6 +281,11 @@ submission, citation style (IEEE in use).
 
 ## Changes to this plan
 
+- 11 Dec 2026: stage 3 done, passed with limits (Chapter 6 @sec:stage3, Report 18.5, results/jetson/stage3/report.md).
+  Guard: 2-pictures-in-a-row confirmation added (GuardConfirm). Edge test at 1.5 m and TTC test at 1 m/s not run
+  (Essa's decision). For stage 5: align depth only for VLM frames and run the guard on raw depth (87 deg, removes the
+  side blind spot below 1.14 m); goal distance from a near percentile in the box; unique target names.
+
 - 10 Dec 2026 (later): flights in the lab's dedicated fly zone; no RC transmitter planned (Essa: control from the PC).
   Stop path independent of the Jetson: QGroundControl on the PC over a telemetry radio pair (Pixhawk TELEM1),
   its Kill button (decided 10 Dec; the lab has no RC requirement). The X500 V2 kit ordered (item 1) includes a SiK
@@ -290,7 +295,7 @@ submission, citation style (IEEE in use).
 
 - 10 Dec 2026: stage 3.1 depth accuracy ends with the 9 Dec data (0.5-2 m usable after the 6 cm floor-mark offset).
   No far-range (3-6 m) depth test: the guard stops at 1.2 m (time-to-contact 2 s), so the range it acts on is
-  covered; beyond 2 m the thesis cites the D400 datasheet. Stage 3.2 uses the lab objects (blue bin, cardboard box,
+  covered; beyond 2 m the thesis cites the D400 datasheet. Stage 3.2 uses the lab objects (black box, cardboard box,
   chair; "the yellow ball" absent) in 12 arrangements, distances read from the floor marks.
 
 - 8 Dec 2026: route 1 done (firmware 5.13.0.50, container built, IMU at 200 Hz, axis convention confirmed). The

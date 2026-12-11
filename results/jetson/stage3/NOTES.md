@@ -23,9 +23,9 @@ Median depth in the centre region (m); repetitions = chair rolled away and back.
 
 | tape (floor mark) | measured, projector on | measured, off | note |
 |---|---|---|---|
-| 0.5 | 0.566, 0.565 | 0.565, 0.567 | constant +5.5-6.5 cm at 0.5-2 m: set-up offset (floor tape zero vs camera glass, not yet measured) |
+| 0.5 | 0.566, 0.565 | 0.565, 0.567 | 5.2-6.7 cm beyond the mark at 0.5-1 m (5.4-9.2 cm at 2 m): set-up offset (floor tape zero vs camera glass, not yet measured) |
 | 1.0 | 1.062, 1.052 | 1.064, 1.058 | |
-| 2.0 | 2.092, 2.092 | 2.054, 2.066 | minus 6 cm: +1 to +4 cm (0.5-2 %) |
+| 2.0 | 2.092, 2.092 | 2.054, 2.066 | minus 6 cm: -0.6 to +3.2 cm; over 0.5-2 m -0.8 to +3.2 cm (corrected 11 Dec) |
 | 3.0 | 3.147, 3.104 | 3.090, 3.104 | borderline |
 | 4.0 | 4.27, 4.26 | 4.34, 4.37 | NOT usable: box (~20 cm wide, ~18 px in depth) narrower than the region; smaller regions give 4.06-4.62 |
 | 5.0 | 5.69, 5.77 | 5.94, 5.99 | NOT usable: background (5.7-6.6 m with a 1 % region) |
