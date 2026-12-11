@@ -262,3 +262,12 @@ def test_tube_points_and_where():
     u, v, s = rb.tube_points(d, cam, np.array([0.5, 0.0, 0.0]), 0.8, 1.2, step=2)
     assert len(u) > 0 and np.all(s <= 1.2) and rb.where_in_image(u, v, 160, 120) == "bottom-left"
     assert rb.where_in_image(np.array([]), np.array([]), 160, 120) == "nowhere"
+
+
+def test_guard_confirm_ignores_single_picture():
+    from neurodrone.mission import GuardConfirm, GuardResult
+    c = GuardConfirm(2)
+    hit, clear = GuardResult(0.46, 0.9, True, "obstacle 0.5 m ahead"), GuardResult(float("inf"), float("inf"), False)
+    assert [c(x).blocked for x in (hit, clear, hit, hit, hit, clear)] == [False, False, False, True, True, False]
+    assert GuardConfirm(2)(GuardResult(float("inf"), float("inf"), True, "no fresh depth")).blocked  # blind: at once
+    assert GuardConfirm(1)(hit).blocked

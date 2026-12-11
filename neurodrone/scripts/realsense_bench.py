@@ -389,6 +389,7 @@ def guard_loop(a, cams, out_path, duration_s):
     """Run the mission's guard on every new depth picture; log, beep and ask for the tape distance on each new block."""
     v = np.array([a.speed, 0.0, 0.0])
     recs, blocked_before, events = [], False, []
+    confirm = M.GuardConfirm(getattr(a, "confirm", 2))
     t_end, last = time.monotonic() + duration_s, 0
     with open(out_path, "w") as fh:
         while time.monotonic() < t_end:
@@ -398,8 +399,9 @@ def guard_loop(a, cams, out_path, duration_s):
             last = f.idx
             depth, age = cams.depth()
             att = level_att(cams.accel_mean()) if a.imu and getattr(cams, "has_imu", True) else (a.roll, a.pitch)
-            g = M.guard(depth, cams.cam, v, age, radius_m=a.radius, stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=att)
-            rec = dict(t=time.time(), idx=f.idx, dist_m=None if not math.isfinite(g.dist_ahead_m) else round(g.dist_ahead_m, 3),
+            graw = M.guard(depth, cams.cam, v, age, radius_m=a.radius, stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=att)
+            g = confirm(graw)
+            rec = dict(raw_blocked=graw.blocked, t=time.time(), idx=f.idx, dist_m=None if not math.isfinite(g.dist_ahead_m) else round(g.dist_ahead_m, 3),
                        ttc_s=None if not math.isfinite(g.ttc_s) else round(g.ttc_s, 2), blocked=g.blocked, reason=g.reason,
                        age_s=round(age, 3), roll=round(att[0], 1), pitch=round(att[1], 1))
             recs.append(rec)
@@ -423,7 +425,9 @@ def guard_summary(recs, events):
     if not recs:
         return dict(n=0)
     d = [r["dist_m"] for r in recs if r["dist_m"] is not None]
+    raw = [r.get("raw_blocked", r["blocked"]) for r in recs]
     return dict(n=len(recs), blocked_share=sum(r["blocked"] for r in recs) / len(recs), block_events=len(events),
+                raw_blocked_share=sum(raw) / len(recs), raw_block_events=sum(1 for i, b in enumerate(raw) if b and (i == 0 or not raw[i - 1])),
                 first_block_dist_m=[e["dist_m"] for e in events], dist_min_m=min(d) if d else None,
                 age_median_s=float(np.median([r["age_s"] for r in recs])))
 
@@ -431,7 +435,7 @@ def guard_summary(recs, events):
 def cmd_guard(a, cams, ask=input):
     os.makedirs(a.out, exist_ok=True)
     print(f"Guard running for {a.duration:.0f} s (corridor {a.radius} m, stop {a.stop_dist} m, TTC {a.ttc} s at "
-          f"{a.speed} m/s). Move an object towards the camera; note the tape distance at each BLOCKED.", flush=True)
+          f"{a.speed} m/s, block confirmed in {a.confirm} pictures in a row). Move an object towards the camera.", flush=True)
     recs, events = guard_loop(a, cams, os.path.join(a.out, "guard.jsonl"), a.duration)
     s = guard_summary(recs, events)
     if events and not a.no_ask:
@@ -541,6 +545,7 @@ def build_parser():
     ap.add_argument("--radius", type=float, default=0.8)
     ap.add_argument("--stop-dist", type=float, default=1.2)
     ap.add_argument("--ttc", type=float, default=2.0)
+    ap.add_argument("--confirm", type=int, default=2, help="guard: depth pictures in a row before a block counts (1 = off)")
     ap.add_argument("--no-imu", dest="imu", action="store_false", help="do not level with the IMU (use --roll/--pitch)")
     ap.add_argument("--roll", type=float, default=0.0)
     ap.add_argument("--pitch", type=float, default=0.0)

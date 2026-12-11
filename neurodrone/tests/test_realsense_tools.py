@@ -122,7 +122,8 @@ def test_bench_guard_blocks_at_close_wall(tmp_path):
     finally:
         cams.stop()
     s = json.load(open(tmp_path / "guard_summary.json"))
-    assert s["blocked_share"] == 1.0 and s["block_events"] == 1 and s["first_block_dist_m"][0] == pytest.approx(1.0, abs=0.05)
+    # the first picture is not confirmed yet (GuardConfirm, 2 in a row): all but one picture blocked
+    assert s["raw_blocked_share"] == 1.0 and s["blocked_share"] == pytest.approx(1.0 - 1.0 / s["n"]) and s["block_events"] == 1 and s["first_block_dist_m"][0] == pytest.approx(1.0, abs=0.05)
     cams = fakes.FakeRealSense(wall_m=8.0, noise_m=0.0)
     try:
         rb.main(["guard", "--out", str(tmp_path / "free"), "--duration", "0.5", "--no-ask"], cams=cams)

@@ -270,6 +270,27 @@ def hold_altitude(down_m: float, alt_m: float, k: float = 0.8, vmax: float = 0.5
     return max(-vmax, min(vmax, k * (-alt_m - down_m)))
 
 
+class GuardConfirm:
+    """A block seen in the depth must be there in `frames` depth pictures in a row before it counts. On the real D435i
+    (11 Dec 2026, empty lab, camera 1 m up) single pictures had 18 stray points at 0.46 m in front of a dark screen:
+    one false stop in 20 s (1 of 468 pictures). Two pictures in a row cost one frame (~33-50 ms, 2-5 cm at 0.5-1 m/s).
+    "no fresh depth" blocks at once: never fly blind."""
+
+    def __init__(self, frames: int = 2):
+        self.frames, self.run = max(1, int(frames)), 0
+
+    def __call__(self, g: GuardResult) -> GuardResult:
+        if not g.blocked:
+            self.run = 0
+            return g
+        if g.reason == "no fresh depth":
+            return g
+        self.run += 1
+        if self.run >= self.frames:
+            return g
+        return GuardResult(g.dist_ahead_m, g.ttc_s, False, f"unconfirmed: {g.reason}")
+
+
 def apply_guard(cmd: Command, g: GuardResult) -> Command:
     if g.blocked and (abs(cmd.vx) > 0 or abs(cmd.vy) > 0):
         return Command(0, 0, cmd.vz, cmd.yaw_rate, "blocked", g.reason)
