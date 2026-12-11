@@ -237,3 +237,28 @@ def test_vlm_present_without_distance(tmp_path):
         r["correct"] = "y"
     s = rb.score_review(rows)
     assert s["by_target"]["the red box"]["correct_rate"] == 1.0 and "dist_bias_m" not in s
+
+
+# ----------------------------------------------------------------------------- guard: what made it block (11 Dec)
+def test_guard_saves_picture_of_blocking_points(tmp_path):
+    """On each new BLOCKED the tool saves block_NNN.jpg with the points inside the tube painted red and says where in
+    the picture they are (11 Dec: blocks at 0.7-0.9 m with nothing visible in the preview)."""
+    cams = fakes.FakeRealSense(wall_m=6.0, target_m=0.8, noise_m=0.0)
+    try:
+        rb.main(["guard", "--no-imu", "--out", str(tmp_path), "--duration", "0.4", "--no-ask"], cams=cams)
+    finally:
+        cams.stop()
+    s = json.load(open(tmp_path / "guard_summary.json"))
+    assert s["block_events"] == 1 and (tmp_path / "block_001.jpg").exists()
+    ev = [json.loads(line) for line in open(tmp_path / "guard.jsonl") if json.loads(line)["blocked"]][0]
+    assert ev["dist_m"] == pytest.approx(0.8, abs=0.01)
+
+
+def test_tube_points_and_where():
+    from neurodrone.mission import Pinhole
+    cam = Pinhole.from_intrinsics(160, 120, 110.0, 80.0, 60.0)
+    d = np.full((120, 160), 6.0, np.float32)
+    d[90:120, 0:40] = 0.8  # something near, bottom-left
+    u, v, s = rb.tube_points(d, cam, np.array([0.5, 0.0, 0.0]), 0.8, 1.2, step=2)
+    assert len(u) > 0 and np.all(s <= 1.2) and rb.where_in_image(u, v, 160, 120) == "bottom-left"
+    assert rb.where_in_image(np.array([]), np.array([]), 160, 120) == "nowhere"

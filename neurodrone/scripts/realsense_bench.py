@@ -347,6 +347,44 @@ def cmd_vlm_score(path):
     return s
 
 
+def tube_points(depth_m, cam, dir_frd, radius_m, max_s, R_level=None, step=4):
+    """Pixels (u, v) and along-track distances of the depth points inside the guard's corridor and closer than max_s:
+    what made the guard block. Same geometry as mission.corridor_distance."""
+    d = np.asarray(depth_m, np.float32)
+    h, w = d.shape[:2]
+    ds = d[::step, ::step]
+    ok = np.isfinite(ds) & (ds >= 0.2) & (ds <= 15.0)
+    vs, us = np.nonzero(ok)
+    Z = ds[ok]
+    P = np.stack([Z, (us * step + 0.5 - w / 2) / cam.f * Z, (vs * step + 0.5 - h / 2) / cam.f * Z], axis=1)
+    if R_level is not None:
+        P = P @ R_level.T.astype(np.float32)
+    dv = np.asarray(dir_frd, np.float32) / np.float32(np.linalg.norm(dir_frd))
+    sa = P @ dv
+    miss2 = np.einsum("ij,ij->i", P, P) - sa * sa
+    sel = (sa > 0) & (miss2 < radius_m * radius_m) & (sa <= max_s)
+    return us[sel] * step, vs[sel] * step, sa[sel]
+
+
+def where_in_image(u, v, w, h):
+    """'bottom-left', 'centre', ... for the median of the points (for the terminal)."""
+    if len(u) == 0:
+        return "nowhere"
+    x, y = float(np.median(u)) / w, float(np.median(v)) / h
+    row = "top" if y < 1 / 3 else ("bottom" if y > 2 / 3 else "middle")
+    col = "left" if x < 1 / 3 else ("right" if x > 2 / 3 else "centre")
+    return "centre" if (row, col) == ("middle", "centre") else f"{row}-{col}"
+
+
+def save_block_jpg(path, rgb, u, v, text):
+    """The colour picture with the points that made the guard block painted red (6x6 px each)."""
+    im = np.array(rgb, copy=True)
+    h, w = im.shape[:2]
+    for x, y in zip(u[:20000], v[:20000]):
+        im[max(0, y - 3):min(h, y + 3), max(0, x - 3):min(w, x + 3)] = (255, 0, 0)
+    save_jpg(path, im, text=text)
+
+
 def guard_loop(a, cams, out_path, duration_s):
     """Run the mission's guard on every new depth picture; log, beep and ask for the tape distance on each new block."""
     v = np.array([a.speed, 0.0, 0.0])
@@ -367,7 +405,15 @@ def guard_loop(a, cams, out_path, duration_s):
             recs.append(rec)
             fh.write(json.dumps(rec) + "\n")
             if g.blocked and not blocked_before:
-                print(f"\aBLOCKED: obstacle at {rec['dist_m']} m ({g.reason})", flush=True)
+                where = ""
+                if depth is not None and f.rgb is not None and depth.shape[:2] == f.rgb.shape[:2]:
+                    u, vv, sa = tube_points(depth, cams.cam, v, a.radius, max(a.stop_dist, a.speed * a.ttc),
+                                            R_level=M.level_rotation(att))
+                    where = f", {len(u)} points, {where_in_image(u, vv, depth.shape[1], depth.shape[0])} of the picture"
+                    rec["n_points"], rec["where"] = int(len(u)), where_in_image(u, vv, depth.shape[1], depth.shape[0])
+                    save_block_jpg(os.path.join(os.path.dirname(out_path), f"block_{len(events) + 1:03d}.jpg"), f.rgb,
+                                   u, vv, f"BLOCKED at {rec['dist_m']} m: {len(u)} points in the tube (red)")
+                print(f"\aBLOCKED: obstacle at {rec['dist_m']} m ({g.reason}){where}", flush=True)
                 events.append(dict(rec))
             blocked_before = g.blocked
     return recs, events
