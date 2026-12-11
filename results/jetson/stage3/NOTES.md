@@ -80,6 +80,7 @@ Set-up checks (not results):
 | false_on | empty strip, 2 min, projector on | 0 (raw 0) | - | nearest in tube 3.38 m |
 | false_off | empty strip, 2 min, projector off | 0 (raw 0) | - | nearest in tube 2.35 m |
 | box_on | cardboard box at chest, 5 approaches | 5/5 (raw 5) | 1.155-1.183 | 2-5 cm past 1.2 m |
+| box_fast (evening) | same, `--speed 1.0`: TTC 2 s -> expected 2.0 m | 5/5 (raw 13 on the approaches) | 1.927-1.971 | summary has 6 events / 14 raw: the 1st (t = 0.1 s, 1.466 m, 9,340 points, block_001) is Essa walking out to the start |
 | pole_on | broom handle at arm's length, 5 approaches | 5/5 (raw 5) | 1.149-1.191 | 49-300 points; handle itself red in 1-3, holding hand in 4-5 |
 | person_on | Essa walking, 5 approaches | 5/5 (raw 6) | 1.00-1.173 | leading hand or knee; in 3 and 4 the body was tracked at 1.23 m, then a swinging hand jumped to 1.06 m within one picture |
 | edge | box held 1 m ahead, 0.6 m / 1.0 m to the side (A/B) | see below | - | test set-up flawed |
@@ -93,7 +94,7 @@ Set-up checks (not results):
   = 1.14 m on - just inside the stop distance; closer, objects entering from the side are in a blind spot. Remedy for
   stage 5: run the guard on the raw (unaligned) depth, 87 deg wide (covers the tube from 0.84 m) - also removes the
   CPU-bound alignment from the guard path (see timing, 9 Dec).
-- Not done (Essa's decision): edge test at 1.5 m with stop 2.0 m; TTC test at 1 m/s (`box_fast`). The TTC rule is
-  arithmetic on the measured distance and covered by the unit tests.
+- Not done (Essa's decision): edge test at 1.5 m with stop 2.0 m. The edge run is left out of the write-up (set-up
+  flawed); the side blind spot is stated from the geometry.
 - `false_on/` on the Jetson also holds 3 block pictures from an earlier aborted attempt (before the camera was
   moved); not copied here, the run's summary has 0 stops.

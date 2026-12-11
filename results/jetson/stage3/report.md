@@ -87,6 +87,7 @@ Set-up checks (not results):
 | false_on | empty strip, 2 min, projector on | 0 (0) | - | nearest in tube 3.38 m |
 | false_off | empty strip, 2 min, projector off | 0 (0) | - | nearest in tube 2.35 m |
 | box_on | cardboard box, 5 approaches | 5/5 (5) | 1.155-1.183 | 2-5 cm past 1.2 m |
+| box_fast | cardboard box, 5 approaches, `--speed 1.0` (TTC 2 s -> 2.0 m) | 5/5 (13) | 1.927-1.971 | first stop of the run (0.1 s, 1.466 m) = walking out to the start, not counted |
 | pole_on | broom handle, 5 approaches | 5/5 (5) | 1.149-1.191 | handle alone in 1-3, holding hand in 4-5 |
 | person_on | person walking, 5 approaches | 5/5 (6) | 1.00-1.173 | leading hand or knee |
 

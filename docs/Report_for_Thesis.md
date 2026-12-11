@@ -1219,6 +1219,7 @@ Decisions and preparations of 7 Dec:
 | VLM latency | 4.90 s median with a box, 3.68 s "not found" |
 | guard false stops | 0 in 2 x 2 min (projector on and off) |
 | guard box / pole / person | 5/5 at 1.155-1.183 m / 5/5 at 1.149-1.191 m (pole alone 3 of 3 clean) / 5/5 at 1.00-1.173 m |
+| guard box at 1 m/s (TTC 2 s) | 5/5 at 1.927-1.971 m (expected 2.0 m); 13 raw blocks, 5 confirmed |
 
 **Findings.**
 
@@ -1226,7 +1227,7 @@ Decisions and preparations of 7 Dec:
 2. Depth at 0.5-2 m: readings 5.2-6.7 cm beyond the floor marks at 0.5-1 m, 5.4-9.2 cm at 2 m; absolute error not established; after a 6 cm offset -0.8 to +3.2 cm. Projector on/off: fill 0.95-1.0 both; same within 1.2 cm up to 1 m, at 2 m 2.6-3.8 cm further with the projector on.
 3. VLM: the one miss (p006 shot 4) was a person hiding the cardboard box, so "not found" was right but counted as a miss. All 5 wrong boxes at one position: "the chair" picked a blue office chair at ~7.5 m instead of the wooden chair at ~6 m; ambiguous instruction. Reviewed from the saved pictures.
 4. Distance under the box steady on solid objects (cardboard 1.74-1.75 m, black box 1.67-1.69 m); on the open chair the median sees through (set-up 6: 7.8-8.5 m for a chair at ~6 m).
-5. Guard: person stops on the leading hand or knee; the 1.00-1.01 m stops came from a hand swinging forward within one picture while the body was tracked at 1.23 m. Pole: 2 more approaches were triggered by the holding hand, not counted.
+5. Guard: person stops on the leading hand or knee; the 1.00-1.01 m stops came from a hand swinging forward within one picture while the body was tracked at 1.23 m. Pole: 2 more approaches were triggered by the holding hand, not counted. At 1 m/s (`box_fast`) the TTC rule stopped all 5 approaches at 1.927-1.971 m; near the 2.0 m line single pictures flickered across it (13 raw blocks, 5 confirmed), so the confirmation matters there too. The run's first stop (0.1 s, 1.466 m, 9,340 points) was Essa walking out to the start, not counted.
 6. Side blind spot (geometry, from the intrinsics fx 912.3 px, 1280 px): the aligned depth is 70 deg wide, ±0.70 m at 1 m, so the tube (0.8 m) is fully covered only from 1.14 m, just inside the stop distance. Raw depth (87 deg) covers it from 0.84 m.
 
 Next: stage 4 recordings. For stage 5: align only for VLM frames and run the guard on the raw depth; goal distance from a near percentile in the box; unique target names ("the wooden chair").

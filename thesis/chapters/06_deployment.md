@@ -215,6 +215,7 @@ Table: Stage 3 depth guard on the real camera: corridor radius 0.8 m, stop at 1.
 | Empty strip, 2 min, projector on | 0 (0) | - | nearest point in the tube 3.38 m |
 | Empty strip, 2 min, projector off | 0 (0) | - | nearest point in the tube 2.35 m |
 | Cardboard box, 5 approaches | 5/5 (5) | 1.155-1.183 m | |
+| Cardboard box, 5 approaches, drone speed 1 m/s | 5/5 (13) | 1.927-1.971 m | stop by time to contact (2 s) |
 | Broom handle, 5 approaches | 5/5 (5) | 1.149-1.191 m | handle alone in 3, holding hand in 2 |
 | Person walking, 5 approaches | 5/5 (6) | 1.00-1.173 m | leading hand or knee |
 
@@ -223,6 +224,8 @@ The lens was about 1 m above the floor, level, looking down a clear strip of the
 **Two set-up checks changed the test and the code.** With the lens too low and furniture beside it, the floor and the furniture fell inside the tube and caused 6 stops at 0.69-0.92 m; the camera was raised to 1 m and moved into the open aisle. In the next check, 18 stray points at 0.46 m on a dark board about 4 m away caused one stop in one picture out of 468. A block must now be seen in two pictures in a row. This costs one picture, 2-5 cm at 0.5-1 m/s; missing fresh depth still stops the drone at once.
 
 **No false stops, and every approach stopped.** The empty strip gave no stop in 2 x 2 min, with and without the projector, also without the confirmation. The box stopped all five approaches 2-5 cm inside 1.2 m.
+
+**At higher speed the guard stops earlier.** With the drone's speed set to 1 m/s, the 2 s time-to-contact rule should stop at 2.0 m. All five approaches stopped at 1.927-1.971 m. Close to the 2.0 m line the distance flickered across it in single pictures: 13 raw blocks became 5 confirmed stops. A sixth stop at the start of the run was the author walking out to the start position and is not counted.
 
 **A thin pole is seen.** The broom handle alone triggered the stop in 3 of 3 clean approaches. In the other 2 the holding hand, at the same distance, triggered it, so those do not count for the pole.
 
