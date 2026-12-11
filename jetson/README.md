@@ -326,7 +326,17 @@ pace) and type a mark + Enter whenever the **camera is over a tape line, on the 
   straight ahead and `absent` while it is out of the picture; `q`.
 
 **E. Replay (unattended, about 10 min per recording; in `screen`):** each recording twice - as in stage 3 (aligned
-depth, median in the box) and with the stage-3 fixes (raw depth for guard and box, 20th percentile in the box):
+depth, median in the box) and with the stage-3 fixes (raw depth for guard and box, 20th percentile in the box).
+
+First empty the file cache and restart Ollama. The recordings leave GBs of files in the page cache, and on the Jetson
+the GPU cannot take that memory back: on 11 Dec Ollama failed with `cudaMalloc failed: out of memory` (322 MB for the
+vision encoder) with 4.5 GB free and 2.4 GB in buff/cache. (The replay itself lets go of the files it reads.)
+
+```
+sync && sudo sh -c 'echo 3 > /proc/sys/vm/drop_caches'
+sudo systemctl restart ollama
+free -h          # buff/cache should be a few hundred MB
+```
 
 ```
 for r in /ssd/nd_rec/run0*; do

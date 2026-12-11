@@ -79,6 +79,22 @@ def _imwrite(path: str, img: np.ndarray, quality: int = 92) -> None:
         Image.fromarray(img.astype(np.uint16)).save(path)
 
 
+def drop_file_cache(path: str) -> None:
+    """Tell the kernel it may drop this file's pages from the page cache. On the Jetson the GPU's allocations (nvmap)
+    do not reclaim the page cache: with 2.4 GB of cached recording files, Ollama's cudaMalloc of 322 MB for the vision
+    encoder failed although 4.5 GB were free (11 Dec 2026). A replay reads GBs of pictures, so it lets them go."""
+    try:
+        fd = os.open(path, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+    except (AttributeError, OSError):
+        pass
+    finally:
+        os.close(fd)
+
+
 def _imread(path: str, depth: bool = False) -> np.ndarray:
     try:
         import cv2  # type: ignore
@@ -399,6 +415,8 @@ class Recording:
         pr = os.path.join(self.path, "depth_raw", name + ".png")
         if self.has_raw_depth and os.path.exists(pr):
             raw = png16_to_depth(_imread(pr, depth=True))
+        for p in (os.path.join(self.path, "rgb", name + ".jpg"), os.path.join(self.path, "depth", name + ".png"), pr):
+            drop_file_cache(p)
         return Frame(r["idx"], r["t_wall"], r["t_mono"], r["color_ts_ms"], r["depth_ts_ms"], rgb, dep,
                      r["color_no"], r["depth_no"], raw)
 
