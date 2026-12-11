@@ -258,3 +258,26 @@ def test_replay_guard_confirm_and_raw_flag(tmp_path):
     s = rr.replay(rec, a, out_dir=str(tmp_path / "rp"), ask=lambda rgb: None)
     # wall at 1.0 m in every picture: blocked from the second picture on (2 in a row)
     assert s["guard_raw_blocked_share"] == 1.0 and s["guard_blocked_share"] == pytest.approx(1.0 - 1.0 / s["frames"])
+
+
+def test_replay_survives_vlm_errors(tmp_path, monkeypatch):
+    """A failed VLM call is retried once, then logged and skipped; 5 failures in a row stop the replay."""
+    out = _record(tmp_path, wall_m=9.0, target_m=3.0)
+    rec = R.Recording(out)
+    real_retry = rr.ask_retry
+    monkeypatch.setattr(rr, "ask_retry", lambda ask, rgb: real_retry(ask, rgb, wait_s=0.0))
+    calls = {"n": 0}
+
+    def flaky(rgb):  # every 3rd call fails twice (retry fails too), the rest answer
+        calls["n"] += 1
+        if calls["n"] % 3 == 0:
+            raise RuntimeError("HTTP Error 500: unexpected EOF")
+        return '{"found": true, "box": [440, 420, 560, 580]}', (160, 120), 0.5
+    a = rr.build_parser().parse_args(["replay", out, "--vlm-period", "0.05"])
+    s = rr.replay(rec, a, ask=flaky, out_dir=str(tmp_path / "rp"))
+    assert s["vlm_calls"] >= 1 and s["goal_accepted"] is not None
+
+    def dead(rgb):
+        raise RuntimeError("connection refused")
+    with pytest.raises(SystemExit, match="Ollama"):
+        rr.replay(rec, a, ask=dead, out_dir=str(tmp_path / "rp2"))

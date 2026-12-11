@@ -144,6 +144,18 @@ def default_ask(a):
     return ask
 
 
+def ask_retry(ask, rgb, tries=2, wait_s=3.0):
+    """One retry after a short wait: Ollama's runner can fail once (HTTP 500 'unexpected EOF', 11 Dec 2026, first
+    call after a reboot) and answer the next call normally."""
+    for k in range(tries):
+        try:
+            return ask(rgb)
+        except Exception:  # noqa: BLE001
+            if k == tries - 1:
+                raise
+            time.sleep(wait_s)
+
+
 def replay(rec: Recording, a, ask=None, out_dir=None):
     """Run the guard on every frame and the VLM goal chain every --vlm-period s of recording time.
     --use-depth aligned (as in stage 3) or raw (the depth camera's own 87-degree picture: no side blind spot, no
@@ -162,6 +174,7 @@ def replay(rec: Recording, a, ask=None, out_dir=None):
     os.makedirs(out_dir, exist_ok=True)
     log = open(os.path.join(out_dir, "replay.jsonl"), "w")
     guard_recs, vlm_recs = [], []
+    vlm_errors, errors_in_row = 0, 0
     next_vlm_t, accepted = None, None
     for i in range(len(rec)):
         f = rec.load(i)
@@ -190,7 +203,20 @@ def replay(rec: Recording, a, ask=None, out_dir=None):
         if f.t_wall + 1e-6 < next_vlm_t:
             continue
         next_vlm_t = f.t_wall + a.vlm_period
-        text, sent, lat = ask(f.rgb)
+        try:
+            text, sent, lat = ask_retry(ask, f.rgb)
+            errors_in_row = 0
+        except Exception as e:  # noqa: BLE001 - one failed answer must not end an unattended replay
+            vlm_errors += 1
+            errors_in_row += 1
+            er = dict(kind="vlm_error", t=f.t_wall, idx=f.idx, error=str(e)[:300])
+            log.write(json.dumps(er) + "\n")
+            print(f"VLM error ({vlm_errors}): {str(e)[:200]}", flush=True)
+            if errors_in_row >= 5:
+                log.close()
+                raise SystemExit("5 VLM errors in a row: is Ollama running? (systemctl status ollama)")
+            cons.add(None)
+            continue
         p = parse_goal(text, sent, "norm1000")
         box = dist = goal = None
         edge = False
@@ -224,6 +250,7 @@ def replay(rec: Recording, a, ask=None, out_dir=None):
         for m in marks:
             w.writerow({k: m.get(k) for k in keys})
     summ = replay_summary(rec, guard_recs, vlm_recs, marks, accepted)
+    summ["vlm_errors"] = vlm_errors
     summ["settings"] = dict(instruction=a.instruction, use_depth="raw" if use_raw else "aligned", box_q=a.box_q,
                             confirm=getattr(a, "confirm", 2), speed=a.speed, stop_dist=a.stop_dist, radius=a.radius,
                             vlm_period=a.vlm_period, alt=a.alt)
