@@ -86,11 +86,11 @@ Set-up checks (not results):
 
 - Thin pole: caught on its own in 3 of 3 clean approaches; in 2 more the holding hand (same distance) was what
   triggered, so those 2 do not prove the pole alone.
-- Edge run: at 1 m the aligned depth (colour field of view 69 deg) sees only +-0.70 m sideways, so mark B (1.0 m) was
+- Edge run: at 1 m the aligned depth (colour field of view 70 deg: fx 912.3 px, 1280 px wide) sees only +-0.70 m sideways, so mark B (1.0 m) was
   outside the picture and A (0.6 m) at its edge. First A hold blocked for the whole 5.5 s; A holds 2 and 3 blocked
   2.3 s and 1.3 s (box further out, mostly outside the picture); B holds never blocked (not visible). The tube's
-  edge was therefore not tested. Finding: the camera covers the full tube width (0.8 m) only from 0.8/tan(34.6 deg)
-  = 1.16 m on - just inside the stop distance; closer, objects entering from the side are in a blind spot. Remedy for
+  edge was therefore not tested. Finding: the camera covers the full tube width (0.8 m) only from 0.8 m x 912.3/640
+  = 1.14 m on - just inside the stop distance; closer, objects entering from the side are in a blind spot. Remedy for
   stage 5: run the guard on the raw (unaligned) depth, 87 deg wide (covers the tube from 0.84 m) - also removes the
   CPU-bound alignment from the guard path (see timing, 9 Dec).
 - Not done (Essa's decision): edge test at 1.5 m with stop 2.0 m; TTC test at 1 m/s (`box_fast`). The TTC rule is
