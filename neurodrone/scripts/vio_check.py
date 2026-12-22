@@ -121,7 +121,8 @@ def parse_ros_hz(text):
 
 def ros_hz(container, topic, seconds, domain_id=1):
     """`ros2 topic hz` inside the VIO's Docker container for `seconds`; returns the reported average rates."""
-    cmd = ["docker", "exec", container, "bash", "-lc",
+    # as the container's user: messages between two users on one machine can stay silent (shared memory of root/admin)
+    cmd = ["docker", "exec", "-u", "admin", container, "bash", "-lc",
            f"source /opt/ros/humble/setup.bash && ROS_DOMAIN_ID={domain_id} timeout {int(seconds)} ros2 topic hz {topic}"]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=seconds + 30)

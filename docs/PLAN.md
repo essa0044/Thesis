@@ -282,6 +282,15 @@ submission, citation style (IEEE in use).
 
 ## Changes to this plan
 
+- 22 Dec 2026: **stage 6a added and moved to the first lab day in January, before the assembly:** VIO + VLM non-stop on
+  the Jetson with only the camera (`vio_load_test.py`, jetson/README.md "Stage 6a"). If the VIO slows down, the VLM
+  takes turns (`sim_mission.py --vlm-when search`: no calls once the goal is confirmed). `GuardConfirm` was so far only
+  in the bench and replay tools; it is now in the flight program too (`--guard-confirm 2`). The simulation series of
+  15 Nov and 7 Dec flew without it: repeat a short series in the simulator before the first flight.
+  `nd_vslam_realsense.py`: the colour profile had a parameter name the 4.51.1 driver ignores; fixed.
+  Still to write: a camera class reading colour and depth from the ROS 2 topics (the VIO owns the camera).
+  Status: no recordings (stage 4) or assembly in the repository since 11 Dec; M1 (18 Dec) is open.
+
 - 11 Dec 2026: stage 3 done, passed with limits (Chapter 6 @sec:stage3, Report 18.5, results/jetson/stage3/report.md).
   Guard: 2-pictures-in-a-row confirmation added (GuardConfirm). Edge test dropped from the write-up (set-up flawed;
   the blind spot is shown by geometry); TTC test at 1 m/s run 11 Dec evening. For stage 5: align depth only for VLM frames and run the guard on raw depth (87 deg, removes the

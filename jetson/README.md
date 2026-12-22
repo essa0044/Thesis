@@ -361,6 +361,70 @@ VIO track. Recordings are plain files (JPEG, 16-bit PNG, CSV) and also replay on
 (OFFBOARD loss, RC loss, link loss). The failsafe tests themselves are by hand (kill the program, unplug USB, stale
 depth) as in the plan.
 
+## Stage 6a: do the VIO and the VLM fit on the Jetson together? (first lab day in January, no drone needed)
+
+Needs only the Jetson and the D435i. Nobody we know of has run a 4B VLM and the visual odometry together on this board,
+so this is tested before the drone is assembled around it. About 1-2 hours, most of it the installation.
+
+**0. Connect** [WORKSTATION]: camera in the Jetson's blue USB port, USB-C to the workstation, power last. Then the
+two blocks under "Internet through the workstation" at the top of this file (again after every restart).
+
+**1. Window 1** [WORKSTATION, new terminal], one line at a time:
+```
+ssh essa04@192.168.55.1
+sudo jetson_clocks
+cd /ssd/Thesis && git pull
+sync && sudo sh -c 'echo 3 > /proc/sys/vm/drop_caches'
+sudo systemctl restart ollama
+bash jetson/setup_vio.sh --check
+```
+The two middle lines empty the file cache (it can block the GPU's memory, 11 Dec). `--check` may still list the MAVROS
+image, the USB-serial adapter and `nd_vslam_realsense.py`: not needed today.
+
+**2. Same window: start the container and the VIO, infrared only** (the easy case, exactly Bernas's set-up):
+```
+cd $ISAAC_ROS_WS/src/isaac_ros_common && ./scripts/run_dev.sh -d $ISAAC_ROS_WS
+```
+The prompt changes to `admin@...`: [JETSON, in the container]
+```
+bash /ssd/Thesis/jetson/vio/nd_vslam.sh ir
+```
+The first start in a new container installs the packages (internet, a few minutes). Leave this window running.
+
+**3. Window 2** [WORKSTATION, new terminal]: the test. Put a mark (tape) under the camera's tripod.
+```
+ssh essa04@192.168.55.1
+cd /ssd/Thesis
+PY=~/nd_venv/bin/python; ND=neurodrone/scripts
+$PY $ND/vio_load_test.py --config ir --out ~/nd_results/stage6a/ir_1
+```
+Press Enter when the camera stands on the mark. 5 minutes in three phases: VIO alone (1 min), VIO + VLM non-stop
+(3 min), VIO alone (1 min). In each phase move the camera slowly in a loop as far as its cable allows, and put it back
+on the mark when it says `BACK ON THE MARK`. It ends with a table and `RESULT: PASS` or the reasons why not.
+
+**4. The case the flight needs:** window 1: Ctrl+C, then `bash /ssd/Thesis/jetson/vio/nd_vslam.sh full` (also colour for
+the VLM and depth for the guard). Window 2:
+```
+$PY $ND/vio_load_test.py --config full --out ~/nd_results/stage6a/full_1
+```
+Repeat each test once more if the result was close to a limit (`ir_2`, `full_2`).
+
+**What the results mean:**
+
+| ir | full | then |
+|---|---|---|
+| pass | pass | the VLM may keep answering in flight: `--vlm-when always` |
+| pass | fails only on rate/gaps/tracking | the VLM takes turns: `--vlm-when search` (it stops once the goal is confirmed; the drone only hovers or turns on the spot until then). The VIO must still hold in the hover: look at how bad the `with VLM` column is |
+| any | fails on memory | smaller VLM (LFM3-VL 2B) or a lower colour rate, then again |
+| fails in `before` | - | the VIO itself has a problem (camera, USB, lighting): nothing to do with the VLM |
+
+What it does not cover: the flight program and MAVROS running beside it, and the vibration of a flying drone. A pass is
+necessary, not sufficient.
+
+**--vlm-when search, what it costs** (from the 60 logged flights of stage 2, perfect depth): the goal at the first
+confirmation and the goal at the end differ by 0.26 m in the median, 0.69 m at the 90th percentile, 1.34 m at most.
+With the real camera's depth error at 5-6 m it will be more: stage 4's recordings show how much.
+
 ## Stage 6: indoor position by visual-inertial odometry
 
 The set-up of Andrew Bernas (Hackster.io, June 2025; github.com/bandofpv/VSLAM-UAV) on the same Orin Nano + D435i:

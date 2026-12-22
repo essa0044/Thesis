@@ -27,7 +27,9 @@ def generate_launch_description():
             'enable_infra1': True,
             'enable_infra2': True,
             'enable_color': True,                        # thesis: VLM picture
-            'rgb_camera.color_profile': '1280x720x15',   # thesis
+            # The driver in the Isaac ROS 3.2 image (realsense-ros 4.51.1-isaac) calls this rgb_camera.profile; the
+            # newer name rgb_camera.color_profile is silently ignored there (checked in its source, 22 Dec 2026).
+            'rgb_camera.profile': '1280x720x15',         # thesis
             'enable_depth': True,                        # thesis: guard and 3-D goal
             'align_depth.enable': False,                 # aligning at 90 Hz costs too much CPU; the mission maps by ray
             'depth_module.emitter_enabled': 0,

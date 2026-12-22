@@ -72,7 +72,17 @@ class VlmWorker(threading.Thread):
     def run(self):
         from neurodrone.gz_camera import DEPTH_CAM, RGB_CAM
         k = 0
+        paused = False
         while not self.stop:
+            # --vlm-when search: no call once a goal is accepted. While searching the drone only hovers or turns on
+            # the spot, so the VLM never shares the GPU with the visual odometry during a flight towards the goal.
+            if getattr(self.a, "vlm_when", "always") == "search" and self.goal is not None:
+                if not paused:
+                    paused = True
+                    self.log.log("vlm_paused", goal=self.goal.tolist())
+                    print("[vlm] goal confirmed - no more calls during the flight (--vlm-when search)", flush=True)
+                time.sleep(0.1)
+                continue
             rgb, age = self._wait_for_still_picture()
             t0 = time.monotonic()
             t_capture = t0 - (age if age != float("inf") else 0.0)
@@ -173,6 +183,7 @@ async def main_async(a):
         searcher = M.Searcher(max_rate=a.search_yaw)
     watchdog = M.DepthWatchdog()
     avoider = M.Avoider(max_angle_deg=a.avoid_angle, speed=a.avoid_speed)
+    confirm = M.GuardConfirm(a.guard_confirm)
     dt = 1.0 / a.rate
     last_print = 0.0
     arrived_since = None
@@ -188,10 +199,12 @@ async def main_async(a):
             if a.no_avoid:
                 g = M.guard(depth, DEPTH_CAM, np.array([cmd.vx, cmd.vy, 0.0]), dage, radius_m=a.radius,
                             stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=(s.roll_deg, s.pitch_deg))
+                g = confirm(g, depth)
                 cmd = M.apply_guard(cmd, g)
             else:
                 cmd, g = avoider.step(cmd, depth, DEPTH_CAM, dage, time.monotonic(), radius_m=a.radius,
-                                      stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=(s.roll_deg, s.pitch_deg))
+                                      stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=(s.roll_deg, s.pitch_deg),
+                                      confirm=confirm)
             turning = False
             if cmd.phase == "search" and a.search_yaw:
                 yr, note = searcher.step(s.yaw_deg, time.monotonic(), w.last)
@@ -265,6 +278,12 @@ def main():
     ap.add_argument("--avoid-speed", type=float, default=0.5, help="speed while going around (m/s)")
     ap.add_argument("--stop-dist", type=float, default=1.2)
     ap.add_argument("--ttc", type=float, default=2.0)
+    ap.add_argument("--guard-confirm", type=int, default=2,
+                    help="depth pictures in a row that must show an obstacle before the guard stops (1 = off, as in "
+                         "the series of 15 Nov and 7 Dec 2026)")
+    ap.add_argument("--vlm-when", choices=["always", "search"], default="always",
+                    help="always: the VLM keeps refining the goal in flight; search: it stops once the goal is "
+                         "confirmed, so the GPU is free for the visual odometry while the drone flies")
     ap.add_argument("--consensus-need", type=int, default=2)
     ap.add_argument("--consensus-window", type=int, default=3)
     ap.add_argument("--consensus-tol", type=float, default=1.5)

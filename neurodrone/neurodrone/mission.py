@@ -276,18 +276,23 @@ class GuardConfirm:
     """A block seen in the depth must be there in `frames` depth pictures in a row before it counts. On the real D435i
     (11 Dec 2026, empty lab, camera 1 m up) single pictures had 18 stray points at 0.46 m in front of a dark screen:
     one false stop in 20 s (1 of 468 pictures). Two pictures in a row cost one frame (~33-50 ms, 2-5 cm at 0.5-1 m/s).
-    "no fresh depth" blocks at once: never fly blind."""
+    "no fresh depth" blocks at once: never fly blind.
+    picture: the depth array the result came from. The 20 Hz control loop can look at the same picture twice; it then
+    counts once (the camera classes return the same array object until a new picture arrives)."""
 
     def __init__(self, frames: int = 2):
-        self.frames, self.run = max(1, int(frames)), 0
+        self.frames, self.run, self._picture = max(1, int(frames)), 0, None
 
-    def __call__(self, g: GuardResult) -> GuardResult:
+    def __call__(self, g: GuardResult, picture: Optional[np.ndarray] = None) -> GuardResult:
+        new = picture is None or picture is not self._picture
+        self._picture = picture
         if not g.blocked:
             self.run = 0
             return g
         if g.reason == "no fresh depth":
             return g
-        self.run += 1
+        if new or self.run == 0:
+            self.run += 1
         if self.run >= self.frames:
             return g
         return GuardResult(g.dist_ahead_m, g.ttc_s, False, f"unconfirmed: {g.reason}")
@@ -329,10 +334,13 @@ class Avoider:
 
     def step(self, cmd: Command, depth_m: Optional[np.ndarray], cam: Pinhole, depth_age_s: float, now: float,
              radius_m: float = 0.8, stop_dist_m: float = 1.2, ttc_s: float = 2.0,
-             att_deg: Optional[Tuple[float, float]] = None):
-        """-> (command to send, guard result for the straight path). att_deg = (roll, pitch): see guard()."""
+             att_deg: Optional[Tuple[float, float]] = None, confirm: Optional["GuardConfirm"] = None):
+        """-> (command to send, guard result for the straight path). att_deg = (roll, pitch): see guard().
+        confirm: a GuardConfirm; a block then only counts once enough depth pictures in a row show it."""
         v = np.array([cmd.vx, cmd.vy, 0.0])
         g = guard(depth_m, cam, v, depth_age_s, radius_m, stop_dist_m, ttc_s, att_deg=att_deg)
+        if confirm is not None:
+            g = confirm(g, depth_m)
         if cmd.phase != "fly" or g.reason == "no fresh depth":
             self.angle = None
             return apply_guard(cmd, g), g
