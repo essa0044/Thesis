@@ -282,6 +282,10 @@ submission, citation style (IEEE in use).
 
 ## Changes to this plan
 
+- 22 Dec 2026 (later): **no motion capture** (Essa's decision), neither for flying nor as a reference. The drone's own
+  movement comes from the VIO; fallback if the VIO fails: the H-Flow optical-flow sensor. Accuracy is measured with floor
+  marks and a tape (`vio_check.py drift`, `vio_load_test.py`).
+
 - 22 Dec 2026: **stage 6a added and moved to the first lab day in January, before the assembly:** VIO + VLM non-stop on
   the Jetson with only the camera (`vio_load_test.py`, jetson/README.md "Stage 6a"). If the VIO slows down, the VLM
   takes turns (`sim_mission.py --vlm-when search`: no calls once the goal is confirmed). `GuardConfirm` was so far only
