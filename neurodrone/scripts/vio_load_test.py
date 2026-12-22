@@ -7,6 +7,10 @@ the D435i: no drone, no Pixhawk. First test of stage 6 (thesis Chapter 6), jetso
     python scripts/vio_load_test.py --config ir   --out ~/nd_results/stage6a/ir_1
     python scripts/vio_load_test.py --config full --out ~/nd_results/stage6a/full_1
 
+The VIO has priority (--rule on, the default): a VLM call starts only while the VIO is healthy and is cut off as soon as
+it is not (neurodrone/vio_gate.py). --rule off shows what happens without it, for comparison. Run
+`bash jetson/vio/nd_priority.sh on` first, which does the same for the processor cores and the memory.
+
 Three phases, without stopping in between: VIO alone, VIO + VLM non-stop, VIO alone again. In each phase move the
 camera slowly in a loop and put it back on its mark before the phase ends: the distance between the start and end of a
 phase is the drift. Measured in every phase:
@@ -14,7 +18,9 @@ phase is the drift. Measured in every phase:
   gap       the longest time without a new pose
   tracking  share of cuVSLAM's status messages that say "success"
   memory    least free RAM, swap used (tegrastats)
-  VLM       answers, errors, seconds per answer
+  VLM       answers, errors, seconds per answer, calls cut off for the VIO, time spent waiting for it
+After the last phase it also checks that cutting a call really frees the GPU: a call is cut after 1.5 s and the next one
+timed (Ollama finished dropped calls anyway in our November runs on the laptop).
 The verdict PASS needs, while the VLM runs: worst 5-s window >= --min-hz (30), longest gap <= --max-gap (0.2 s),
 tracking lost never, >= --min-free-mb (500) MB RAM free, swap not growing by more than 200 MB, no VLM error, at least
 3 VLM answers; with --config full also colour and depth pictures arriving. The 30 Hz come from the plan (PX4 wants
@@ -35,6 +41,8 @@ import time
 import numpy as np
 
 from neurodrone import jetson as J
+from neurodrone.ollama import Cancelled
+from neurodrone.vio_gate import VioGate
 
 LOGGER = "/ssd/Thesis/jetson/vio/nd_vio_logger.py"
 
@@ -122,7 +130,8 @@ def verdict(before, load, a):
 class VioStream:
     """The in-container logger as a background process: every JSON line goes to .recs and to the file."""
 
-    def __init__(self, cmd, path):
+    def __init__(self, cmd, path, gate=None):
+        self.gate = gate
         self.recs, self.err, self._fh = [], queue.Queue(), open(path, "w")
         self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         self._threads = [threading.Thread(target=self._read, daemon=True), threading.Thread(target=self._read_err, daemon=True)]
@@ -137,6 +146,11 @@ class VioStream:
                 continue
             self.recs.append(r)
             self._fh.write(line)
+            if self.gate is not None:
+                if r["k"] == "pose":
+                    self.gate.pose(r["t"])
+                elif r["k"] == "status":
+                    self.gate.status(r["vo"] == 1)
 
     def _read_err(self):
         for line in self.proc.stderr:
@@ -169,22 +183,50 @@ def default_vlm(a):
     from neurodrone import ollama as O
     from neurodrone.vlm import encode_jpeg
 
-    def ask(k):
+    def ask(k, abort=None):
         jpeg, _ = encode_jpeg(synthetic_picture(k), max_side=896, quality=90)
-        return O.chat(a.ollama, a.model, jpeg, "the red box", num_ctx=a.num_ctx)["latency_s"]
+        return O.chat(a.ollama, a.model, jpeg, "the red box", num_ctx=a.num_ctx, abort=abort)["latency_s"]
     return ask
 
 
-def vlm_loop(ask, stop, lat, errors):
+def vlm_loop(ask, stop, lat, errors, gate=None, cuts=None, waited=None):
+    """VLM calls one after the other until `stop`. With a gate the VIO goes first: wait while it is weak, cut the call
+    that is under way when it becomes weak (cuts: (time, reason); waited: seconds spent waiting)."""
     k = int(time.time()) % 1_000_000
     while not stop.is_set():
+        if gate is not None and not gate.may_start():
+            t0 = time.time()
+            while not stop.is_set() and not gate.may_start():
+                time.sleep(0.02)
+            waited.append(time.time() - t0)
+            continue
         k += 1
         try:
-            lat.append(ask(k))
+            lat.append(ask(k, gate.must_stop if gate is not None else None))
+        except Cancelled:
+            cuts.append((time.time(), gate.reason))
+            print(f"  VLM call cut off, the VIO goes first ({gate.reason})", flush=True)
         except Exception as e:  # noqa: BLE001
             errors.append(str(e)[:300])
             print(f"  VLM error: {str(e)[:160]}", flush=True)
             stop.wait(2.0)
+
+
+def cut_check(ask, cut_after_s=1.5):
+    """Does cutting a call free the GPU? normal: one whole call; cut one after cut_after_s; next: the call right after
+    it. If the server really stopped, next takes as long as normal; if it finished the dropped call first, longer."""
+    k = int(time.time()) % 1_000_000 + 500_000
+    ask(k)  # so that `normal` is not a first call
+    normal = ask(k + 1)
+    t0 = time.time()
+    try:
+        ask(k + 2, lambda: time.time() - t0 > cut_after_s)
+        return dict(normal_s=normal, note="the call was over before it could be cut")
+    except Cancelled:
+        pass
+    nxt = ask(k + 3)
+    return dict(normal_s=normal, next_after_cut_s=nxt, extra_wait_s=nxt - normal, cut_after_s=cut_after_s,
+                frees_gpu=bool(nxt - normal < 0.5 * max(0.2, normal - cut_after_s)))
 
 
 def main(argv=None, stream_cmd=None, ask_vlm=None, tegra=None, ask=input):
@@ -194,6 +236,10 @@ def main(argv=None, stream_cmd=None, ask_vlm=None, tegra=None, ask=input):
     ap.add_argument("--before", type=float, default=60.0, help="s of VIO alone at the start")
     ap.add_argument("--load", type=float, default=180.0, help="s with the VLM answering non-stop")
     ap.add_argument("--after", type=float, default=60.0, help="s of VIO alone at the end")
+    ap.add_argument("--rule", choices=["on", "off"], default="on",
+                    help="on: the VIO goes first, the VLM waits or is cut off; off: both compete (comparison)")
+    ap.add_argument("--gate-hz", type=float, default=45.0, help="the VLM yields below this many poses/s")
+    ap.add_argument("--gate-gap", type=float, default=0.1, help="the VLM yields after this long without a pose (s)")
     ap.add_argument("--min-hz", type=float, default=30.0)
     ap.add_argument("--max-gap", type=float, default=0.2)
     ap.add_argument("--min-free-mb", type=float, default=500.0)
@@ -215,9 +261,11 @@ def main(argv=None, stream_cmd=None, ask_vlm=None, tegra=None, ask=input):
     ask_vlm = ask_vlm or default_vlm(a)
     total = a.before + a.load + a.after
 
-    vio = VioStream(stream_cmd or docker_cmd(a, total + 900), os.path.join(a.out, "vio.jsonl"))
+    gate = VioGate(min_hz=a.gate_hz, max_gap_s=a.gate_gap) if a.rule == "on" else None
+    vio = VioStream(stream_cmd or docker_cmd(a, total + 900), os.path.join(a.out, "vio.jsonl"), gate)
     tl = tegra or J.TegraLogger(interval_ms=1000, path=os.path.join(a.out, "tegra.jsonl"))
     stop, lat, errors, phases = threading.Event(), [], [], {}
+    cuts, waited, cut_result = [], [], None
     try:
         t_wait = time.time()
         while vio.poses() < 5:
@@ -237,7 +285,7 @@ def main(argv=None, stream_cmd=None, ask_vlm=None, tegra=None, ask=input):
             th = None
             if name == "load":
                 stop.clear()
-                th = threading.Thread(target=vlm_loop, args=(ask_vlm, stop, lat, errors), daemon=True)
+                th = threading.Thread(target=vlm_loop, args=(ask_vlm, stop, lat, errors, gate, cuts, waited), daemon=True)
                 th.start()
             t0 = time.time()
             print(f"\n[{name}] {seconds:.0f} s, {what}: move the camera slowly in a loop, back on the mark for the last "
@@ -262,6 +310,12 @@ def main(argv=None, stream_cmd=None, ask_vlm=None, tegra=None, ask=input):
                 n_in_phase, e_in_phase = len(lat), len(errors)
                 th.join(timeout=120)
         time.sleep(0.6)  # the logger writes in blocks of 0.25 s
+        if not errors:
+            print("\nLast check: does cutting a VLM call free the GPU? (about 20 s, the camera may stay)", flush=True)
+            try:
+                cut_result = cut_check(ask_vlm)
+            except Exception as e:  # noqa: BLE001
+                cut_result = dict(note=f"check failed: {str(e)[:200]}")
     finally:
         stop.set()
         vio.close()
@@ -269,9 +323,10 @@ def main(argv=None, stream_cmd=None, ask_vlm=None, tegra=None, ask=input):
     recs = list(vio.recs)
     s = {k: phase_summary(recs, t0, t1, tl.records) for k, (t0, t1) in phases.items()}
     s["load"].update(vlm_answers=n_in_phase, vlm_errors=e_in_phase, vlm_error_texts=errors[:5],
-                     vlm_median_s=statistics.median(lat[:n_in_phase]) if n_in_phase else None)
+                     vlm_median_s=statistics.median(lat[:n_in_phase]) if n_in_phase else None,
+                     vlm_cut_off=len(cuts), vlm_cut_reasons=[r for _, r in cuts][:10], vlm_waited_s=sum(waited))
     ok, why = verdict(s["before"], s["load"], a)
-    s.update(config=a.config, note=a.note, passed=ok, reasons=why,
+    s.update(config=a.config, rule=a.rule, cut_check=cut_result, note=a.note, passed=ok, reasons=why,
              limits=dict(min_hz=a.min_hz, max_gap_s=a.max_gap, min_free_mb=a.min_free_mb))
     json.dump(s, open(os.path.join(a.out, "summary.json"), "w"), indent=1)
     print_table(s)
@@ -287,11 +342,19 @@ def print_table(s):
             ("free RAM, least (MB)", "ram_free_mb_min", 0), ("swap used (MB)", "swap_used_mb_max", 0),
             ("GPU load, mean (%)", "gpu_load_pct_mean", 0), ("colour pictures/s", "color_hz", 1),
             ("depth pictures/s", "depth_hz", 1), ("VLM answers", "vlm_answers", 0), ("VLM errors", "vlm_errors", 0),
-            ("VLM seconds per answer", "vlm_median_s", 2)]
+            ("VLM seconds per answer", "vlm_median_s", 2), ("VLM calls cut off", "vlm_cut_off", 0),
+            ("VLM waited for VIO (s)", "vlm_waited_s", 1)]
     print(f"\n{s['config']:24s} {'before':>10s} {'with VLM':>10s} {'after':>10s}")
     for name, key, d in rows:
         print(f"{name:24s} " + " ".join(f"{f(s[p].get(key), d):>10s}" for p in ("before", "load", "after")))
-    print("\nRESULT: " + ("PASS" if s["passed"] else "NOT PASSED - " + "; ".join(s["reasons"])), flush=True)
+    c = s.get("cut_check") or {}
+    if "extra_wait_s" in c:
+        print(f"\nCutting a VLM call: the next answer took {c['next_after_cut_s']:.1f} s (normal {c['normal_s']:.1f} s) -> "
+              + ("the GPU is freed" if c["frees_gpu"] else "the server finished the dropped call first: cutting does NOT help"))
+    elif c.get("note"):
+        print(f"\nCutting a VLM call: {c['note']}")
+    print(f"Priority rule for the VIO: {s.get('rule')}")
+    print("RESULT: " + ("PASS" if s["passed"] else "NOT PASSED - " + "; ".join(s["reasons"])), flush=True)
 
 
 if __name__ == "__main__":

@@ -12,15 +12,23 @@ send a new picture every call.
 from __future__ import annotations
 
 import base64
+import http.client
 import json
+import socket
+import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
-from typing import Optional
+from typing import Callable, Optional
 
 from .vlm import SYSTEM_PROMPT, build_prompt
 
 NS = 1e-9
+
+
+class Cancelled(Exception):
+    """The call was cut off on purpose (chat(abort=...)): not an error of the VLM."""
 
 
 def timing_from_response(data: dict) -> dict:
@@ -37,11 +45,14 @@ def timing_from_response(data: dict) -> dict:
 
 
 def chat(url: str, model: str, jpeg: bytes, instruction: str, timeout: float = 240.0, num_ctx: int = 2048,
-         num_gpu: Optional[int] = None, num_predict: int = 128, system: bool = False, keep_alive: str = "60m") -> dict:
+         num_gpu: Optional[int] = None, num_predict: int = 128, system: bool = False, keep_alive: str = "60m",
+         abort: Optional[Callable[[], bool]] = None) -> dict:
     """One grounding call with the drone's prompt. Returns dict(text, latency_s, **timing_from_response).
 
     num_ctx must be the same in every call (and when the model is loaded): a different value makes Ollama reload the
-    model. system=True adds the drone's system prompt (as the workstation benchmark did); the missions send none."""
+    model. system=True adds the drone's system prompt (as the workstation benchmark did); the missions send none.
+    abort: asked every 20 ms while waiting; when it returns True the connection is closed, which makes Ollama stop
+    working on the answer, and Cancelled is raised."""
     msgs = []
     if system:
         msgs.append({"role": "system", "content": SYSTEM_PROMPT})
@@ -52,13 +63,16 @@ def chat(url: str, model: str, jpeg: bytes, instruction: str, timeout: float = 2
         body["options"]["num_gpu"] = int(num_gpu)
     full = url.rstrip("/") + "/api/chat"
     t0 = time.monotonic()
+
+    def send():
+        return _post(full, body, timeout) if abort is None else _post_abortable(full, body, timeout, abort)
     try:
-        data = _post(full, body, timeout)
+        data = send()
     except urllib.error.HTTPError as e:  # models without a thinking switch reject "think"
         msg = e.read().decode(errors="replace") if hasattr(e, "read") else ""
         if e.code == 400 and "think" in msg.lower():
             body.pop("think")
-            data = _post(full, body, timeout)
+            data = send()
         else:  # keep Ollama's own reason (e.g. an HTTP 500's '{"error": "..."}'): repr(HTTPError) alone drops it
             raise urllib.error.HTTPError(e.url, e.code, f"{e.reason} {msg[:300]}", e.headers, None) from None
     out = dict(text=(data.get("message") or {}).get("content") or "", latency_s=time.monotonic() - t0)
@@ -70,6 +84,45 @@ def _post(url: str, body: dict, timeout: float) -> dict:
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read() or b"{}")
+
+
+def _post_abortable(url: str, body: dict, timeout: float, abort: Callable[[], bool]) -> dict:
+    """_post, but the connection is closed as soon as abort() says so."""
+    u = urllib.parse.urlsplit(url)
+    con = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=timeout)
+    done, cut = threading.Event(), threading.Event()
+
+    def watch():
+        while not done.wait(0.02):
+            if abort():
+                cut.set()
+                try:
+                    if con.sock is not None:
+                        con.sock.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+                return
+    con.connect()
+    threading.Thread(target=watch, daemon=True).start()
+    try:
+        con.request("POST", u.path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        r = con.getresponse()
+        raw = r.read()
+        if r.status >= 400:
+            import io
+            raise urllib.error.HTTPError(url, r.status, r.reason, r.headers, io.BytesIO(raw))
+        if cut.is_set() and not raw:
+            raise Cancelled()
+        return json.loads(raw or b"{}")
+    except urllib.error.HTTPError:
+        raise
+    except (OSError, http.client.HTTPException, ValueError) as e:
+        if cut.is_set():
+            raise Cancelled() from None
+        raise urllib.error.URLError(e) from e
+    finally:
+        done.set()
+        con.close()
 
 
 def post(base: str, path: str, body: dict, timeout: float = 300.0) -> dict:

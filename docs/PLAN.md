@@ -282,6 +282,13 @@ submission, citation style (IEEE in use).
 
 ## Changes to this plan
 
+- 22 Dec 2026 (rule, Essa): **the VIO has priority; the VLM may answer later but never at the VIO's cost.** Kept in three
+  layers: processor cores and memory (`jetson/vio/nd_priority.sh`), GPU (`neurodrone/vio_gate.py`: no VLM call while the
+  VIO is weak, a running call is cut off), flight (`--vlm-when search`: no VLM call once the goal is confirmed). A Jetson
+  has no GPU priority setting (NVIDIA forum; the default driver gives equal ~1 ms slices, arXiv 2406.05221), so only the
+  third layer is a full guarantee in flight: **the first flights use `--vlm-when search`**, whatever stage 6a shows.
+  The flight program takes the gate already; it gets the VIO's poses from the ROS 2 camera class still to be written.
+
 - 22 Dec 2026 (later): **no motion capture** (Essa's decision), neither for flying nor as a reference. The drone's own
   movement comes from the VIO; fallback if the VIO fails: the H-Flow optical-flow sensor. Accuracy is measured with floor
   marks and a tape (`vio_check.py drift`, `vio_load_test.py`).

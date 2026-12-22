@@ -33,6 +33,7 @@ def main():
     def on_pose(m):
         p = m.pose.pose.position
         put(k="pose", t=time.time(), x=p.x, y=p.y, z=p.z)
+        out.flush()  # at once: the host uses the poses to decide whether the VLM may run (neurodrone/vio_gate.py)
 
     node.create_subscription(PoseWithCovarianceStamped, "/visual_slam/tracking/vo_pose_covariance", on_pose, qos)
     try:

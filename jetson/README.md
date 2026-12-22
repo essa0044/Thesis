@@ -366,6 +366,15 @@ depth) as in the plan.
 Needs only the Jetson and the D435i. Nobody we know of has run a 4B VLM and the visual odometry together on this board,
 so this is tested before the drone is assembled around it. About 1-2 hours, most of it the installation.
 
+**The rule: the VIO goes first.** It is the drone's sense of its own movement; the VLM may answer later, never at the
+VIO's cost. Three layers keep it:
+
+| layer | what | how sure |
+|---|---|---|
+| processor and memory | `nd_priority.sh on`: Ollama gets 2 of the 6 cores at the lowest priority; if memory runs out, Linux ends Ollama first | set by Linux, does not depend on our program |
+| GPU | a Jetson has no priority setting for it (NVIDIA); the driver gives each program ~1 ms in turn. So the program calling the VLM watches the VIO (`vio_gate.py`): no call while it is weak, a call under way is cut off at < 45 poses/s, a 0.1 s gap or lost tracking - before the drone's own limit of 30/s | reacts within ~0.1 s; tested here |
+| flight | `--vlm-when search`: no VLM call at all once the goal is confirmed | the only full guarantee while flying towards the goal; during the search (hovering, turning on the spot) both still share the GPU |
+
 **0. Connect** [WORKSTATION]: camera in the Jetson's blue USB port, USB-C to the workstation, power last. Then the
 two blocks under "Internet through the workstation" at the top of this file (again after every restart).
 
@@ -375,10 +384,11 @@ ssh essa04@192.168.55.1
 sudo jetson_clocks
 cd /ssd/Thesis && git pull
 sync && sudo sh -c 'echo 3 > /proc/sys/vm/drop_caches'
-sudo systemctl restart ollama
+bash jetson/vio/nd_priority.sh on
 bash jetson/setup_vio.sh --check
 ```
-The two middle lines empty the file cache (it can block the GPU's memory, 11 Dec). `--check` may still list the MAVROS
+The `drop_caches` line empties the file cache (it can block the GPU's memory, 11 Dec). `nd_priority.sh on` also
+restarts Ollama and should show `cores 4,5, nice 15` for it; it stays on until `nd_priority.sh off`. `--check` may still list the MAVROS
 image, the USB-serial adapter and `nd_vslam_realsense.py`: not needed today.
 
 **2. Same window: start the container and the VIO, infrared only** (the easy case, exactly Bernas's set-up):
@@ -400,7 +410,8 @@ $PY $ND/vio_load_test.py --config ir --out ~/nd_results/stage6a/ir_1
 ```
 Press Enter when the camera stands on the mark. 5 minutes in three phases: VIO alone (1 min), VIO + VLM non-stop
 (3 min), VIO alone (1 min). In each phase move the camera slowly in a loop as far as its cable allows, and put it back
-on the mark when it says `BACK ON THE MARK`. It ends with a table and `RESULT: PASS` or the reasons why not.
+on the mark when it says `BACK ON THE MARK`. Then about 20 s for a last check: whether cutting off a VLM call really
+frees the GPU. It ends with a table and `RESULT: PASS` or the reasons why not.
 
 **4. The case the flight needs:** window 1: Ctrl+C, then `bash /ssd/Thesis/jetson/vio/nd_vslam.sh full` (also colour for
 the VLM and depth for the guard). Window 2:
@@ -409,13 +420,22 @@ $PY $ND/vio_load_test.py --config full --out ~/nd_results/stage6a/full_1
 ```
 Repeat each test once more if the result was close to a limit (`ir_2`, `full_2`).
 
+**5. For the thesis, the same without the rule** (shows what the rule is worth): window 1 stays as it is; window 2:
+```
+bash jetson/vio/nd_priority.sh off
+$PY $ND/vio_load_test.py --config full --rule off --out ~/nd_results/stage6a/full_norule
+bash jetson/vio/nd_priority.sh on
+```
+
 **What the results mean:**
 
 | ir | full | then |
 |---|---|---|
-| pass | pass | the VLM may keep answering in flight: `--vlm-when always` |
+| pass | pass | both fit. The first flights still use `--vlm-when search`; `always` (the VLM refines the goal in flight, under the rule) only after those went well |
 | pass | fails only on rate/gaps/tracking | the VLM takes turns: `--vlm-when search` (it stops once the goal is confirmed; the drone only hovers or turns on the spot until then). The VIO must still hold in the hover: look at how bad the `with VLM` column is |
 | any | fails on memory | smaller VLM (LFM3-VL 2B) or a lower colour rate, then again |
+| pass, but many calls cut off or few answers | - | the VIO is safe but the VLM hardly gets a turn: `--vlm-when search`, or a smaller VLM |
+| "cutting does NOT help" | - | the GPU layer does not work with this Ollama version: then only `--vlm-when search` protects the VIO |
 | fails in `before` | - | the VIO itself has a problem (camera, USB, lighting): nothing to do with the VLM |
 
 What it does not cover: the flight program and MAVROS running beside it, and the vibration of a flying drone. A pass is

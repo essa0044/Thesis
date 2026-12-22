@@ -25,26 +25,29 @@ import time
 import numpy as np
 
 from neurodrone import mission as M
-from neurodrone.ollama import chat as ollama_chat
+from neurodrone.ollama import Cancelled, chat as ollama_chat
 from neurodrone.telemetry import JsonlLogger
 from neurodrone.types import VehicleState, VelocityCmd
 from neurodrone.vlm import encode_jpeg, parse_goal
 
 
-def ask_ollama(url, model, jpeg, instruction, timeout=240, num_ctx=2048, num_gpu=None):
+def ask_ollama(url, model, jpeg, instruction, timeout=240, num_ctx=2048, num_gpu=None, abort=None):
     """One VLM call -> (text, latency_s). num_ctx must be the same in every call (and in scripts/vlm_warmup.py): a
     different value makes Ollama reload the model. The timeout is long on purpose: when the client gives up, Ollama
     still finishes that request, so the next one waits behind it and times out too. (neurodrone.ollama.chat also
-    returns Ollama's prefill/decode split.)"""
-    r = ollama_chat(url, model, jpeg, instruction, timeout=timeout, num_ctx=num_ctx, num_gpu=num_gpu)
+    returns Ollama's prefill/decode split.) abort: see neurodrone.ollama.chat."""
+    r = ollama_chat(url, model, jpeg, instruction, timeout=timeout, num_ctx=num_ctx, num_gpu=num_gpu, abort=abort)
     return r["text"], r["latency_s"]
 
 
 class VlmWorker(threading.Thread):
     """Every --vlm-period s: latest RGB + depth + the vehicle state at capture time -> goal -> consensus."""
 
-    def __init__(self, a, cams, get_state, log):
+    def __init__(self, a, cams, get_state, log, gate=None):
+        """gate: a neurodrone.vio_gate.VioGate fed by the visual odometry. The VIO then goes first: no call while it is
+        weak, and a call under way is cut off. None in the simulation (its position comes from the simulator)."""
         super().__init__(daemon=True)
+        self.gate = gate
         self.a, self.cams, self.get_state, self.log = a, cams, get_state, log
         self.cons = M.Consensus(need=a.consensus_need, window=a.consensus_window, tol_m=a.consensus_tol)
         self.goal = None
@@ -83,6 +86,9 @@ class VlmWorker(threading.Thread):
                     print("[vlm] goal confirmed - no more calls during the flight (--vlm-when search)", flush=True)
                 time.sleep(0.1)
                 continue
+            if self.gate is not None and not self.gate.may_start():
+                time.sleep(0.02)
+                continue
             rgb, age = self._wait_for_still_picture()
             t0 = time.monotonic()
             t_capture = t0 - (age if age != float("inf") else 0.0)
@@ -96,7 +102,12 @@ class VlmWorker(threading.Thread):
                 text, lat = ask_ollama(self.a.ollama, self.a.model, jpeg, self.a.instruction,
                                        timeout=getattr(self.a, "vlm_timeout", 240.0),
                                        num_ctx=getattr(self.a, "num_ctx", 2048),
-                                       num_gpu=getattr(self.a, "num_gpu", None))
+                                       num_gpu=getattr(self.a, "num_gpu", None),
+                                       **({} if self.gate is None else {"abort": self.gate.must_stop}))
+            except Cancelled:
+                self.log.log("vlm_cut_off", reason=self.gate.reason)
+                print(f"[vlm] cut off, the VIO goes first ({self.gate.reason})", flush=True)
+                continue
             except Exception as e:  # noqa: BLE001
                 self.log.log("vlm_error", error=repr(e)[:300])
                 print(f"[vlm] error: {e!r}", flush=True)
