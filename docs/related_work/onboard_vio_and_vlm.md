@@ -44,3 +44,20 @@ text unless marked. Nothing here is in the thesis text yet; the corrections it a
 - Forum reports (single cases): 1.8 s without vision and then a 1.19 m reset ([PX4 49524](https://discuss.px4.io/t/49524)); 10-15 m of drift within seconds after motion capture was
   lost ([PX4 11237](https://discuss.px4.io/t/11237)); covering a D435i on an Orin Nano made the pose jump to a random place ([NVIDIA 321329](https://forums.developer.nvidia.com/t/321329)).
 - Our own numbers for this: `neurodrone/results/sim_vio_gaps/README.md`.
+
+## Repeated search, 26 Dec 2026 (evening): does the gap still hold?
+
+Databases: OpenAlex (semantic search "vision-language model onboard quadrotor Jetson visual-inertial odometry running on the same embedded computer", from 2024; keyword search
+"Orin Nano" AND (vision-language OR VLM OR language model) AND (drone OR UAV OR quadrotor OR aerial), 10 hits), SciSpace (two questions: who runs VLM and VIO together in flight; what a language
+model does to SLAM on the same Jetson), Lacuna (onboard VLM + VIO + real flight). Six queries, 20 hits read per query by title and abstract; the works below were read in the parts named.
+
+| Work | What it is | Computer | Position | Read |
+|---|---|---|---|---|
+| **SARA-3D**, Chen et al., arXiv 2612.30970, 18 Dec 2026 | text part of Qwen3-VL-4B (4 bit, llama.cpp) plans a whole indoor flight from a 3-D map scanned before; asks back when unsure; 41 flights, 73.2 % | **Orin Nano Super 8 GB** (perception off board, features on an H100) | Vicon | Sections 3.1-3.3, 5, 5.5, 6, App. I. 6.2 of 7.6 GB; 22 tokens in 5.9 s, 42 tokens in 11 s; median plan in the flights 17.7 s |
+| **AeroVLA+**, Xu et al., arXiv 2612.03001, 2 Dec 2026 | end-to-end model on Qwen3-VL-2B (8 bit, llama.cpp) on **X500 V2 + Pixhawk 6C**; 9 of 16 outdoor trials | Orin NX 16 GB, 0.85 s per inference | GNSS | platform and result sections |
+| **VLN-AR**, Wu et al., IEEE T-RO, accepted 9 Nov 2026 (arXiv 2611.23930) | VLM + action network, RealSense D435/D455 | Orin NX, 4.1 s -> 0.49 s per inference | not found in the parts read | platform and deployment sections |
+| OpenFlyV2, arXiv 2610.39287 | known; 48 % of 100 real trials on a DJI M30T | Orin NX, 10 Hz | the DJI's own | platform section |
+
+**Result.** Still no work found that measures a camera-based position and a VLM together on one Jetson in flight. The older sentence "no published drone runs a generative model of billions of parameters
+on the 8 GB Orin Nano" is **no longer true** (SARA-3D); Chapter 2 now says what is still open: a VLM that looks at the camera images on this board, with the position from the same camera.
+A master's thesis with a similar title (G. Vianello, "Spatial Intelligence with Vision Language Models Onboard Drones", University of Padua, 2025, thesis.unipd.it) could not be opened from here: worth a look by hand.
