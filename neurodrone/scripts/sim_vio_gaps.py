@@ -191,7 +191,8 @@ def start_px4(a, params):
     subprocess.run(["rm", "-rf", wd], check=False)
     os.makedirs(wd)
     env = dict(os.environ, PX4_SYS_AUTOSTART=str(AIRFRAME), PX4_SIM_MODEL="sihsim_quadx", PX4_SIMULATOR="sihsim",
-               ND_SIH_NOISE=str(a.imu_noise))  # needs sim/sih_noise.patch, else the simulator's full noise
+               ND_SIH_NOISE=str(a.imu_noise),  # needs sim/sih_noise.patch, else the simulator's full noise
+               ND_SIH_SEED=str(getattr(a, "noise_seed", 1234)))  # PX4's own seed is always 1234: the same noise in every flight
     for k, v in params.items():
         env[f"PX4_PARAM_{k}"] = str(v)
     log = open(os.path.join(a.out, f"{a.name}_px4.log"), "w")
@@ -367,6 +368,7 @@ def main(argv=None):
     ap.add_argument("--name", default=None)
     ap.add_argument("--instance", type=int, default=0)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--noise-seed", type=int, default=1234, help="for the motion sensors' noise (1234: PX4's own, as in the series of 22-26 Dec 2026)")
     ap.add_argument("--alt", type=float, default=1.5)
     ap.add_argument("--gaps", type=float, nargs="+", default=[0.1, 0.2, 0.5, 1.0, 2.0, 3.0])
     ap.add_argument("--repeats", type=int, default=2)

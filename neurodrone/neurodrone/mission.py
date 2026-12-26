@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import List, Optional, Sequence, Tuple
+from typing import Callable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -216,6 +216,64 @@ def guard(depth_m: Optional[np.ndarray], cam: Pinhole, v_frd: np.ndarray, depth_
     return GuardResult(dist, t, False, "")
 
 
+class Seen:
+    """What has left the camera's view. The camera looks forward only: a pole that the drone flies around leaves the picture while it still stands beside the
+    drone, and a guard that knows only the present picture takes the way to the goal as free (PX4's simulator, 26 Dec 2026: 0.2 m from the pole). Kept for keep_s:
+    the places (cells of cell_m, seen from above) where two pictures in a row had something at the drone's height and nearer than reach_m. Where the present
+    picture measures, it alone counts."""
+
+    def __init__(self, keep_s: float = 10.0, reach_m: float = 2.5, cell_m: float = 0.1, half_height_m: float = 0.5):
+        self.keep_s, self.reach_m, self.cell_m, self.half_height_m = keep_s, reach_m, cell_m, half_height_m
+        self.forget()
+
+    def forget(self) -> None:
+        """The positions have jumped: the places mean nothing any more."""
+        self.cells: dict = {}  # (north, east), counted in cells -> when it was seen last
+        self.place = np.zeros((0, 2))  # the same cells' centres (m)
+        self.before: set = set()  # the picture before, its cells and their neighbours
+        self.picture: Optional[np.ndarray] = None
+
+    def look(self, depth_m: Optional[np.ndarray], cam: Pinhole, s, now: float, cam_offset=(0.0, 0.0, 0.0)) -> None:
+        """s: position, heading and tilt of the drone. The same picture again changes nothing."""
+        if depth_m is None or depth_m is self.picture:
+            return
+        self.picture = depth_m
+        step = max(2, int(math.ceil(depth_m.shape[1] / 160)))
+        d = depth_m[::step, ::step]
+        ok = np.isfinite(d) & (d > 0.2)
+        (cx, cy), y = cam.c, math.radians(s.yaw_deg)
+        turn = np.array([[math.cos(y), math.sin(y)], [-math.sin(y), math.cos(y)]])  # row vectors, body -> north, east
+        camera = np.array([s.north_m, s.east_m]) + np.asarray(cam_offset, float)[:2] @ turn
+        vs, us = np.nonzero(ok & (d < self.reach_m))
+        Z = d[vs, us].astype(float)
+        P = np.stack([Z, (us * step + 0.5 - cx) / cam.f * Z, (vs * step + 0.5 - cy) / cam.f * Z], 1) @ level_rotation((s.roll_deg, s.pitch_deg)).T
+        P = P[(np.abs(P[:, 2]) < self.half_height_m) & (np.hypot(P[:, 0], P[:, 1]) < self.reach_m)]
+        c, n = np.unique(np.floor((camera + P[:, :2] @ turn) / self.cell_m).astype(np.int64) @ np.array([1 << 20, 1]), return_counts=True)
+        c = c[n >= 3]
+        north = (c + (1 << 19)) >> 20
+        here = set(zip(north.tolist(), (c - (north << 20)).tolist()))
+        if self.cells:
+            place, t = np.array(list(self.cells)), np.array(list(self.cells.values()))
+            q = (self.place - camera) @ turn.T
+            u = np.where(q[:, 0] > 0.2, (cam.f * q[:, 1] / np.maximum(q[:, 0], 0.2) + cx) / step, -1.0)
+            inside = (u > 1) & (u < d.shape[1] - 2)
+            rows = slice(d.shape[0] // 4, 3 * d.shape[0] // 4)
+            measured = ok[rows].mean(0)[np.clip(u.astype(int), 0, d.shape[1] - 1)] > 0.5
+            stay = (now - t <= self.keep_s) & ~(inside & measured)
+            self.cells = {(int(a), int(b)): float(w) for (a, b), w in zip(place[stay], t[stay])}
+        self.cells.update({k: now for k in here if k in self.before})
+        self.place = (np.array(list(self.cells), float).reshape(-1, 2) + 0.5) * self.cell_m
+        self.before = {(a + i, b + j) for a, b in here for i in (-1, 0, 1) for j in (-1, 0, 1)}
+
+    def ahead(self, s, dir_frd: np.ndarray, radius_m: float) -> float:
+        """Distance (m, from the drone's centre) to the nearest place less than radius_m beside the way in this direction; inf = none."""
+        y = math.radians(s.yaw_deg) + math.atan2(dir_frd[1], dir_frd[0])
+        q = self.place - np.array([s.north_m, s.east_m])
+        along, aside = q @ np.array([math.cos(y), math.sin(y)]), q @ np.array([-math.sin(y), math.cos(y)])
+        near = along[(along > 0) & (np.abs(aside) < radius_m)]
+        return float(near.min()) if near.size else math.inf
+
+
 class DepthWatchdog:
     """Frozen-picture check for the depth camera. A depth image that still arrives on time but shows the same picture
     while the drone moves is as bad as no image: the guard is blind. On 15 Nov (after a Windows restart) Gazebo kept
@@ -383,14 +441,18 @@ class Avoider:
     def step(self, cmd: Command, depth_m: Optional[np.ndarray], cam: Pinhole, depth_age_s: float, now: float,
              radius_m: float = 0.8, stop_dist_m: float = 1.2, ttc_s: float = 2.0,
              att_deg: Optional[Tuple[float, float]] = None, confirm: Optional["GuardConfirm"] = None, min_measured: float = 0.0,
-             goal_m: float = math.inf):
+             goal_m: float = math.inf, seen: Optional[Callable[[np.ndarray], float]] = None):
         """-> (command to send, guard result for the straight path). att_deg = (roll, pitch), min_measured: see guard().
         confirm: a GuardConfirm; a block then only counts once enough depth pictures in a row show it.
-        goal_m: distance to the goal. What stands behind it (the target itself) is nothing to go around."""
+        goal_m: distance to the goal. What stands behind it (the target itself) is nothing to go around.
+        seen: direction (body FRD) -> distance to something that stood there and has left the picture (class Seen); it counts like the picture."""
         v = np.array([cmd.vx, cmd.vy, 0.0])
         g = guard(depth_m, cam, v, depth_age_s, radius_m, stop_dist_m, ttc_s, att_deg=att_deg, min_measured=min_measured)
         if confirm is not None:
             g = confirm(g, depth_m)
+        if seen is not None and cmd.phase == "fly" and g.reason != "no fresh depth" and (m := seen(v)) < g.dist_ahead_m:
+            t = m / max(0.05, math.hypot(cmd.vx, cmd.vy))
+            g = GuardResult(m, t, m < stop_dist_m or t < ttc_s, f"obstacle {m:.1f} m ahead, out of the picture")
         if cmd.phase != "fly" or g.reason == "no fresh depth":
             self.angle = None
             return apply_guard(cmd, g), g
@@ -399,10 +461,11 @@ class Avoider:
             self.angle = None
             return cmd, g
         best = None
+        clear_m = self.clear_m if seen is None else min(self.clear_m, g.dist_ahead_m + 0.5 + radius_m)  # beside the obstacle: free until well past it
         for a in self._candidates(turn_off):
             d = np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), 0.0])
             R = level_rotation(att_deg)
-            if corridor_distance(depth_m, cam, d, radius_m, R_level=R) < self.clear_m:
+            if corridor_distance(depth_m, cam, d, radius_m, R_level=R) < clear_m or (seen is not None and seen(d) < clear_m):
                 continue
             if min_measured > 0 and measured_share(depth_m, cam, d, radius_m, R_level=R) < min_measured:
                 continue

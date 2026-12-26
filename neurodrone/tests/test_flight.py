@@ -296,7 +296,7 @@ def test_hovering_goes_back_to_its_spot():
     c, _, _ = _look(p, VehicleState(down_m=-2.0, yaw_deg=90.0))
     assert c.vx == 0 and c.vy == 0
     c, _, _ = _look(p, VehicleState(north_m=0.3, east_m=0.0, down_m=-2.0, yaw_deg=90.0), now=0.05)  # drifted to the north = its left
-    assert abs(c.vx) < 1e-6 and 0.05 < c.vy <= 0.25  # back to the right
+    assert abs(c.vx) < 1e-6 and c.vy == pytest.approx(0.3)  # back to the right, as many m/s as it is m away
     c, _, _ = _look(p, VehicleState(north_m=0.0, east_m=0.02, down_m=-2.0, yaw_deg=90.0), now=0.1)
     assert c.vx == 0 and c.vy == 0  # 2 cm are nothing
     p.new_spot()
@@ -313,7 +313,7 @@ def test_the_spot_after_a_stop_is_where_the_stop_began():
         c, g, _ = _look(p, VehicleState(north_m=0.01 * k, down_m=-2.0), goal, z=1.1, now=0.05 * k)
     assert g.blocked and c.phase == "blocked"
     c, _, _ = _look(p, VehicleState(north_m=0.32, down_m=-2.0), goal, z=0.8, now=1.0)  # rolled on by 0.3 m while braking
-    assert c.phase == "blocked" and -0.25 <= c.vx < -0.05
+    assert c.phase == "blocked" and -0.35 <= c.vx < -0.25
     c, _, _ = _look(p, VehicleState(north_m=0.02, down_m=-2.0), goal, z=9.0, now=2.0)
     assert c.phase == "fly" and c.vx > 0.4  # free again
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The real drone's flight program in PX4's own simulator, with failures on purpose (scripts/sim_flight_tests.py). No Gazebo, no GPU.
 #
-#   bash sim/run_flight_tests.sh                     # all flights, about 70 min with JOBS=2 on two processor cores
+#   bash sim/run_flight_tests.sh                     # all flights, about 80 min with JOBS=2 on two processor cores
 #   JOBS=4 OUT=results/sim_flight_program bash sim/run_flight_tests.sh
 #   ONLY="hover/none/free mission/kill@fly/free" N=3 bash sim/run_flight_tests.sh      # some cases, 3 flights each
 # Broken off? The same line again: flights that are in OUT already are not flown again.
@@ -19,8 +19,9 @@ LIST="$(mktemp)"
 add() { local n=$1; shift; for c in "$@"; do for s in $(seq 1 "$n"); do echo "$c $s ${NOISE:-0.1}" >> "$LIST"; done; done; }
 if [ -n "${ONLY:-}" ]; then add "${N:-1}" $ONLY; else
   # nothing fails
-  add 3 mission/none/free mission/none/pole mission/none/behind
-  add 2 hoverlow/none/free hover/none/free hovervlm/none/free hovertwice/none/free square/none/free line/none/wall lineavoid/none/poleonly
+  add 10 mission/none/pole
+  add 3 mission/none/free mission/none/behind hover/none/free
+  add 2 hoverlow/none/free hovervlm/none/free hovertwice/none/free square/none/free line/none/wall lineavoid/none/poleonly
   add 1 hoverlong/none/free
   # the VIO is disturbed and comes back
   add 2 mission/pause0.4@fly/free mission/pause0.8@fly/free mission/lost0.8@fly/free mission/jump1@fly/free mission/jumpup0.5@search/free mission/tracking1.5@fly/free
@@ -46,14 +47,17 @@ if [ -n "${ONLY:-}" ]; then add "${N:-1}" $ONLY; else
   add 2 mission/hold@fly/free mission/radio@search/behind mission/estop@fly/free line/fence/free
   # on the bench, propellers off
   add 1 bench/none/free bench/gone@bench/free bench/kill@bench/free bench/hang@bench/free bench/linkkill@bench/free bench/jetson@bench/free bench/radio@bench/free bench/cable@bench/free
-  # the same with ten times the motion sensor noise (the simulator's own, very strong)
-  NOISE=1.0 add 3 mission/none/free mission/none/pole mission/gone@fly/free mission/kill@fly/free
+  # more noise of the motion sensors: three times, ten times as much (that is the simulator's own, very strong)
+  NOISE=0.3 add 10 mission/none/pole
+  NOISE=0.3 add 3 hover/none/free
+  NOISE=1.0 add 10 mission/none/pole
+  NOISE=1.0 add 3 hover/none/free mission/none/free mission/gone@fly/free mission/kill@fly/free
   NOISE=1.0 add 2 hoverlow/none/free mission/lost0.8@fly/free
 fi
 echo "$(wc -l < "$LIST") flights, $JOBS at a time -> $OUT"
 i=0; for j in $(seq 1 "$JOBS"); do
   ( awk -v n="$JOBS" -v k="$j" 'NR % n == k % n' "$LIST" | while read -r c s noise; do
-      name="$(tr '/@' '__' <<< "$c")"; [ "$noise" = "0.1" ] || name="${name}_noisy"
+      name="$(tr '/@' '__' <<< "$c")"; case "$noise" in 0.1) ;; 1.0) name="${name}_noisy" ;; *) name="${name}_noise$noise" ;; esac
       [ -f "$OUT/${name}_$s/result.json" ] && continue
       "$VENV/bin/python" scripts/sim_flight_tests.py --cases "$c" --seeds "$s" --imu-noise "$noise" --px4 "$PX4_DIR" --out "$OUT" --instance "$j" ${EXTRA:-} 2>>"$OUT/errors.txt" | tee -a "$OUT/progress.txt" | cut -c1-300 < /dev/stdin
     done ) < /dev/null &

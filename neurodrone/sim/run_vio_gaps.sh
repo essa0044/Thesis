@@ -6,7 +6,7 @@
 #
 # Needs PX4 v1.17.0 built in PX4_DIR (sim/run_sih.sh builds it) and the venv of run_sih.sh with `pymavlink` added.
 # Installs the VIO-only airframe (sim/airframes/) and rebuilds the simulator once with sim/sih_noise.patch, which only makes the
-# strength of its motion sensor noise adjustable. One flight = scripts/sim_vio_gaps.py; the table and figure come from
+# strength and the seed of its motion sensor noise adjustable. One flight = scripts/sim_vio_gaps.py; the table and figure come from
 # scripts/analyze_vio_gaps.py.
 set -u
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,8 +14,8 @@ PX4_DIR="${PX4_DIR:-$HOME/px4-sih}"; VENV="${VENV:-$HOME/nd-venv}"; OUT="${OUT:-
 B="$PX4_DIR/build/px4_sitl_default"
 [ -x "$B/bin/px4" ] || { echo "PX4 is not built: bash sim/run_sih.sh"; exit 1; }
 cp "$KIT/sim/airframes/10099_sihsim_ndvio" "$B/etc/init.d-posix/airframes/"
-if ! grep -q ND_SIH_NOISE "$PX4_DIR/src/modules/simulation/simulator_sih/sih.cpp"; then
-  ( cd "$PX4_DIR" && git apply "$KIT/sim/sih_noise.patch" && ninja -C build/px4_sitl_default bin/px4 | tail -1 ) || exit 1
+if ! grep -q ND_SIH_SEED "$PX4_DIR/src/modules/simulation/sensor_baro_sim/SensorBaroSim.cpp"; then
+  ( cd "$PX4_DIR" && git checkout -- src/modules/simulation/simulator_sih/sih.cpp src/modules/simulation/sensor_baro_sim/SensorBaroSim.cpp && git apply "$KIT/sim/sih_noise.patch" && ninja -C build/px4_sitl_default bin/px4 | tail -1 ) || exit 1
 fi
 mkdir -p "$OUT"; cd "$KIT"
 LIST="$(mktemp)"

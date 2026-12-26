@@ -1,8 +1,32 @@
+diff --git a/src/modules/simulation/sensor_baro_sim/SensorBaroSim.cpp b/src/modules/simulation/sensor_baro_sim/SensorBaroSim.cpp
+index fc70998..7b8e860 100644
+--- a/src/modules/simulation/sensor_baro_sim/SensorBaroSim.cpp
++++ b/src/modules/simulation/sensor_baro_sim/SensorBaroSim.cpp
+@@ -41,7 +41,8 @@ SensorBaroSim::SensorBaroSim() :
+ 	ModuleParams(nullptr),
+ 	ScheduledWorkItem(MODULE_NAME, px4::wq_configurations::hp_default)
+ {
+-	srand(1234); // initialize the random seed once before calling generate_wgn()
++	const char *nd_seed = getenv("ND_SIH_SEED"); // thesis: another noise in every flight (the simulator shares rand() with this module)
++	srand(nd_seed ? (unsigned)atoi(nd_seed) : 1234); // initialize the random seed once before calling generate_wgn()
+ }
+ 
+ SensorBaroSim::~SensorBaroSim()
 diff --git a/src/modules/simulation/simulator_sih/sih.cpp b/src/modules/simulation/simulator_sih/sih.cpp
-index d6227ed..23f1a4a 100644
+index d6227ed..1a696a4 100644
 --- a/src/modules/simulation/simulator_sih/sih.cpp
 +++ b/src/modules/simulation/simulator_sih/sih.cpp
-@@ -620,8 +620,10 @@ void Sih::reconstruct_sensors_signals(const hrt_abstime &time_now_us)
+@@ -286,7 +286,8 @@ void Sih::parameters_updated()
+ 
+ void Sih::init_variables()
+ {
+-	srand(1234);    // initialize the random seed once before calling generate_wgn()
++	const char *nd_seed = getenv("ND_SIH_SEED"); // thesis: another noise in every flight
++	srand(nd_seed ? (unsigned)atoi(nd_seed) : 1234);    // initialize the random seed once before calling generate_wgn()
+ 
+ 	_lpos = Vector3f(0.0f, 0.0f, 0.0f);
+ 	_v_N = Vector3f(0.0f, 0.0f, 0.0f);
+@@ -620,8 +621,10 @@ void Sih::reconstruct_sensors_signals(const hrt_abstime &time_now_us)
  	Vector3f gyro_noise;
  
  	if (_T_B.longerThan(FLT_EPSILON)) {

@@ -22,6 +22,7 @@ import subprocess
 import sys
 import threading
 import time
+import zlib
 
 import numpy as np
 
@@ -153,14 +154,14 @@ def fly_one(a, inst, case, seed):
     mode, fault, world = case.split("/")
     fault, _, phase = fault.partition("@")
     begin, after = moment(phase)
-    name = f"{mode}_{fault}{'_' + phase if phase else ''}_{world}{'_noisy' if a.imu_noise > 0.5 else ''}_{seed}"
+    name = f"{mode}_{fault}{'_' + phase if phase else ''}_{world}{ {0.1: '', 1.0: '_noisy'}.get(a.imu_noise, f'_noise{a.imu_noise:g}') }_{seed}"
     d = os.path.join(a.out, name)
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
     params = {k: v for prof in ("vio", "failsafe") for k, (v, _w) in pp.PROFILES[prof].items() if k not in ("MAV_USEHILGPS", "EKF2_REQ_NSATS")}
     params.update(EKF2_EV_DELAY=LAG_MS, EKF2_EV_POS_X=CAM[0], EKF2_EV_POS_Y=CAM[1], EKF2_EV_POS_Z=CAM[2], COM_RC_IN_MODE=3,
                   GF_ACTION=5, GF_MAX_HOR_DIST={"fence": 2.0, "gps": 3.0}.get(fault, 9.0), GF_MAX_VER_DIST=3.0, SIM_GPS_USED=10 if fault == "gps" else 0)
-    px4 = argparse.Namespace(px4=a.px4, instance=inst, out=d, name="px4", imu_noise=a.imu_noise)
+    px4 = argparse.Namespace(px4=a.px4, instance=inst, out=d, name="px4", imu_noise=a.imu_noise, noise_seed=zlib.crc32(f"{case} {seed}".encode()) % 2**31)
     for left in (f"fly_mission.py .*--sim-instance {inst} ", f"px4_link .*--sysid {inst + 1} "):  # from a flight that was broken off
         subprocess.run(["pkill", "-9", "-f", left], check=False)
     cable = Cable(inst)

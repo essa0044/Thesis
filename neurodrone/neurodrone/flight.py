@@ -181,30 +181,36 @@ class Pilot:
         self.a, self.depth_cam, self.hfov_deg, self.alt = a, depth_cam, hfov_deg, a.alt
         self.watchdog = M.DepthWatchdog()
         self.avoider = M.Avoider(max_angle_deg=a.avoid_angle, speed=a.avoid_speed, start_m=getattr(a, "avoid_start", None))
+        self.seen = M.Seen(keep_s=a.remember) if getattr(a, "remember", 0) else None
+        self.at: Optional[np.ndarray] = None  # arrived at this goal
         self.confirm = M.GuardConfirm(a.guard_confirm)
         self.spot: Optional[Tuple[float, float]] = None
         self.new_search()
 
     def new_spot(self) -> None:
-        """The positions have jumped: the spot to hover on is wherever the drone is now."""
+        """The positions have jumped: the spot to hover on is wherever the drone is now, and nobody knows where the things seen before are."""
         self.spot = None
+        if self.seen is not None:
+            self.seen.forget()
 
     def _stay(self, cmd: M.Command, s) -> M.Command:
-        """hold="spot": while no horizontal speed is commanded, back to where the standing began, slowly. "Zero speed" alone is no
+        """hold="spot": while no horizontal speed is commanded, back to one spot. "Zero speed" alone is no
         place: the drone creeps with every small error of its speed, also towards the obstacle that stopped it (PX4's simulator,
-        26 Dec 2026: from 1.2 m to 0.5 m in 15 s). The way back is the one just flown. A jump of the VIO must not be flown after:
-        the flight program calls new_spot() then, and more than 1 m cannot be a drift."""
+        26 Dec 2026: from 1.2 m to 0.5 m in 15 s). The spot is where it comes to a stand by itself, 0.6 s times its speed further on (measured there); only an
+        obstacle ahead sends it back to where the stop was ordered. Without one that way back led, unseen, to 0.2 m from the pole it had just passed. A jump of
+        the VIO must not be flown after: the flight program calls new_spot() then, and more than 1 m cannot be a drift."""
         if getattr(self.a, "hold", "speed") != "spot":
             return cmd
         if cmd.vx or cmd.vy:
             self.spot = None
             return cmd
         if self.spot is None or math.hypot(self.spot[0] - s.north_m, self.spot[1] - s.east_m) > 1.0:
-            self.spot = (s.north_m, s.east_m)
+            k = 0.0 if cmd.phase == "blocked" else 0.6 * min(1.0, 0.67 / max(1e-6, math.hypot(s.vn, s.ve)))  # 0.4 m at most
+            self.spot = (s.north_m + k * s.vn, s.east_m + k * s.ve)
         dn, de = self.spot[0] - s.north_m, self.spot[1] - s.east_m
         d = math.hypot(dn, de)
         if d > 0.05:
-            v, y = min(0.25, 0.6 * d) / d, math.radians(s.yaw_deg)
+            v, y = min(0.5, 1.0 * d) / d, math.radians(s.yaw_deg)  # 0.6 and 0.25 let it drift by up to 1.2 m with strong sensor noise
             cmd.vx, cmd.vy = v * (dn * math.cos(y) + de * math.sin(y)), v * (-dn * math.sin(y) + de * math.cos(y))
         return cmd
 
@@ -220,9 +226,15 @@ class Pilot:
     def step(self, s, goal: Optional[np.ndarray], last: Optional[dict], depth: Optional[np.ndarray], depth_age_s: float, now: float):
         """-> (command, what the guard saw straight ahead, is the search turning the drone?)"""
         a = self.a
-        cmd = M.steer(goal, s, vmax=a.vmax, max_yaw_rate=getattr(a, "yaw_rate", 30.0), arrive_m=getattr(a, "arrive_m", 0.5))
+        arrive_m = getattr(a, "arrive_m", 0.5)
+        if self.at is not None and goal is not None and math.hypot(goal[0] - self.at[0], goal[1] - self.at[1]) < 0.3:
+            arrive_m += getattr(a, "leave_m", 0.0)  # once there, a little drift is no reason to set off again
+        cmd = M.steer(goal, s, vmax=a.vmax, max_yaw_rate=getattr(a, "yaw_rate", 30.0), arrive_m=arrive_m)
+        self.at = goal if cmd.phase == "arrived" else None
         if self.watchdog.update(depth, s.north_m, s.east_m):
             depth_age_s = float("inf")  # frozen picture: treated as no depth, the guard stops the drone
+        if self.seen is not None and depth_age_s < 0.5:
+            self.seen.look(depth, self.depth_cam, s, now, getattr(a, "cam_offset", None) or (0.0, 0.0, 0.0))
         kw = dict(radius_m=a.radius, stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=(s.roll_deg, s.pitch_deg),
                   min_measured=getattr(a, "min_measured", 0.0))
         if a.no_avoid:
@@ -231,7 +243,8 @@ class Pilot:
             cmd = M.apply_guard(cmd, g)
         else:
             to_go = math.inf if goal is None else math.hypot(goal[0] - s.north_m, goal[1] - s.east_m)
-            cmd, g = self.avoider.step(cmd, depth, self.depth_cam, depth_age_s, now, confirm=self.confirm, goal_m=to_go, **kw)
+            cmd, g = self.avoider.step(cmd, depth, self.depth_cam, depth_age_s, now, confirm=self.confirm, goal_m=to_go,
+                                       seen=None if self.seen is None else lambda d: self.seen.ahead(s, d, a.radius), **kw)
         turning = False
         if cmd.phase == "search":
             yr, note = (0.0, cmd.note) if self.searcher is None else self.searcher.step(s.yaw_deg, now, last)

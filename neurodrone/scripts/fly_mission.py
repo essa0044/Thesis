@@ -80,6 +80,8 @@ def arguments(argv=None):
     g.add_argument("--avoid-angle", type=float, default=30.0)
     g.add_argument("--avoid-speed", type=float, default=0.4)
     g.add_argument("--avoid-start", type=float, default=2.5, help="go around as soon as something in the way is nearer than this (m)")
+    g.add_argument("--remember", type=float, default=10.0, help="what has left the camera's view still stands there for so long (s); 0 = only the present picture counts")
+    g.add_argument("--leave-m", type=float, default=0.3, help="arrived: it stays there until it is so much further from the goal than --arrive-m (m)")
     g.add_argument("--hold", choices=["spot", "speed"], default="spot", help="standing: back to the spot, or only zero speed (as in the simulated series)")
     v = ap.add_argument_group("VLM")
     v.add_argument("--ollama", default="http://127.0.0.1:11434")
@@ -426,7 +428,7 @@ class Flight:
     def _note(self, s, cmd, g, dage, goal) -> None:
         p = self.feed.position()
         self.log.log("ctl", phase=cmd.phase, note=cmd.note, mode=s.mode, armed=s.armed, vx=cmd.vx, vy=cmd.vy, vz=cmd.vz, yaw_rate=cmd.yaw_rate,
-                     n=s.north_m, e=s.east_m, d=s.down_m, yaw=s.yaw_deg, roll=s.roll_deg, pitch=s.pitch_deg, vio=p,
+                     n=s.north_m, e=s.east_m, d=s.down_m, vn=s.vn, ve=s.ve, yaw=s.yaw_deg, roll=s.roll_deg, pitch=s.pitch_deg, vio=p,
                      vio_rpy=[round(math.degrees(v), 2) for v in self.feed.rpy],
                      apart=F.apart_m(s, p, self.a.cam_offset), vio_ok=self.feed.watch.ok(), breaks=len(self.feed.watch.breaks),
                      depth_age=None if math.isinf(dage) else round(dage, 3), depth_frozen=self.pilot.watchdog.frozen,
