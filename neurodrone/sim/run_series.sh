@@ -29,6 +29,8 @@ SEARCH="${SEARCH:-sweep}"       # sweep (fixed headings) or active (active sensi
 NUM_CTX="${NUM_CTX:-2048}"      # same in the warm-up and every call, or Ollama reloads the model
 NUM_GPU="${NUM_GPU:-}"          # model layers on the GPU (0 = CPU only); empty = Ollama decides
 GPU_ARG=(); [ -n "$NUM_GPU" ] && GPU_ARG=(--num-gpu "$NUM_GPU")
+GUARD_CONFIRM="${GUARD_CONFIRM:-2}"  # depth pictures in a row before the guard stops (1 = as in the series of 15 Nov and 7 Dec)
+VLM_WHEN="${VLM_WHEN:-always}"       # always, or search: no VLM call once the goal is confirmed (as in the first flights)
 # Gazebo's renderer under WSL: force Mesa's d3d12 driver on a named GPU. Without this, Mesa fell back to llvmpipe (CPU)
 # after a Windows update (15 Nov) and the depth pictures came 5-6 s late. GZ_GPU=NVIDIA (default), Intel, or none.
 GZ_GPU="${GZ_GPU:-NVIDIA}"
@@ -67,7 +69,7 @@ curl -s --max-time 5 "$OLLAMA/api/version" >/dev/null || { echo "no Ollama at $O
   echo "date: $(date -Is)"; echo "neurodrone commit: $(git -C "$KIT" rev-parse HEAD 2>/dev/null)"
   echo "px4: $(git -C "$PX4_DIR" describe --tags --always)"; echo "gazebo: $(gz sim --versions 2>/dev/null | sort -V | tail -1) (newest installed; PX4 uses it)"; echo "NAV_DLL_ACT set after start-up: ${DLL_ACT:-(not changed)}"
   echo "ollama: $(curl -s "$OLLAMA/api/version")"; echo "model: $MODEL"
-  echo "runs: $RUNS  worlds: $WORLDS  targets: $TARGETS  max_time: $MAX_TIME  search: $SEARCH  num_gpu: ${NUM_GPU:-auto}  search_yaw: $SEARCH_YAW  headless: $HEADLESS"
+  echo "runs: $RUNS  worlds: $WORLDS  targets: $TARGETS  max_time: $MAX_TIME  search: $SEARCH  num_gpu: ${NUM_GPU:-auto}  search_yaw: $SEARCH_YAW  headless: $HEADLESS  guard_confirm: $GUARD_CONFIRM  vlm_when: $VLM_WHEN"
   command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,driver_version --format=csv,noheader
   echo "gazebo renderer: $(glxinfo -B 2>/dev/null | grep -E 'OpenGL renderer string' | cut -d: -f2-) (GZ_GPU=$GZ_GPU)"
   echo "rgb camera: $(grep -A16 'sensor name="IMX214"' "$OAK" 2>/dev/null | grep -o '<update_rate>[^<]*' | head -1 | cut -d'>' -f2) Hz (RGB_HZ=$RGB_HZ)"
@@ -143,7 +145,7 @@ for i in $(seq 1 "$RUNS"); do
         mirror
         ( cd "$KIT" && timeout $(( MAX_TIME + 120 )) "$VENV/bin/python" scripts/sim_mission.py --instruction "$t" \
             --ollama "$OLLAMA" --model "$MODEL" --max-time "$MAX_TIME" --search-yaw "$SEARCH_YAW" --search "$SEARCH" \
-            --num-ctx "$NUM_CTX" "${GPU_ARG[@]}" --log "$OUT/$name.jsonl" --save-frames "$OUT/frames/$name" ) 2>&1 \
+            --num-ctx "$NUM_CTX" "${GPU_ARG[@]}" --guard-confirm "$GUARD_CONFIRM" --vlm-when "$VLM_WHEN" --log "$OUT/$name.jsonl" --save-frames "$OUT/frames/$name" ) 2>&1 \
           | grep -v -E "FutureWarning|mavsdk-grpc|To carry on|To freeze|To migrate|_bootstrap" | tail -4
         sleep 8  # landing
         grep -q '"kind": "offboard"' "$OUT/$name.jsonl" 2>/dev/null && break

@@ -15,6 +15,8 @@ Per run (from the JSONL log and the world file the run used):
   blocked_s, avoid_s   time spent stopped by the guard / going around
   vlm_n, vlm_found, vlm_first_s, vlm_median_s, vlm_p90_s   VLM calls, share that found the target, latency of the
                    first call (model loading) and of the others
+  absent           the named target is not in the world; then false_goal says whether the VLM + the 2-of-3 rule accepted a
+                   goal anyway, success means "no goal accepted", and "timeout" is the expected outcome
   success          arrived and right_target and 0.5 <= standoff_m <= 2.5 and prop_clear_m >= 0 (or no pole)
 Positions: the world files are ENU (x east, y north); PX4 logs NED, so north = y, east = x (drone spawned at 0, 0).
 Writes <out>.csv (one row per run), <out>.json (runs + groups) and prints a Markdown table per world x target.
@@ -100,6 +102,8 @@ def analyze_run(path, worlds_dir):
     targets = {k: v for k, v in objects.items() if "pole" not in k}
     tname = target_name(instr, objects)
     acc = [r for r in vlm if r.get("accepted")]
+    res["absent"] = bool(objects) and tname is None
+    res["false_goal"] = bool(acc) if res["absent"] else None
     if off is None:  # never reached OFFBOARD: takeoff or arming failed in the simulator, not the stack
         res["outcome"] = "sim_error"
     res["t_goal_s"] = round(acc[0]["t"] - t0, 1) if acc and t0 is not None else None
@@ -153,6 +157,8 @@ def analyze_run(path, worlds_dir):
     ok_standoff = res["standoff_m"] is not None and STANDOFF_OK[0] <= res["standoff_m"] <= STANDOFF_OK[1]
     no_hit = res["prop_clear_m"] is None or res["prop_clear_m"] >= 0
     res["success"] = bool(res["outcome"] == "arrived" and res["right_target"] and ok_standoff and no_hit)
+    if res["absent"]:
+        res["success"] = res["outcome"] == "timeout" and not acc
     return res
 
 
@@ -188,6 +194,7 @@ def summarize(runs):
                         depth_frozen_steps=sum(r.get("depth_frozen_steps", 0) for r in rs),
                         loop_hz_min=mn("loop_hz_median"), rtf_min=mn("rtf"),
                         vlm_errors=sum(r.get("vlm_errors") or 0 for r in rs),
+                        absent=bool(rs[0].get("absent")), false_goals=sum(bool(r.get("false_goal")) for r in rs),
                         loop_late_max=max((r["loop_late_share"] for r in rs if r.get("loop_late_share") is not None),
                                           default=None)))
     return out
@@ -197,7 +204,7 @@ def markdown(groups):
     head = ["world", "target", "search", "runs", "success", "arrived", "right target", "time to goal (s, median)",
             "stand-off (m, median)", "min prop clearance (m)", "going around (s, median)", "VLM latency (s, median)",
             "VLM calls (median)", "sim errors (not counted)", "frozen-depth steps", "control loop (Hz, slowest run)",
-            "late steps (max share)", "sim speed (RTF, slowest run)", "VLM errors (all runs)"]
+            "late steps (max share)", "sim speed (RTF, slowest run)", "VLM errors (all runs)", "goal accepted though absent"]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for g in groups:
         f = lambda v: "–" if v is None else str(v)  # noqa: E731
@@ -208,7 +215,8 @@ def markdown(groups):
                                          f(g["avoid_median_s"]), f(g["vlm_median_s"]), f(g["vlm_calls_median"]),
                                          f(g["sim_errors"]), f(g["depth_frozen_steps"]), f(g.get("loop_hz_min")),
                                          f(g.get("loop_late_max")), f(g.get("rtf_min")),
-                                         f(g.get("vlm_errors"))]) + " |")
+                                         f(g.get("vlm_errors")),
+                                         f"{g['false_goals']}/{g['runs']}" if g.get("absent") else "–"]) + " |")
     return "\n".join(lines)
 
 

@@ -112,4 +112,21 @@ def test_vlm_errors_counted(tmp_path):
     assert r["vlm_errors"] == 2 and r["vlm_n"] == 3
     g = A.summarize([dict(r, world="nd_obstacles", instruction="the red box", search="sweep")] * 2)[0]
     assert g["vlm_errors"] == 4
-    assert A.markdown([g]).splitlines()[2].endswith("| 4 |")
+    assert A.markdown([g]).splitlines()[2].endswith("| 4 | – |")  # last column: only for absent targets
+
+
+def test_absent_target_counts_false_goals(tmp_path):
+    """Missions to something that is not in the world (stage 2c): right = no goal ever accepted, i.e. a timeout."""
+    a, b = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    _write_log(a, outcome="timeout", instruction="the yellow ball")  # the synthetic log accepts a goal: false goal
+    _write_log(b, outcome="timeout", instruction="the yellow ball")
+    rows = [json.loads(x) for x in open(b)]
+    for r in rows:
+        if r["kind"] == "vlm":
+            r["accepted"], r["box"] = None, None
+    open(b, "w").write("\n".join(json.dumps(r) for r in rows) + "\n")
+    ra, rb = A.analyze_run(str(a), WORLDS), A.analyze_run(str(b), WORLDS)
+    assert ra["absent"] and ra["false_goal"] and not ra["success"]
+    assert rb["absent"] and rb["false_goal"] is False and rb["success"]
+    g = A.summarize([ra, rb])
+    assert g[0]["false_goals"] == 1 and "1/2" in A.markdown(g).splitlines()[-1]

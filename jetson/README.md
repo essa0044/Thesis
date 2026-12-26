@@ -42,8 +42,13 @@ ping -c 2 github.com
 ```
 
 It reconnects by itself after a restart, and the clock then sets itself. If the workstation's internet lines were run
-since the last start, restart the Jetson first (they send all traffic to the workstation). In flight there is no cable:
-the laptop then reaches the Jetson over the same Wi-Fi (`hostname -I` on the Jetson shows its address there).
+since the last start, restart the Jetson first (they send all traffic to the workstation).
+
+**The flight itself needs no Wi-Fi and no internet:** VLM, VIO, guard and mission program all run on the Jetson. A link
+is only used on the ground, to start the mission (inside `screen`, so it goes on when the link ends) and to fetch the
+logs: over USB-C before the propellers turn, or over Wi-Fi (`hostname -I` shows the address). For the thesis the Wi-Fi
+is switched off before take-off (`nmcli radio wifi off`), so the flights show that nothing on the ground takes part. The
+kill button uses the telemetry radio (433 MHz), which is separate from the Wi-Fi and stays on for safety.
 
 **Steps:**
 

@@ -282,6 +282,11 @@ submission, citation style (IEEE in use).
 
 ## Changes to this plan
 
+- 26 Dec 2026 (later): **the flights run without Wi-Fi** (Essa): everything needed is on board; a link is only for
+  starting and for fetching logs, and the Wi-Fi is switched off before take-off as evidence. Only the telemetry radio for
+  the kill button stays on. Stage 2c is one command now: `neurodrone/sim/stage2c.sh start` (A: 60 runs with a fast GPU,
+  same settings as 7 Dec; B: 60 runs with the flight code of 22 Dec; C: 12 runs with absent targets).
+
 - 26 Dec 2026: **no access to the lab workstation from 15 Jan 2027.** Nothing on the drone needs it: the Windows laptop
   takes over as the Jetson's screen, as ground station (QGroundControl + telemetry radio) and, if needed, for the
   simulator (it flew the 15 Nov series; with the VLM on the Jetson its small GPU only draws Gazebo). The Jetson gets its
