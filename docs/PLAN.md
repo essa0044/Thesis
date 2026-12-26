@@ -286,6 +286,8 @@ submission, citation style (IEEE in use).
   starting and for fetching logs, and the Wi-Fi is switched off before take-off as evidence. Only the telemetry radio for
   the kill button stays on. Stage 2c is one command now: `neurodrone/sim/stage2c.sh start` (A: 60 runs with a fast GPU,
   same settings as 7 Dec; B: 60 runs with the flight code of 22 Dec; C: 12 runs with absent targets).
+  First try 26 Dec 12:41: another job of Essa's was using the workstation's GPU, Ollama put 3 % of the model on it (16.6 s
+  per answer); nothing flown. The script now waits until the GPU has been free for 10 minutes.
 
 - 26 Dec 2026: **no access to the lab workstation from 15 Jan 2027.** Nothing on the drone needs it: the Windows laptop
   takes over as the Jetson's screen, as ground station (QGroundControl + telemetry radio) and, if needed, for the
