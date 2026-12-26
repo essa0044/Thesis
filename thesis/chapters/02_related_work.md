@@ -1,6 +1,6 @@
 # Related Work {#sec:related}
 
-This chapter reviews what already exists: language-driven drone navigation (Section @sec:rw-vln), the perception approaches that run on drones today (Section @sec:rw-perception), the edge computers they run on (Section @sec:edge), the grounding benchmarks and models (Section @sec:rw-grounding), depth-based obstacle avoidance (Section @sec:rw-avoid), active perception and object search (Section @sec:rw-search) and indoor state estimation (Section @sec:rw-state). Section @sec:rw-gap compares the closest works with this thesis and states the gap it addresses.
+This chapter reviews what already exists: language-driven drone navigation (Section @sec:rw-vln), the perception approaches that run on drones today (Section @sec:rw-perception), the edge computers they run on (Section @sec:edge), what happens when the position and the language model share one chip (Section @sec:rw-shared), the grounding benchmarks and models (Section @sec:rw-grounding), depth-based obstacle avoidance (Section @sec:rw-avoid), active perception and object search (Section @sec:rw-search) and indoor state estimation (Section @sec:rw-state). Section @sec:rw-gap compares the closest works with this thesis and states the gap it addresses.
 
 ## Language-driven navigation for drones {#sec:rw-vln}
 
@@ -12,11 +12,13 @@ Systems that have flown fall into three groups.
 
 **Modular VLM on board.** VLN on the Fly [@tayar2026vln] runs a 4-bit Qwen-3.5-2B on a Jetson Orin NX with a Pixhawk 6C and a RealSense D435i — the same flight controller and camera as this thesis. The VLM picks one cell of a 3 × 3 image grid, the median depth in that cell gives a 3-D goal, three agreeing predictions are required, and EGO-Planner plans the path. OnFly [@zheng2026onfly] runs Qwen3-VL-4B (4-bit AWQ, TensorRT) on an Orin NX 16 GB with a depth camera and a LiDAR.
 
-**End-to-end vision-language-action models on board.** OpenFlyV2 [@liu2026openflyv2] runs one model from image to waypoints on an Orin NX at 10 Hz; LiteVLA-H [@williams2026litevlah] runs a 256 M-parameter model on an AGX Orin at 19.7 Hz; GRaD-Nav++ [@chen2025gradnav] also flies with an onboard model. These systems are fast but must be trained for the task, and their perception and safety cannot be inspected separately.
+**End-to-end vision-language-action models on board.** OpenFlyV2 [@liu2026openflyv2] runs one model from image to waypoints on an Orin NX at 10 Hz; LiteVLA-H [@williams2026litevlah] runs a 256 M-parameter model on an AGX Orin at 19.7 Hz; VLA-AN [@wu2025vlaan] takes 0.49 s per inference on an Orin NX 16 GB. These systems are fast but must be trained for the task, and their perception and safety cannot be inspected separately.
+
+**Trained policies with a small vision-language encoder, on the Orin Nano.** Two systems fly drones by language on the same small computer as this thesis. SINGER [@adang2025singer] uses CLIPSeg, a small model that marks where in the image a phrase fits, and a trained control policy. On an Orin Nano 8 GB the model runs at up to 12 Hz beside the 20 Hz control loop. The drone completed 20 of 30 flights fully on board, and 23 of 30 when its heading was measured from outside. GRaD-Nav++ [@chen2025gradnav] runs CLIP in every tenth step of a 25 Hz policy, on an Orin Nano with a RealSense D435. It completed 16 of 24 flights with tasks it was trained on and 6 of 12 with new ones. CLIP and CLIPSeg compare an image with a phrase and are much smaller than a generative VLM, which answers in words. Both systems must be trained.
 
 ## Onboard perception: detectors and VLMs {#sec:rw-perception}
 
-Table @tbl:rw-perception compares how drone systems perceive their goal. Three families can be distinguished.
+Table @tbl:rw-perception compares how drone systems perceive their goal. Besides the small vision-language encoders named above, three families can be distinguished.
 
 **Closed-vocabulary detectors (YOLO).** YOLO is the standard onboard detector: YOLOv8n runs at 52 frames per second on an Orin NX and 65 with 8-bit quantisation, while a Raspberry Pi 5 does not reach real time [@rey2025yolo]. Its limit is the fixed list of classes it was trained on.
 
@@ -32,6 +34,9 @@ Table: Perception approaches of drone systems. "Where" = where the model runs. {
 | OnFly [@zheng2026onfly] | Jetson Orin NX 16 GB | VLM (Qwen3-VL-4B AWQ, TensorRT): pixel + depth | on board | 0.81 s per decision |
 | OpenFlyV2 [@liu2026openflyv2] | Jetson Orin NX | VLA (one model) | on board | 10 Hz |
 | LiteVLA-H [@williams2026litevlah] | Jetson AGX Orin | VLA, 256 M parameters | on board | 51 ms per action |
+| VLA-AN [@wu2025vlaan] | Jetson Orin NX 16 GB | VLA (one model) | on board | 0.49 s per inference |
+| SINGER [@adang2025singer] | Jetson Orin Nano 8 GB | CLIPSeg + trained policy | on board | CLIPSeg up to 12 Hz |
+| GRaD-Nav++ [@chen2025gradnav] | Jetson Orin Nano | CLIP + trained policy | on board | 25 Hz policy, CLIP in every 10th step |
 | Taking Flight [@lim2025takingflight] | Orin Nano (ground: RTX 3080 Ti) | LLM + VLM via Ollama (Gemma 3) | off board | not measured |
 | See-Point-Fly [@hu2025spf] | DJI Tello + cloud | commercial VLMs: 2-D point | off board | 1–3 s |
 | VLFly [@zhang2025vlfly] | laptop RTX 4070 | CLIP + LLaMA encoder | off board | 7–10 Hz control |
@@ -39,7 +44,7 @@ Table: Perception approaches of drone systems. "Where" = where the model runs. {
 | Follow Anything [@maalouf2023followanything] | laptop GPU | open-set detection and tracking | off board | 6–20 frames/s |
 | Rey et al. [@rey2025yolo] | Orin Nano / NX, RPi 5 | YOLOv8 | on board | 52–65 frames/s (Orin NX) |
 | Park et al. [@park2025openvocabedge] | Jetson AGX Orin | NanoOWL, YOLO-World | on board (not flown) | 10–46 ms |
-| This thesis | Jetson Orin Nano Super 8 GB | VLM (Qwen3-VL-4B, 4 bit): box + depth; depth guard | on board | Chapter 4 (GPU), Chapter 6 (Jetson) |
+| This thesis | Jetson Orin Nano Super 8 GB | VLM (Qwen3-VL-4B, 4 bit): box + depth; depth guard | on board | 4.7 s (Jetson), 0.6 s (workstation GPU) |
 
 ## Edge computers: why the Jetson Orin Nano 8 GB {#sec:edge}
 
@@ -49,8 +54,8 @@ Table: Edge computers for onboard perception. AI performance in INT8 TOPS (spars
 
 | Device | Brand | AI perf. | Memory | Power | Used for (in the literature) |
 |---|---|---|---|---|---|
-| Jetson Orin Nano 8 GB, Super mode | NVIDIA | 67 TOPS | 8 GB LPDDR5, shared CPU/GPU, 102 GB/s | 7–25 W | VLMs up to about 4 B at 4 bit, LLMs, Grounding DINO, YOLO [@maheshwari2025jetpacksuper; @nvidia2026trtedgellm; @rey2025yolo] |
-| Jetson Orin NX 16 GB, Super mode | NVIDIA | 157 TOPS | 16 GB, 102 GB/s | 10–40 W | onboard VLM drones: VLN on the Fly, OnFly, OpenFlyV2 [@tayar2026vln; @zheng2026onfly; @liu2026openflyv2] |
+| Jetson Orin Nano 8 GB, Super mode | NVIDIA | 67 TOPS | 8 GB LPDDR5, shared CPU/GPU, 102 GB/s | 7–25 W | VLMs up to about 4 B at 4 bit, LLMs, Grounding DINO, YOLO [@maheshwari2025jetpacksuper; @nvidia2026trtedgellm; @rey2025yolo]; in flight: SINGER, GRaD-Nav++ [@adang2025singer; @chen2025gradnav] |
+| Jetson Orin NX 16 GB, Super mode | NVIDIA | 157 TOPS | 16 GB, 102 GB/s | 10–40 W | onboard VLM drones: VLN on the Fly, OnFly, OpenFlyV2, VLA-AN [@tayar2026vln; @zheng2026onfly; @liu2026openflyv2; @wu2025vlaan] |
 | Jetson AGX Orin 32/64 GB | NVIDIA | 200–275 TOPS | 32/64 GB, 205 GB/s | 15–60 W | VLA models, open-vocabulary detectors [@williams2026litevlah; @park2025openvocabedge] |
 | Raspberry Pi 5 | Raspberry Pi | CPU only | 2–16 GB | 5 V / 5 A supply | YOLO not in real time [@rey2025yolo; @raspberrypi2025pi5brief] |
 | Raspberry Pi 5 + AI Kit (Hailo-8L) | Raspberry Pi / Hailo | 13 TOPS | Pi memory | – | CNN detection and segmentation only [@patuck2024aikit] |
@@ -59,15 +64,21 @@ Table: Edge computers for onboard perception. AI performance in INT8 TOPS (spars
 
 The Orin Nano 8 GB in Super mode is the smallest and cheapest of these boards that runs a VLM of a few billion parameters on a GPU with CUDA and the llama.cpp, Ollama and TensorRT runtimes. The Raspberry Pi accelerators run CNNs or LLMs of about 1.5 B at most [@patuck2024aikit; @patuck2026aihat2]. JetPack 6.2's Super mode raised the Orin Nano from 40 to 67 TOPS and its memory bandwidth from 68 to 102 GB/s — the same bandwidth as the Orin NX — and bandwidth largely limits how fast a language model generates tokens [@maheshwari2025jetpacksuper; @shin2026smallvlmquant]. Its 25 W budget suits the X500's payload, and the Orin Nano was the most energy-efficient of the boards in a small-language-model study [@islam2025slmenergy].
 
-The price is memory: the 8 GB are shared between CPU and GPU. NVIDIA's TensorRT Edge-LLM benchmarks list Qwen3-VL-2B on the Orin Nano 8 GB (190.9 ms prefill, 36.9 tokens/s), but Qwen3-VL-4B and 8B only on the Orin NX 16 GB (4B: 244.6 ms prefill, 31.2 tokens/s) [@nvidia2026trtedgellm], and community guides put about 4 B parameters at 4 bit as the upper limit of the Orin Nano [@adsahu2026orinnanoguide]. A 4-bit 4B model is therefore at the edge of what the board supports — which is why the thesis measures it there before flying (Chapter 6) and keeps a 2B-class fallback. Every published onboard VLM drone stack uses an Orin NX or AGX Orin; none runs on the Orin Nano.
+The price is memory: the 8 GB are shared between CPU and GPU. NVIDIA's TensorRT Edge-LLM benchmarks list Qwen3-VL-2B on the Orin Nano 8 GB (190.9 ms prefill, 36.9 tokens/s), but Qwen3-VL-4B and 8B only on the Orin NX 16 GB (4B: 244.6 ms prefill, 31.2 tokens/s) [@nvidia2026trtedgellm]. These prefill times are for a prompt of 283 tokens, with the image encoder listed separately, so they cannot be compared directly with the times of Chapter 6. Community guides put about 4 B parameters at 4 bit as the upper limit of the Orin Nano [@adsahu2026orinnanoguide]. A 4-bit 4B model is therefore at the edge of what the board supports — which is why the thesis measures it there before flying (Chapter 6) and keeps a 2B-class fallback. The onboard stacks we found that use a generative VLM of billions of parameters run on an Orin NX. On the Orin Nano we found only SINGER and GRaD-Nav++, with their much smaller encoders.
 
-Two further findings from the edge literature matter for the design. On an AGX Orin, about 94 % of a small VLA's latency is the processing of the input (prefill), not the generation of the answer [@williams2026litevlah], so the number of image tokens drives the latency. And 4-bit quantisation saves memory but does not always speed up generation, because the weights must be de-quantised [@shin2026smallvlmquant]; both are measured on the Jetson in stage 1.
+Two further findings from the edge literature matter for the design. On an AGX Orin, about 94 % of a small VLA's latency is the processing of the input (prefill), not the generation of the answer [@williams2026litevlah], so the number of image tokens drives the latency. Stage 1 of this thesis measured this on the Orin Nano: prefill takes two thirds of the answer time (Section @sec:stage1). And 4-bit quantisation saves memory but does not always speed up generation, because the weights must be de-quantised [@shin2026smallvlmquant]. This was not measured on the Jetson, where only the 4-bit model has been run.
+
+## Position and language model on one chip {#sec:rw-shared}
+
+On the drone of this thesis the visual odometry and the VLM run on the same Jetson and share its memory and GPU. The odometry alone is a light load: NVIDIA's cuVSLAM needs 6.2 ms per stereo image pair on the Orin Nano Super, measured with nothing else running [@korovko2025cuvslam]. Beside a large model this can change. Yun and Yoo [@yun2026zonemap] ran a mapping program and a VLM together on an Orin Nano 8 GB, in a simulated world. The map was updated 0.65 instead of 0.96 times per second, the position error grew from 0.14 to 0.31 m, and Qwen3-VL-4B did not start at all beside the map. When the map was kept small, the slowdown disappeared. The authors of EdgePace [@mei2026edgepace] see the reason for late camera work beside a language model in the shared memory bandwidth, not in a lack of computing power.
+
+The language-driven drones with their model on board avoid this problem or do not report on it. They take their position from motion capture [@tayar2026vln], a LiDAR [@zheng2026onfly] or an optical-flow sensor wired to the flight controller [@adang2025singer], or do not say where it comes from [@chen2025gradnav; @wu2025vlaan]. MIRA [@deoliveira2026mira], the platform of VLN on the Fly, leaves visual-inertial odometry to future work because of its load and delay. We found no work that measured a camera-based position and a VLM together on one Jetson in flight. Our search was short, so this suggests a gap and does not prove one. Stage 6a of this thesis takes the measurement, at first without flying (Chapter 6).
 
 ## Grounding benchmarks and models {#sec:rw-grounding}
 
 Referring-expression grounding — finding the object a phrase describes — is measured on RefCOCO, RefCOCO+ [@kazemzadeh2014referitgame; @yu2016refcoco] and RefCOCOg [@mao2016refcocog], built on COCO photographs [@lin2014coco]. gRefCOCO [@liu2023gres] adds expressions that refer to several objects or to none, which matters for a drone that must be able to say "not here" during a search. RefDrone [@sun2025refdrone], built on VisDrone [@zhu2020visdrone], is the drone-view counterpart: 17.9 k expressions on 8.5 k images, including expressions with no target. In its zero-shot tests, large multimodal models did poorly, especially on small objects, which the authors attribute to limited input resolution.
 
-Among open models, Qwen2.5-VL [@bai2025qwen25vl] and Qwen3-VL [@bai2025qwen3vl] are trained to localise objects with boxes and come in sizes from 2 B parameters; the Qwen3-VL-4B model card claims stronger 2-D grounding than its predecessor [@qwen2025qwen3vl4bcard]. Liquid AI's LFM2-VL family [@amini2025lfm2; @liquidai2025lfm2vl] targets edge devices and processes large images as tiles. Gemma 3 [@gemmateam2025gemma3] also accepts images. Published grounding scores are usually measured at full precision with each model's own prompt; Chapter 4 measures them with the drone's prompt, 4-bit quantisation and on drone views.
+Among open models, Qwen2.5-VL [@bai2025qwen25vl] and Qwen3-VL [@bai2025qwen3vl] are trained to localise objects with boxes and come in sizes from 2 B parameters; the Qwen3-VL-4B model card claims stronger 2-D grounding than its predecessor [@qwen2025qwen3vl4bcard]. Liquid AI's LFM2-VL family [@amini2025lfm2; @liquidai2025lfm2vl] targets edge devices and processes large images as tiles. Gemma 3 [@gemmateam2025gemma3] also accepts images. Published grounding scores are usually measured at full precision with each model's own prompt; Chapter 4 measures them with the drone's question, with 4-bit quantisation and on drone views.
 
 ## Depth-based reactive obstacle avoidance {#sec:rw-avoid}
 
@@ -81,7 +92,7 @@ Active perception means moving the sensor to gain information [@bajcsy1988active
 
 ## Indoor state estimation {#sec:rw-state}
 
-PX4 fuses external position and velocity estimates (`ODOMETRY` messages) in its EKF2 estimator, at 30–50 Hz with a tuned delay [@px4_extpos; @px4_vio]. Visual-inertial odometry on Jetson computers is available as NVIDIA's CUDA-accelerated cuVSLAM [@korovko2025cuvslam], packaged as Isaac ROS Visual SLAM [@nvidia_isaacrosvslam], and as the open-source OpenVINS [@geneva2020openvins] and VINS-Mono [@qin2018vinsmono]; Jeon et al. [@jeon2021vio] compared such methods on Jetson boards for drones. The closest VLM drone work localised with motion capture [@tayar2026vln] or LiDAR [@zheng2026onfly]; Taking Flight used a ZED Mini's VIO but ran its models off board [@lim2025takingflight]. Without any VLM, Bernas [@bernas2025gpsdenied] documented GPS-free PX4 flight with the same Jetson Orin Nano and D435i using Isaac ROS Visual SLAM, which gives this thesis a tested recipe for its VIO (Chapter 6).
+PX4 fuses external position and velocity estimates (`ODOMETRY` messages) in its EKF2 estimator, at 30–50 Hz with a tuned delay [@px4_extpos; @px4_vio]. Visual-inertial odometry on Jetson computers is available as NVIDIA's CUDA-accelerated cuVSLAM [@korovko2025cuvslam], packaged as Isaac ROS Visual SLAM [@nvidia_isaacrosvslam], and as the open-source OpenVINS [@geneva2020openvins] and VINS-Mono [@qin2018vinsmono]; Jeon et al. [@jeon2021vio] compared such methods on Jetson boards for drones. The closest VLM drone work localised with motion capture [@tayar2026vln] or LiDAR [@zheng2026onfly]; Taking Flight used a ZED Mini's VIO but ran its models off board [@lim2025takingflight]; SINGER flew with an optical-flow and distance sensor [@adang2025singer]. Without any VLM, Bernas [@bernas2025gpsdenied] documented GPS-free PX4 flight with the same Jetson Orin Nano and D435i using Isaac ROS Visual SLAM, which gives this thesis a tested recipe for its VIO (Chapter 6).
 
 ## Simulation and flight-controller interface {#sec:rw-sim}
 
@@ -103,9 +114,9 @@ Table: The closest works compared with this thesis. {#tbl:rw-closest}
 | Goal confirmation | 3 agreeing predictions | semantic-geometric check | – | 2 of 3 agreeing answers |
 | Target out of view | not handled | – | – | sweep or active search |
 | Obstacle handling | EGO-Planner on a depth map | Fast-Planner | – | depth guard + reactive go-around |
-| Positioning | OptiTrack motion capture | LiDAR | ZED VIO | VIO from the D435i |
-| Results | 13/15 flights reached the goal | 67.8 % success in simulation | 40 % mission success in simulation | Chapter 5; lab flights pending |
+| Positioning | OptiTrack motion capture | LiDAR | ZED VIO | VIO from the D435i (planned) |
+| Results | 13/15 flights reached the goal | 67.8 % success in simulation | 40 % mission success in simulation | 57/60 and 60/60 flights in simulation; lab flights pending |
 
 VLN on the Fly also reports that its VLM said a visible object was not visible in 44–53 % of the frames, and that failures happened when the target left the view near the goal; OnFly found that replacing its 4B model by the 2B lowered success in simulation from 67.8 % to 43.4 %, an independent argument for the 4B size.
 
-**The gap.** Every published onboard VLM drone stack uses an Orin NX or AGX Orin; none runs on the 8 GB Orin Nano. None combines VLM grounding with an explicit search for targets out of view and a reactive depth guard that works in OFFBOARD mode, and none positions itself by visual-inertial odometry from the same camera instead of motion capture or LiDAR. No study compares several small VLMs on both everyday and drone-view grounding with the prompt, quantisation and image size used on the drone. This thesis addresses these points.
+**The gap.** We found no published drone that runs a generative VLM of billions of parameters on the 8 GB Orin Nano: those we found use an Orin NX, and the drones that fly with language on the Orin Nano use much smaller encoders. We found none that combines VLM grounding with an explicit search for targets out of view and a reactive depth guard that works in OFFBOARD mode. We also found none with the VLM on board that takes its position from visual-inertial odometry with the same camera, instead of from motion capture, a LiDAR or a separate sensor, and no measurement of the two together on one Jetson. And we found no study that compares several small VLMs on both everyday and drone-view grounding with the question and the quantisation used on the drone. The search behind these statements was not exhaustive. This thesis addresses these points; its flights on visual-inertial odometry are still to come (Chapter 6).

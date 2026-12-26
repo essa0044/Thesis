@@ -1,6 +1,6 @@
 # Deployment on the Quadrotor {#sec:deploy}
 
-This chapter answers RQ3: how the software is deployed on a standard quadrotor platform. It compares the two pipeline architectures, describes how the parts are connected and what runs where, how the drone knows its position indoors, and the staged plan by which the system goes from the simulation to flights in the lab. The hardware was ordered in November 2026; the results of the stages will complete this chapter.
+This chapter answers RQ3: how the software is deployed on a standard quadrotor platform. It compares the two pipeline architectures, describes how the parts are connected and what runs where, how the drone knows its position indoors and what it does when this position fails, and the staged plan by which the system goes from the simulation to flights in the lab. State of 26 December 2026: the Jetson and the camera are in the lab and stages 1 to 3 are done, except for the parts named below. The quadrotor kit is ordered and has not arrived yet. The results of the later stages will complete this chapter.
 
 ## Two pipelines {#sec:pipelines}
 
@@ -12,40 +12,41 @@ Table: Pipeline A (VLM on board) and pipeline B (VLM on a ground station). {#tbl
 |---|---|---|
 | Where the VLM runs | Jetson Orin Nano (8 GB, shared with everything else) | desktop GPU on the ground |
 | Data sent over the radio | none needed (telemetry only) | the RGB stream (e.g. RTSP, H.264) down, goal candidates up |
-| Model size | ≤ 4 B parameters at 4 bit (Chapter 4) | any; e.g. a 30 B model |
-| Expected VLM delay | 4.7 s per answer (measured, stage 1) | about 0.6 s on the GPU plus network and video encoding |
+| Model size | about 4 B parameters at 4 bit (5.1 GB in use, stage 1) | any; e.g. a 30 B model |
+| VLM delay | 4.7 s per answer (measured, stage 1) | about 0.6 s on the GPU (measured, Chapter 4) plus network and video encoding (not measured) |
 | Behaviour if the link fails | unaffected | no new goals; the guard and the control loop stay on board, so the drone stops or holds |
 | Depth guard | on board | on board (never over the network) |
 | Suits | independent operation, no infrastructure | large models, development, debugging |
 
-In both pipelines the safety-relevant part — the depth guard and the control loop — stays on board, so the network can only delay the goal, never the reaction to an obstacle. Chapter 4 showed that for drone views a larger model gives no better boxes (69 % for the 4B, 69 % for the 30B), so pipeline B's main advantage, model size, buys little for this task; it would help mainly with the correct "not found" answers. The thesis therefore deploys **pipeline A**. Pipeline B is supported by the code (the VLM is reached over HTTP, so the same program can use a model on another machine); stage 2 of the plan below uses the same path, with the mission program on the lab workstation and the VLM on the Jetson.
+In both pipelines the safety-relevant part — the depth guard and the control loop — stays on board, so the network can only delay the goal, never the reaction to an obstacle. Chapter 4 showed that for drone views a larger model gives no better boxes (69 % for the 4B, 69 % for the 30B), so the larger models that pipeline B allows buy little for this task; they would help mainly with the correct "not found" answers (66–72 % against 49 %). What pipeline B would gain is time: about 0.6 s per answer instead of 4.7 s. Its price is a computer on the ground and a radio link. The thesis deploys **pipeline A**, because the drone should work without a network. Pipeline B is supported by the code (the VLM is reached over HTTP, so the same program can use a model on another machine), but it has not been measured yet. Stage 2c of the plan below repeats the simulated flights with the VLM on a fast GPU for this comparison.
 
 ## Hardware integration
 
-Figure @fig:wiring shows how the parts are connected.
+Figure @fig:wiring shows how the parts are to be connected. The drone is not built yet.
 
 - **Flight controller.** The Pixhawk 6C runs PX4 and keeps the drone stable. It is connected to the Jetson by USB (MAVLink); the mission code uses MAVSDK as in simulation.
-- **Companion computer.** The Jetson Orin Nano Super developer kit sits on the X500's payload platform. Its system runs from a microSD card (JetPack 6.2.x); a 2 TB NVMe SSD (Lexar NM620) is mounted as a work disk for the models, the Docker storage and the data. It is fed from the battery through an XT30 output of the power board and a 5.5 × 2.5 mm barrel plug. The voltage at the carrier board's DC input is checked with a bench supply before the first connection (stage 5).
+- **Companion computer.** The Jetson Orin Nano Super developer kit sits on the X500's payload platform. Its system runs from a microSD card (JetPack 6.2.x); a 2 TB NVMe SSD (Lexar NM620) is mounted as a work disk for the models, the Docker storage and the data. It is fed from the battery through an XT30 output of the power board and a 5.5 × 2.5 mm barrel plug. The voltage and the polarity of this plug are measured with a multimeter before it is connected for the first time (stage 5).
 - **Camera.** The RealSense D435i is mounted forward-looking on the depth-camera mount and connected to the Jetson by USB 3. It provides the RGB image (VLM), the depth image (3-D goal and guard), the two infrared images and the IMU (visual-inertial odometry).
 - **Battery.** A 4S 5000 mAh LiPo powers motors, flight controller and Jetson.
+- **Stop path.** There is no remote control. The telemetry radio of the kit (433 MHz) connects the Pixhawk with the ground station program QGroundControl on a laptop, and its Kill button stops the motors. This path does not run through the Jetson. The Wi-Fi is switched off before take-off.
 
-![Connections on the quadrotor: power (red), data (blue) and what runs on each computer.](figures/fig_wiring.png){#fig:wiring width=95%}
+![Connections on the quadrotor as planned in November 2026: power (red), data (blue) and what runs on each computer. Two things have changed since: the telemetry radio with the Kill button takes the place of the remote-control receiver, and the SSD holds 2 TB.](figures/fig_wiring.png){#fig:wiring width=95%}
 
 ## Software on the Jetson
 
-The same Python code as in simulation runs on the Jetson; only the camera source changes (the RealSense SDK instead of Gazebo's transport). The software stack is:
+The Python modules for the goal, the search, the guard and the link to PX4 are the same as in simulation. The flight program itself has not run on the Jetson yet: so far it has read its pictures only from Gazebo, and its connection to the RealSense has not been tried. The VLM, the camera and the guard have run on the Jetson in test programs that call the same functions. The software stack is:
 
 - JetPack 6.2.x (Ubuntu with CUDA), headless, on the microSD card; models, Docker storage and data on the NVMe SSD;
-- the VLM server: Ollama or llama.cpp [@ggml_llamacpp] with CUDA, Qwen3-VL-4B-Instruct q4_K_M (3.3 GB), kept loaded;
+- the VLM server: Ollama [@ollama], which uses llama.cpp [@ggml_llamacpp], with CUDA, Qwen3-VL-4B-Instruct q4_K_M (3.3 GB), kept loaded;
 - the RealSense SDK (librealsense) for RGB, depth, infrared and IMU streams with hardware time stamps;
 - visual-inertial odometry (below);
-- the mission program: VLM worker, control loop at 20 Hz, logs.
+- the flight program: VLM worker, control loop at 20 Hz, logs.
 
-**Memory budget.** The 8 GB are shared between CPU and GPU. The model file is 3.3 GB; with the vision encoder's work memory and a 2,048-token context, the VLM is expected to need 4–5 GB. The operating system, the visual odometry and the mission program have to fit in the rest. This is tight: NVIDIA's own TensorRT benchmarks list Qwen3-VL-2B, but not the 4B, for the Orin Nano [@nvidia2026trtedgellm], and community guides give about 4 B at 4 bit as the board's limit [@adsahu2026orinnanoguide]. It is therefore measured first (stage 1). If it does not fit, the fallbacks are LFM3-VL 2B (1.1 GB, Chapter 4) or the 2B Qwen3-VL at 8 bit (2.7 GB).
+**Memory budget.** The 8 GB are shared between CPU and GPU. The model file is 3.3 GB. With the vision encoder's work memory and a 2,048-token context the VLM takes about 5.1 GB (stage 1), more than the 4–5 GB expected before. Beside the operating system and the VLM about 1.7 GB are left for the visual odometry and the flight program. This is tight: NVIDIA's own TensorRT benchmarks list Qwen3-VL-2B, but not the 4B, for the Orin Nano [@nvidia2026trtedgellm], and community guides give about 4 B at 4 bit as the board's limit [@adsahu2026orinnanoguide]. Whether the visual odometry fits beside the VLM is measured in stage 6a. If it does not, the fallbacks are LFM3-VL 2B (1.1 GB, Chapter 4) or the 2B Qwen3-VL at 8 bit (2.7 GB). Neither of them has been run on the Jetson.
 
 ## Indoor positioning by visual-inertial odometry {#sec:vio}
 
-The control loop commands velocities, and PX4 needs a position estimate to hold them; indoors there is no GPS, and the Pixhawk's IMUs alone drift within seconds. VLN on the Fly [@tayar2026vln], with the same flight controller and camera and a larger Jetson Orin NX, used an OptiTrack motion-capture system fused by EKF2. The lab has none, and nothing is to be bought, so the drone estimates its own motion from its camera: **visual-inertial odometry (VIO)** from the D435i's two infrared images and its IMU, running on the Jetson. The first choice is NVIDIA's Isaac ROS Visual SLAM (cuVSLAM), which supports the RealSense on Jetson; OpenVINS [@geneva2020openvins] is the alternative. The VIO pose and velocity are sent to PX4 as MAVLink odometry messages, and PX4's estimator (EKF2) fuses them as external vision, with GPS and compass switched off, as described in PX4's visual-inertial-odometry guide [@px4_vio].
+The control loop commands velocities, and PX4 needs a position estimate to hold them; indoors there is no GPS, and the Pixhawk's IMUs alone drift within seconds. VLN on the Fly [@tayar2026vln], with the same flight controller and camera and a larger Jetson Orin NX, used an OptiTrack motion-capture system fused by EKF2. The lab has none, so the drone estimates its own motion from its camera: **visual-inertial odometry (VIO)** from the D435i's two infrared images and its IMU, running on the Jetson. The first choice is NVIDIA's Isaac ROS Visual SLAM (cuVSLAM), which supports the RealSense on Jetson; OpenVINS [@geneva2020openvins] is the alternative. The VIO's pose (position and attitude, but no velocity) is sent to PX4, and PX4's estimator (EKF2) fuses it as external vision, with GPS and compass switched off, as described in PX4's visual-inertial-odometry guide [@px4_vio]. If the VIO fails the tests of stage 6, the fallback is an optical-flow sensor wired to the flight controller, as SINGER uses on the same Jetson [@adang2025singer].
 
 Why not GPS? Indoors the satellite signals are weak and arrive mostly reflected from walls and ceilings, so the position wanders and jumps by metres; even outdoors the X500's M10 receiver is accurate to only one to a few metres, while the drone passes obstacles with about half a metre of clearance. Stage 6 measures this directly in the lab: with the drone standing still on PX4's default GPS settings for five minutes, every metre that PX4's position wanders is error.
 
@@ -54,23 +55,65 @@ Why not fly without any position source? PX4 can hold a velocity only if it can 
 This choice has four consequences for the thesis:
 
 1. The D435i's infrared dot projector improves depth but disturbs VIO feature tracking; it is either switched on every other frame or off, at some cost to the depth image.
-2. VIO and the VLM share the Jetson's GPU and memory. VIO must never stall; the VLM can wait.
+2. VIO and the VLM share the Jetson's GPU and memory. VIO must never stall; the VLM can wait. The rules that follow from this are listed in Section @sec:viofirst.
 3. Without motion capture there is no external ground truth. Distances (stopping distance, clearance, stand-off) are measured with floor markings, a tape measure and video; VIO drift with return-to-start tests.
-4. VIO can lose track in plain or dark rooms; the safety pilot and PX4's failsafes must be ready to take over.
+4. VIO can lose track in plain or dark rooms. PX4 must then land the drone by itself. Section @sec:viogaps shows what happens and which settings this needs.
 
-**A working recipe on the same hardware.** Bernas [@bernas2025gpsdenied] built a GPS-free PX4 quadrotor with exactly this combination — a Jetson Orin Nano, a RealSense D435i and Isaac ROS Visual SLAM — and published the code. It runs no VLM, so it shows that the VIO part works on the Orin Nano, not that it still works with a 4B VLM beside it. Its set-up is adopted for stage 6:
+**A working recipe on the same hardware.** Bernas [@bernas2025gpsdenied] built a GPS-free PX4 quadrotor with exactly this combination — a Jetson Orin Nano, a RealSense D435i and Isaac ROS Visual SLAM — and published the code. It runs no VLM, so it shows that the VIO part works on the Orin Nano, not that it still works with a 4B VLM beside it. Its set-up is adopted for stage 6, with the changes named here:
 
 - **Jetson:** JetPack 6.2, MAXN SUPER power mode, NVMe SSD with the Docker storage moved onto it.
 - **VIO:** Isaac ROS Visual SLAM (release 3.2, ROS 2 Humble) in NVIDIA's Docker container with the RealSense image; D435i firmware 5.13.0.50. Optional IMU calibration: at least 3 h of static IMU recording, noise parameters by Allan variance, entered in the VSLAM launch file.
-- **Link to PX4:** the pose goes through MAVROS (`/mavros/vision_pose/pose_cov`) over a USB-to-serial adapter into the Pixhawk's TELEM2 port at 921,600 baud (the Jetson's GPIO serial pins proved unreliable). The mission program keeps its own MAVLink link through MAVSDK over USB, so the two paths are independent and the mission code does not change.
-- **PX4 parameters** (his PX4 v1.15.4; names to be checked against the installed version): `MAV_1_CONFIG` = TELEM2, `SER_TEL2_BAUD` = 921600, `UXRCE_DDS_CFG` = 0, `EKF2_HGT_REF` = vision, `EKF2_EV_DELAY` = 50 ms (then tuned), `EKF2_GPS_CTRL` = 0, `EKF2_BARO_CTRL` = off, `EKF2_RNG_CTRL` = off, `EKF2_MAG_TYPE` = none; in addition `EKF2_EV_CTRL` to fuse vision position, velocity and yaw, as the PX4 guide requires [@px4_vio].
-- **Order of tests:** check the estimate in the ground station while carrying the drone; fly in Position mode on VIO with the safety pilot; only then OFFBOARD with simple patterns (square, circle) before any mission code.
+- **Link to PX4:** the pose goes through MAVROS (`/mavros/vision_pose/pose_cov`) over a USB-to-serial adapter into the Pixhawk's TELEM2 port at 921,600 baud (the Jetson's GPIO serial pins proved unreliable). The flight program keeps its own MAVLink link through MAVSDK over USB, so the two paths are independent. A simpler way was written on 26 December 2026 and has not been tried on the Jetson yet: a small program passes every pose to PX4 over the same USB cable that carries the commands, without MAVROS and without the adapter.
+- **PX4 parameters** (his PX4 v1.15.4; names to be checked against the installed version): `MAV_1_CONFIG` = TELEM2, `SER_TEL2_BAUD` = 921600, `UXRCE_DDS_CFG` = 0, `EKF2_HGT_REF` = vision, `EKF2_EV_DELAY` = 50 ms (then tuned), `EKF2_GPS_CTRL` = 0, `EKF2_BARO_CTRL` = off, `EKF2_RNG_CTRL` = off, `EKF2_MAG_TYPE` = none; in addition `EKF2_EV_CTRL` to fuse vision position, velocity and yaw, as the PX4 guide requires [@px4_vio]; as no velocity is sent, only the position and the yaw have an effect. Two settings differ from his since 26 December 2026 (Section @sec:viogaps): the barometer stays on as a second source of height, and the camera's place on the drone is entered (`EKF2_EV_POS_X`, `_Y`, `_Z`).
+- **Order of tests** (changed, because there is no remote control): carry the camera, and later the finished drone, through the fly zone with the propellers off and compare the estimate with a mark on the floor; then a first hover with PX4's own take-off, hold and landing; only then OFFBOARD with a simple pattern (a square) before any mission code.
 
-What the thesis adds to this recipe is the measurement it does not report: drift (return-to-start and tape), and whether VIO keeps 30 Hz and its tracking while the VLM runs on the same GPU and memory.
+What the thesis adds to this recipe is the measurement it does not report: drift (return-to-start and tape), and whether VIO keeps 30 Hz and its tracking while the VLM runs on the same GPU and memory. We found no published work that measured a visual position and a VLM of this size together on one Jetson in flight (Section @sec:rw-shared).
+
+## When the visual position is late, lost or gone {#sec:viogaps}
+
+**Why.** VIO and VLM share one chip, so a position can come late, and in a plain or dark room the tracking can be lost. Does this upset the drone's balance or push it off its place? And does the drone come down safely when the position, the flight program or the whole Jetson is gone?
+
+**How.** On 26 December 2026, 125 flights were flown in PX4 v1.17.0's own simulator, which has no pictures, with the vehicle code of this thesis. The drone flew 1.5 m high without GPS and compass. Its position came only from a simulated VIO: the simulator's true pose with 5 mm of noise, 60 times per second and 50 ms late. This VIO was interrupted for 0.1 to 3 s, delayed, slowed down, shifted by 1 m or stopped for good, or the flight program was frozen or killed. The motion sensors had one of two strengths of noise. "Strong" is the simulator's own, with which the drone wandered by 0.5 m within 4 s even without a pause (median). "Weak" is a tenth of it, with 5 cm. The real drone should lie between the two.
+
+**A pause does not affect the balance, but the position.** The Pixhawk keeps the drone level with its own motion sensors, so the tilt during a pause was that of an undisturbed hover (Table @tbl:viogaps-pause). What goes wrong is the position that PX4 believes, and the longer the pause, the more (Figure @fig:viogaps a). When the VIO is right again, so is PX4. If the tracking was lost in the meantime, the movement during the pause is missing for good, and a goal set before is wrong by the same amount. With positions up to 0.4 s late, or only three per second, the tilt stayed below 5° and the drone within 0.2 m (weak noise) or 0.5–1.6 m (strong noise) of its spot.
+
+Table: Pauses of the visual position while hovering, with PX4's default settings (n = 14–15 pauses per cell, 15 flights). Error of the position that PX4 believes at the end of the pause, median (largest), and largest tilt, median. {#tbl:viogaps-pause}
+
+| Pause | Position error, weak noise | Position error, strong noise | Tilt, weak / strong noise |
+|---|---|---|---|
+| none | – | – | 0.3° / 3.0° |
+| 0.1 s | 0.5 cm (1 cm) | 3 cm (6 cm) | 0.3° / 3.2° |
+| 0.5 s | 1 cm (2 cm) | 6 cm (16 cm) | 0.3° / 2.7° |
+| 1 s | 2 cm (3 cm) | 15 cm (30 cm) | 0.3° / 3.2° |
+| 3 s | 8 cm (21 cm) | 69 cm (275 cm) | 0.5° / 3.9° |
+
+**PX4's default settings do not always bring the drone down.** When the position stops for good, PX4 waits about 5 s and then changes to modes that need a pilot with a stick. Three of 15 flights had not landed when the recording ended after one minute (Table @tbl:viogaps-stop, Figure @fig:viogaps b). With the settings chosen here all twelve flights landed, 3.7–5.3 s after the position was gone. A frozen flight program is a different case. PX4 does not notice it, because MAVSDK, the program's link to PX4, is a process of its own and goes on repeating the last velocity: the drone simply flew on.
+
+Table: Something stops for good: the position (alone, or with the flight program or the whole Jetson) while the drone hovers, or the flight program while it flies at 0.5 m/s. Time until the drone is on the ground, and its distance then from the place where it happened; for flights that had not landed, the largest distance recorded. {#tbl:viogaps-stop}
+
+| Case | Landed | On the ground after, median | Distance, median (largest) |
+|---|---|---|---|
+| Position gone, PX4's defaults, strong noise | 5 of 8 | 7.8 s | 3.6 m (36.4 m) |
+| Position gone, PX4's defaults, weak noise | 7 of 7 | 17.6 s | 0.8 m (0.9 m) |
+| Position gone, settings chosen here, strong noise | 9 of 9 | 4.0 s | 1.1 m (1.9 m) |
+| Position gone, settings chosen here, weak noise | 3 of 3 | 4.0 s | 0.1 m (0.1 m) |
+| Program frozen, settings chosen here | 0 of 2 | – (26 s recorded) | 11.1 m, 12.2 m |
+| Program frozen or killed, with dead-man's switch | 5 of 5 | 4.1 s | 1.1 m (1.3 m) |
+
+![The longer the visual position is missing, the more wrong is the position that PX4 believes; when it stays away, the drone lands within about 5 s with the settings of this thesis, but not always with PX4's defaults. (a) Pauses while hovering, with PX4's default settings: single pauses (small marks, n = 14–15 per point, 15 flights) and medians (large marks). (b) The position stops for good, alone or with the flight program or the whole Jetson: 15 flights with PX4's defaults, 12 with the settings of this thesis. Open marks had not landed after 60 s and show the largest distance. PX4 v1.17.0's own simulator, 1.5 m high, two strengths of sensor noise, simulated VIO with 60 positions per second, 50 ms late, 5 mm noise.](figures/fig_vio_gaps.png){#fig:viogaps width=100%}
+
+**What was changed because of it.**
+
+- *Landing.* PX4 now lands at once when the position is gone or the commands stop, and the barometer stays on as a second source of height. Pauses of 0.5–1.3 s pass without a reaction (16 of 16), pauses of 1.6 s lead to a landing (4 of 4).
+- *Dead-man's switch.* A small second process ends MAVSDK when the flight program has sent no new command for 0.5 s. The commands stop and PX4 lands. A fence, beyond which PX4 lands as well, is the second safeguard.
+- *Hovering.* The drone holds "zero speed" and not "this spot". After a jump of the VIO by 1 m it then moved 0.1 m instead of 1.0 m (weak noise; with strong noise there was no clear difference).
+- *Settings.* PX4 is told where the camera sits. With the camera 15 cm in front of the centre, half a turn on the spot otherwise moved the drone by 25–37 cm instead of 9–11 cm. The made-up place on the map that PX4 wants before it arms gets the altitude zero. With the lab's real 370 m, PX4's height jumped from 1.5 m to −368.5 m after a pause of 0.5 s (one flight).
+
+**Limits.** The simulator has no pictures, no wind, no walls and no ground effect, its VIO never drifts away unnoticed, and there are few flights per case. The numbers show the mechanism and the order of magnitude, not what the real drone will do. Stage 6a measures how often positions really come late with the VLM on the same chip, and stage 5 repeats the failures on the real drone with the propellers off.
 
 ## Staged test plan
 
-The step from a laptop simulation to flights in the lab is split into stages (Table @tbl:stages). Each stage changes one or two things compared with the one before and has a pass check; the next stage starts only when it passes, and every stage keeps its logs as thesis data. Stages 1–5 need no flying and can start the day the hardware arrives.
+The step from a laptop simulation to flights in the lab is split into stages (Table @tbl:stages). Each stage changes one or two things compared with the one before and has a pass check; the next stage starts only when it passes, and every stage keeps its logs as thesis data. Stages 1–4 and 6a need no drone. The propellers stay off until the finished drone has been carried through the fly zone in stage 6.
 
 Table: Staged test plan from simulation to lab flights. {#tbl:stages}
 
@@ -78,15 +121,16 @@ Table: Staged test plan from simulation to lab flights. {#tbl:stages}
 |---|---|---|---|---|
 | 0 | Laptop simulation | – | Chapter 5 | done |
 | 1 | VLM bench on the Jetson | the computer | latency per answer on new pictures (50+ calls), first-call time, memory, temperature and clock throttling over 30 min, power; accuracy on the Chapter 4 samples at 896 px | median ≤ 10 s; accuracy within about 2 points of the workstation; ≥ 1 GB free; no throttling - passed |
-| 2 | Jetson in the loop with Gazebo | VLM (2a) or mission code and VLM (2b) on the Jetson; PX4 and Gazebo on the lab workstation, over the USB-C link | a subset of the Chapter 5 series with the real VLM delay | success comparable to stage 0; 20 Hz held on the Jetson - 2a passed; the 20 Hz check moves to stages 3 and 5 |
-| 3 | RealSense bench | real RGB and depth, camera on a tripod | depth error against tape at 0.5–6 m on the lab's objects; RGB–depth alignment; VLM found rate and wrong-object rate on real pictures; goal distance against tape; guard stop distance with an object moved towards the camera; frame time stamps; dot projector on/off | errors and found rate known; guard stops at the set distance - passed, with limits (Section @sec:stage3) |
-| 4 | Record and replay | camera and Jetson carried by hand along the planned paths | recorded sequences replayed through the mission code: goals, consensus and guard decisions against measured truth | goals within about 0.5 m; guard triggers only where it should |
-| 5 | Flight controller on the bench, propellers off | real Pixhawk 6C and Jetson | link and message rates; OFFBOARD accepted; failsafes when the program is killed, the USB cable unplugged, the depth stale | every failsafe behaves as set |
-| 6 | Indoor position, first without and then with the VLM running | first GPS standing still (why not GPS), then VIO into PX4 (set-up of Section @sec:vio) | GPS wander and jumps with the drone standing still; VIO drift by hand and on a cart; hover and position hold with a safety pilot; drift over 2 min; VIO rate and tracking losses with the VLM answering continuously | stable hold; drift known; VIO ≥ 30 Hz with the VLM running |
-| 7 | First flights, step by step | the full drone, safety pilot, low speed | (a) scripted moves; (b) guard only, towards a foam obstacle; (c) go-around a soft pole; (d) VLM goal from hover with turn-stop-look search; (e) the full test list | each sub-step safe before the next |
-| 8 | Lab test series | – | the Chapter 5 test list (targets, with and without an obstacle, sweep and active), same metrics | simulation-to-reality comparison |
+| 2 | Jetson in the loop with Gazebo | VLM (2a) or mission code and VLM (2b) on the Jetson; PX4 and Gazebo on the lab workstation, over the USB-C link; 2c: the VLM on a fast GPU, the flight code of 22 December, and missing targets | the Chapter 5 series with the real VLM delay | success comparable to stage 0; 20 Hz held on the Jetson - 2a passed; 2b was not run, the 20 Hz check moves to stages 3 and 5; 2c is still to be flown |
+| 3 | RealSense bench | real RGB and depth, camera on a tripod | depth against tape at 0.5–5 m; VLM found rate and wrong-object rate on real pictures; guard distance with an object moved towards the camera; frame time stamps; dot projector on/off; the goal distance against tape was planned but not measured | errors and found rate known; guard stops at the set distance - passed, with limits (Section @sec:stage3) |
+| 4 | Record and replay | camera and Jetson on a cart, pushed along the planned paths | recorded sequences replayed through the mission code: goals, consensus and guard decisions against measured truth | goals within about 0.5 m; guard triggers only where it should |
+| 5 | Flight controller on the bench, propellers off | real Pixhawk 6C and Jetson, drone tied down | link and message rates; OFFBOARD accepted; 20 Hz with the complete flight program; what happens when the VIO is stopped, the camera pulled, the program killed, the USB cable unplugged, the ground station closed, the Kill button pressed | every failsafe behaves as set, twice |
+| 6a | VIO and VLM together on the Jetson, camera only | the visual odometry beside the VLM; needs no drone | positions per second, longest pause, age of the positions, drift back to a mark, without and with the VLM | at least 30 positions per second, no pause over 0.2 s, less than 0.2 m off |
+| 6 | Indoor position on the finished drone | first GPS standing still (why not GPS), then VIO into PX4 (set-up of Section @sec:vio); first carried by hand with the propellers off, then a first hover in the lab's fly zone with PX4's own take-off, hold and landing | GPS wander and jumps with the drone standing still; drift back to a mark; hover for 2 min, without and with the VLM answering | less than 0.2 m off when carried; within 0.3 m of its spot in the hover with the VLM answering |
+| 7 | First flights, step by step | the full drone, at most 0.5 m/s, fly zone closed, Kill button in QGroundControl | (a) scripted moves; (b) guard only, towards a foam obstacle, with the stopping distance; (c) go-around a soft pole; (d) VLM goal from hover with turn-stop-look search; (e) the full test list | each sub-step safe before the next |
+| 8 | Lab test series | Wi-Fi off in every flight | the Chapter 5 test list (targets, with and without an obstacle, sweep and active) with three flights per case, same metrics | simulation-to-reality comparison |
 
-Stage 3 also provides the real-depth data for the sim-to-real comparison even if flights are delayed.
+Stages 3 and 4 also provide the real-depth data for the sim-to-real comparison if the flights are delayed or do not take place.
 
 ## Results of the stages {#sec:stage-results}
 
@@ -102,23 +146,26 @@ Table: Stage 1: Qwen3-VL-4B-Instruct on the Jetson Orin Nano Super and on the wo
 |---|---|---|
 | Answer time, median (p90) | 4.69 s (5.24 s) | 0.6 s |
 | of which prefill / decode | 3.19 s / 1.43 s (1,142 / 29 tokens; 20.4 tokens/s) | – |
-| RefDrone test (n = 1,102) | 68.1 % (65–71 %) | 68.3 % |
-| gRefCOCO val (n = 252) | 88.5 % (84–92 %) | 88.9 % |
+| RefDrone test, target present | 68.1 % (65–71 %), n = 1,102 | 68.3 %, n = 1,002 |
+| gRefCOCO val, target present (n = 252) | 88.5 % (84–92 %) | 88.9 % |
+| Target absent, answered "not found": RefDrone / gRefCOCO | 52.0 % / 70.2 % | 51.3 % / 70.6 % |
 | Model load (cold) | 5.3 s | – |
 | Memory | 5.9 GB used at most, ≥ 1.7 GB free, no swap | – |
 | 30-min soak | 367 answers, median flat at 4.69 s, max 65 °C, 17 W mean | – |
 
-**Accuracy carries over.** The same model file gives the same accuracy on the Jetson: the differences are 0.2 and 0.4 points, well inside the confidence intervals. All five pass checks of stage 1 were met.
+**Accuracy carries over.** The same model file gives the same accuracy on the Jetson within what this test can show: the differences are 0.2 and 0.4 points. The workstation's RefDrone value rests on 1,002 of the 1,102 targets, and with these numbers a difference of less than about 4 points on RefDrone would not be seen. The weakness carries over as well: the model still draws a box for about half of the absent drone targets. All five pass checks of stage 1 were met.
 
 **About eight times slower.** An answer takes 4.69 s against 0.6 s on the workstation. Two thirds of it is prefill, the reading of the prompt and the picture (3.19 s); writing the short answer takes 1.43 s.
 
-**Picture size does not change the cost.** At 448 and 896 px the prompt held 1,142 tokens and the prefill took about 3.2 s; at 640 and 1,024 px 1,185 tokens and about 3.4 s. As on the workstation (Chapter 4), Ollama scales every picture to roughly the same number of image tokens, so smaller pictures save nothing. Only a lower image-token setting in the runner could shorten the prefill, and its effect on accuracy would have to be measured.
+**Picture size does not change the cost.** At 448 and 896 px the prompt held 1,142 tokens and the prefill took about 3.2 s; at 640 and 1,024 px 1,185 tokens and about 3.4 s. As on the workstation (Chapter 4), Ollama scales every picture to roughly the same number of image tokens, so smaller pictures save nothing. A lower image-token setting in the runner or another runtime might shorten the prefill. Neither was tried, and their effect on accuracy would have to be measured.
 
 **The prompt cache froze the board.** In the first attempt the board ran out of memory after about 15 answers and the watchdog restarted it. The llama-server inside Ollama 0.40 keeps each prompt with its picture (about 160 MB) in a RAM cache of up to 8 GiB by default; with a new picture for every answer, this fills the 8 GB board. Setting `LLAMA_ARG_CACHE_RAM=0` switches the cache off, and memory then stayed flat over more than 400 answers (ollama/ollama#18264).
 
-**Memory is the tightest point.** The VLM takes about 5.1 GB. About 1.7 GB is left for the operating system, the VIO and the mission program. This is the tightest point for stage 6, where the VIO runs beside the VLM.
+**Files in the cache can block the GPU.** On 11 December, while recordings were replayed, Ollama stopped with an out-of-memory error for 322 MB of the vision encoder, although 4.5 GB were free. A further 2.4 GB held files that had been read before, and the Jetson's GPU cannot take this cache back. Emptying the cache and restarting Ollama before a test avoids it, and the replay program now lets go of the files it has read.
 
-**Caveat.** On this L4T version `tegrastats` printed no GPU clock, so the throttling check rested on the temperature (at most 65 °C, far from the limit of about 99 °C) and on the answer time, which stayed at 4.69 s through all 30 minutes. Later runs read the GPU clock from sysfs.
+**Memory is the tightest point.** The VLM takes about 5.1 GB. Beside it and the operating system about 1.7 GB are left for the VIO and the flight program. Whether that is enough shows in stage 6a, where the VIO runs beside the VLM.
+
+**Caveat.** On this L4T version `tegrastats` printed no GPU clock, so the throttling check rested on the temperature (at most 65 °C, far from the limit of about 99 °C) and on the answer time, which stayed at 4.69 s through all 30 minutes. Later runs read the GPU clock from sysfs, but in stage 2 the GPU was busy only 38 % of the time, so the clock under continuous load has not been logged yet.
 
 ### Stage 2: the Jetson's VLM in the simulated mission {#sec:stage2}
 
@@ -131,28 +178,29 @@ Table: Stage 2a against the Chapter 5 final series (60 runs each). Ranges are ov
 | Success, sweep / active | 30/30 / 30/30 | 28/30 / 29/30 |
 | Time to goal | 20.6–38.7 s | 113.0–262.7 s |
 | VLM answer time | 4.61–5.19 s | 49.2–55.2 s |
-| VLM answers per run | 4–7 | 2–6 |
-| Closest propeller pass at the pole | 0.40 m | 0.04 m |
+| VLM answers until the goal was accepted | 2–5 | 2–6 |
+| VLM answers per run, with those in flight | 4–7 | 2–6 |
+| Closest propeller pass at the pole | 0.40 m | 0.04 m (depth pictures 1.8 s late, Section @sec:simfail) |
 | Stand-off (aim 1.5 m) | 1.57–2.11 m | 1.88–2.05 m |
 | Failed VLM calls | 0 | – |
-| Control loop (slowest run per group) | 19.6 Hz; ≤ 0.2 % of steps > 75 ms late | – |
+| Control loop (slowest run per group) | 19.6 Hz; ≤ 0.2 % of the steps more than 75 ms after the one before | – |
 | Simulation speed (real-time factor) | 0.93–0.96 | – |
 
-**Every run reached the right target.** Success was 60/60, against 57/60 on the laptop. There were no simulator errors, no frozen-depth steps and no failed VLM calls. The closest propeller pass at the pole was 0.40 m, against 0.04 m on the laptop.
+**Every run reached the right target.** Success was 60/60, against 57/60 on the laptop. With 60 runs each this is not a significant difference (Fisher's exact test p = 0.24). There were no simulator errors, no frozen-depth steps and no failed VLM calls. The closest propeller pass at the pole was 0.40 m. The much closer pass on the laptop (0.04 m) came from late depth pictures, not from the slower VLM.
 
-**The mission is about six times faster.** The median time to goal over the twelve groups fell from 211.9 s to 31.7 s; per group it was 4.9 to 11.7 times shorter. The answer itself is about ten times faster. The USB link and the picture encoding add at most about 0.5 s to the 4.69 s of stage 1.
+**The mission is about six times faster.** The median time to goal over the twelve groups fell from 211.9 s to 31.7 s; per group it was 4.9 to 11.7 times shorter. The answer itself is about ten times faster. The USB link adds nothing that can be measured. The answer time depends on how the model writes its answer: on one line it took 4.64 s (median of 132 answers), as in stage 1; the same answer spread over several lines took 5.17 s (190 answers); a "not found" took 3.45 s (26 answers).
 
 **The answer is no longer the only big cost.** The flight and the going-around do not get faster, so the time to goal shrank less than the answer time. In nd_test, for the red box, a run took 21.1 s: two matching answers (about 10 s) before the drone set off, and about 11 s of flying.
 
-**More answers arrive during the flight.** The median number of answers per run rose from 2–6 to 4–7. Each accepted answer updates the goal. The stand-off was closer to the aim in nd_obstacles (1.57–2.00 m against 1.92–2.05 m) and about the same in nd_test, but with five runs per group this is not a clear difference.
+**More answers arrive during the flight, and they move the goal.** The median number of answers per run rose from 2–6 to 4–7, but the number needed until the goal was accepted did not (2–5 against 2–6). The later answers updated the goal: at the end of a flight it lay 0.25 m (median) and up to 1.34 m from where it had first been accepted. The medians of the stand-off came closer to the aim in nd_obstacles (1.57–2.00 m against 1.92–2.05 m) and stayed about the same in nd_test, while the single runs spread more: standard deviation 0.26 m against 0.08 m. Five of the 60 runs ended closer than the aim of 1.5 m, the closest at 0.99 m. The real drone will not ask the VLM again once the goal is confirmed (Section @sec:viofirst), so this effect will be missing there.
 
-**The choice of search matters much less.** On the laptop the active search saved about one answer (about 50 s) for the blue barrel. On the Jetson both searches took about the same time (median of group medians 28.0 s for the sweep, 31.7 s for the active search). With 5-s answers, a turn costs about as much as an answer.
+**Over all flights the active search had no advantage.** Until the goal was accepted, both searches needed 2.0 answers for the red box, 4.0 (sweep) and 4.1 (active) for the green box, and 3.9 each for the barrel. In the empty world the barrel gave the same picture as on the laptop: 5.0 answers with the sweep against 4.2 with the active search, and 38.7 s against 32.3 s to the goal (means). In the world with the poles it was the other way round, with 2.8 against 3.6 answers. There the barrel's box lay at the 2 % limit of the edge rule: in four of the five sweep runs the goal was accepted from the first view, while the active search first turned to centre the barrel. The time to the goal was about the same for both (median of group medians 28.0 s for the sweep, 31.7 s for the active search). Turning is the smaller part of the search time: a turn of 30° took 1.8–1.9 s and one of 60° 3.4 s, an answer 4.6–5.2 s (medians).
 
-**The Jetson had room to spare.** Over the 81 minutes it used at most 5,905 of 7,620 MB (at least 1.7 GB free), reached at most 60.4 °C and drew 10.6 W on average. The GPU clock stayed at 1,020 MHz from the first to the last minute, so there was no throttling.
+**The Jetson had room to spare.** Over the 81 minutes it used at most 5,905 of 7,620 MB (at least 1.7 GB free), reached at most 60.4 °C and drew 10.6 W on average. The GPU clock stayed at 1,020 MHz from the first to the last minute, so there was no throttling at this load (the GPU was busy 38 % of the time).
 
 **Caveat.** The VLM's delay is wall-clock time. At a real-time factor of 0.93–0.96 it was about 4–7 % shorter in simulated time than measured. This does not change the comparison.
 
-Stage 2a passed: success was comparable to stage 0. The 20 Hz check on the Jetson is not covered, because the mission program ran on the workstation; it moves to stage 3 (frame timing and the depth guard on the Jetson while the VLM answers non-stop) and stage 5 (the full program on the Jetson with the real flight controller). Stage 2b, the mission program on the Jetson against the simulator, was not run.
+Stage 2a passed: success was comparable to stage 0. The 20 Hz check on the Jetson is not covered, because the mission program ran on the workstation; it moves to stage 3 (frame timing and the depth guard on the Jetson while the VLM answers non-stop) and stage 5 (the full program on the Jetson with the real flight controller). Stage 2b, the mission program on the Jetson against the simulator, was not run. Stage 2c is still to be flown: 60 runs with the VLM on a fast GPU, 60 with the flight code of 22 December and 12 with missing targets.
 
 ### Stage 3: the RealSense camera on the bench {#sec:stage3}
 
@@ -170,7 +218,7 @@ Table: Stage 3 timing on the Jetson, 60 s per run. Late steps: loop steps more t
 
 **The guard was too slow on real pictures, and one fix solved it.** The guard sampled every second pixel of the depth after alignment to the 1280x720 colour picture, about 230,000 points and three times the simulation's 640x480. On the Jetson this took 27-33 ms per frame. The guard now takes about 320 samples whatever the picture size, which was 7 times faster on the workstation with the same distances. After the fix it needed 3.8-4.3 ms per frame (median).
 
-**20 Hz holds, but only just with the VLM running.** With the VLM answering, 0.77 % and 1.04 % of the loop steps came more than 75 ms late, against a limit of 1 %. The cause is the software alignment of depth to colour, done for every frame on the CPU while the VLM competes for it. The guard was never blind: the oldest frame it used was 0.155 s old, against the limit of 0.5 s. For stage 5 the alignment should be done only for the frames the VLM needs.
+**The 20 Hz loop is not yet proven on the Jetson.** With the VLM answering, 0.77 % and 1.04 % of the steps came more than 75 ms after the one before, against a limit of 1 %, so the check was passed in one of the two runs. The guard's own time rose as well: its 99th percentile from 6 ms to 19–21 ms, and the longest single frame took 124 ms. In the guard tests of 11 December, which ran without the VLM, 1.9–3.7 % of the steps were late by the same measure, in all nine runs. The reason is not known; the live picture for the browser may have been on. With the VLM the likely cause is the software alignment of depth to colour, done for every frame on the CPU while the VLM competes for it. The guard was never blind: the oldest frame it used was 0.155 s old, against the limit of 0.5 s. For stage 5 the alignment should be done only for the frames the VLM needs, and the complete flight program has to be measured there again.
 
 Table: Stage 3 depth against the floor marks: median depth in the centre region of a cardboard box, two placements each. {#tbl:stage3-depth}
 
@@ -185,7 +233,7 @@ Table: Stage 3 depth against the floor marks: median depth in the centre region 
 
 **Depth is usable from 0.5 to 2 m; its absolute error is not established.** At 0.5 and 1 m every reading lay 5.2-6.7 cm beyond the floor mark, at 2 m 5.4-9.2 cm. Most of this is the gap between the zero of the floor tape and the camera's front glass, which was not measured. With 6 cm taken off, the error is -0.8 to +3.2 cm over 0.5-2 m; the largest, +3.2 cm (1.6 %), is at 2 m with the projector on.
 
-**At 4 and 5 m the test measured the background.** The box was about 20 cm wide, about 18 pixels in the depth picture, narrower than the centre region. At 5 m the region saw the background at 5.7-6.6 m. The far range was not measured again: on 10 Dec it was decided that the guard acts within about 1.2 m (2 s to contact), so the range it uses is covered, and beyond 2 m the thesis relies on the datasheet.
+**At 4 and 5 m the test measured the background.** The box was about 20 cm wide, about 18 pixels in the depth picture, narrower than the centre region. At 5 m the region saw the background at 5.7-6.6 m. The far range was not measured again, and this leaves a gap. The guard reacts at 1.2 m, or at 2.0 m when the drone flies at 1 m/s, but the go-around asks for 2.5 m of free path, and the goal uses the depth at the target's distance. Beyond 2 m the thesis so far has only the datasheet and the spread of the distances in the VLM test below.
 
 **The dot projector made little difference on cardboard up to 1 m.** The fill was 0.95-1.0 with the projector on and off. At 0.5 and 1 m the readings agreed within 1.2 cm; at 2 m the readings with the projector on lay 2.6-3.8 cm further than without it.
 
@@ -198,24 +246,24 @@ Table: Stage 3 VLM answers on real objects, 7 set-ups, 5 answers per position (1
 | Positions right by majority | 7/7 | 7/7 | 6/7 | 20/21 |
 | "The yellow ball" (absent): not found | | | | 35/35 |
 
-The objects were a black plastic storage box, a cardboard box and a wooden lab chair; "the yellow ball" was never in the room. Seven of the twelve planned set-ups were run, enough to put every object at every distance class (1.5, 3, 4.5 and 6 m, eyeballed) and in every lane at least once. The lab was in normal use, with people walking and other furniture in view. The answers were reviewed from the saved pictures.
+The objects were a black plastic storage box, a cardboard box and a wooden lab chair; "the yellow ball" was never in the room. Seven of the twelve planned set-ups were run, enough to put every object at every distance class (1.5, 3, 4.5 and 6 m, eyeballed) and in every lane at least once. The lab was in normal use, with people walking and other furniture in view. Whether a box was on the right object was judged from the saved pictures by an AI assistant (Claude). The author's own check of these judgements is still open.
 
-**The VLM found the real objects and invented none.** It found 104 of 105 present objects and never reported the absent ball. The one miss was right: a person had walked in front of the cardboard box and hidden it, but the score counts it as a miss.
+**The VLM found the real objects and invented none.** It found 104 of 105 present objects and never reported the absent ball. The one miss was right: a person had walked in front of the cardboard box and hidden it, but the score counts it as a miss. The five answers of a position are not independent, because the camera stood still: their boxes differ by at most 0.5 % of the picture. Counted by position, the VLM boxed the right object in 20 of 21 cases (95 % confidence interval 76–99.9 %). The absent object was tested with one phrase in seven set-ups, which is too little to say that the model does not invent objects in the lab.
 
-**The wrong boxes came from an ambiguous instruction.** All five wrong answers were at one position: "the chair" boxed a blue office chair about 7.5 m away instead of the wooden chair at about 6 m. Office chairs were in view in every set-up, and every other chair answer picked the wooden chair. For the flight tests the targets must be named uniquely, for example "the wooden chair".
+**The wrong boxes came from an ambiguous instruction.** All five wrong answers were at one position: "the chair" boxed a blue office chair about 7.5 m away instead of the wooden chair at about 6 m. Office chairs were in view in every set-up, and every other chair answer picked the wooden chair. All five answers at this position agreed, so the 2-of-3 rule would have accepted the wrong goal. For the flight tests the targets must be named uniquely, for example "the wooden chair".
 
 **An answer took 4.90 s.** This is the median with a box found (at most 4.94 s); a "not found" answer took 3.68 s. The first call took 12.3 s while the model warmed up.
 
-**The goal distance needs a near percentile for open objects.** The distance under the box was steady across shots on solid objects (cardboard box 1.74-1.75 m, black box 1.67-1.69 m). On the open frame of the chair the median depth in the box partly saw through to the background: 7.8-8.5 m for a chair at about 6 m.
+**The distance to the goal is uncertain beyond 2 m.** The distance under the box was steady only close to the camera. At the three positions of the two boxes nearer than 2.1 m it varied by 1–10 cm between the five shots. At their eleven positions between 2.8 and 5.8 m it varied by 7–100 cm (median 39 cm), although the VLM's box did not move. On the open frame of the chair the median depth in the box partly saw through to the background: 7.8-8.5 m for a chair at about 6 m. The goal distance should therefore use a near percentile in the box. These distances were not compared with a tape, so the accuracy of the goal is still open. It is measured in stage 4.
 
-Table: Stage 3 depth guard on the real camera: corridor radius 0.8 m, stop at 1.2 m, a block confirmed in 2 pictures in a row. Raw: without the confirmation. {#tbl:stage3-guard}
+Table: Stage 3 depth guard on the real camera: corridor radius 0.8 m, stop at 1.2 m, a block confirmed in 2 pictures in a row. Raw: without the confirmation. The camera stood still and the object was moved towards it at 0.3–0.5 m/s; the distance is the one at which the guard reported the block. {#tbl:stage3-guard}
 
 | Run | Stops (raw) | Distance at the stop | Note |
 |---|---|---|---|
 | Empty strip, 2 min, projector on | 0 (0) | - | nearest point in the tube 3.38 m |
 | Empty strip, 2 min, projector off | 0 (0) | - | nearest point in the tube 2.35 m |
 | Cardboard box, 5 approaches | 5/5 (5) | 1.155-1.183 m | |
-| Cardboard box, 5 approaches, drone speed 1 m/s | 5/5 (13) | 1.927-1.971 m | stop by time to contact (2 s) |
+| Cardboard box, 5 approaches, guard set to a drone speed of 1 m/s | 5/5 (13) | 1.927-1.971 m | stop by time to contact (2 s) |
 | Broom handle, 5 approaches | 5/5 (5) | 1.149-1.191 m | handle alone in 3, holding hand in 2 |
 | Person walking, 5 approaches | 5/5 (6) | 1.00-1.173 m | leading hand or knee |
 
@@ -223,16 +271,18 @@ The lens was about 1 m above the floor, level, looking down a clear strip of the
 
 **Two set-up checks changed the test and the code.** With the lens too low and furniture beside it, the floor and the furniture fell inside the tube and caused 6 stops at 0.69-0.92 m; the camera was raised to 1 m and moved into the open aisle. In the next check, 18 stray points at 0.46 m on a dark board about 4 m away caused one stop in one picture out of 468. A block must now be seen in two pictures in a row. This costs one picture, 2-5 cm at 0.5-1 m/s; missing fresh depth still stops the drone at once.
 
-**No false stops, and every approach stopped.** The empty strip gave no stop in 2 x 2 min, with and without the projector, also without the confirmation. The box stopped all five approaches 2-5 cm inside 1.2 m.
+**No false stops, and a stop in every approach.** The empty strip gave no stop in 2 x 2 min, with and without the projector, also without the confirmation. Four minutes are short: up to 0.75 false stops per minute would still fit this result (95 % confidence). In all five approaches with the box the guard reported it 2-5 cm inside 1.2 m.
 
-**At higher speed the guard stops earlier.** With the drone's speed set to 1 m/s, the 2 s time-to-contact rule should stop at 2.0 m. All five approaches stopped at 1.927-1.971 m. Close to the 2.0 m line the distance flickered across it in single pictures: 13 raw blocks became 5 confirmed stops. A sixth stop at the start of the run was the author walking out to the start position and is not counted.
+**The time-to-contact rule works as set.** With the guard told that the drone flies at 1 m/s, the 2 s rule should react at 2.0 m. In all five approaches it did so at 1.927-1.971 m. The box itself moved at 0.3–0.5 m/s as before, so this tests the rule, not a fast approach. Close to the 2.0 m line the distance flickered across it in single pictures: 13 raw blocks became 5 confirmed stops. A sixth stop at the start of the run was the author walking out to the start position and is not counted.
 
-**A thin pole is seen.** The broom handle alone triggered the stop in 3 of 3 clean approaches. In the other 2 the holding hand, at the same distance, triggered it, so those do not count for the pole.
+**A thin pole is seen.** The broom handle alone triggered the stop in 3 of 3 clean approaches. In the other 2 the holding hand, at the same distance, triggered it, so those do not count for the pole. Three approaches are enough to show that it can be seen, not how reliably.
 
 **A person is stopped by the nearest limb.** All five approaches stopped on the leading hand or knee. Two stops at 1.00-1.01 m came from a hand swinging forward within one picture while the body was tracked at 1.23 m.
 
-**The side of the tube is blind close in.** After alignment the depth has the colour camera's field of view, 70° wide (fx 912.3 px over 1,280 px), which at 1 m covers only ±0.70 m to the side. The camera therefore covers the full tube width of 0.8 m only from 1.14 m on, just inside the stop distance; closer, an object entering from the side is in a blind spot. Head-on approaches are not affected. Running the guard on the raw depth, 87° wide, covers the tube from 0.84 m and also takes the alignment out of the guard's path.
+**These are distances of detection, not stopping distances.** The camera stood still. How far a flying drone still moves after the guard has reacted is measured in stage 7.
 
-**Caveat.** The depth distances carry the unmeasured offset between the floor marks and the camera glass, so stage 3 gives the depth noise and the constant offset but not the absolute error. The VLM distances were eyeballed from floor marks. The width of the tube was not measured with an object at its edge; it follows from the geometry above.
+**The side of the tube is blind close in.** After alignment the depth has the colour camera's field of view, 70° wide (fx 912.3 px over 1,280 px), which at 1 m covers only ±0.70 m to the side. The camera therefore covers the full tube width of 0.8 m only from 1.14 m on, just inside the stop distance; closer, an object entering from the side is in a blind spot. Head-on approaches are not affected. Running the guard on the raw depth, 87° wide, covers the tube from 0.84 m and also takes the alignment out of the guard's path. One attempt to test the side of the tube with the box failed as a test, because the box was mostly outside the picture. Held 1 m ahead and 0.6 m to the side, it was reported for the whole 5.5 s in the first of three holds, but only for 2.3 s and 1.3 s in the other two.
 
-Stage 3 passed, with limits: the depth error at 0.5-2 m and the found rate on real objects are known, and the guard stopped at the set distance in every approach. The 20 Hz check was met in one of the two runs with the VLM answering after the fix and just missed in the other (1.04 % late steps against 1 %). Stage 4 records the planned paths by hand. For stage 5 three changes follow: the depth is aligned only for the frames the VLM needs and the guard runs on the raw depth, the goal distance uses a near percentile in the box, and the targets are named uniquely.
+**Caveat.** The depth distances carry the unmeasured offset between the floor marks and the camera glass, so stage 3 shows how far the readings lie from the marks, not the absolute error. The VLM distances were eyeballed from floor marks. The width of the tube was not measured with an object at its edge; it follows from the geometry above.
+
+Stage 3 passed, with limits: the found rate on real objects is known, and the guard reacted at the set distance in every approach. Three things stay open: the absolute depth error (the offset of the floor marks was not measured), the accuracy of the goal's distance (stage 4) and the 20 Hz loop on the Jetson, whose check was met in one of the two runs with the VLM answering and just missed in the other (1.04 % late steps against 1 %). Stage 4 records the planned paths on a cart. For stage 5 three changes follow: the depth is aligned only for the frames the VLM needs and the guard runs on the raw depth, the goal distance uses a near percentile in the box, and the targets are named uniquely.
