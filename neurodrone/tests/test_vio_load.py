@@ -273,3 +273,19 @@ def test_cut_check_tells_a_freed_gpu_from_a_busy_one():
     assert V.cut_check(server(True), cut_after_s=0.1)["frees_gpu"] is True
     busy["until"] = 0.0
     assert V.cut_check(server(False), cut_after_s=0.1)["frees_gpu"] is False
+
+
+def test_verdict_on_lag_and_drift():
+    """26 Dec 2026: positions that come late, or a VIO that ran away without reporting lost tracking, must not pass."""
+    a = argparse.Namespace(min_hz=30.0, max_gap=0.2, min_free_mb=500.0, max_extra_lag=0.1, max_drift=0.2, config="ir")
+    before = dict(lag_s_median=0.04, drift_m=0.03, swap_used_mb_max=0)
+    load = dict(rate_hz_worst_window=55.0, longest_gap_s=0.05, tracking_ok_share=1.0, ram_free_mb_min=900, swap_used_mb_max=0,
+                vlm_errors=0, vlm_answers=20, lag_s_p99=0.09, drift_m=0.05, moved_m=2.0)
+    assert V.verdict(before, load, a) == (True, [])
+    ok, why = V.verdict(before, dict(load, lag_s_p99=0.25), a)
+    assert not ok and "210 ms later" in why[0]
+    ok, why = V.verdict(before, dict(load, drift_m=1.4), a)
+    assert not ok and "1.40 m off" in why[0]
+    assert V.verdict(before, dict(load, drift_m=1.4, moved_m=0.1), a)[0]  # the camera never moved: says nothing
+    s = V.phase_summary([dict(k="pose", t=k / 50, lag=0.04 + (0.2 if k == 90 else 0), x=0, y=0, z=0) for k in range(100)], 0, 2)
+    assert s["lag_s_median"] == pytest.approx(0.04) and s["lag_s_max"] == pytest.approx(0.24)

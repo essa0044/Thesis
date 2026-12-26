@@ -2,7 +2,8 @@
 """Runs INSIDE the Isaac ROS container (started by neurodrone/scripts/vio_load_test.py, not by hand): prints one JSON
 line per message of the running visual odometry, so the host can judge rate, gaps, tracking state and drift.
 
-    {"k": "pose", "t": <arrival, s>, "x": .., "y": .., "z": ..}      /visual_slam/tracking/vo_pose_covariance
+    {"k": "pose", "t": <arrival, s>, "lag": .., "x": .., "y": .., "z": ..}   /visual_slam/tracking/vo_pose_covariance
+         lag = arrival minus the time stamp of the picture the pose belongs to (s): how old the position is
     {"k": "status", "t": .., "vo": 1, "track_ms": .., "cb_ms": ..}   /visual_slam/status (1 = success, 2 = failed)
     {"k": "color"|"depth"|"infra", "t": ..}                          a camera picture arrived (not decoded)
 
@@ -32,7 +33,8 @@ def main():
 
     def on_pose(m):
         p = m.pose.pose.position
-        put(k="pose", t=time.time(), x=p.x, y=p.y, z=p.z)
+        now = time.time()
+        put(k="pose", t=now, lag=now - (m.header.stamp.sec + 1e-9 * m.header.stamp.nanosec), x=p.x, y=p.y, z=p.z)
         out.flush()  # at once: the host uses the poses to decide whether the VLM may run (neurodrone/vio_gate.py)
 
     node.create_subscription(PoseWithCovarianceStamped, "/visual_slam/tracking/vo_pose_covariance", on_pose, qos)

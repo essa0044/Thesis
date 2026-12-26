@@ -1,0 +1,21 @@
+series,flight,case,what,noise,hold,cam_x,told_x,true_max_m,true_end_m,est_max_m,speed_max,tilt_deg,mode
+3,jump_pos_calm_1,jump,jump 1 m,0.1,pos,0.0,0,1.057,1.057,1.004,0.2319,2.464,OFFBOARD
+3,jump_pos_calm_1,jump,jump 1 m,0.1,pos,0.0,0,1.013,1.002,1.002,0.2508,2.901,OFFBOARD
+3,jump_pos_rough_1,jump,jump 1 m,1.0,pos,0.0,0,1.32,1.261,1.601,0.3891,3.078,OFFBOARD
+3,jump_pos_rough_1,jump,jump 1 m,1.0,pos,0.0,0,1.627,1.604,1.027,0.4105,3.88,OFFBOARD
+3,jump_vel_calm_1,jump,jump 1 m,0.1,vel,0.0,0,0.1438,0.1397,1.071,0.03606,0.3564,OFFBOARD
+3,jump_vel_calm_1,jump,jump 1 m,0.1,vel,0.0,0,0.08269,0.08269,0.9938,0.02236,0.2413,OFFBOARD
+3,jump_vel_rough_1,jump,jump 1 m,1.0,vel,0.0,0,2.199,2.163,2.58,0.5,3.7,OFFBOARD
+3,jump_vel_rough_1,jump,jump 1 m,1.0,vel,0.0,0,0.9864,0.9475,0.7765,0.214,2.419,OFFBOARD
+3,turn_nocam_calm_1,turn,turn to 180,0.1,vel,0.0,0,0.08927,0.08613,0.08375,0.02236,0.3009,OFFBOARD
+3,turn_nocam_calm_1,turn,turn to 0,0.1,vel,0.0,0,0.1063,0.08735,0.1041,0.02,0.2744,OFFBOARD
+3,turn_nocam_calm_2,turn,turn to 180,0.1,vel,0.0,0,0.09645,0.09594,0.1001,0.02,0.2582,OFFBOARD
+3,turn_nocam_calm_2,turn,turn to 0,0.1,vel,0.0,0,0.1814,0.1684,0.1884,0.03606,0.3267,OFFBOARD
+3,turn_told_calm_1,turn,turn to 180,0.1,vel,0.15,0.15,0.08982,0.08594,0.09009,0.02236,0.3376,OFFBOARD
+3,turn_told_calm_1,turn,turn to 0,0.1,vel,0.15,0.15,0.1144,0.091,0.111,0.02236,0.2618,OFFBOARD
+3,turn_told_calm_2,turn,turn to 180,0.1,vel,0.15,0.15,0.1004,0.09362,0.09175,0.02236,0.3404,OFFBOARD
+3,turn_told_calm_2,turn,turn to 0,0.1,vel,0.15,0.15,0.1026,0.07794,0.09777,0.02828,0.2602,OFFBOARD
+3,turn_untold_calm_1,turn,turn to 180,0.1,vel,0.15,0,0.3697,0.3586,0.1183,0.05385,0.5929,OFFBOARD
+3,turn_untold_calm_1,turn,turn to 0,0.1,vel,0.15,0,0.2712,0.2683,0.1696,0.06708,0.487,OFFBOARD
+3,turn_untold_calm_2,turn,turn to 180,0.1,vel,0.15,0,0.2488,0.2449,0.1236,0.06083,0.5775,OFFBOARD
+3,turn_untold_calm_2,turn,turn to 0,0.1,vel,0.15,0,0.278,0.2672,0.134,0.06325,0.4755,OFFBOARD

@@ -15,6 +15,8 @@ Three phases, without stopping in between: VIO alone, VIO + VLM non-stop, VIO al
 camera slowly in a loop and put it back on its mark before the phase ends: the distance between the start and end of a
 phase is the drift. Measured in every phase:
   rate      VIO poses per second, in windows of 5 s (the worst window counts, not the average)
+  lag       how old a pose is when it arrives (arrival minus the picture's time stamp): PX4 is told one fixed value
+            (EKF2_EV_DELAY); what the VLM adds on top makes the drone's position old without PX4 knowing
   gap       the longest time without a new pose
   tracking  share of cuVSLAM's status messages that say "success"
   memory    least free RAM, swap used (tegrastats)
@@ -23,7 +25,9 @@ After the last phase it also checks that cutting a call really frees the GPU: a 
 timed (Ollama finished dropped calls anyway in our November runs on the laptop).
 The verdict PASS needs, while the VLM runs: worst 5-s window >= --min-hz (30), longest gap <= --max-gap (0.2 s),
 tracking lost never, >= --min-free-mb (500) MB RAM free, swap not growing by more than 200 MB, no VLM error, at least
-3 VLM answers; with --config full also colour and depth pictures arriving. The 30 Hz come from the plan (PX4 wants
+3 VLM answers; with --config full also colour and depth pictures arriving. Since 26 Dec also: the lag grows by at most
+--max-extra-lag (0.1 s, 99 % of the poses) and the position back on the mark is off by at most --max-drift (0.2 m) and
+twice the error without the VLM: cuVSLAM can run away without reporting lost tracking when it loses IMU messages. The 30 Hz come from the plan (PX4 wants
 30-50 Hz); the other limits are ours, set before the first run.
 Not covered: the flight program, MAVROS and flight vibration. A PASS here is necessary, not sufficient."""
 import _path  # noqa: F401
@@ -85,6 +89,9 @@ def phase_summary(recs, t0, t1, tegra=(), win=5.0):
              tracking_ok_share=(sum(r["vo"] == 1 for r in status) / len(status)) if status else None,
              track_ms_median=statistics.median(r["track_ms"] for r in status) if status else None,
              track_ms_max=max(r["track_ms"] for r in status) if status else None)
+    lag = [r["lag"] for r in poses if r.get("lag") is not None]
+    s.update(lag_s_median=float(np.median(lag)) if lag else None, lag_s_p99=float(np.quantile(lag, 0.99)) if lag else None,
+             lag_s_max=float(max(lag)) if lag else None)
     s.update(loop_error(poses, t0, t1))
     for k in ("color", "depth", "infra"):
         s[f"{k}_hz"] = sum(r["k"] == k for r in inside) / (t1 - t0)
@@ -120,6 +127,14 @@ def verdict(before, load, a):
     need(s1 - s0 <= 200, f"swap grew by {s1 - s0:.0f} MB")
     need(load["vlm_errors"] == 0, f"{load['vlm_errors']} VLM error(s)")
     need(load["vlm_answers"] >= 3, f"only {load['vlm_answers']} VLM answers: not a load test")
+    if load.get("lag_s_p99") is not None and before.get("lag_s_median") is not None:
+        extra = load["lag_s_p99"] - before["lag_s_median"]
+        need(extra <= a.max_extra_lag, f"the positions came up to {1000 * extra:.0f} ms later than without the VLM "
+                                       f"(limit {1000 * a.max_extra_lag:.0f})")
+    d0, d1 = before.get("drift_m"), load.get("drift_m")
+    if d1 is not None and (load.get("moved_m") or 0) > 0.3:  # an error at the mark means nothing if the camera never moved
+        need(d1 <= max(a.max_drift, 2 * (d0 or 0.0)), f"back on the mark the position was {d1:.2f} m off "
+                                                     f"({'?' if d0 is None else format(d0, '.2f')} m without the VLM)")
     if a.config == "full":
         need(load["color_hz"] >= 5 and load["depth_hz"] >= 15,
              f"colour {load['color_hz']:.1f} / depth {load['depth_hz']:.1f} pictures/s (needs 5 / 15 for the flight)")
@@ -243,6 +258,8 @@ def main(argv=None, stream_cmd=None, ask_vlm=None, tegra=None, ask=input):
     ap.add_argument("--min-hz", type=float, default=30.0)
     ap.add_argument("--max-gap", type=float, default=0.2)
     ap.add_argument("--min-free-mb", type=float, default=500.0)
+    ap.add_argument("--max-extra-lag", type=float, default=0.1, help="s the positions may come later than without the VLM")
+    ap.add_argument("--max-drift", type=float, default=0.2, help="m the position may be off when back on the mark")
     ap.add_argument("--container", default="isaac_ros_dev-aarch64-container")
     ap.add_argument("--container-user", default="admin")
     ap.add_argument("--domain-id", type=int, default=1, help="ROS_DOMAIN_ID of the VIO (nd_vslam.sh uses 1)")
@@ -327,7 +344,8 @@ def main(argv=None, stream_cmd=None, ask_vlm=None, tegra=None, ask=input):
                      vlm_cut_off=len(cuts), vlm_cut_reasons=[r for _, r in cuts][:10], vlm_waited_s=sum(waited))
     ok, why = verdict(s["before"], s["load"], a)
     s.update(config=a.config, rule=a.rule, cut_check=cut_result, note=a.note, passed=ok, reasons=why,
-             limits=dict(min_hz=a.min_hz, max_gap_s=a.max_gap, min_free_mb=a.min_free_mb))
+             limits=dict(min_hz=a.min_hz, max_gap_s=a.max_gap, min_free_mb=a.min_free_mb, max_extra_lag_s=a.max_extra_lag,
+                         max_drift_m=a.max_drift))
     json.dump(s, open(os.path.join(a.out, "summary.json"), "w"), indent=1)
     print_table(s)
     return s
@@ -337,7 +355,8 @@ def print_table(s):
     def f(v, d=1):
         return "-" if v is None else (f"{v:.{d}f}" if isinstance(v, float) else str(v))
     rows = [("VIO rate, worst 5 s (Hz)", "rate_hz_worst_window", 1), ("VIO rate, mean (Hz)", "rate_hz_mean", 1),
-            ("longest gap (s)", "longest_gap_s", 2), ("tracking OK (share)", "tracking_ok_share", 3),
+            ("longest gap (s)", "longest_gap_s", 2), ("lag, median (s)", "lag_s_median", 3), ("lag, 99 % (s)", "lag_s_p99", 3),
+            ("tracking OK (share)", "tracking_ok_share", 3),
             ("camera moved (m)", "moved_m", 2), ("drift at the mark (m)", "drift_m", 3),
             ("free RAM, least (MB)", "ram_free_mb_min", 0), ("swap used (MB)", "swap_used_mb_max", 0),
             ("GPU load, mean (%)", "gpu_load_pct_mean", 0), ("colour pictures/s", "color_hz", 1),

@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import importlib
 import math
+import subprocess
 import sys
 import time
 from abc import ABC, abstractmethod
@@ -115,10 +116,38 @@ def _mavsdk():
                       "(or: pip install 'mavsdk<4').  Plain mavsdk>=4 has a different API.")
 
 
+# Runs as its own small process. k = a new command was sent, p = the program stops commanding on purpose.
+_DEADMAN = """
+import os, select, signal, sys
+pid, limit = int(sys.argv[1]), float(sys.argv[2])
+watching = False
+while True:
+    ready = select.select([0], [], [], limit if watching else None)[0]
+    data = os.read(0, 4096) if ready else None
+    if data:
+        watching = data[-1:] == b"k"
+        continue
+    if data == b"" and not watching:
+        sys.exit(0)            # the program ended after it had stopped commanding
+    try:
+        os.kill(pid, signal.SIGKILL)
+    except ProcessLookupError:
+        sys.exit(0)
+    sys.stderr.write("[px4] DEAD-MAN'S SWITCH: %s; stopped MAVSDK, PX4 lands by itself (COM_OBL_RC_ACT)\\n"
+                     % ("the flight program is gone" if data == b"" else "no new command for %.1f s" % limit))
+    sys.exit(1)
+"""
+
+
 class Px4Vehicle(Vehicle):
     """address examples:  SITL  udpin://0.0.0.0:14540   |   Jetson UART  serial:///dev/ttyTHS1:921600"""
 
     TELEMETRY_TIMEOUT_S = 1.0  # no telemetry for this long -> report engaged=False (fail closed)
+    # MAVSDK runs as its own process and repeats the last velocity at 20 Hz until it is told otherwise. If the flight
+    # program hangs, or Linux kills it, the drone would go on with its last command (0.5 m/s forward) without end and
+    # PX4 would notice nothing. So a third, small process watches the program: no new command for this long, or the
+    # program gone -> it ends MAVSDK, the commands stop, PX4 lands after COM_OF_LOSS_T.
+    DEADMAN_S = 0.5
 
     def __init__(self, address: str = "udpin://0.0.0.0:14540"):
         self.address = address
@@ -128,6 +157,21 @@ class Px4Vehicle(Vehicle):
         self._last_msg = 0.0
         self._origin = None
         self._mods = None
+        self._deadman = None
+
+    def _start_deadman(self) -> None:
+        server = getattr(self._sys, "_server_process", None)
+        if not self.DEADMAN_S or server is None or not sys.platform.startswith("linux"):
+            return
+        self._deadman = subprocess.Popen([sys.executable, "-c", _DEADMAN, str(server.pid), str(self.DEADMAN_S)],
+                                         stdin=subprocess.PIPE, bufsize=0, start_new_session=True)  # survives Ctrl+C
+
+    def _alive(self, commanding: bool) -> None:
+        if self._deadman is not None:
+            try:
+                self._deadman.stdin.write(b"k" if commanding else b"p")
+            except (BrokenPipeError, ValueError):
+                self._deadman = None  # it has already ended MAVSDK
 
     async def connect(self, timeout_s: float = 30.0) -> None:
         System, self._Vel, self._OffErr, self._FlightMode = _mavsdk()
@@ -139,6 +183,7 @@ class Px4Vehicle(Vehicle):
                 if s.is_connected:
                     return
         await asyncio.wait_for(_wait(), timeout_s)
+        self._start_deadman()
 
         t = self._sys.telemetry
         await self._set_rates(t)
@@ -221,6 +266,7 @@ class Px4Vehicle(Vehicle):
 
     async def send_velocity(self, cmd: VelocityCmd) -> None:
         await self._sys.offboard.set_velocity_body(self._Vel(cmd.vx, cmd.vy, cmd.vz, cmd.yaw_rate))
+        self._alive(True)
 
     async def start_offboard(self) -> None:
         await self.send_velocity(VelocityCmd())  # PX4 refuses OFFBOARD without a prior setpoint
@@ -230,15 +276,38 @@ class Px4Vehicle(Vehicle):
             raise RuntimeError(f"offboard start refused: {e}") from e
 
     async def hold(self) -> None:
+        self._alive(False)
         await self._sys.action.hold()
 
     async def land(self) -> None:
+        self._alive(False)
         await self._sys.action.land()
 
-    async def arm_and_takeoff(self, alt_m: float, timeout_s: float = 30.0) -> None:
+    async def set_indoor_origin(self, lat_deg: float = 48.7665, lon_deg: float = 11.4258, alt_m: float = 0.0) -> None:
+        """Indoors on visual odometry only: give PX4 a made-up place on the map for its local (0, 0, 0). Without it PX4
+        has no global position, its Hold and Return modes cannot run, and because a disarmed PX4 sits in Hold it refuses
+        to arm at all ("Resolve system health failures first"). Afterwards PX4 needs some seconds before it arms.
+        alt_m MUST stay 0: when the visual odometry comes back after more than about 0.4 s, PX4 v1.17.0 sets its absolute
+        altitude to the odometry's LOCAL height (ev_height_control.cpp, resetAltitudeTo(-measurement)) and forgets the
+        origin's altitude. With the lab's real 370 m the height estimate jumped by 370 m and the drone climbed without end
+        (PX4's own simulator, 26 Dec 2026, results/sim_vio_gaps)."""
+        if alt_m != 0.0:
+            raise ValueError("the origin's altitude must be 0 (PX4 v1.17.0 height jump after a pause of the vision data)")
+        await self._sys.action.set_gps_global_origin(lat_deg, lon_deg, alt_m)
+
+    async def arm_and_takeoff(self, alt_m: float, timeout_s: float = 30.0, arm_wait_s: float = 0.0) -> None:
+        """arm_wait_s: keep trying to arm for this long (the position settles for a few seconds after set_indoor_origin)."""
         a = self._sys.action
         await a.set_takeoff_altitude(float(alt_m))
-        await a.arm()
+        t0 = time.monotonic()
+        while True:
+            try:
+                await a.arm()
+                break
+            except Exception:  # noqa: BLE001  (MAVSDK's ActionError: PX4 refused)
+                if time.monotonic() - t0 >= arm_wait_s:
+                    raise
+                await asyncio.sleep(1.0)
         await a.takeoff()
         t0 = time.monotonic()
         while self._st.alt_m < 0.9 * alt_m:
@@ -247,6 +316,7 @@ class Px4Vehicle(Vehicle):
             await asyncio.sleep(0.2)
 
     async def close(self) -> None:
+        self._alive(False)
         for t in self._tasks:
             t.cancel()
         await asyncio.gather(*self._tasks, return_exceptions=True)

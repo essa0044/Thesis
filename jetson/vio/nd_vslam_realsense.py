@@ -11,10 +11,27 @@
 # /visual_slam/tracking/vo_pose_covariance`), CPU load, USB bandwidth. If not, go back to Bernas's file (infrared and
 # IMU only) and lower the colour rate.
 #
+# 26 Dec 2026, so that the VIO copes with the VLM on the same GPU (reasons: docs/PLAN.md, "VIO and VLM"):
+#   ND_VIO_FPS (30, 60 or 90; default 60)   Bernas uses 90. Fewer pictures = less GPU work and more time per picture;
+#       NVIDIA's staff advise 30 with IMU fusion (forum topic 335063: at 90 there are only ~2 IMU samples per picture);
+#       PX4 wants at least 30 poses/s, so 60 leaves room to lose some.
+#   enable_localization_n_mapping False     only the odometry: no map that grows in the 8 GB, no loop closures. PX4 gets
+#       vo_pose, which never used the map.
+#   imu_qos_depth 100                       while a picture is processed the node takes no IMU messages; its queue holds 10
+#       (50 ms at 200 Hz, isaac_ros_common qos.cpp, release-3.2). A picture that takes longer loses IMU samples, and
+#       others saw the odometry run away then WITHOUT reporting lost tracking. 100 = 0.5 s.
+#
 # Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+import os
+
 import launch
 from launch_ros.actions import ComposableNodeContainer, Node
 from launch_ros.descriptions import ComposableNode
+
+
+FPS = int(os.environ.get('ND_VIO_FPS', '60'))
+if FPS not in (30, 60, 90):
+    raise SystemExit(f'ND_VIO_FPS={FPS}: the D435i offers 30, 60 or 90 at 640x360')
 
 
 def generate_launch_description():
@@ -33,7 +50,7 @@ def generate_launch_description():
             'enable_depth': True,                        # thesis: guard and 3-D goal
             'align_depth.enable': False,                 # aligning at 90 Hz costs too much CPU; the mission maps by ray
             'depth_module.emitter_enabled': 0,
-            'depth_module.profile': '640x360x90',
+            'depth_module.profile': f'640x360x{FPS}',
             'enable_gyro': True,
             'enable_accel': True,
             'gyro_fps': 200,
@@ -56,7 +73,9 @@ def generate_launch_description():
             'accel_noise_density': 0.001862,
             'accel_random_walk': 0.003,
             'calibration_frequency': 200.0,
-            'image_jitter_threshold_ms': 22.00,
+            'image_jitter_threshold_ms': 2000.0 / FPS + 1.0,  # two pictures, as Bernas's 22 ms at 90 fps
+            'enable_localization_n_mapping': False,      # thesis: odometry only
+            'imu_qos_depth': 100,                        # thesis: 0.5 s of IMU messages instead of 50 ms
             'base_frame': 'camera_link',
             'imu_frame': 'camera_gyro_optical_frame',
             'enable_slam_visualization': False,          # thesis: no RViz on the drone

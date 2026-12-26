@@ -385,6 +385,16 @@ def save_block_jpg(path, rgb, u, v, text):
     save_jpg(path, im, text=text)
 
 
+def measured_share(depth):
+    """Share of the middle third of the picture that has a depth at all. A blank wall with the projector off can give (almost)
+    none, and the guard takes "nothing measured" for "nothing there" (26 Dec 2026: the white-wall test, docs/PLAN.md)."""
+    if depth is None:
+        return None
+    h, w = depth.shape[:2]
+    m = depth[h // 3:2 * h // 3:4, w // 3:2 * w // 3:4]
+    return round(float((np.isfinite(m) & (m > 0)).mean()), 3)
+
+
 def guard_loop(a, cams, out_path, duration_s):
     """Run the mission's guard on every new depth picture; log, beep and ask for the tape distance on each new block."""
     v = np.array([a.speed, 0.0, 0.0])
@@ -403,7 +413,7 @@ def guard_loop(a, cams, out_path, duration_s):
             g = confirm(graw)
             rec = dict(raw_blocked=graw.blocked, t=time.time(), idx=f.idx, dist_m=None if not math.isfinite(g.dist_ahead_m) else round(g.dist_ahead_m, 3),
                        ttc_s=None if not math.isfinite(g.ttc_s) else round(g.ttc_s, 2), blocked=g.blocked, reason=g.reason,
-                       age_s=round(age, 3), roll=round(att[0], 1), pitch=round(att[1], 1))
+                       age_s=round(age, 3), roll=round(att[0], 1), pitch=round(att[1], 1), measured=measured_share(depth))
             recs.append(rec)
             fh.write(json.dumps(rec) + "\n")
             if g.blocked and not blocked_before:
@@ -426,10 +436,12 @@ def guard_summary(recs, events):
         return dict(n=0)
     d = [r["dist_m"] for r in recs if r["dist_m"] is not None]
     raw = [r.get("raw_blocked", r["blocked"]) for r in recs]
+    m = [r["measured"] for r in recs if r.get("measured") is not None]
     return dict(n=len(recs), blocked_share=sum(r["blocked"] for r in recs) / len(recs), block_events=len(events),
                 raw_blocked_share=sum(raw) / len(recs), raw_block_events=sum(1 for i, b in enumerate(raw) if b and (i == 0 or not raw[i - 1])),
                 first_block_dist_m=[e["dist_m"] for e in events], dist_min_m=min(d) if d else None,
-                age_median_s=float(np.median([r["age_s"] for r in recs])))
+                age_median_s=float(np.median([r["age_s"] for r in recs])),
+                measured_share_min=min(m) if m else None, measured_share_median=float(np.median(m)) if m else None)
 
 
 def cmd_guard(a, cams, ask=input):

@@ -1,0 +1,83 @@
+series,flight,fail,deadman,fence_m,noise,baro,action,noaid_s,land_after_s,react_s,reaction,drift_at_reaction_m,landed,down_s,drift_m,touchdown_speed,highest_m,watched_s
+1,end_baro_calm_1,vio,False,0.0,0.1,True,0,5.0,,5.022,ALTCTL > OFFBOARD,0.1755,True,7.114,0.264,0.65,1.529,12.22
+1,end_baro_calm_2,vio,False,0.0,0.1,True,0,5.0,,4.737,ALTCTL > OFFBOARD,0.2383,True,7.31,0.3628,0.64,1.601,11.96
+1,end_baro_calm_3,vio,False,0.0,0.1,True,0,5.0,,5.389,ALTCTL > OFFBOARD,0.2969,True,7.255,0.3779,0.65,1.573,11.58
+1,end_baro_rough_1,vio,False,0.0,1.0,True,0,5.0,,4.853,ALTCTL > OFFBOARD,2.557,True,9.125,4.917,0.51,2.091,14
+1,end_baro_rough_2,vio,False,0.0,1.0,True,0,5.0,,5.222,ALTCTL > OFFBOARD,2.586,True,9.678,4.744,0.54,2.331,14.38
+1,end_baro_rough_3,vio,False,0.0,1.0,True,0,5.0,,4.786,ALTCTL > OFFBOARD,2.494,True,9.013,4.795,0.51,2.065,14.08
+1,end_calm_1,vio,False,0.0,0.1,False,0,5.0,,4.969,ALTCTL > STABILIZED,0.2758,True,24.08,0.9291,0.04,1.622,61.16
+1,end_calm_2,vio,False,0.0,0.1,False,0,5.0,,4.728,ALTCTL > STABILIZED,0.2501,True,19.55,0.8077,0.05,1.566,61.23
+1,end_calm_3,vio,False,0.0,0.1,False,0,5.0,,5.47,STABILIZED,0.3019,True,17.62,0.5629,0.05,1.543,61.23
+1,end_rough_1,vio,False,0.0,1.0,False,0,5.0,,4.903,ALTCTL > STABILIZED,2.55,False,,15.67,,5.167,61.1
+1,end_rough_2,vio,False,0.0,1.0,False,0,5.0,,4.995,ALTCTL > STABILIZED,3.322,False,,36.37,,4.438,61.11
+1,end_rough_3,vio,False,0.0,1.0,False,0,5.0,,4.699,ALTCTL > STABILIZED,2.482,True,18.73,3.792,0.03,1.62,61.14
+2,default_dies_calm_1,vio+program,False,0.0,0.1,False,0,5.0,,4.73,ALTCTL > STABILIZED,0.2968,True,16.01,0.9244,0.05,1.52,61.16
+2,default_dies_calm_2,vio+program,False,0.0,0.1,False,0,5.0,,4.838,ALTCTL > STABILIZED,0.1173,True,15.4,0.2474,0.06,1.504,61.16
+2,default_dies_calm_3,vio+program,False,0.0,0.1,False,0,5.0,,5.029,ALTCTL > STABILIZED,0.2307,True,24.69,0.8279,0.04,1.646,61.11
+2,default_dies_rough_1,vio+program,False,0.0,1.0,False,0,5.0,,5.676,STABILIZED,3.028,False,,17.21,,8.844,61.19
+2,default_dies_rough_2,vio+program,False,0.0,1.0,False,0,5.0,,5.106,ALTCTL > STABILIZED,1.511,True,7.831,2.679,0.13,1.711,61.14
+2,default_dies_rough_3,vio+program,False,0.0,1.0,False,0,5.0,,5.01,ALTCTL > STABILIZED,1.458,True,7.469,2.49,0.15,1.689,61.22
+2,land_baro_calm_1,vio,False,0.0,0.1,True,4,5.0,,5.343,AUTO:LAND > OFFBOARD,0.2966,True,7.165,0.3776,0.64,1.529,11.68
+2,land_baro_calm_2,vio,False,0.0,0.1,True,4,5.0,,5.024,AUTO:LAND > OFFBOARD,0.2545,True,7.241,0.3577,0.64,1.567,12.27
+2,land_baro_calm_3,vio,False,0.0,0.1,True,4,5.0,,5.349,AUTO:LAND > OFFBOARD,0.2914,True,7.12,0.3581,0.67,1.542,11.53
+2,land_baro_rough_1,vio,False,0.0,1.0,True,4,5.0,,5.657,AUTO:LAND > OFFBOARD,3.091,True,10.03,5.349,0.61,2.558,14.88
+2,land_baro_rough_2,vio,False,0.0,1.0,True,4,5.0,,4.906,AUTO:LAND > OFFBOARD,1.157,True,7.056,1.259,0.53,1.607,12.11
+2,land_baro_rough_3,vio,False,0.0,1.0,True,4,5.0,,5.023,AUTO:LAND > OFFBOARD,2.503,True,9.36,4.657,0.53,2.213,14.24
+2,land_nobaro_calm_1,vio,False,0.0,0.1,False,4,5.0,,5.016,AUTO:LAND,0.188,True,8.591,0.2681,0.37,1.643,61.27
+2,land_nobaro_calm_2,vio,False,0.0,0.1,False,4,5.0,,4.786,AUTO:LAND,0.2186,True,8.451,0.3628,0.37,1.615,61.14
+2,land_nobaro_calm_3,vio,False,0.0,0.1,False,4,5.0,,5.384,AUTO:LAND,0.3186,True,8.063,0.4238,0.38,1.551,61.07
+2,land_nobaro_rough_1,vio,False,0.0,1.0,False,4,5.0,,5.573,AUTO:LAND,3.484,True,12.32,7.765,0.36,2.521,61.15
+2,land_nobaro_rough_2,vio,False,0.0,1.0,False,4,5.0,,4.703,AUTO:LAND,2.035,True,7.188,2.797,0.39,1.569,61.11
+2,land_nobaro_rough_3,vio,False,0.0,1.0,False,4,5.0,,4.984,AUTO:LAND,1.089,True,11.13,3.029,0.35,2.057,61.15
+2,safe_calm_1,vio,False,0.0,0.1,True,4,1.0,,0.5985,AUTO:LAND > OFFBOARD,0.01911,True,3.111,0.07525,0.67,1.528,7.756
+2,safe_calm_2,vio,False,0.0,0.1,True,4,1.0,,1.485,AUTO:LAND > OFFBOARD,0.04041,True,3.123,0.09151,0.65,1.519,7.663
+2,safe_calm_3,vio,False,0.0,0.1,True,4,1.0,,1.205,AUTO:LAND > OFFBOARD,0.03399,True,3.1,0.06506,0.67,1.515,7.393
+2,safe_dies_calm_1,vio+program,False,0.0,0.1,True,4,1.0,,1.22,AUTO:LAND > OFFBOARD,0.02015,True,3.049,0.02302,0.68,1.504,7.354
+2,safe_dies_calm_2,vio+program,False,0.0,0.1,True,4,1.0,,0.8284,AUTO:LAND > OFFBOARD,0.01343,True,3.13,0.05385,0.64,1.518,8.051
+2,safe_dies_calm_3,vio+program,False,0.0,0.1,True,4,1.0,,1.195,AUTO:LAND > OFFBOARD,0.03743,True,3.056,0.1125,0.67,1.517,8.774
+2,safe_dies_rough_1,vio+program,False,0.0,1.0,True,4,1.0,,1.52,AUTO:LAND > OFFBOARD,0.5774,True,3.589,1.482,0.72,1.628,8.822
+2,safe_dies_rough_2,vio+program,False,0.0,1.0,True,4,1.0,,1.321,AUTO:LAND > OFFBOARD,0.302,True,4.159,1.025,0.45,1.758,9.758
+2,safe_dies_rough_3,vio+program,False,0.0,1.0,True,4,1.0,,0.737,AUTO:LAND > OFFBOARD,0.1219,True,4.847,1.488,0.39,1.744,9.998
+2,safe_program_calm_1,vio,False,0.0,0.1,True,4,1.0,0.5,1.009,AUTO:LAND > OFFBOARD,0.02161,True,3.087,0.05924,0.68,1.515,8.185
+2,safe_program_calm_2,vio,False,0.0,0.1,True,4,1.0,0.5,0.702,AUTO:LAND > OFFBOARD,0.01505,True,3.189,0.06419,0.65,1.522,7.876
+2,safe_program_calm_3,vio,False,0.0,0.1,True,4,1.0,0.5,1.126,AUTO:LAND > OFFBOARD,0.007527,True,3.175,0.02685,0.65,1.512,8.335
+2,safe_program_rough_1,vio,False,0.0,1.0,True,4,1.0,0.5,1.457,AUTO:LAND > OFFBOARD,0.4371,True,4.361,1.675,0.45,1.765,9.732
+2,safe_program_rough_2,vio,False,0.0,1.0,True,4,1.0,0.5,0.6421,AUTO:LAND > OFFBOARD,0.1327,True,4.635,1.512,0.42,1.737,9.874
+2,safe_program_rough_3,vio,False,0.0,1.0,True,4,1.0,0.5,0.5983,AUTO:LAND > OFFBOARD,0.1172,True,4.63,1.514,0.41,1.747,9.851
+2,safe_rough_1,vio,False,0.0,1.0,True,4,1.0,,1.548,AUTO:LAND > OFFBOARD,0.4612,True,3.237,0.7996,0.72,1.588,7.797
+2,safe_rough_2,vio,False,0.0,1.0,True,4,1.0,,0.8924,AUTO:LAND > OFFBOARD,0.1525,True,4.077,1.067,0.63,1.659,9.068
+2,safe_rough_3,vio,False,0.0,1.0,True,4,1.0,,0.7485,AUTO:LAND > OFFBOARD,0.119,True,4.959,1.559,0.38,1.728,9.932
+3,deadman_default_calm_1,program,True,0.0,0.1,False,0,5.0,,2.283,AUTO:RTL > OFFBOARD,0.9179,True,8.195,0.6615,0.68,2.414,12.5
+3,deadman_default_rough_1,program,True,0.0,1.0,False,0,5.0,,1.842,AUTO:RTL > OFFBOARD,1.056,True,8.515,0.63,0.74,2.712,14.11
+3,deadman_safe_calm_1,program,True,0.0,0.1,True,4,1.0,,2.006,AUTO:LAND > OFFBOARD,0.863,True,4.228,1.041,0.73,1.49,9.221
+3,deadman_safe_rough_1,program,True,0.0,1.0,True,4,1.0,,1.612,AUTO:LAND > OFFBOARD,0.8358,True,4.205,1.104,0.86,1.473,9.787
+3,deadman_safe_rough_2,program,True,0.0,1.0,True,4,1.0,,1.451,AUTO:LAND > OFFBOARD,0.7678,True,4.148,1.185,0.67,1.451,8.698
+3,deadman_safe_rough_3,program,True,0.0,1.0,True,4,1.0,,2.386,AUTO:LAND > OFFBOARD,1.169,True,4.14,1.299,0.59,1.512,8.587
+3,fence_safe_calm_1,program,False,4.0,0.1,True,4,1.0,,7.358,AUTO:LAND > OFFBOARD,3.2,True,9.984,3.601,0.71,1.51,14.6
+3,fence_safe_rough_1,program,False,4.0,1.0,True,4,1.0,,5.281,AUTO:LAND > OFFBOARD,2.559,True,7.57,2.65,0.72,1.528,13.54
+3,jetson_default_calm_1,jetson,False,0.0,0.1,False,0,5.0,,1.204,AUTO:RTL > STABILIZED,0.01343,True,4.05,0.1377,0.69,1.531,61.14
+3,jetson_default_rough_1,jetson,False,0.0,1.0,False,0,5.0,,1.181,AUTO:RTL > ALTCTL > STABILIZED,0.08019,True,7.792,3.357,0.11,1.799,61.14
+3,jetson_default_rough_2,jetson,False,0.0,1.0,False,0,5.0,,1.645,AUTO:RTL > STABILIZED,0.1298,True,5.256,2.226,0.6,1.666,61.14
+3,jetson_safe_calm_1,jetson,False,0.0,0.1,True,4,1.0,,0.9763,AUTO:LAND > OFFBOARD,0.02693,True,3.131,0.07726,0.67,1.52,8.179
+3,jetson_safe_rough_1,jetson,False,0.0,1.0,True,4,1.0,,0.9807,AUTO:LAND > OFFBOARD,0.3106,True,3.449,1.484,0.75,1.684,9.174
+3,jetson_safe_rough_2,jetson,False,0.0,1.0,True,4,1.0,,1.48,AUTO:LAND > OFFBOARD,0.3484,True,3.29,0.6379,0.71,1.592,7.683
+3,jetson_safe_rough_3,jetson,False,0.0,1.0,True,4,1.0,,1.293,AUTO:LAND > OFFBOARD,0.3735,True,3.741,1.481,0.71,1.709,9.485
+3,killed_safe_rough_1,killed,True,0.0,1.0,True,4,1.0,,1.934,AUTO:LAND > OFFBOARD,0.9166,True,3.858,0.9647,0.77,1.409,8.073
+3,nodeadman_safe_calm_1,program,False,0.0,0.1,True,4,1.0,,,,,False,,12.23,,1.572,26.12
+3,nodeadman_safe_rough_1,program,False,0.0,1.0,True,4,1.0,,,,,False,,11.14,,1.511,26.14
+3,vio_safe_calm_1,vio,False,0.0,0.1,True,4,1.0,,1.409,AUTO:LAND > OFFBOARD,0.0321,True,3.102,0.06236,0.67,1.508,7.561
+3,vio_safe_rough_1,vio,False,0.0,1.0,True,4,1.0,,1.337,AUTO:LAND > OFFBOARD,0.366,True,3.257,0.792,0.71,1.592,7.521
+3,vio_safe_rough_2,vio,False,0.0,1.0,True,4,1.0,,1.338,AUTO:LAND > OFFBOARD,0.378,True,3.686,1.413,0.71,1.685,8.495
+3,vio_safe_rough_3,vio,False,0.0,1.0,True,4,1.0,,1.451,AUTO:LAND > OFFBOARD,0.3669,True,3.292,0.6517,0.71,1.591,7.62
+4,jetson2_calm_1,jetson,False,0.0,0.1,True,4,2.0,,1.112,AUTO:LAND > OFFBOARD,0.03924,True,3.929,0.131,0.66,1.508,8.275
+4,jetson2_rough_1,jetson,False,0.0,1.0,True,4,2.0,,1.311,AUTO:LAND > OFFBOARD,0.4091,True,4.002,1.077,0.75,1.595,9.485
+4,jetson2_rough_2,jetson,False,0.0,1.0,True,4,2.0,,1.665,AUTO:LAND > OFFBOARD,0.4438,True,4.956,1.714,0.55,1.782,9.895
+4,jetson2_rough_3,jetson,False,0.0,1.0,True,4,2.0,,1.394,AUTO:LAND > OFFBOARD,0.392,True,5.277,1.926,0.57,1.759,13.73
+4,program2_calm_1,vio,False,0.0,0.1,True,4,2.0,1.0,1.176,AUTO:LAND > OFFBOARD,0.0321,True,3.99,0.1007,0.65,1.52,9.474
+4,program2_rough_1,vio,False,0.0,1.0,True,4,2.0,1.0,1.426,AUTO:LAND > OFFBOARD,0.4302,True,3.958,1.069,0.75,1.593,9.668
+4,program2_rough_2,vio,False,0.0,1.0,True,4,2.0,1.0,1.877,AUTO:LAND > OFFBOARD,0.6762,True,3.72,0.9854,0.73,1.585,9.064
+4,program2_rough_3,vio,False,0.0,1.0,True,4,2.0,1.0,1.74,AUTO:LAND > OFFBOARD,0.6129,True,3.67,0.9727,0.73,1.601,8.969
+4,vio2_calm_1,vio,False,0.0,0.1,True,4,2.0,,2.197,AUTO:LAND > OFFBOARD,0.05719,True,4.174,0.1007,0.66,1.522,9.379
+4,vio2_rough_1,vio,False,0.0,1.0,True,4,2.0,,1.846,AUTO:LAND > OFFBOARD,0.6933,True,3.898,1.094,0.72,1.59,9.027
+4,vio2_rough_2,vio,False,0.0,1.0,True,4,2.0,,2.407,AUTO:LAND > OFFBOARD,0.839,True,4.152,1.138,0.73,1.597,9.595
+4,vio2_rough_3,vio,False,0.0,1.0,True,4,2.0,,2.641,AUTO:LAND > OFFBOARD,0.7796,True,5.003,1.596,0.55,1.778,9.876

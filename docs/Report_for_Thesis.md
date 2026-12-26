@@ -1232,6 +1232,55 @@ Decisions and preparations of 7 Dec:
 
 Next: stage 4 recordings. For stage 5: align only for VLM frames and run the guard on the raw depth; goal distance from a near percentile in the box; unique target names ("the wooden chair").
 
+### 18.6 The position late, lost or gone: PX4's own simulator (26 Dec)
+
+**Question (Essa).** If the VIO cannot answer in time, does the drone get an offset, does it lose its balance?
+
+**What was run.** 125 flights in PX4 v1.17.0's own simulator (SIH, no Gazebo, no graphics card) with the thesis's vehicle code and the real drone's PX4 parameters: position from a simulated VIO only (true pose + 5 mm noise, 60/s, 50 ms late), no GPS, no compass, 1.5 m height. The VIO was then interrupted, delayed, slowed, moved by 1 m or stopped for good; the flight program was frozen or killed. Two strengths of motion-sensor noise: the simulator's own ("strong", far worse than a real Pixhawk) and a tenth of it ("weak", hovers as steadily as our Gazebo flights). Truth = the simulator's state, 200 Hz. Code: `neurodrone/sim/run_vio_gaps.sh`, `scripts/sim_vio_gaps.py`, `scripts/analyze_vio_gaps.py`; tables and data: `neurodrone/results/sim_vio_gaps/`.
+
+![What a late or lost position does](../neurodrone/results/sim_vio_gaps/fig_vio_gaps.png)
+
+**Answer.** The balance is not affected: attitude runs on the Pixhawk's own sensors. A pause makes the *believed position* wrong, a little more every tenth of a second, and the error disappears when the VIO is right again.
+
+| pause while hovering | position off at its end, weak noise: median (largest) | strong noise: median (largest) | largest tilt, median (weak / strong) |
+|---|---|---|---|
+| none | - | - | 0.3 / 3.0 deg |
+| 0.1 s | 0.5 cm (1) | 3 cm (6) | 0.3 / 3.2 deg |
+| 0.2 s | 0.7 cm (1) | 4 cm (8) | 0.2 / 2.7 deg |
+| 0.5 s | 1.0 cm (2) | 6 cm (16) | 0.3 / 2.7 deg |
+| 1 s | 2.1 cm (3) | 15 cm (30) | 0.3 / 3.2 deg |
+| 2 s | 3.4 cm (7) | 38 cm (88) | 0.4 / 3.8 deg |
+| 3 s | 7.8 cm (21) | 69 cm (275) | 0.5 / 3.9 deg |
+
+(n = 14-15 pauses per cell, 15 flights.) Later or fewer positions are fairly harmless: up to 400 ms late (PX4 told 50) or down to 3 per second the drone stayed in OFFBOARD, tilt under 5 deg, within 0.2 m (weak) and 0.5-1.6 m (strong) of its spot.
+
+**When something stops for good** (hovering at 1.5 m):
+
+| what stops | settings | on the ground | after (median) | away from the spot: median (largest) |
+|---|---|---|---|---|
+| VIO, or VIO + program, or Jetson; strong noise | PX4's defaults | 5 of 8 | 7.8 s | 3.6 m (36.4) |
+| the same, weak noise | PX4's defaults | 7 of 7 | 17.6 s | 0.8 m (0.9) |
+| VIO; strong noise | ours | 3 of 3 | 4.2 s | 1.1 m (1.6) |
+| Jetson; strong noise | ours | 3 of 3 | 5.0 s | 1.7 m (1.9) |
+| VIO or Jetson; weak noise | ours | 2 of 2 | 3.9, 4.2 s | 0.1 m |
+| program frozen while flying at 0.5 m/s | ours, no dead-man's switch | **0 of 2** | flew on (26 s recorded) | 11.1, 12.2 m |
+| the same | ours + dead-man's switch | 5 of 5 | 4.1 s | 1.1 m (1.3) |
+| the same | ours + fence at 4 m | 2 of 2 | 7.6, 10.0 s | 2.7, 3.6 m |
+
+**Traps found, and what closes them.**
+
+1. *PX4 refuses to arm on VIO alone* ("Resolve system health failures first"): Hold needs a global position. `Px4Vehicle.set_indoor_origin()` gives it a made-up one.
+2. *Its altitude must be 0.* With the lab's real 370 m PX4's height jumped from 1.5 m to -368.5 m after a pause of 0.5 s and the drone climbed (PX4 v1.17.0, `ev_height_control.cpp`, `resetAltitudeTo`). The function refuses any other altitude.
+3. *PX4's defaults do not bring the drone down safely:* after 5 s they switch to modes that need sticks. New profile `px4_params.py --profile failsafe`: Land at once. `EKF2_NOAID_TOUT` is 2 s: PX4 takes 1 s off it, so with 1 s it started to land after a pause of 0.5 s; with 2 s pauses of 0.5-1.3 s passed without any reaction (16 of 16) and 1.6 s led to Land (4 of 4).
+4. *A frozen flight program is not noticed.* MAVSDK is a process of its own and repeats the last velocity: the simulated drone flew on at 0.5 m/s until the recording ended (26 s, 11-12 m). On the overloaded laptop our control loop did stop for up to 26.6 s in the November series (longest on 7 Dec: 0.08 s). New: a dead-man's switch (`Px4Vehicle.DEADMAN_S` = 0.5 s) and a fence in the Pixhawk (`--fence R H`).
+5. *The camera's place on the drone:* 15 cm in front of the centre and not told to PX4, half a turn on the spot moved the drone by 31-37 cm; told (`--cam`), by 10 cm, as without any offset.
+6. *Hover by "zero speed", not by "back to the spot":* after a jump of the VIO by 1 m the first moved 0.1 m, the second flew the whole metre (weak noise).
+7. *After a loss PX4 goes back to OFFBOARD by itself* as soon as the VIO returns, having sunk up to 1.1 m. The flight program must treat a mode change that it did not order as the end of the mission (to do).
+
+**Limits.** The simulator has no pictures, no wind, no walls and no ground effect; its VIO never runs away unnoticed. The numbers show the mechanism and the order of size; the real ones come from steps 2, 8 and 10 of the plan. Few flights per case.
+
+**Checked at the same time:** the whole thesis text against the raw files (`docs/TEXT_CORRECTIONS.md`), and what others fly with (`docs/related_work/onboard_vio_and_vlm.md`).
+
 ## 19. Open questions and sources
 
 **Open questions.**

@@ -1,0 +1,17 @@
+diff --git a/src/modules/simulation/simulator_sih/sih.cpp b/src/modules/simulation/simulator_sih/sih.cpp
+index d6227ed..23f1a4a 100644
+--- a/src/modules/simulation/simulator_sih/sih.cpp
++++ b/src/modules/simulation/simulator_sih/sih.cpp
+@@ -620,8 +620,10 @@ void Sih::reconstruct_sensors_signals(const hrt_abstime &time_now_us)
+ 	Vector3f gyro_noise;
+ 
+ 	if (_T_B.longerThan(FLT_EPSILON)) {
+-		accel_noise = noiseGauss3f(0.5f, 1.7f, 1.4f);
+-		gyro_noise = noiseGauss3f(0.14f, 0.07f, 0.03f);
++		static const char *nd_env = getenv("ND_SIH_NOISE"); // thesis: scale of the in-flight IMU noise
++		static const float nd_k = nd_env ? (float)atof(nd_env) : 1.f;
++		accel_noise = noiseGauss3f(0.5f, 1.7f, 1.4f) * nd_k;
++		gyro_noise = noiseGauss3f(0.14f, 0.07f, 0.03f) * nd_k;
+ 
+ 	} else {
+ 		// Lower noise when not armed
