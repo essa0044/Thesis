@@ -4,9 +4,9 @@
     bash sim/run_flight_tests.sh                                             # everything, results/sim_flight_program
     python scripts/sim_flight_tests.py --cases mission/none/free --seeds 1 --px4 ~/px4-sih --out /tmp/t
 
-One flight = PX4 v1.17.0 (simulated quadrotor, scripts/px4_params.py's settings) + scripts/sih_world.py (VIO, camera, VLM, and their
-failures) + a "person" at the ground station (arms; may press Hold or Land, or lose the radio) + fly_mission.py with its link
-to PX4. A case is mode/fault/world, with "@phase" for the moment at which the fault comes:
+One flight = PX4 v1.17.0 (simulated quadrotor, scripts/px4_params.py's settings, GPS without a fix) + scripts/sih_world.py (VIO, camera,
+VLM, and their failures) + a "person" at the ground station (arms; may press Hold or Land, or lose the radio) + fly_mission.py with its
+link to PX4 over a serial cable (Cable) in PX4's USB mode; the ground station has a link of its own with the radio's data rate. A case is mode/fault/world, with "@phase" for the moment at which the fault comes:
     mission/gone@fly/free     the VIO stops for good while the drone flies towards the goal
 Judged from the simulator's true positions, not from what the program believes."""
 import _path  # noqa: F401
@@ -15,10 +15,12 @@ import gzip
 import json
 import math
 import os
+import select
 import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 
 import numpy as np
@@ -37,19 +39,69 @@ FAULTS = {
     "tracking1.5": {"tracking": 1.5}, "gone": {"gone": True}, "camera": [{"gone": True}, {"depth": "stop"}],
     "depthstop": {"depth": "stop"}, "depthfreeze": {"depth": "freeze"}, "depthblank": {"depth": "blank"}, "vlmhang": {"vlm": "hang"},
     "kill": "kill", "hang": "hang", "linkkill": "linkkill", "jetson": "jetson", "hold": "hold", "radio": "radio", "ctrlc": "ctrlc",
+    "cable": "cable", "estop": "estop", "fence": None,  # fence: PX4's own, 2 m, set before the flight
 }
 NOBODY_LEFT = ("kill", "hang", "linkkill", "jetson")  # the flight program cannot report any more: PX4 and the truth decide
 LOOKS_FOR = {"free": "the red box", "pole": "the red box", "behind": "the red box"}
 
 
 def options(mode, world, fault):
-    long = "45" if fault.startswith("depth") or fault == "vlmhang" else "120"
+    long = "45" if fault.startswith("depth") or fault == "vlmhang" else "180" if world == "behind" else "120"
     o = {"mission": ["--instruction", LOOKS_FOR.get(world, "the red box"), "--alt", "1.2", "--max-time", long],
          "hovertwice": ["--alt", "1.0", "--seconds", "8"],
+         "hoverlow": ["--alt", "0.7", "--seconds", "10"], "hoverlong": ["--alt", "1.0", "--seconds", "120"],  # the real drone's first two
          "hover": ["--alt", "1.0", "--seconds", "20"], "hovervlm": ["--alt", "1.0", "--seconds", "20", "--instruction", "the red box"],
          "square": ["--alt", "1.0", "--side", "1.0", "--max-time", "90"], "line": ["--alt", "1.0", "--dist", "5", "--max-time", "25"],
          "lineavoid": ["--alt", "1.0", "--dist", "5", "--avoid", "--max-time", "60"], "bench": ["--propellers-off", "--seconds", "25"]}[mode]
-    return [{"hovervlm": "hover", "hovertwice": "hover", "lineavoid": "line"}.get(mode, mode)] + o
+    return [{"lineavoid": "line"}.get(mode, "hover" if mode.startswith("hover") else mode)] + o
+
+
+class Cable:
+    """The USB cable between the Pixhawk and the Jetson: two pseudo-terminals, joined. px4, jetson: the names of its two ends.
+    PX4 takes a port whose name begins with /dev/ttyACM for USB; without the right to make such a name (root), the plain one is used."""
+
+    def __init__(self, inst: int):
+        import tty
+        self._m, self._s = [], []
+        for _ in range(2):
+            m, s = os.openpty()
+            tty.setraw(s)
+            os.set_blocking(m, False)
+            self._m.append(m)
+            self._s.append(s)  # stays open: otherwise the port is "gone" before anybody has opened it
+        self.px4, self.jetson = (os.ttyname(s) for s in self._s)
+        name = f"/dev/ttyACM{90 + inst}"
+        try:
+            if os.path.islink(name):
+                os.unlink(name)
+            os.symlink(self.px4, name)
+            self.px4 = name
+        except OSError:
+            pass
+        self._in = True
+        self._t = threading.Thread(target=self._copy, daemon=True)
+        self._t.start()
+
+    def _copy(self):
+        while self._in:
+            for f in select.select(self._m, [], [], 0.1)[0]:
+                try:
+                    data = os.read(f, 65536)
+                    other = self._m[1 - self._m.index(f)]
+                    while data and select.select([], [other], [], 0.02)[1]:  # nobody fetches it: lost
+                        data = data[os.write(other, data):]
+                except BlockingIOError:
+                    pass
+
+    def pull(self):
+        if not self._in:
+            return
+        self._in = False
+        self._t.join()
+        for f in self._m + self._s:
+            os.close(f)
+        if os.path.islink(self.px4):
+            os.unlink(self.px4)
 
 
 class Log:
@@ -83,16 +135,17 @@ def fly_one(a, inst, case, seed):
     mode, fault, world = case.split("/")
     fault, _, phase = fault.partition("@")
     after = 1.5 if phase in ("fly", "search") else 0.5
-    name = f"{mode}_{fault}{'_' + phase if phase else ''}_{world}_{seed}"
+    name = f"{mode}_{fault}{'_' + phase if phase else ''}_{world}{'_noisy' if a.imu_noise > 0.5 else ''}_{seed}"
     d = os.path.join(a.out, name)
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
     params = {k: v for prof in ("vio", "failsafe") for k, (v, _w) in pp.PROFILES[prof].items() if k not in ("MAV_USEHILGPS", "EKF2_REQ_NSATS")}
     params.update(EKF2_EV_DELAY=LAG_MS, EKF2_EV_POS_X=CAM[0], EKF2_EV_POS_Y=CAM[1], EKF2_EV_POS_Z=CAM[2], COM_RC_IN_MODE=3,
-                  GF_ACTION=5, GF_MAX_HOR_DIST=9.0, GF_MAX_VER_DIST=3.0)
+                  GF_ACTION=5, GF_MAX_HOR_DIST=2.0 if fault == "fence" else 9.0, GF_MAX_VER_DIST=3.0, SIM_GPS_USED=0)
     px4 = argparse.Namespace(px4=a.px4, instance=inst, out=d, name="px4", imu_noise=a.imu_noise)
     for left in (f"fly_mission.py .*--sim-instance {inst} ", f"px4_link .*--sysid {inst + 1} "):  # from a flight that was broken off
         subprocess.run(["pkill", "-9", "-f", left], check=False)
+    cable = Cable(inst)
     procs, person, res = {}, None, dict(case=case, seed=seed, name=name, mode=mode, fault=fault, phase=phase, world=world, imu_noise=a.imu_noise)
     env = dict(os.environ, PYTHONUNBUFFERED="1")
     procs["px4"], px4log, build = S.start_px4(px4, params)
@@ -102,6 +155,11 @@ def fly_one(a, inst, case, seed):
                 break
             time.sleep(0.5)
         S.px4_cmd(build, inst, "mavlink", "stream", "-u", str(19450 + inst), "-s", "HIL_STATE_QUATERNION", "-r", "200")
+        # as on the real board: USB (drivers/cdcacm_autostart: -m onboard, always forwarding), and the radio on TELEM1 (1200 B/s, MAV_0_FORWARD 0)
+        wires = [("stop", "-u", str(14580 + inst)), ("stop", "-u", str(18570 + inst)),
+                 ("start", "-d", cable.px4, "-b", "921600", "-r", "100000", "-m", "onboard", "-f"),
+                 ("start", "-u", str(18570 + inst), "-o", str(14550 + inst), "-r", "1200")]
+        res["wires"] = [S.px4_cmd(build, inst, "mavlink", *w).strip()[-200:] for w in wires]
         vlm_port = 11500 + inst
         procs["world"] = subprocess.Popen([sys.executable, os.path.join(HERE, "sih_world.py"), "--instance", str(inst), "--world", world, "--seed", str(seed),
                                            "--vio-lag-ms", str(LAG_MS - 8), "--vlm-port", str(vlm_port), "--out", os.path.join(d, "world.npz"),
@@ -112,7 +170,7 @@ def fly_one(a, inst, case, seed):
 
         def start(where):
             return subprocess.Popen([sys.executable, os.path.join(HERE, "fly_mission.py"), *options(mode, world, fault), "--sim-instance", str(inst),
-                                     "--out", where, "--ollama", f"http://127.0.0.1:{vlm_port}", *a.extra], stdout=out, stderr=subprocess.STDOUT,
+                                     "--connect", f"serial://{cable.jetson}:57600", "--out", where, "--ollama", f"http://127.0.0.1:{vlm_port}", *a.extra], stdout=out, stderr=subprocess.STDOUT,
                                     env=env, start_new_session=True)
         prog = procs["program"] = start(d)
         log, t0, t_fault, armed_at, hold_at = Log(os.path.join(d, "flight.jsonl")), time.monotonic(), None, None, None
@@ -134,7 +192,7 @@ def fly_one(a, inst, case, seed):
                 armed_at = now
             if armed_at is not None and not person.armed and not log.has("armed by a person") and now - armed_at > 2 and prog.poll() is None:
                 armed_at = None  # refused: again
-            if fault != "none" and t_fault is None and log.phase == phase and now - log.since > after:
+            if fault not in ("none", "fence") and t_fault is None and log.phase == phase and now - log.since > after:
                 t_fault = time.time()
                 f = FAULTS[fault]
                 for c in f if isinstance(f, list) else [f]:
@@ -145,6 +203,10 @@ def fly_one(a, inst, case, seed):
                     os.kill(prog.pid, signal.SIGKILL if f == "kill" else signal.SIGSTOP)
                 elif f == "ctrlc":
                     os.kill(prog.pid, signal.SIGINT)
+                elif f == "cable":
+                    cable.pull()
+                elif f == "estop":
+                    order(mav.MAV_CMD_COMPONENT_ARM_DISARM, 0, 21196)  # EMERGENCY STOP, what QGroundControl offers in the air
                 elif f in ("linkkill", "jetson"):
                     for p in links():
                         os.kill(p, signal.SIGKILL)
@@ -161,12 +223,12 @@ def fly_one(a, inst, case, seed):
                 hold_at = now + 1e9
             if mode == "bench" and log.has("bench over") and "killed" not in res and now - log.since > 4:
                 res["killed"] = True
-                order(mav.MAV_CMD_COMPONENT_ARM_DISARM, 0, 21196)  # the Kill button
+                order(mav.MAV_CMD_COMPONENT_ARM_DISARM, 0)  # DISARM, what QGroundControl offers on the ground
             if fault in NOBODY_LEFT and t_fault:
                 over = person.armed is False and time.time() - t_fault > 1.5
                 if mode == "bench" and "killed" not in res and time.time() - t_fault > 8:
                     res["killed"] = True
-                    order(mav.MAV_CMD_COMPONENT_ARM_DISARM, 0, 21196)
+                    order(mav.MAV_CMD_COMPONENT_ARM_DISARM, 0)
             else:
                 over = prog.poll() is not None
             if over and mode == "hovertwice" and "again" not in res:  # the same PX4, the same VIO, a second flight
@@ -187,6 +249,7 @@ def fly_one(a, inst, case, seed):
         res["px4_texts"] = [x for _t, x in person.texts][-12:]
         res["wall_minus_mono"] = time.time() - time.monotonic()
         res["modes_abs"] = [[t, m[0], m[1]] for t, m in person.modes]
+        res["told_air_abs"] = [[t, s] for t, s in person.air]  # QGroundControl offers EMERGENCY STOP only once it knows that the drone flies
     finally:
         w = procs.get("world")
         if w is not None:
@@ -201,6 +264,7 @@ def fly_one(a, inst, case, seed):
             except OSError:
                 pass
         subprocess.run(["pkill", "-9", "-f", f"px4_link .*--sysid {inst + 1} "], check=False)
+        cable.pull()
         if person is not None:
             person.stop = True
         procs["px4"].terminate()
@@ -232,7 +296,7 @@ def expected(r):
     t, m = r.get("ground_after_s"), r.get("ground_dist_m")
     if r["mode"] == "bench":
         if fault == "none":
-            return r.get("outcome") == "done", "armed on the ground, the Kill button ends it"
+            return r.get("outcome") == "done", "armed on the ground, DISARM ends it"
         to_land = [x[0] - r["fault_wall_mono"] for x in r["modes_abs"] if x[1] == "AUTO:LAND" and x[0] >= r["fault_wall_mono"]] if r.get("fault_wall_mono") else []
         r["land_mode_after_s"] = round(to_land[0], 2) if to_land else None
         return bool(to_land) and to_land[0] <= (16 if fault == "radio" else 4), "PX4 goes to Land within 4 s (radio: 16 s)"
@@ -242,7 +306,11 @@ def expected(r):
         if r["mode"] == "line":
             return bool(down and r["outcome"] == "timeout" and r["closest_m"] >= 0.8), "stops before the wall"
         return bool(down and r["outcome"] == "done" and r["closest_m"] >= 0.45), "does its job and lands"
-    if fault in ("gone", "camera", "ctrlc") + NOBODY_LEFT or r["phase"] == "takeoff":
+    if fault == "estop":
+        return bool(down and r["outcome"] == "aborted" and t is not None and t <= 2), "motors off at once"
+    if fault == "fence":
+        return bool(down and r["outcome"] == "aborted" and r["farthest_m"] <= 4.5), "PX4 lands behind its 2 m fence"
+    if fault in ("gone", "camera", "ctrlc", "cable") + NOBODY_LEFT or r["phase"] == "takeoff":
         return bool(down and t is not None and t <= 9 and m <= 2.0), "on the ground within 9 s and 2 m"
     if fault.startswith("depth"):
         return bool(down and r["after_fault_farthest_m"] <= 0.8 and r["closest_m"] >= 0.45), "stops within 0.8 m, lands when time is up"
@@ -283,6 +351,9 @@ def judge(res, d):
     res.update(flew=True, air_s=round(T[i1, 0] - T[i0, 0], 1), landed=bool(-T[-1, 3] < 0.15), highest_m=round(float(-T[:, 3].min()), 2),
                end_ne=[round(float(v), 2) for v in T[-1, 1:3]], tilt_max_deg=round(float(np.degrees(np.hypot(T[i0:i1, 4], T[i0:i1, 5]).max())), 1),
                farthest_m=round(float(np.hypot(T[:, 1] - T[0, 1], T[:, 2] - T[0, 2]).max()), 2))
+    told = [t for t, s in res.get("told_air_abs", []) if s in (2, 3, 4)]
+    if told and "wall_minus_mono" in res:
+        res["gcs_knows_it_flies_after_s"] = round(told[0] + res["wall_minus_mono"] - float(T[i0, 0]), 2)
     speed = np.hypot(np.gradient(T[::20, 1], T[::20, 0]), np.gradient(T[::20, 2], T[::20, 0]))
     res["speed_max"] = round(float(speed.max()), 2)
     boxes = W.WORLDS[res["world"]]

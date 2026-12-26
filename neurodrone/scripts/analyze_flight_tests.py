@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""The flights of sim/run_flight_tests.sh: packs them into one small folder and prints the tables for its README.
+
+    python scripts/analyze_flight_tests.py --pack ~/ft_raw results/sim_flight_program      # raw folder -> packed folder, then the tables
+    python scripts/analyze_flight_tests.py results/sim_flight_program                      # the tables again
+
+Packed: flights.json (one entry per flight: what was done, what happened, was it as expected), truth_10hz.npz (one array per flight:
+seconds since its start, n, e, d in m, roll, pitch, yaw in rad, the simulator's truth), logs.tar.xz (everything the programs and PX4 wrote)."""
+import _path  # noqa: F401
+import argparse
+import glob
+import json
+import os
+import sys
+import tarfile
+
+import numpy as np
+
+LINES = [  # (name, test); the first that fits
+    ("bench, nothing fails", lambda r: r["mode"] == "bench" and r["fault"] == "none"),
+    ("bench: {fault}", lambda r: r["mode"] == "bench"),
+    ("mission, free way", lambda r: r["mode"] == "mission" and r["fault"] == "none" and r["world"] == "free"),
+    ("mission, pole in the way", lambda r: r["mode"] == "mission" and r["fault"] == "none" and r["world"] == "pole"),
+    ("mission, target behind the drone", lambda r: r["mode"] == "mission" and r["fault"] == "none"),
+    ("{mode}: PX4's fence at 2 m", lambda r: r["fault"] == "fence"),
+    ("{mode}", lambda r: r["fault"] == "none"),
+    ("mission: {fault} during {phase}", lambda r: True),
+]
+WORDS = {"pause0.4": "VIO silent for 0.4 s", "pause0.8": "VIO silent for 0.8 s", "lost0.8": "VIO silent for 0.8 s, movement meanwhile lost", "jump1": "VIO jumps 1 m",
+         "jumpup0.5": "VIO jumps 0.5 m up", "tracking1.5": "tracking lost for 1.5 s", "gone": "VIO gone", "camera": "VIO and pictures gone",
+         "depthstop": "no more depth pictures", "depthfreeze": "depth picture frozen", "depthblank": "depth pictures empty", "vlmhang": "VLM never answers",
+         "kill": "flight program killed", "hang": "flight program hangs", "linkkill": "link killed", "jetson": "Jetson dead", "cable": "USB cable pulled",
+         "hold": "person presses Hold, then Land", "radio": "radio gone", "ctrlc": "Ctrl+C", "estop": "EMERGENCY STOP"}
+PHASES = {"fly": "the flight to the goal", "search": "the search", "takeoff": "the take-off", "landing": "the landing"}
+MODES = {"hoverlow": "hover at 0.7 m for 10 s", "hover": "hover at 1 m for 20 s", "hovervlm": "hover while the VLM answers", "hovertwice": "two hovers, PX4 not restarted",
+         "hoverlong": "hover at 1 m for 2 min", "square": "square of 1 m", "line": "line towards a wall", "lineavoid": "line around a pole"}
+NUMBERS = ("ground_after_s", "ground_dist_m", "land_mode_after_s", "target_m", "closest_m", "air_s", "vlm_answers", "loop_worst_s", "gcs_knows_it_flies_after_s")
+
+
+def line_of(r) -> str:
+    name = next(n for n, fits in LINES if fits(r))
+    mode = "line" if r["fault"] == "fence" else MODES.get(r["mode"], r["mode"])
+    return name.format(fault=WORDS.get(r["fault"], r["fault"]), phase=PHASES.get(r["phase"], r["phase"]), mode=mode) + (", strong sensor noise" if r.get("imu_noise", 0) > 0.5 else "")
+
+
+def summary(rows):
+    """One entry per kind of flight, in the order of flying: n, ok, and (median, largest) of every number."""
+    out, seen = [], {}
+    for r in rows:
+        seen.setdefault(line_of(r), []).append(r)
+    for name, rs in seen.items():
+        x = dict(name=name, n=len(rs), ok=sum(bool(r["ok"]) for r in rs))
+        for k in NUMBERS:
+            v = [r[k] for r in rs if r.get(k) is not None]
+            x[k] = (round(float(np.median(v)), 2), round(float(max(v)), 2)) if v else None
+            x[k + "_min"] = round(float(min(v)), 2) if v else None
+        out.append(x)
+    return out
+
+
+def markdown(table) -> str:
+    def f(v):
+        return "-" if v is None else f"{v[0]:g} ({v[1]:g})"
+    head = ("| Case | As expected | On the ground after (s) | ... m away | PX4 in Land after (s) | From the target (m) | Closest to anything (m) | In the air (s) |\n"
+            "|---|---|---|---|---|---|---|---|\n")
+    return head + "".join(f"| {x['name']} | {x['ok']} of {x['n']} | {f(x['ground_after_s'])} | {f(x['ground_dist_m'])} | {f(x['land_mode_after_s'])} | {f(x['target_m'])} | "
+                          f"{'-' if x['closest_m'] is None else format(x['closest_m_min'], 'g')} | {f(x['air_s'])} |\n" for x in table)
+
+
+def pack(src: str, dst: str) -> None:
+    os.makedirs(dst, exist_ok=True)
+    dirs = sorted(os.path.dirname(p) for p in glob.glob(os.path.join(src, "*", "result.json")))
+    flights, truth = [], {}
+    for d in dirs:
+        with open(os.path.join(d, "result.json")) as f:
+            flights.append(json.load(f))
+        p = os.path.join(d, "truth.npz")
+        if os.path.exists(p):
+            T = np.load(p)["truth"][::2]
+            T[:, 0] -= T[0, 0]
+            truth[os.path.basename(d)] = T.astype(np.float32)
+            flights[-1]["truth_t0_wall"] = float(np.load(p)["truth"][0, 0])
+    with open(os.path.join(dst, "flights.json"), "w") as f:
+        json.dump(flights, f, indent=0)
+    np.savez_compressed(os.path.join(dst, "truth_10hz.npz"), **truth)
+    with tarfile.open(os.path.join(dst, "logs.tar.xz"), "w:xz") as t:
+        for d in dirs:
+            for p in sorted(glob.glob(os.path.join(d, "**", "*"), recursive=True)):
+                if os.path.isfile(p) and not p.endswith((".npz", ".jpg", "result.json")):
+                    t.add(p, arcname=os.path.relpath(p, src))
+
+
+def load(folder: str):
+    with open(os.path.join(folder, "flights.json")) as f:
+        return json.load(f)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("folder")
+    ap.add_argument("--pack", metavar="RAW", default=None)
+    a = ap.parse_args(argv)
+    if a.pack:
+        pack(a.pack, a.folder)
+    rows = load(a.folder)
+    print(f"{len(rows)} flights, {sum(bool(r['ok']) for r in rows)} as expected\nmedian (largest)\n")
+    print(markdown(summary(rows)))
+    for r in rows:
+        if not r["ok"]:
+            print("NOT as expected:", r["name"], "-", r.get("expected"), "-", r.get("outcome"), r.get("why"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

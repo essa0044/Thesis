@@ -295,3 +295,30 @@ def test_signs_of_life_follow_the_control_loop_in_offboard():
         return ground, auto, hung, landing
     ground, auto, hung, landing = asyncio.run(go())
     assert set(ground) == {ord("p")} and auto.count(b"k") >= 2 and hung == b"" and landing.count(b"k") >= 2
+
+
+def test_the_pixhawks_port_is_found():
+    """Restarted while a program still held the old port, the Pixhawk comes back as /dev/ttyACM1."""
+    assert L.usb_url(["/dev/ttyACM0"]) == "serial:///dev/ttyACM0:57600"
+    assert L.usb_url(["/dev/ttyACM1"]) == "serial:///dev/ttyACM1:57600"
+    assert L.usb_url(["/dev/ttyACM1", "/dev/ttyACM0"]) == L.usb_url([]) == "serial:///dev/ttyACM0:57600"
+
+
+def test_a_dead_link_is_told_once_and_in_one_line(capsys):
+    """Every telemetry stream ends with it, each with four lines of gRPC: the person needs one."""
+    class Err(Exception):
+        def code(self):
+            return "StatusCode.UNAVAILABLE"
+
+    async def stream():
+        raise Err("a\nb\nc")
+        yield  # noqa: unreachable, makes it a stream
+
+    async def go():
+        v = Px4Vehicle()
+        await v._pump(stream, print)
+        await v._pump(stream, print)
+    asyncio.run(go())
+    out = capsys.readouterr()
+    lines = [x for x in (out.out + out.err).splitlines() if x]
+    assert len(lines) == 1 and "no more data from PX4" in lines[0] and "UNAVAILABLE" in lines[0]

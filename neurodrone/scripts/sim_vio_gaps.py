@@ -153,6 +153,7 @@ class Watcher(threading.Thread):
         self.mavutil = mavutil
         self.c = mavutil.mavlink_connection(f"udpout:127.0.0.1:{18570 + inst}", source_system=255)
         self.est, self.modes, self.texts, self.armed, self.landed = [], [], [], None, None
+        self.air = []  # (when it was told, 1 on the ground / 2 in the air / 3 taking off / 4 landing)
         self.stop = False
 
     def run(self):
@@ -178,6 +179,8 @@ class Watcher(threading.Thread):
             elif k == "STATUSTEXT":
                 self.texts.append((now, m.text))
             elif k == "EXTENDED_SYS_STATE":
+                if self.landed != m.landed_state:
+                    self.air.append((now, m.landed_state))
                 self.landed = m.landed_state
 
 

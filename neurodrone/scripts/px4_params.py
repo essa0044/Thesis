@@ -16,18 +16,20 @@ the profile telem2. The failsafe profile is ours. Both were flown in PX4 v1.17's
 interrupted, lost, and the whole Jetson "dead": results/sim_vio_gaps, results/sim_flight_program.
 A parameter the installed PX4 does not have is reported, not set. Stop fly_mission.py first: only one program can use the cable.
 
-Connection: USB to the Pixhawk 6C = serial:///dev/ttyACM0:57600 (the baud rate is ignored on USB).
+Connection: USB to the Pixhawk 6C, found by itself; else --connect serial:///dev/ttyACM0:57600 (the baud rate is ignored on USB).
 """
 import _path  # noqa: F401
 import argparse
 import asyncio
 import sys
 
+from neurodrone.px4_link import usb_url
+
 # name: (value, why). Integers are written as int, floats as float; the type PX4 reports wins when setting.
 PROFILES = {
     "vio": {
         "MAV_0_FORWARD": (0, "do not hand the positions that come in over USB on to the radio: they would fill it (7.7 kB/s, it takes 5.8), "
-                             "and the Kill button uses it"),
+                             "and the emergency stop uses it"),
         "EKF2_EV_CTRL": (15, "fuse vision: horizontal position + vertical position + velocity + yaw (bits 0-3)"),
         "EKF2_HGT_REF": (3, "height reference = vision"),
         "EKF2_EV_DELAY": (50.0, "age of a position when it arrives (ms): --lag, measured by fly_mission.py and vio_load_test.py"),
@@ -35,6 +37,7 @@ PROFILES = {
         "EKF2_BARO_CTRL": (1, "barometer on, second to the vision: without it PX4 has no height at all once the vision is gone"),
         "EKF2_RNG_CTRL": (0, "no range sensor"),
         "EKF2_MAG_TYPE": (5, "no magnetometer (steel and cables indoors); heading from vision"),
+        "SYS_HAS_MAG": (0, "PX4 must not ask for a compass that is not used: it would not arm while its two compasses disagree near steel"),
         "EKF2_REQ_NSATS": (5, "as in Bernas's set (irrelevant with GPS off)"),
         "MAV_USEHILGPS": (1, "as in Bernas's set"),
     },
@@ -51,7 +54,7 @@ PROFILES = {
         "COM_DISARM_PRFLT": (10.0, "armed but not taken off for this long: motors off (s); fly_mission.py bench switches it off for the bench only"),
         "EKF2_NOAID_TOUT": (2000000, "microseconds without the vision until its position counts as lost; default 5 s. PX4 takes 1 s off it, "
                                      "so this bridges pauses of about 1 s; with 1 s it began to land after a pause of 0.5 s"),
-        "NAV_DLL_ACT": (3, "ground station, and with it the kill button, out of reach: Land; default: nothing"),
+        "NAV_DLL_ACT": (3, "ground station, and with it the emergency stop, out of reach: Land; default: nothing"),
         "NAV_RCL_ACT": (3, "a gamepad was used and is gone: Land; default Return needs GPS"),
         "COM_LOW_BAT_ACT": (2, "battery critical: Land; default: only a warning"),
         "MPC_XY_VEL_MAX": (1.5, "a wrong position must not make it fast (m/s); default 12"),
@@ -70,7 +73,11 @@ PROFILES = {
         "COM_DISARM_LAND": (None, "auto-disarm after landing (s)"),
     },
 }
-REBOOT_NEEDED = {"MAV_0_FORWARD", "MAV_1_CONFIG", "SER_TEL2_BAUD", "UXRCE_DDS_CFG"}
+# "reboot required" in PX4 v1.17.0's own list
+REBOOT_NEEDED = {"MAV_0_FORWARD", "EKF2_EV_DELAY", "EKF2_HGT_REF", "EKF2_MAG_TYPE", "SYS_HAS_MAG", "MAV_1_CONFIG", "SER_TEL2_BAUD", "UXRCE_DDS_CFG"}
+
+
+GIVEN = set()  # values that the command line gave
 
 
 def add_camera(profile, cam):
@@ -95,6 +102,7 @@ def add_lag(profile, lag_ms):
     if not 5 <= lag_ms <= 300:
         raise SystemExit(f"--lag is in milliseconds: {lag_ms} cannot be right")
     PROFILES["vio"]["EKF2_EV_DELAY"] = (float(lag_ms), "age of a position when it arrives (ms), measured")
+    GIVEN.add("EKF2_EV_DELAY")
 
 
 def add_fence(profile, fence):
@@ -129,6 +137,8 @@ def compare(profile, current):
         typ, val = current[name]
         if want is None:
             rows.append((name, None, val, "info", why))
+        elif name == "EKF2_EV_DELAY" and name not in GIVEN and 5 <= float(val) <= 300:  # set before, perhaps measured: stays
+            rows.append((name, val, val, "ok", why))
         elif (typ == "float" and abs(float(val) - float(want)) < 1e-6) or (typ == "int" and int(val) == int(want)):
             rows.append((name, want, val, "ok", why))
         else:
@@ -180,7 +190,8 @@ async def run(a):
     print("\nafter setting:", flush=True)
     print_rows(rows)
     if any(r[0] in REBOOT_NEEDED for r in todo):
-        print("\nREBOOT the Pixhawk now (serial-port parameters take effect only after a reboot).", flush=True)
+        print("\nRESTART the Pixhawk now (unplug USB, wait, plug in): " + ", ".join(r[0] for r in todo if r[0] in REBOOT_NEEDED)
+              + " take effect only then.", flush=True)
     return 0 if all(r[3] in ("ok", "missing in this PX4") for r in rows) else 1
 
 
@@ -193,7 +204,7 @@ def main(argv=None):
     ap.add_argument("--fence", type=float, nargs=2, metavar=("R", "H"), default=None,
                     help="land when further than R m from the take-off point or higher than H m")
     ap.add_argument("--lag", type=float, default=None, metavar="MS", help="measured age of the VIO's positions on arrival (ms)")
-    ap.add_argument("--connect", default="serial:///dev/ttyACM0:57600")
+    ap.add_argument("--connect", default=usb_url())
     ap.add_argument("--yes", action="store_true", help="really set the parameters (apply)")
     a = ap.parse_args(argv)
     add_camera(a.profile, a.cam)

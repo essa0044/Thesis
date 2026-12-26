@@ -15,7 +15,7 @@ CHECK=0; DO_OLLAMA=0; DO_MODEL=0; DO_DATA=0; DO_LISTEN=0
 for arg in "$@"; do
   case "$arg" in
     --check) CHECK=1 ;; --ollama) DO_OLLAMA=1 ;; --model) DO_MODEL=1 ;; --data) DO_DATA=1 ;; --listen) DO_LISTEN=1 ;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
     *) echo "unknown option $arg"; exit 2 ;;
   esac
 done
@@ -41,6 +41,9 @@ if mountpoint -q "$SSD"; then ok "work SSD at $SSD ($(df -h --output=avail "$SSD
 else miss "no work SSD mounted at $SSD: models, data and results will go on the SD card"; fi
 if id -nG "$USER" | grep -qw dialout; then ok "$USER may open serial ports (dialout: Pixhawk on /dev/ttyACM0, stages 5-6)"
 else run sudo usermod -aG dialout "$USER"; miss "log out and in again (dialout group, for the Pixhawk's serial port)"; fi
+# ModemManager takes every new serial port for a modem and talks to it: the Pixhawk's USB port would be busy after each plugging in
+if systemctl is-active --quiet ModemManager 2>/dev/null; then run sudo systemctl mask --now ModemManager
+else ok "ModemManager does not run (it would talk to the Pixhawk's USB port)"; fi
 for d in "$VENV" "$DATA" "$HOME/nd_results"; do
   if [[ -L "$d" ]]; then ok "$d -> $(readlink -f "$d")"; fi
 done

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Start the visual odometry INSIDE the Isaac ROS container (./scripts/run_dev.sh):
 #   bash /ssd/Thesis/jetson/vio/nd_vslam.sh ir      infrared + IMU only, exactly Bernas's launch file (the easy case)
-#   bash /ssd/Thesis/jetson/vio/nd_vslam.sh full    + colour (VLM) and depth (guard) from the same camera (the flight)
+#   bash /ssd/Thesis/jetson/vio/nd_vslam.sh full    + colour (VLM) and depth (guard) from the same camera, handed to the flight program
 #   bash /ssd/Thesis/jetson/vio/nd_vslam.sh full 30   the same with 30 (or 90) instead of 60 infrared pictures per second
 # The container is deleted when you leave it, so the packages are installed again in every new container: the Jetson
-# needs internet for that (its way through the workstation, jetson/README.md). Ctrl+C stops the VIO.
+# needs internet for that, until you have saved the container once: bash jetson/vio/nd_save_container.sh (outside, while this
+# runs). Ctrl+C stops the VIO.
 set -eo pipefail
 MODE="${1:-}"
 export ND_VIO_FPS="${2:-60}"

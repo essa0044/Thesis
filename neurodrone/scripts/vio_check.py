@@ -38,6 +38,8 @@ import time
 
 import numpy as np
 
+from neurodrone.px4_link import usb_url
+
 
 # ----------------------------------------------------------------------------- pure helpers (tested)
 def mean_pose(samples):
@@ -279,7 +281,7 @@ def build_parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["gps", "drift", "log"])
     ap.add_argument("--out", default="stage6")
-    ap.add_argument("--connect", default="serial:///dev/ttyACM0:57600")
+    ap.add_argument("--connect", default=usb_url())
     ap.add_argument("--laps", type=int, default=3)
     ap.add_argument("--average-s", type=float, default=2.0)
     ap.add_argument("--duration", type=float, default=None, help="s (default: gps 300, log 120)")

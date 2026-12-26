@@ -62,6 +62,7 @@ class Drone:
         self.s = VehicleState(mode="HOLD", battery_frac=0.9)
         self.v, self.t, self.calls, self.down_since, self.refuse_land = (0, 0, 0, 0), None, [], None, 0
         self.cable = None  # since when it is pulled
+        self.bench = False
 
     def now(self):
         return time.monotonic()
@@ -91,7 +92,7 @@ class Drone:
 
     async def arm(self, wait_s=0.0):
         self.calls.append("arm")
-        assert self.s.mode == "HOLD"
+        assert self.s.mode == ("OFFBOARD" if self.bench else "HOLD")
         self.s.armed = True
 
     async def ready_to_arm(self):
@@ -107,6 +108,8 @@ class Drone:
         self.s.mode = "OFFBOARD"
 
     async def send_velocity(self, c):
+        if self.cable is not None:
+            raise RuntimeError("StatusCode.UNAVAILABLE")  # the link has ended, and MAVSDK's server with it
         self.v = (c.vx, c.vy, c.vz, c.yaw_rate)
 
     async def land(self):
@@ -152,6 +155,7 @@ def _fly(mode, plan=None, answer=None, monkeypatch=None, **kw):
     a.hover_s, a.vlm_period = 0.2, 0.0
     a.cam_offset = (0.0, 0.0, 0.0)
     drone = Drone()
+    drone.bench = mode == "bench"
     feed, said = Feed(drone), []
     log = types.SimpleNamespace(rows=[], log=lambda kind, **f: log.rows.append((kind, f)))
     if monkeypatch is not None:
@@ -171,7 +175,7 @@ def _fly(mode, plan=None, answer=None, monkeypatch=None, **kw):
                 plan(fl, drone, feed, time.monotonic() - t0)
                 await asyncio.sleep(0.02)
         m = asyncio.create_task(meddle())
-        await asyncio.wait_for(fl.run(), 30)
+        await asyncio.wait_for(fl.bench() if mode == "bench" else fl.run(), 30)
         m.cancel()
         return fl
     fl = asyncio.run(go())
@@ -254,6 +258,18 @@ def test_the_cable_to_the_pixhawk_is_pulled():
             d.refuse_land = 10 ** 6
     fl, d, _, said = _fly("hover", plan, seconds=10)
     assert fl.outcome == "aborted" and "no data from PX4" in fl.why and any("lands by itself" in s for s in said)
+    assert any("EMERGENCY STOP" in s for s in said)  # QGroundControl's name for it in the air
+
+
+def test_emergency_stop_ends_the_program():
+    def plan(fl, d, feed, t):
+        if d.s.mode == "OFFBOARD" and d.s.down_m < -0.5:
+            plan.__dict__.setdefault("t", t)
+            if t - plan.t > 0.3:
+                d.s.armed = False
+    t0 = time.monotonic()
+    fl, d, _, said = _fly("hover", plan, seconds=15)
+    assert fl.outcome == "aborted" and "motors are off" in fl.why and time.monotonic() - t0 < 6 and "land" not in d.calls
 
 
 def test_a_person_takes_over():
@@ -298,6 +314,13 @@ def test_line_stops_at_the_wall():
 def test_stopped_by_hand():
     fl, d, _, _ = _fly("hover", lambda fl, d, feed, t: fl.stop("Ctrl+C") if t > 1.5 else None, seconds=20)
     assert fl.outcome == "aborted" and "Ctrl+C" in fl.why and not d.s.armed
+
+
+def test_on_the_bench_the_button_is_called_disarm():
+    """QGroundControl shows EMERGENCY STOP only while the drone flies; on the ground the same place says DISARM. "Kill" is written nowhere."""
+    fl, d, _, said = _fly("bench", propellers_off=True, seconds=0.5)
+    assert fl.outcome == "done" and any("DISARM in QGroundControl" in s for s in said)
+    assert not [s for s in said if "KILL" in s.upper() or "EMERGENCY" in s]
 
 
 def test_bench_needs_the_propellers_off():

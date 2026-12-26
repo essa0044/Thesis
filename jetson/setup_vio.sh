@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Stage 6: visual-inertial odometry (VIO) on the Jetson Orin Nano for PX4 - the set-up of Andrew Bernas,
 # "GPS-Denied Drone with NVIDIA Jetson Orin Nano" (Hackster.io, June 2025; github.com/bandofpv/VSLAM-UAV), scripted.
-# Isaac ROS Visual SLAM (release 3.2, ROS 2 Humble, Docker) on the D435i's infrared images + IMU; the pose goes through
-# MAVROS (second container) over a USB-to-serial adapter into the Pixhawk's TELEM2 at 921600 baud.
+# Isaac ROS Visual SLAM (release 3.2, ROS 2 Humble, Docker) on the D435i's infrared images + IMU. The pose goes over the USB cable
+# into the Pixhawk (jetson/vio/nd_bridge.py, neurodrone/px4_link.py). Bernas's way, through MAVROS (second container) and a
+# USB-to-serial adapter into TELEM2, is only plan B.
 #
 #   bash jetson/setup_vio.sh --check            # only report what is done and what is missing (changes nothing)
 #   bash jetson/setup_vio.sh                    # do the host set-up (asks for sudo), clone, configure
-#   bash jetson/setup_vio.sh --build-mavros     # also build the MAVROS image (about an hour on the Orin Nano)
+#   bash jetson/setup_vio.sh --build-mavros     # plan B: also build the MAVROS image (about an hour on the Orin Nano)
 #
 # Safe to run again: every step checks first. It never flashes firmware, never touches PX4 (that is
 # neurodrone/scripts/px4_params.py) and never deletes anything. Run it on the Jetson as the normal user (not root).
@@ -19,7 +20,7 @@ for arg in "$@"; do
   case "$arg" in
     --check) CHECK=1 ;;
     --build-mavros) BUILD_MAVROS=1 ;;
-    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "unknown option $arg"; exit 2 ;;
   esac
 done
@@ -183,16 +184,12 @@ else
   run git clone "$VSLAM_UAV_URL" "$ISAAC_ROS_WS/VSLAM-UAV"
   [[ $CHECK == 1 ]] || git -C "$ISAAC_ROS_WS/VSLAM-UAV" checkout -q "$VSLAM_UAV_COMMIT" || bad "checkout $VSLAM_UAV_COMMIT"
 fi
-if [[ -d "$ISAAC_ROS_WS/VSLAM-UAV/vslam" ]]; then
-  if [[ $CHECK == 1 ]]; then miss "would copy jetson/vio/nd_vslam_realsense.py into VSLAM-UAV/vslam/"
-  else cp "$HERE/vio/nd_vslam_realsense.py" "$ISAAC_ROS_WS/VSLAM-UAV/vslam/" && ok "nd_vslam_realsense.py (colour + depth for the mission as well) copied"; fi
-fi
 
-echo "== 7. MAVROS container (Bernas's mavrospy image)"
+echo "== 7. MAVROS container (only for plan B: the positions over an adapter into TELEM2 instead of the USB cable)"
 if docker image inspect mavrospy-vslam:latest >/dev/null 2>&1; then ok "image mavrospy-vslam:latest"
 elif [[ $BUILD_MAVROS == 1 ]]; then
   (cd "$ISAAC_ROS_WS/VSLAM-UAV/docker/mavrospy" && run docker build --network=host -t mavrospy-vslam:latest -f Dockerfile .)
-else miss "build the MAVROS image: bash jetson/setup_vio.sh --build-mavros  (about an hour)"; fi
+else ok "not built, not needed (bash jetson/setup_vio.sh --build-mavros, about an hour)"; fi
 
 echo "== 8. Things to check by hand"
 FW=""
@@ -206,7 +203,7 @@ fi
 if [[ "$FW" == "$WANT_RS_FW" ]]; then ok "D435i firmware $FW"
 elif [[ -n "$FW" ]]; then miss "D435i firmware $FW: Isaac ROS 3.2 requires $WANT_RS_FW ('any deviation will break Isaac ROS examples'); downgrade it on a PC with the RealSense Viewer, NOT on the Jetson (jetson/README.md, route 1)"
 else miss "D435i firmware unknown (camera not plugged in?): Isaac ROS 3.2 requires $WANT_RS_FW"; fi
-if ls /dev/ttyUSB* >/dev/null 2>&1; then ok "USB-serial adapter: $(ls /dev/ttyUSB* | tr '\n' ' ')"; else miss "no /dev/ttyUSB*: plug the USB-to-serial adapter (TELEM2 of the Pixhawk)"; fi
+if ls /dev/ttyACM* >/dev/null 2>&1; then ok "Pixhawk on USB: $(ls /dev/ttyACM* | tr '\n' ' ')"; else ok "no Pixhawk on USB at the moment (/dev/ttyACM*)"; fi
 
 echo
 if [[ $FAIL == 1 ]]; then echo "Some steps FAILED (see above)."; fi
@@ -214,11 +211,9 @@ if [[ ${#TODO[@]} -gt 0 ]]; then echo "Still to do:"; for t in "${TODO[@]}"; do 
 cat <<EOF
 
 Next (jetson/README.md, stage 6):
-  1. PX4:   python neurodrone/scripts/px4_params.py show --profile vio, then apply --yes, then reboot the Pixhawk
-  2. VIO:   cd \$ISAAC_ROS_WS/src/isaac_ros_common && ./scripts/run_dev.sh -d \$ISAAC_ROS_WS
-            (in the container)  cd /workspaces/isaac_ros-dev/VSLAM-UAV/vslam && ./vslam_launch.sh
-  3. MAVROS: bash jetson/vio/run_mavros_vio.sh      (MAVROS + pose relay to /mavros/vision_pose/pose_cov ONLY;
-            Bernas's own mavrospy.launch.py would also start an OFFBOARD flight pattern - do not use it here)
-  4. Check: python neurodrone/scripts/vio_check.py drift --laps 3   (propellers off)
+  1. VIO:   cd \$ISAAC_ROS_WS/src/isaac_ros_common && ./scripts/run_dev.sh -d \$ISAAC_ROS_WS
+            (in the container)  bash $REPO_DIR/jetson/vio/nd_vslam.sh full
+  2. Without the drone:  ~/nd_venv/bin/python neurodrone/scripts/fly_mission.py carry --no-px4 --instruction "the black box"
+  3. With the Pixhawk on USB: jetson/README.md, stage 5   (propellers off)
 EOF
 exit $FAIL

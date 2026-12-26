@@ -168,6 +168,7 @@ class Px4Vehicle(Vehicle):
         self._origin = None
         self._mods = None
         self._deadman = None
+        self._told_dead = False
 
     def _start_deadman(self) -> None:
         server = getattr(self._sys, "_server_process", None)
@@ -266,7 +267,10 @@ class Px4Vehicle(Vehicle):
         except asyncio.CancelledError:
             raise
         except Exception as e:  # a dead stream makes telemetry go stale -> engaged=False
-            print(f"[px4] telemetry stream died: {e!r}", file=sys.stderr)
+            if not self._told_dead:  # all streams end together
+                self._told_dead = True
+                code = getattr(e, "code", None)
+                print(f"[px4] no more data from PX4: {code() if callable(code) else ' '.join(repr(e).split())[:150]}", file=sys.stderr, flush=True)
 
     # telemetry handlers -------------------------------------------------------
     def _on_att(self, a):

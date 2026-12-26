@@ -39,7 +39,7 @@ def judge(f: dict, mode: str, vlm: bool, lim: dict = LIMITS) -> List[Check]:
         add("VIO's age", lag <= lim["lag_ms"], f"a position is {lag:.0f} ms old when it arrives")
     else:
         add("VIO's age", lag <= lim["lag_ms"] and abs(lag - told) <= lim["lag_diff_ms"],
-            f"a position is {lag:.0f} ms old when it arrives, PX4 was told {told:.0f} (px4_params.py apply --profile vio --cam ... --lag {lag:.0f} --yes)")
+            f"a position is {lag:.0f} ms old when it arrives, PX4 was told {told:.0f} (px4_params.py apply --profile vio --cam ... --lag {lag:.0f} --yes, then restart the Pixhawk)")
     if f["px4"] is not None:
         add("PX4", bool(f["px4"]), f"connected, mode {f['mode'] or '?'}" if f["px4"] else "no connection")
         ap = f["apart"]

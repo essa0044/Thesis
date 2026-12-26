@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import glob
 import importlib
 import json
 import os
@@ -232,6 +233,12 @@ class UdpWire:
         self.s.close()
 
 
+def usb_url(ports=None) -> str:
+    """The Pixhawk's USB port. Restarted while a program still held the old port, it comes back as /dev/ttyACM1 instead of 0."""
+    ports = sorted(glob.glob("/dev/ttyACM*") if ports is None else ports)
+    return f"serial://{ports[0] if ports else '/dev/ttyACM0'}:57600"
+
+
 def open_wire(url: str, on_data, on_lost):
     """serial:///dev/ttyACM0:57600 (USB) or udpin://0.0.0.0:14540 (simulator), as MAVSDK writes them."""
     if url.startswith("serial://"):
@@ -337,7 +344,7 @@ async def run(a) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--connect", default="serial:///dev/ttyACM0:57600")
+    ap.add_argument("--connect", default=usb_url())
     ap.add_argument("--grpc-port", type=int, default=GRPC_PORT)
     ap.add_argument("--mav-port", type=int, default=MAV_PORT, help="between the link and MAVSDK's server")
     ap.add_argument("--vio-port", type=int, default=LINK_PORT)

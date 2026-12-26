@@ -15,8 +15,9 @@ Needs the visual odometry (VIO) running in its container (bash /ssd/Thesis/jetso
     python scripts/fly_mission.py hover --alt 0.7 --seconds 10
     python scripts/fly_mission.py mission --instruction "the black box"
 
-Order of a flight: check of everything (GO / NO GO) -> a person presses ARM in QGroundControl (--start qgc; the Kill
-button uses the same radio, so this also proves that it works) -> take-off by PX4 -> OFFBOARD -> landing -> motors off.
+Order of a flight: check of everything (GO / NO GO) -> a person presses ARM in QGroundControl (--start qgc; its EMERGENCY
+STOP uses the same radio, so this also proves that it works) -> take-off by PX4 -> OFFBOARD -> landing -> motors off.
+QGroundControl: click on the status word at the top left; there are ARM, DISARM (on the ground) and EMERGENCY STOP (in the air).
 Ctrl+C lands. The flight goes on when the terminal or the Wi-Fi is gone.
 
 When not to go on (neurodrone/flight.py, Rules): VIO lost or jumped -> stop, throw the goal away, search again; no position
@@ -40,6 +41,7 @@ import numpy as np
 from neurodrone import flight as F
 from neurodrone import mission as M
 from neurodrone import preflight as P
+from neurodrone.px4_link import usb_url
 from neurodrone.types import VelocityCmd
 from neurodrone.vio_feed import VioFeed, VioWatch, state_from_vio
 from neurodrone.vio_gate import VioGate
@@ -90,7 +92,7 @@ def arguments(argv=None):
     r.add_argument("--min-hz", type=float, default=45.0, help="fewer positions per second: no VLM")
     r.add_argument("--no-rules", action="store_true", help="bench only: see what PX4 does alone when something fails")
     s = ap.add_argument_group("connections")
-    s.add_argument("--connect", default="serial:///dev/ttyACM0:57600")
+    s.add_argument("--connect", default=None, help="default: the Pixhawk's USB port, serial:///dev/ttyACM0:57600")
     s.add_argument("--sim-instance", type=int, default=None, help="PX4 simulator number (scripts/sih_world.py): shifts all ports")
     s.add_argument("--no-link", action="store_true", help=argparse.SUPPRESS)  # tests
     s.add_argument("--skip", nargs="*", default=[], help='checks to leave out, by name, e.g. --skip "battery"')
@@ -116,7 +118,9 @@ def arguments(argv=None):
     a.link_port, a.flight_port, a.beat_port, a.mav_port, a.grpc_port = 17701 + k, 17702 + k, 17703 + k, 17704 + k, 50051 + (a.sim_instance or 0)
     a.sysid, a.shm_dir = 1, "/dev/shm"
     if a.sim_instance is not None:
-        a.connect, a.sysid, a.shm_dir = f"udpin://0.0.0.0:{14540 + a.sim_instance}", a.sim_instance + 1, f"/dev/shm/nd_sim_{a.sim_instance}"
+        a.connect = a.connect or f"udpin://0.0.0.0:{14540 + a.sim_instance}"
+        a.sysid, a.shm_dir = a.sim_instance + 1, f"/dev/shm/nd_sim_{a.sim_instance}"
+    a.connect = a.connect or usb_url()
     a.out = os.path.abspath(os.path.expanduser(a.out or f"~/nd_results/flights/{time.strftime('%Y%m%d_%H%M%S')}_{a.mode}"))
     a.save_frames = os.path.join(a.out, "vlm")
     return a
@@ -152,6 +156,8 @@ class Flight:
         self.outcome, self.why = "error", ""
         self._stop = None
         self._breaks0 = 0
+        self._armed = False  # seen armed
+        self._unheard = False  # a command could not be sent
 
     def stop(self, why: str) -> None:
         self._stop = self._stop or why
@@ -159,9 +165,21 @@ class Flight:
     def event(self, what: str, **kw) -> None:
         self.log.log("event", what=what, **kw)
 
+    async def _send(self, c: VelocityCmd) -> None:
+        """A command that does not get through ends nothing here: the rules see that PX4 is silent, and land."""
+        try:
+            await self.veh.send_velocity(c)
+        except Exception as e:  # noqa: BLE001
+            if not self._unheard:
+                self._unheard = True
+                self.event("command not sent", error=repr(e)[:200])
+
     async def _look(self, allowed=IN_THE_AIR):
         """The newest state, and whether to go on."""
         s = self.state = await self.veh.get_state()
+        self._armed = self._armed or s.armed
+        if self._armed and not s.armed:
+            return s, "land", "the motors are off (EMERGENCY STOP?)"
         if self._stop:
             return s, "land", self._stop
         w = self.feed.watch
@@ -188,8 +206,13 @@ class Flight:
         return self.outcome
 
     async def _wait_for_a_person(self) -> bool:
-        self.say("GO. Everybody out of the fly zone, the Kill button under the mouse.")
-        self.say(">>> Now ARM in QGroundControl: the drone takes off 2 s later. Ctrl+C: no flight. <<<")
+        if self.a.mode == "bench":
+            self.say("GO. Propellers off? Drone tied down?")
+            self.say(">>> Now ARM in QGroundControl: the motors turn. Ctrl+C: no test. <<<")
+        else:
+            self.say("GO. Everybody out of the fly zone. In QGroundControl leave the panel behind the status word (top left) open: "
+                     "EMERGENCY STOP is there while the drone flies.")
+            self.say(">>> Now ARM in QGroundControl: the drone takes off 2 s later. Ctrl+C: no flight. <<<")
         self.event("waiting for arming")
         told = 0.0
         while True:
@@ -261,7 +284,7 @@ class Flight:
                 break
             if time.monotonic() - t0 > 4:
                 return self._give_up("land", "PX4 did not switch to OFFBOARD")
-            await self.veh.send_velocity(VelocityCmd())
+            await self._send(VelocityCmd())
             await asyncio.sleep(0.05)
         self.event("offboard")
         return True
@@ -339,7 +362,7 @@ class Flight:
                 if w.hold and not turning:
                     w.release_t = time.monotonic()
                 w.hold = turning
-            await self.veh.send_velocity(VelocityCmd(cmd.vx, cmd.vy, cmd.vz, cmd.yaw_rate))
+            await self._send(VelocityCmd(cmd.vx, cmd.vy, cmd.vz, cmd.yaw_rate))
             self._note(s, cmd, g, dage, points[0] if points else None if w is None else w.goal)
             if cmd.phase == "arrived":
                 arrived = arrived or time.monotonic()
@@ -403,7 +426,7 @@ class Flight:
                 return
             if s.pos_age_s > 10.0:
                 self.event("no contact")
-                self.say("no contact with PX4 any more (cable?): it lands by itself; if it does not, press KILL in QGroundControl")
+                self.say("no contact with PX4 any more (cable?): it lands by itself; if it does not: EMERGENCY STOP in QGroundControl")
                 return
             if s.mode == "LAND":
                 landed_by_us = True
@@ -419,7 +442,7 @@ class Flight:
                     self.event("landing refused", error=repr(e)[:200])
             if now - told > 15:
                 told = now
-                self.say("still not on the ground: press KILL in QGroundControl if something is wrong")
+                self.say("still not on the ground: EMERGENCY STOP in QGroundControl if something is wrong")
             await asyncio.sleep(0.05)
 
     async def bench(self) -> None:
@@ -434,7 +457,7 @@ class Flight:
         if self.a.start == "now":
             await self.veh.arm(wait_s=40.0)
         self.event("bench")
-        self.say("the motors turn. Now take something away (list: jetson/README.md, stage 5). KILL in QGroundControl ends the test.")
+        self.say("the motors turn. Now take something away (list: jetson/README.md, stage 5). DISARM in QGroundControl ends the test.")
         t0, last, over = time.monotonic(), None, None
         while True:
             s, act, why = await self._look(("OFFBOARD", "HOLD", "TAKEOFF", "READY") if time.monotonic() - t0 < 3 else IN_THE_AIR)
@@ -449,7 +472,7 @@ class Flight:
             if over is None and (act == "land" or time.monotonic() - t0 > self.a.seconds):
                 over = why or "time is up"
                 self.event("bench over", why=over, t=round(time.monotonic() - t0, 2))
-                self.say(f"{time.monotonic() - t0:6.1f} s  LAND ordered: {over}. On the bench the motors go on: press KILL in QGroundControl.")
+                self.say(f"{time.monotonic() - t0:6.1f} s  LAND ordered: {over}. On the bench the motors go on: press DISARM in QGroundControl.")
             if over is not None:
                 if s.mode != "LAND":
                     try:
@@ -458,7 +481,7 @@ class Flight:
                         self.event("landing refused", error=repr(e)[:200])
                     await asyncio.sleep(0.5)
             else:
-                await self.veh.send_velocity(VelocityCmd())
+                await self._send(VelocityCmd())
             await asyncio.sleep(0.05)
 
     async def carry(self, get_state) -> None:
@@ -675,8 +698,8 @@ def main(argv=None) -> int:
     a = arguments(argv)
     try:
         return asyncio.run(main_async(a))
-    except TimeoutError as e:
-        print(e)
+    except (TimeoutError, asyncio.TimeoutError) as e:  # two different things before Python 3.11
+        print(f"NO GO: {e or 'no answer from PX4'}")
         return 1
 
 

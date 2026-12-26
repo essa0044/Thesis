@@ -34,6 +34,14 @@ def test_the_positions_must_not_fill_the_radio():
     """PX4 hands on to the radio whatever comes in over USB: 60 positions x 129 bytes = 7.7 kB/s, and the Kill button's radio takes
     5.8 kB/s (57600 baud). Seen in the simulator on 26 Dec 2026: 60 of them per second on the ground station's link."""
     assert pp.PROFILES["vio"]["MAV_0_FORWARD"][0] == 0 and "MAV_0_FORWARD" in pp.REBOOT_NEEDED
+    # PX4 v1.17.0 marks these three "reboot required" as well: a new --lag would otherwise be set, read back as ok, and not be used
+    assert {"EKF2_EV_DELAY", "EKF2_HGT_REF", "EKF2_MAG_TYPE"} <= pp.REBOOT_NEEDED
+
+
+def test_the_compass_must_not_keep_it_on_the_ground():
+    """The Pixhawk 6C and its GPS module have a compass each. PX4 does not arm while they disagree by 60 degrees (steel, battery cables) or
+    are not calibrated, although EKF2_MAG_TYPE 5 never uses them. SYS_HAS_MAG 0: "preflight checks should pass without one"."""
+    assert pp.PROFILES["vio"]["SYS_HAS_MAG"][0] == 0 and "SYS_HAS_MAG" in pp.REBOOT_NEEDED
 
 
 def test_measured_lag_goes_into_the_parameter(monkeypatch):
@@ -44,6 +52,19 @@ def test_measured_lag_goes_into_the_parameter(monkeypatch):
         pp.add_lag("vio", 0.07)
     with pytest.raises(SystemExit, match="belongs to"):
         pp.add_lag("failsafe", 70)
+
+
+def test_a_measured_lag_is_not_thrown_away(monkeypatch):
+    """apply without --lag (e.g. for a new --cam) must not set the measured 72 ms back to the guess of 50."""
+    monkeypatch.setitem(pp.PROFILES, "vio", dict(pp.PROFILES["vio"]))
+    monkeypatch.setattr(pp, "GIVEN", set())
+
+    def status(value):
+        return next(r[3] for r in pp.compare("vio", {"EKF2_EV_DELAY": ("float", value)}) if r[0] == "EKF2_EV_DELAY")
+    assert status(72.0) == "ok" and status(50.0) == "ok"
+    assert status(0.0) == "differs"  # PX4's default: never set
+    pp.add_lag("vio", 60)
+    assert status(72.0) == "differs" and status(60.0) == "ok"
 
 
 def test_drift_and_log_summary():
