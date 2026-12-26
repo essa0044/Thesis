@@ -344,3 +344,91 @@ def test_carry_tells_the_person_what_the_drone_would_do():
     assert "forward" in t and "3.0 m" in t
     assert "STOP" in fm.what_to_do(c(0, 0, 0, 0, "blocked", "obstacle 1.1 m ahead"), s, np.array([3.0, 0, -1]))
     assert "right" in fm.what_to_do(c(0.4, 0.2, 0, 0, "avoid", "going around right 20 deg"), s, np.array([3.0, 0, -1]))
+
+
+class Person(Drone):
+    """Carries the camera and does what the program says, in its own words."""
+
+    def __init__(self):
+        super().__init__()
+        self.s.mode, self.s.down_m, self.words = "", -1.2, ""
+
+    def hears(self, text):
+        if text.startswith(">> "):
+            self.words = text[3:]
+
+    async def get_state(self):
+        t = self.now()
+        dt = 0 if self.t is None else (t - self.t) * self.SPEEDUP
+        self.t, s, y = t, self.s, math.radians(self.s.yaw_deg)
+        turn = 20.0 * ("turn right" in self.words) - 20.0 * ("turn left" in self.words)
+        s.yaw_deg = (s.yaw_deg + turn * dt + 180) % 360 - 180
+        if self.words.startswith("walk forward"):
+            s.north_m, s.east_m = s.north_m + 0.5 * math.cos(y) * dt, s.east_m + 0.5 * math.sin(y) * dt
+        s.pos_age_s = 0.0
+        return VehicleState(**vars(s))
+
+
+def _carry(monkeypatch, plan=None, first=(), max_time=25):
+    """first: what the VLM says before it sees the box, which is 5 m ahead of the start."""
+    a = fm.arguments(["carry", "--no-px4", "--instruction", "the red box", "--out", "/tmp/nd_test_flight", "--max-time", str(max_time)])
+    a.hover_s, a.vlm_period = 0.2, 0.0
+    p, said, first = Person(), [], list(first)
+    feed = Feed(p)
+
+    def ask(*_a, **_k):
+        time.sleep(0.15)
+        if first:
+            return first.pop(0), 0.15
+        w = 0.5 / max(0.5, 5 - p.s.north_m) * CAM.f / 1280 * 1000
+        return '{"found": true, "box": [%d, 450, %d, 550]}' % (500 - w / 2, 500 + w / 2), 0.15
+    monkeypatch.setattr(F, "ask_ollama", ask)
+    log = types.SimpleNamespace(rows=[], log=lambda kind, **f: log.rows.append((kind, f)))
+
+    def say(text):
+        said.append(text)
+        p.hears(text)
+
+    async def go():
+        fl = fm.Flight(a, None, Eyes(p), feed, log, say)
+
+        async def meddle():
+            t0 = time.monotonic()
+            while plan is not None:
+                plan(fl, p, feed, time.monotonic() - t0)
+                await asyncio.sleep(0.02)
+        m = asyncio.create_task(meddle())
+        await asyncio.wait_for(fl.carry(p.get_state), 40)
+        m.cancel()
+        return fl
+    return asyncio.run(go()), p, log.rows, said
+
+
+def test_a_person_who_does_what_it_says_arrives(monkeypatch):
+    fl, p, rows, said = _carry(monkeypatch)
+    assert fl.outcome == "arrived" and p.s.north_m == pytest.approx(7.5, abs=0.6)  # the depth picture shows the wall at 9 m, also inside the box
+    assert any("walk forward" in x for x in said) and any("ARRIVED" in x for x in said) and not p.calls  # nothing is ever sent
+
+
+def test_carried_and_the_lens_covered_for_a_moment(monkeypatch):
+    seen = {}
+
+    def plan(fl, p, feed, t):
+        if fl.worker is not None and fl.worker.goal is not None and "t" not in seen and p.s.north_m > 1.0:
+            seen["t"] = t
+            feed.watch.breaks.append((t, "tracking lost"))
+            feed._ok = False
+        if "t" in seen and t - seen["t"] > 0.5:
+            feed._ok = True
+    fl, p, rows, said = _carry(monkeypatch, plan)
+    assert fl.outcome == "arrived" and "t" in seen
+    i = next(i for i, x in enumerate(said) if "not to be trusted" in x)
+    assert any("hold still" in x for x in said[i:])  # searches again
+
+
+def test_the_tape_is_asked_for():
+    said = []
+    for typed, metres in (("1.62", 1.62), ("1,62", 1.62), ("162", 1.62), ("", None)):
+        assert fm.ask_tape(lambda _q: typed, said.append) == metres
+    answers = iter(["about two", "2.1"])
+    assert fm.ask_tape(lambda _q: next(answers), said.append) == 2.1 and "a number" in said[-1]

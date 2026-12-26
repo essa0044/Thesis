@@ -142,6 +142,20 @@ def what_to_do(c: M.Command, s, goal) -> str:
     return f"hold still ({c.note})"
 
 
+def ask_tape(ask, say):
+    """carry, at the end: the true distance to the target (m), typed in by the person; None: not measured."""
+    while True:
+        t = ask("Tape: distance from the camera to the object, in m (Enter: not measured): ").strip().replace(",", ".")
+        if not t:
+            return None
+        try:
+            v = float(t)
+        except ValueError:
+            say("a number, please, for example 1.62")
+            continue
+        return v / 100 if v > 20 else v  # typed in cm
+
+
 # ----------------------------------------------------------------------------- a flight
 class Flight:
     """veh: neurodrone.vehicle.Px4Vehicle; cams: colour and depth; feed: the VIO (watch, position())."""
@@ -671,6 +685,8 @@ async def main_async(a) -> int:
             async def from_vio():
                 return state_from_vio(feed)
             await fl.carry(veh.get_state if veh is not None else from_vio)
+            if fl.outcome == "arrived" and sys.stdin.isatty():
+                log.log("tape", target_m=await asyncio.to_thread(ask_tape, input, say))
         elif a.mode == "bench":
             await veh.set_param("COM_DISARM_PRFLT", -1.0)
             try:
