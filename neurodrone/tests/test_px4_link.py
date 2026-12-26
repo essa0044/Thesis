@@ -95,6 +95,14 @@ def test_px4s_words_reach_mavsdk_unchanged():
     assert r.link.armed is True and r.link.mode == "OFFBOARD"
 
 
+def test_no_piece_is_too_long_for_mavsdk():
+    """Its server reads at most 2048 bytes of a datagram and drops the rest (3.17.4). When the link was held up for a moment, more than that waits in the cable."""
+    r = Rig()
+    words = bytes(range(256)) * 20
+    r.link.from_px4(words)
+    assert b"".join(r.up) == words and max(map(len, r.up)) <= 1400
+
+
 def test_px4_must_not_take_mavsdk_for_the_ground_station():
     """MAVSDK introduces itself as a ground station, every second, whatever --compid says (3.17.4). PX4 would then believe that somebody
     is at the Kill button as long as the Jetson is connected: NAV_DLL_ACT would never land the drone."""
@@ -280,6 +288,7 @@ def test_signs_of_life_follow_the_control_loop_in_offboard():
         await asyncio.sleep(0.25)
         ground = beats()
         v._phase = "auto"  # take-off: PX4 flies by itself, the program only has to be alive
+        await v.get_state()
         await asyncio.sleep(0.35)
         auto = beats()
         await v.start_offboard()
@@ -289,12 +298,44 @@ def test_signs_of_life_follow_the_control_loop_in_offboard():
         await asyncio.sleep(0.35)  # the control loop hangs although the program is alive
         hung = beats()
         await v.land()
+        await v.get_state()
         await asyncio.sleep(0.35)
         landing = beats()
         v._stop_beats()
         return ground, auto, hung, landing
     ground, auto, hung, landing = asyncio.run(go())
     assert set(ground) == {ord("p")} and auto.count(b"k") >= 2 and hung == b"" and landing.count(b"k") >= 2
+
+
+def test_alive_means_that_the_program_goes_on_not_that_its_clock_ticks():
+    """A call to MAVSDK that never comes back stops the program, but not the task that says "alive". The drone would climb and hold for ever, and Ctrl+C would do nothing."""
+    import socket
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.bind(("127.0.0.1", 0))
+    s.setblocking(False)
+    v = Px4Vehicle(link_beat_port=s.getsockname()[1])
+    v.ASKED_S = 0.3
+
+    async def go():
+        v._start_beats()
+        v._phase = "auto"
+        await v.get_state()  # the control loop's last look
+        await asyncio.sleep(0.6)
+        n = 0
+        while True:
+            try:
+                n += len(s.recv(10))
+            except BlockingIOError:
+                break
+        await asyncio.sleep(0.3)
+        try:
+            late = s.recv(10)
+        except BlockingIOError:
+            late = b""
+        v._stop_beats()
+        return n, late
+    n, late = asyncio.run(go())
+    assert n >= 2 and late == b""
 
 
 def test_the_pixhawks_port_is_found():

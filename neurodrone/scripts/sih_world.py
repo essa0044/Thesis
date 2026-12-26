@@ -11,7 +11,8 @@ of the flight program:
 
 and it can make each of them fail while the drone flies. Commands on its standard input, one JSON object per line:
     {"pause": 0.8}      no positions for 0.8 s, then right again
-    {"lost": 0.8}       the same, but the movement in the meantime is missing for good
+    {"lost": 0.8}       the same, but way and turn in the meantime are missing for good: it goes on where it was
+    {"newframe": 0.8}   the same, but it begins again at zero, with the way the camera looks now as its new "north"
     {"jump": 1.0}       all positions shifted by 1 m from now on;  {"jump_up": 0.5} the height
     {"gone": true}      no positions any more
     {"tracking": 1.5}   "tracking lost" is reported for 1.5 s, positions go on
@@ -76,6 +77,46 @@ def vio_pose(now, start, cam):
     p = Rz.T @ ((np.asarray(now[:3]) + R(now) @ cam) - (np.asarray(start[:3]) + R(start) @ cam))
     D = np.diag([1.0, -1.0, -1.0])
     return (float(p[0]), float(-p[1]), float(-p[2])), tuple(float(v) for v in _quat(D @ (Rz.T @ R(now)) @ D))
+
+
+def _mul(a, b):
+    """Two quaternions (x, y, z, w): first b, then a."""
+    (ax, ay, az, aw), (bx, by, bz, bw) = a, b
+    return (aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz)
+
+
+def _heading(q):
+    x, y, z, w = q
+    return math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
+
+
+class Frame:
+    """The coordinate system in which the VIO reports. Nothing ties it to the floor, to "level" or to PX4's heading: its zero and its axes are where the camera
+    was when the VIO was started, and after a loss of the tracking NVIDIA does not promise the same system any more (cuvslam.h, release 3.2)."""
+
+    def __init__(self, above: float = 0.0, nose_down_deg: float = 0.0):
+        """above: the VIO was started so much higher than where the drone stands at the take-off (m); nose_down_deg: and tilted."""
+        a = math.radians(nose_down_deg)
+        self.A = np.array([[math.cos(a), 0, -math.sin(a)], [0, 1, 0], [math.sin(a), 0, math.cos(a)]])  # ROS axes: x forward, z up
+        self.t = np.array([0.0, 0.0, -above])
+        self.q = _quat(self.A)
+
+    def of(self, p, q):
+        """A pose in the ideal system (vio_pose) -> as it is reported."""
+        return tuple(float(v) for v in self.A @ np.asarray(p, float) + self.t), _mul(self.q, q)
+
+    def _turned(self, a: float):
+        self.A = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1.0]])
+        self.q = _quat(self.A)
+
+    def go_on_from(self, before, now) -> None:
+        """before: the last pose as it was reported; now: the ideal one after the loss."""
+        self._turned(_heading(before[1]) - _heading(now[1]))
+        self.t = np.asarray(before[0], float) - self.A @ np.asarray(now[0], float)
+
+    def begin_again(self, now) -> None:
+        self._turned(-_heading(now[1]))
+        self.t = -self.A @ np.asarray(now[0], float)
 
 
 # ----------------------------------------------------------------------------- the camera
@@ -232,6 +273,8 @@ def main(argv=None):
     ap.add_argument("--vlm-s", type=float, default=4.7, help="seconds per answer (the Jetson: 4.69)")
     ap.add_argument("--vio-hz", type=float, default=60.0)
     ap.add_argument("--vio-lag-ms", type=float, default=50.0)
+    ap.add_argument("--vio-above", type=float, default=0.0, help="the VIO was started so much higher than where the drone now stands, e.g. on a table (m)")
+    ap.add_argument("--vio-nose-down", type=float, default=0.0, help="the VIO was started with the camera tilted (deg)")
     ap.add_argument("--noise-m", type=float, default=0.005)
     ap.add_argument("--noise-deg", type=float, default=0.2)
     ap.add_argument("--depth-hz", type=float, default=30.0)
@@ -266,8 +309,8 @@ def main(argv=None):
     core = BridgeCore(shm_dir=None, ports=ports)
     rng = np.random.default_rng(a.seed + 1)
     ref = start = cur = None
-    shift = np.zeros(3)  # in ROS axes
-    silent_until, forget, lost_at, no_track_until = -1.0, False, None, -1.0
+    frame = Frame(a.vio_above, a.vio_nose_down)
+    silent_until, loss, before, no_track_until = -1.0, None, None, -1.0
     pending, t_next, t_status = [], time.monotonic(), 0.0
     print("WORLD READY", flush=True)
     while not stop.is_set():
@@ -285,15 +328,16 @@ def main(argv=None):
         while orders:
             c = orders.pop(0)
             events.append(dict(t=wall, **c))
-            if "pause" in c or "lost" in c:
-                silent_until, forget = now + float(c.get("pause", c.get("lost"))), "lost" in c
-                lost_at = None if cur is None else np.array(vio_pose(cur, start, a.cam)[0])
+            for how in ("pause", "lost", "newframe"):
+                if how in c and cur is not None:
+                    silent_until, loss = now + float(c[how]), how
+                    before = frame.of(*vio_pose(cur, start, a.cam))
             if "gone" in c:
-                silent_until, forget = float("inf"), False
+                silent_until = float("inf")
             if "jump" in c:
-                shift = shift + np.array([float(c["jump"]), 0.0, 0.0])
+                frame.t = frame.t + np.array([float(c["jump"]), 0.0, 0.0])
             if "jump_up" in c:
-                shift = shift + np.array([0.0, 0.0, float(c["jump_up"])])
+                frame.t = frame.t + np.array([0.0, 0.0, float(c["jump_up"])])
             if "tracking" in c:
                 no_track_until = now + float(c["tracking"])
             if "depth" in c:
@@ -306,9 +350,13 @@ def main(argv=None):
             t_next = max(t_next + 1 / a.vio_hz, now - 1 / a.vio_hz)
             if now >= silent_until:
                 p, q = vio_pose(cur, start, a.cam)
-                if forget:
-                    shift, forget = shift + lost_at - np.array(p), False
-                p = np.array(p) + shift + rng.normal(0, a.noise_m, 3)
+                if loss == "lost":
+                    frame.go_on_from(before, (p, q))
+                elif loss == "newframe":
+                    frame.begin_again((p, q))
+                loss = None
+                p, q = frame.of(p, q)
+                p = np.array(p) + rng.normal(0, a.noise_m, 3)
                 half = np.radians(rng.normal(0, a.noise_deg, 3)) / 2  # a small turn on top
                 x, y, z, w = q
                 q = (x + w * half[0] + y * half[2] - z * half[1], y + w * half[1] + z * half[0] - x * half[2],

@@ -44,6 +44,12 @@ def test_the_compass_must_not_keep_it_on_the_ground():
     assert pp.PROFILES["vio"]["SYS_HAS_MAG"][0] == 0 and "SYS_HAS_MAG" in pp.REBOOT_NEEDED
 
 
+def test_a_gps_fix_by_a_window_must_not_matter():
+    """EKF2_GPS_CTRL 0 keeps GPS out of the position, but PX4 still took its "home", the middle of the fence, from any good fix (HomePosition.cpp), and corrected
+    home's height by it in the first 2 minutes of a flight. SYS_HAS_GPS 0: PX4 does not look at the GPS at all; its own indoor airframe (4021) does the same."""
+    assert pp.PROFILES["vio"]["SYS_HAS_GPS"][0] == 0 and "SYS_HAS_GPS" in pp.REBOOT_NEEDED
+
+
 def test_measured_lag_goes_into_the_parameter(monkeypatch):
     monkeypatch.setitem(pp.PROFILES, "vio", dict(pp.PROFILES["vio"]))
     pp.add_lag("vio", 72.0)

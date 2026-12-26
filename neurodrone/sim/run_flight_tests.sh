@@ -4,6 +4,7 @@
 #   bash sim/run_flight_tests.sh                     # all flights, about 70 min with JOBS=2 on two processor cores
 #   JOBS=4 OUT=results/sim_flight_program bash sim/run_flight_tests.sh
 #   ONLY="hover/none/free mission/kill@fly/free" N=3 bash sim/run_flight_tests.sh      # some cases, 3 flights each
+# Broken off? The same line again: flights that are in OUT already are not flown again.
 #
 # Needs what sim/run_vio_gaps.sh needs (PX4 v1.17.0 in PX4_DIR with the airframe 10099 and the noise patch: run that script's first lines
 # or the whole script once) and in the venv: mavsdk<4, pymavlink, numpy, pillow.
@@ -24,6 +25,14 @@ if [ -n "${ONLY:-}" ]; then add "${N:-1}" $ONLY; else
   # the VIO is disturbed and comes back
   add 2 mission/pause0.4@fly/free mission/pause0.8@fly/free mission/lost0.8@fly/free mission/jump1@fly/free mission/jumpup0.5@search/free mission/tracking1.5@fly/free
   add 1 mission/jump1@search/free mission/jumpup0.5@fly/free mission/pause0.8@takeoff/free
+  # the VIO's own coordinates: started on a table 0.75 m high, or tilted by 8 deg; after a loss without the way and the turn in between, or begun again at zero;
+  # and a GPS that has a fix
+  add 1 mission/table/free mission/newframe0.8@fly/free
+  add 2 hoverlow/table/free hoverlow/tilted/free hoverlow/gps/free mission/lost0.8@turning/behind
+  add 3 mission/newframe0.8@away/behind
+  # something fails on the way up, about 0.6 m high (takeoff: ordered, but still on the ground)
+  add 1 mission/pause0.4@climb/free
+  add 2 mission/pause0.8@climb/free mission/jump1@climb/free mission/gone@climb/free mission/kill@climb/free mission/jetson@climb/free
   # the VIO is gone for good
   add 3 mission/gone@fly/free
   add 2 mission/gone@search/free mission/gone@takeoff/free mission/gone@landing/free mission/camera@fly/free
@@ -44,6 +53,8 @@ fi
 echo "$(wc -l < "$LIST") flights, $JOBS at a time -> $OUT"
 i=0; for j in $(seq 1 "$JOBS"); do
   ( awk -v n="$JOBS" -v k="$j" 'NR % n == k % n' "$LIST" | while read -r c s noise; do
+      name="$(tr '/@' '__' <<< "$c")"; [ "$noise" = "0.1" ] || name="${name}_noisy"
+      [ -f "$OUT/${name}_$s/result.json" ] && continue
       "$VENV/bin/python" scripts/sim_flight_tests.py --cases "$c" --seeds "$s" --imu-noise "$noise" --px4 "$PX4_DIR" --out "$OUT" --instance "$j" ${EXTRA:-} 2>>"$OUT/errors.txt" | tee -a "$OUT/progress.txt" | cut -c1-300 < /dev/stdin
     done ) < /dev/null &
 done; wait

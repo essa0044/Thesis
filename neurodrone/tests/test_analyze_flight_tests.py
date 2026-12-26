@@ -17,8 +17,8 @@ def r(mode, fault, phase="", world="free", noise=0.1, ok=True, **kw):
 
 def test_every_flight_belongs_to_one_line():
     rows = [r("mission", "none"), r("mission", "none", world="pole"), r("hoverlow", "none"), r("mission", "pause0.8", "fly"), r("mission", "jump1", "search"),
-            r("mission", "gone", "fly"), r("mission", "gone", "takeoff"), r("mission", "pause0.8", "takeoff"), r("mission", "depthblank", "fly"), r("mission", "hang", "fly"),
-            r("mission", "cable", "fly"), r("mission", "radio", "search", "behind"), r("line", "fence"), r("bench", "gone", "bench"), r("mission", "none", noise=1.0),
+            r("mission", "gone", "fly"), r("mission", "gone", "takeoff"), r("mission", "gone", "climb"), r("mission", "pause0.8", "takeoff"), r("mission", "depthblank", "fly"), r("mission", "hang", "fly"),
+            r("mission", "cable", "fly"), r("mission", "radio", "search", "behind"), r("line", "fence"), r("hoverlow", "table"), r("hoverlow", "tilted"), r("hoverlow", "gps"), r("mission", "newframe0.8", "away"), r("mission", "lost0.8", "turning"), r("bench", "gone", "bench"), r("mission", "none", noise=1.0),
             r("mission", "kill", "fly", noise=1.0), r("mission", "estop", "fly"), r("mission", "vlmhang", "search"), r("mission", "ctrlc", "fly"), r("mission", "hold", "fly")]
     names = [A.line_of(x) for x in rows]
     assert all(names) and len(set(names)) == len(rows)
@@ -59,3 +59,18 @@ def test_packed_and_read_again(tmp_path):
     a = z["mission_none_free_2"]
     assert a.shape == (20, 7) and a.dtype == np.float32 and a[0, 0] == 0 and a[-1, 0] == pytest.approx(1.9) and a[0, 1] == 2
     assert os.path.getsize(dst / "logs.tar.xz") > 0
+
+
+def test_every_flight_is_judged_by_the_rule_of_today(tmp_path):
+    """The rule had no answer for a drone that never left the ground (26 Dec 2026). Packing judges again and says where the verdict changed."""
+    stayed = dict(r("mission", "gone", "takeoff", ok=False), name="mission_gone_takeoff_free_1", flew=False, error=None, outcome="aborted", modes_abs=[[9.0, "AUTO:HOLD", False]])
+    crashed = dict(r("mission", "gone", "fly", ok=False), name="mission_gone_fly_free_1", flew=True, landed=True, error=None, ground_after_s=20.0, ground_dist_m=8.0)
+    for x in (stayed, crashed):
+        d = tmp_path / "raw" / x["name"]
+        d.mkdir(parents=True)
+        (d / "result.json").write_text(json.dumps(x))
+    A.pack(str(tmp_path / "raw"), str(tmp_path / "packed"))
+    rows = {x["name"]: x for x in A.load(str(tmp_path / "packed"))}
+    a, b = rows["mission_gone_takeoff_free_1"], rows["mission_gone_fly_free_1"]
+    assert a["ok"] is True and a["ok_as_flown"] is False
+    assert b["ok"] is False and "ok_as_flown" not in b

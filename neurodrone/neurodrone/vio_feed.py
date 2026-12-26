@@ -68,6 +68,7 @@ class VioWatch:
         with self._lock:
             if self.tracking and not ok:
                 self._break(now, "tracking lost")
+                self._gap_counted = True  # that no positions come now, or that the next one is elsewhere, is the same loss
             self.tracking = bool(ok)
 
     def ok(self, now: Optional[float] = None) -> bool:

@@ -79,6 +79,20 @@ def test_pictures_reach_the_flight_program_with_their_own_time(tmp_path):
     assert (cam.depth_cam.width, cam.depth_cam.f, cam.depth_cam.c) == (3, pytest.approx(1.5), (1.4, 1.0))
 
 
+def test_a_picture_from_the_future_is_not_fresh(tmp_path):
+    """The computer's clock was set back by 5 s: a picture that stopped changing then would look new for 5 s."""
+    now = [1798290640.25]
+    c = B.BridgeCore(str(tmp_path), ports=[], clock=lambda: now[0])
+    cams = BridgeCameras(str(tmp_path), clock=lambda: now[0])
+    for name, info, pic in (("color", _color_info(), RGB), ("depth", _depth_info(), DEPTH)):
+        c.on_info(name, **info)
+        c.on_image(name, pic)
+    now[0] -= 0.02  # the camera's clock and ours are never quite the same
+    assert cams.depth()[1] == 0.0 and cams.rgb()[1] == 0.0
+    now[0] -= 5.0
+    assert cams.depth()[1] == float("inf") and cams.rgb()[1] == float("inf")
+
+
 def test_no_depth_is_nan(tmp_path):
     c = B.BridgeCore(str(tmp_path), ports=[])
     c.on_info("depth", **_depth_info())

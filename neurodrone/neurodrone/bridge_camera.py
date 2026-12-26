@@ -28,12 +28,17 @@ class BridgeCameras:
     def _pinhole(m: dict) -> Pinhole:
         return Pinhole.from_intrinsics(m["width"], m["height"], m["fx"], m["ppx"], m["ppy"])
 
+    def _age(self, stamp: float) -> float:
+        """A picture from the future: the computer's clock was set back, and nobody knows how old it is."""
+        age = self.clock() - stamp
+        return max(0.0, age) if age > -0.5 else float("inf")
+
     def rgb(self) -> Tuple[Optional[np.ndarray], float]:
         f = self._color.latest()
         if f is None:
             return None, float("inf")
         self.cam = self._pinhole(self._color.meta)
-        return f.data, max(0.0, self.clock() - f.stamp)
+        return f.data, self._age(f.stamp)
 
     def depth(self) -> Tuple[Optional[np.ndarray], float]:
         f = self._depth.latest()
@@ -44,7 +49,7 @@ class BridgeCameras:
             d = f.data.astype(np.float32) * 0.001
             d[f.data == 0] = np.nan  # not measured
             self._metres = (f, d)
-        return self._metres[1], max(0.0, self.clock() - f.stamp)
+        return self._metres[1], self._age(f.stamp)
 
     def wait(self, timeout_s: float = 20.0) -> None:
         t0 = time.monotonic()

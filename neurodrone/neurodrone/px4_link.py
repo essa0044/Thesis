@@ -7,7 +7,7 @@
     python -m neurodrone.px4_link --connect serial:///dev/ttyACM0:57600       (fly_mission.py starts it by itself)
 
 1. Every position of the VIO goes to PX4 at once (MAVLink VISION_POSITION_ESTIMATE): no MAVROS, no second container, no serial
-   adapter. PX4 is also told when the position jumped (reset counter), which MAVROS never does.
+   adapter. PX4 is also told when the position was lost or jumped (reset counter), which MAVROS never does.
 2. Dead-man's switch. MAVSDK's server repeats the last velocity until it is told otherwise, also when the flight program hangs or is
    gone. The link passes velocities on only while the program shows, several times per second, that it is commanding. After 0.5 s
    of silence it orders PX4 to land and lets nothing of MAVSDK through any more; the positions go on until the drone is down.
@@ -79,13 +79,13 @@ class Link:
         if self.clock() - taken > self.max_age_s:  # PX4 takes the time of arrival for the time it was measured
             self.too_old += 1
             return
-        jumps = sum("jumped" in why for _t, why in self._watch.breaks)
-        self.write_px4(self._talk.vision(int(round(taken * 1e6)), p, rpy, jumps))
+        self.write_px4(self._talk.vision(int(round(taken * 1e6)), p, rpy, len(self._watch.breaks)))
         self.sent += 1
 
     # ---- PX4 <-> MAVSDK
     def from_px4(self, data: bytes) -> None:
-        self.write_mavsdk(data)
+        for i in range(0, len(data), 1400):  # MAVSDK reads 2048 bytes of a datagram and drops the rest
+            self.write_mavsdk(data[i:i + 1400])
         for f in self._from_px4.feed(data):
             if f.msgid == mm.HEARTBEAT and f.compid == 1:
                 h = mm.heartbeat_fields(f)

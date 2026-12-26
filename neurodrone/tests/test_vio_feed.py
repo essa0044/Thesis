@@ -82,6 +82,18 @@ def test_lost_tracking_is_a_loss_at_once():
     assert w.ok(now=3.55)
 
 
+def test_tracking_lost_and_no_positions_is_one_loss():
+    """cuVSLAM says "lost" and sends nothing until it is back. Counted twice, the second loss of a flight would already be the fourth."""
+    w = VioWatch(gap_s=0.5)
+    t, x = _run(w, 0.0, 2.0)
+    w.status(False, now=2.0)
+    assert not w.ok(now=2.7) and len(w.breaks) == 1
+    w.status(True, now=3.0)
+    assert not w.ok(now=3.005) and len(w.breaks) == 1
+    _run(w, 3.01, 4.5, x=x + 0.9)  # it comes back somewhere else: still the same loss
+    assert w.ok(now=4.55) and len(w.breaks) == 1
+
+
 def test_a_jump_is_a_loss_but_fast_flight_is_not():
     w = VioWatch(jump_m=0.3, vmax=3.0)
     t, x = _run(w, 0.0, 2.0, v=1.5)  # faster than we ever fly

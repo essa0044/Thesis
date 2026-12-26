@@ -36,13 +36,24 @@ LAG_MS = 60.0
 FAULTS = {
     "none": None,
     "pause0.4": {"pause": 0.4}, "pause0.8": {"pause": 0.8}, "lost0.8": {"lost": 0.8}, "jump1": {"jump": 1.0}, "jumpup0.5": {"jump_up": 0.5},
-    "tracking1.5": {"tracking": 1.5}, "gone": {"gone": True}, "camera": [{"gone": True}, {"depth": "stop"}],
+    "newframe0.8": {"newframe": 0.8}, "tracking1.5": {"tracking": 1.5}, "gone": {"gone": True}, "camera": [{"gone": True}, {"depth": "stop"}],
     "depthstop": {"depth": "stop"}, "depthfreeze": {"depth": "freeze"}, "depthblank": {"depth": "blank"}, "vlmhang": {"vlm": "hang"},
     "kill": "kill", "hang": "hang", "linkkill": "linkkill", "jetson": "jetson", "hold": "hold", "radio": "radio", "ctrlc": "ctrlc",
-    "cable": "cable", "estop": "estop", "fence": None,  # fence: PX4's own, 2 m, set before the flight
+    "cable": "cable", "estop": "estop",
+    # already so before the flight: PX4's own fence at 2 m; the VIO was started on a table, or with the camera tilted; the GPS has a fix (and the fence is at 3 m)
+    "fence": None, "table": None, "tilted": None, "gps": None,
 }
+BEFORE = ("none", "fence", "table", "tilted", "gps")
+TABLE_M, TILT_DEG = 0.75, 8.0
 NOBODY_LEFT = ("kill", "hang", "linkkill", "jetson")  # the flight program cannot report any more: PX4 and the truth decide
 LOOKS_FOR = {"free": "the red box", "pole": "the red box", "behind": "the red box"}
+
+
+def moment(phase):
+    """When something fails -> (what the flight program must have reported, or how far it must have turned (deg), seconds after that). takeoff: ordered,
+    but still on the ground (the simulated drone lifts off 4 s after the order); climb: about 0.6 m high on its way up; turning: while it turns to its first
+    new view; away: when it looks somewhere quite else than at the start."""
+    return {"climb": ("takeoff", 6.0), "fly": ("fly", 1.5), "search": ("search", 1.5), "turning": (10.0, 0.0), "away": (80.0, 0.0)}.get(phase, (phase, 0.5))
 
 
 def options(mode, world, fault):
@@ -109,6 +120,7 @@ class Log:
 
     def __init__(self, path):
         self.path, self.f, self.rows, self.phase, self.since = path, None, [], "", time.monotonic()
+        self.turned = []  # (when, heading in deg) of every control step
 
     def update(self):
         if self.f is None:
@@ -123,9 +135,15 @@ class Log:
                 return
             r = json.loads(line)
             self.rows.append(r)
+            if r["kind"] == "ctl":
+                self.turned.append((time.monotonic(), abs(r["yaw"])))
             p = {"event": r.get("what"), "ctl": r.get("phase")}.get(r["kind"])
             if p and p != self.phase and p not in ("vio lost", "vio back", "armed by a person", "bench state"):
                 self.phase, self.since = p, time.monotonic()
+
+    def since_turned(self, deg):
+        """When the drone first looked so far away from where it looked at the start (None: not yet)."""
+        return next((t for t, y in self.turned if y >= deg), None)
 
     def has(self, what):
         return any(r["kind"] == "event" and r["what"] == what for r in self.rows)
@@ -134,14 +152,14 @@ class Log:
 def fly_one(a, inst, case, seed):
     mode, fault, world = case.split("/")
     fault, _, phase = fault.partition("@")
-    after = 1.5 if phase in ("fly", "search") else 0.5
+    begin, after = moment(phase)
     name = f"{mode}_{fault}{'_' + phase if phase else ''}_{world}{'_noisy' if a.imu_noise > 0.5 else ''}_{seed}"
     d = os.path.join(a.out, name)
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
     params = {k: v for prof in ("vio", "failsafe") for k, (v, _w) in pp.PROFILES[prof].items() if k not in ("MAV_USEHILGPS", "EKF2_REQ_NSATS")}
     params.update(EKF2_EV_DELAY=LAG_MS, EKF2_EV_POS_X=CAM[0], EKF2_EV_POS_Y=CAM[1], EKF2_EV_POS_Z=CAM[2], COM_RC_IN_MODE=3,
-                  GF_ACTION=5, GF_MAX_HOR_DIST=2.0 if fault == "fence" else 9.0, GF_MAX_VER_DIST=3.0, SIM_GPS_USED=0)
+                  GF_ACTION=5, GF_MAX_HOR_DIST={"fence": 2.0, "gps": 3.0}.get(fault, 9.0), GF_MAX_VER_DIST=3.0, SIM_GPS_USED=10 if fault == "gps" else 0)
     px4 = argparse.Namespace(px4=a.px4, instance=inst, out=d, name="px4", imu_noise=a.imu_noise)
     for left in (f"fly_mission.py .*--sim-instance {inst} ", f"px4_link .*--sysid {inst + 1} "):  # from a flight that was broken off
         subprocess.run(["pkill", "-9", "-f", left], check=False)
@@ -163,6 +181,7 @@ def fly_one(a, inst, case, seed):
         vlm_port = 11500 + inst
         procs["world"] = subprocess.Popen([sys.executable, os.path.join(HERE, "sih_world.py"), "--instance", str(inst), "--world", world, "--seed", str(seed),
                                            "--vio-lag-ms", str(LAG_MS - 8), "--vlm-port", str(vlm_port), "--out", os.path.join(d, "world.npz"),
+                                           "--vio-above", str(TABLE_M if fault == "table" else 0.0), "--vio-nose-down", str(TILT_DEG if fault == "tilted" else 0.0),
                                            "--cam", *map(str, CAM)], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=open(os.path.join(d, "world.log"), "w"), text=True)
         person = S.Watcher(inst)
         person.start()
@@ -192,7 +211,8 @@ def fly_one(a, inst, case, seed):
                 armed_at = now
             if armed_at is not None and not person.armed and not log.has("armed by a person") and now - armed_at > 2 and prog.poll() is None:
                 armed_at = None  # refused: again
-            if fault not in ("none", "fence") and t_fault is None and log.phase == phase and now - log.since > after:
+            began = log.since_turned(begin) if isinstance(begin, float) else log.since if log.phase == begin else None
+            if fault not in BEFORE and t_fault is None and began is not None and now - began > after:
                 t_fault = time.time()
                 f = FAULTS[fault]
                 for c in f if isinstance(f, list) else [f]:
@@ -276,10 +296,7 @@ def fly_one(a, inst, case, seed):
     judge(res, d)
     if res.get("fault_wall") and "wall_minus_mono" in res:
         res["fault_wall_mono"] = res["fault_wall"] - res["wall_minus_mono"]
-    try:
-        res["ok"], res["expected"] = expected(res)
-    except (KeyError, TypeError) as e:
-        res["ok"], res["expected"] = False, f"no result: {e!r}"
+    res["ok"], res["expected"] = verdict(res)
     with open(os.path.join(d, "result.json"), "w") as f:
         json.dump(res, f, indent=1)
     p = os.path.join(d, "flight.jsonl")
@@ -298,9 +315,18 @@ def expected(r):
         if fault == "none":
             return r.get("outcome") == "done", "armed on the ground, DISARM ends it"
         to_land = [x[0] - r["fault_wall_mono"] for x in r["modes_abs"] if x[1] == "AUTO:LAND" and x[0] >= r["fault_wall_mono"]] if r.get("fault_wall_mono") else []
-        r["land_mode_after_s"] = round(to_land[0], 2) if to_land else None
-        return bool(to_land) and to_land[0] <= (16 if fault == "radio" else 4), "PX4 goes to Land within 4 s (radio: 16 s)"
-    if fault in ("none", "pause0.4", "pause0.8", "lost0.8", "jump1", "jumpup0.5", "tracking1.5") and not (r["phase"] == "takeoff" and fault != "pause0.4"):
+        after = to_land[0] if to_land else r.get("program_saw_land_after_s")  # without the radio nobody at the ground station sees PX4's mode
+        r["land_mode_after_s"] = None if after is None else round(after, 2)
+        return after is not None and after <= (16 if fault == "radio" else 4), "PX4 goes to Land within 4 s (radio: 16 s)"
+    if r.get("flew") is False and r["phase"] == "takeoff":
+        return bool(not r.get("error") and r.get("modes_abs") and not r["modes_abs"][-1][2]), "stays on the ground, motors off in the end"
+    if fault == "tilted":
+        return bool(not r["flew"] and "no go" in [e[0] for e in r["events"]]), "NO GO: does not take off"
+    if fault == "table":
+        want, there = {"hoverlow": 0.7, "mission": 1.2}.get(r["mode"], 1.0), r["mode"] != "mission" or 1.0 <= r["target_m"] <= 2.0
+        return bool(down and there and r["outcome"] in ("done", "arrived") and abs(r["highest_m"] - want) <= 0.2), "flies at its height above the floor, not above the table"
+    on_the_way_up = r["phase"] in ("takeoff", "climb")  # nothing is waited for there: it lands
+    if fault in ("none", "gps", "pause0.4", "pause0.8", "lost0.8", "jump1", "jumpup0.5", "tracking1.5") and not (on_the_way_up and fault != "pause0.4"):
         if r["mode"] == "mission":
             return bool(down and r["outcome"] == "arrived" and 1.0 <= r["target_m"] <= 2.0 and r["closest_m"] >= 0.45), "arrives 1-2 m from the target, touches nothing"
         if r["mode"] == "line":
@@ -310,7 +336,7 @@ def expected(r):
         return bool(down and r["outcome"] == "aborted" and t is not None and t <= 2), "motors off at once"
     if fault == "fence":
         return bool(down and r["outcome"] == "aborted" and r["farthest_m"] <= 4.5), "PX4 lands behind its 2 m fence"
-    if fault in ("gone", "camera", "ctrlc", "cable") + NOBODY_LEFT or r["phase"] == "takeoff":
+    if fault in ("gone", "camera", "ctrlc", "cable", "newframe0.8") + NOBODY_LEFT or on_the_way_up:
         return bool(down and t is not None and t <= 9 and m <= 2.0), "on the ground within 9 s and 2 m"
     if fault.startswith("depth"):
         return bool(down and r["after_fault_farthest_m"] <= 0.8 and r["closest_m"] >= 0.45), "stops within 0.8 m, lands when time is up"
@@ -321,6 +347,13 @@ def expected(r):
     return bool(down), "lands"
 
 
+def verdict(r):
+    try:
+        return expected(r)
+    except (KeyError, TypeError) as e:
+        return False, f"no result: {e!r}"
+
+
 def judge(res, d):
     """Numbers from the simulator's truth (world.npz) and the program's log."""
     rows = [json.loads(x) for x in open(os.path.join(d, "flight.jsonl"))] if os.path.exists(os.path.join(d, "flight.jsonl")) else []
@@ -329,6 +362,8 @@ def judge(res, d):
     res.update(outcome=end.get("outcome"), why=end.get("why"), events=[[r["what"], round(r["wall"], 2)] for r in ev],
                vlm_answers=sum(r["kind"] == "vlm" for r in rows), vlm_cut_off=sum(r["kind"] == "vlm_cut_off" for r in rows),
                vlm_dropped=sum(r["kind"] == "vlm_dropped" for r in rows), checks=next((r["checks"] for r in rows if r["kind"] == "checks"), None))
+    seen = [r["wall"] - res["fault_wall"] for r in ev if r["what"] == "bench state" and r["mode"] == "LAND" and r["wall"] >= res["fault_wall"]] if res.get("fault_wall") else []
+    res["program_saw_land_after_s"] = round(seen[0], 2) if seen else None
     ctl = [r for r in rows if r["kind"] == "ctl"]
     if ctl:
         t = np.array([r["wall"] for r in ctl])

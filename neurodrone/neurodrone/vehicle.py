@@ -149,6 +149,7 @@ class Px4Vehicle(Vehicle):
     # PX4 would notice nothing. So a third, small process watches the program: no new command for this long, or the
     # program gone -> it ends MAVSDK, the commands stop, PX4 lands after COM_OF_LOSS_T.
     DEADMAN_S = 0.5
+    ASKED_S = 1.5  # take-off and landing: the program counts as alive only while it goes on asking for the state (get_state)
 
     def __init__(self, address: str = "udpin://0.0.0.0:14540", link_beat_port: Optional[int] = None, grpc_port: int = 50051):
         """link_beat_port: on the real drone neurodrone/px4_link.py owns MAVSDK's server (port grpc_port) and watches this
@@ -160,6 +161,7 @@ class Px4Vehicle(Vehicle):
         # who has to show that it is alive: "ground" nobody; "auto" PX4 flies by itself (take-off, landing): this program;
         # "offboard" the control loop: only a new command counts
         self._phase = "ground"
+        self._asked = -math.inf
         self._sys = None
         self._st = VehicleState()
         self._tasks: List[asyncio.Task] = []
@@ -188,7 +190,8 @@ class Px4Vehicle(Vehicle):
         async def go():
             while True:
                 if self._phase == "auto":
-                    self._beat(b"k")
+                    if time.monotonic() - self._asked < self.ASKED_S:  # else a call to MAVSDK does not come back: the link lands the drone
+                        self._beat(b"k")
                 elif self._phase == "ground":
                     self._beat(b"p")
                 await asyncio.sleep(0.1)
@@ -304,6 +307,7 @@ class Px4Vehicle(Vehicle):
 
     # interface ----------------------------------------------------------------
     async def get_state(self) -> VehicleState:
+        self._asked = time.monotonic()
         s = self._st
         fresh = (time.monotonic() - self._last_msg) < self.TELEMETRY_TIMEOUT_S
         return VehicleState(armed=s.armed, in_air=s.in_air, engaged=s.engaged and fresh,
@@ -364,6 +368,10 @@ class Px4Vehicle(Vehicle):
                     raise
                 await asyncio.sleep(1.0)
 
+    async def disarm(self) -> None:
+        """Motors off. PX4 refuses it in the air (only the emergency stop works there)."""
+        await self._sys.action.disarm()
+
     async def ready_to_arm(self) -> None:
         """On the ground: into HOLD, the mode in which PX4 arms."""
         await self._sys.action.hold()
@@ -386,6 +394,9 @@ class Px4Vehicle(Vehicle):
         out = {p.name: ("int", p.value) for p in allp.int_params}
         out.update({p.name: ("float", p.value) for p in allp.float_params})
         return out
+
+    async def get_param(self, name: str) -> float:
+        return float(await self._sys.param.get_param_float(name))
 
     async def set_param(self, name: str, value: float) -> None:
         await self._sys.param.set_param_float(name, float(value))

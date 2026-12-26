@@ -3,6 +3,7 @@ with failures on purpose (the same flights with PX4: scripts/sim_flight_tests.py
 import asyncio
 import math
 import os
+import socket
 import sys
 import time
 import types
@@ -22,7 +23,7 @@ CAM = M.Pinhole(1280, 720, math.radians(69.4))
 DEP = M.Pinhole(640, 360, 1.56)
 
 GOOD = dict(color_age=0.1, depth_age=0.05, measured=0.9, vio_hz=59.0, vio_gap=0.03, vio_ok=True, vio_lag_ms=62.0, vio_still_m=0.01,
-            px4=True, mode="HOLD", armed=False, apart=0.05, params=[], ev_delay=60.0, cam_offset=(0.15, 0.0, 0.05), fence=True, battery=0.9,
+            px4=True, mode="HOLD", armed=False, apart=0.05, askew=(0.6, 0.4), params=[], ev_delay=60.0, cam_offset=(0.15, 0.0, 0.05), fence=True, battery=0.9,
             vlm_s=4.7, vlm_text='{"found": false}', ram_free_mb=1200, disk_free_gb=100.0, wifi=False, priority=True)
 
 
@@ -38,6 +39,7 @@ def test_everything_fine_is_go():
 @pytest.mark.parametrize("name, kw", [
     ("camera", dict(color_age=2.0)), ("camera", dict(depth_age=float("inf"))), ("VIO", dict(vio_hz=31.0)), ("VIO", dict(vio_ok=False)),
     ("VIO", dict(vio_gap=0.4)), ("VIO at rest", dict(vio_still_m=0.12)), ("VIO's age", dict(vio_lag_ms=130.0)), ("VIO's age", dict(vio_lag_ms=250.0, ev_delay=250.0)),
+    ("heading", dict(askew=(90.0, 0.4))), ("level", dict(askew=(0.6, 8.0))),
     ("PX4", dict(px4=False)), ("PX4 follows the VIO", dict(apart=0.6)), ("PX4 follows the VIO", dict(apart=None)),
     ("PX4's settings", dict(params=[("COM_OBL_RC_ACT", 4, 0, "differs", "")])), ("battery", dict(battery=0.3)),
     ("VLM", dict(vlm_s=None)), ("memory", dict(ram_free_mb=200)), ("disk", dict(disk_free_gb=0.5))])
@@ -47,10 +49,36 @@ def test_each_fault_keeps_the_drone_on_the_ground(name, kw):
 
 def test_what_does_not_matter_everywhere():
     assert _bad("bench", battery=None) == set() and _bad("carry", vio_still_m=0.3, battery=None, apart=0.1) == set()  # carried by hand
-    assert _bad("carry", px4=None, apart=None, params=None, ev_delay=None, battery=None) == set()  # without a Pixhawk
+    assert _bad("carry", px4=None, apart=None, askew=None, params=None, ev_delay=None, battery=None) == set()  # without a Pixhawk
     assert not {c.name for c in P.judge({**GOOD, "vlm_s": None}, "hover", vlm=False) if c.level == "NO"}  # hover without the VLM
     warn = {c.name for c in P.judge({**GOOD, "wifi": True, "fence": False, "measured": 0.1, "priority": False}, "mission", vlm=True) if c.level == "warn"}
     assert warn == {"Wi-Fi", "fence", "depth", "VLM's priority"}
+
+
+def test_30_pictures_per_second_may_fly():
+    """The way out when VIO and VLM do not fit together at 60 per second (jetson/README.md, stage 6a): --min-hz must also count for GO / NO GO."""
+    slow = {**GOOD, "vio_hz": 29.0}
+    a = fm.arguments(["mission", "--instruction", "x", "--min-hz", "22"])
+    assert not [c for c in P.judge(slow, "mission", vlm=True, lim=fm.limits(a)) if c.level == "NO"]
+    assert [c.name for c in P.judge(slow, "mission", vlm=True, lim=fm.limits(fm.arguments(["hover"]))) if c.level == "NO"] == ["VIO"]
+
+
+def test_hovering_with_the_vlm_goes_on_asking():
+    """This hover decides whether VIO and VLM fit together in flight. After two answers about the box in front of it, "search" would never ask again."""
+    assert fm.arguments(["hover", "--instruction", "x"]).vlm_when == "always" and fm.arguments(["bench", "--propellers-off", "--instruction", "x"]).vlm_when == "always"
+    assert fm.arguments(["mission", "--instruction", "x"]).vlm_when == "search" and fm.arguments(["carry", "--instruction", "x"]).vlm_when == "search"
+    assert fm.arguments(["hover", "--instruction", "x", "--vlm-when", "search"]).vlm_when == "search"
+
+
+def test_a_leftover_program_holds_the_door():
+    """After the bench test "it hangs" (pkill -STOP) the old program is still there."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.bind(("127.0.0.1", 0))
+    a = types.SimpleNamespace(flight_port=s.getsockname()[1])
+    with pytest.raises(SystemExit) as e:
+        fm.open_feed(a, None)
+    assert "pkill -9 -f fly_mission" in str(e.value)
+    s.close()
 
 
 # ---------------------------------------------------------------- whole flights
@@ -61,8 +89,11 @@ class Drone:
     def __init__(self):
         self.s = VehicleState(mode="HOLD", battery_frac=0.9)
         self.v, self.t, self.calls, self.down_since, self.refuse_land = (0, 0, 0, 0), None, [], None, 0
-        self.cable = None  # since when it is pulled
+        self.cable, self.t_first = None, None  # cable: since when it is pulled
         self.bench = False
+        self.on_the_table = False  # PX4 does not notice that it "landed": the motors go on until a person disarms
+        self.floor = 0.0  # where it stands, down from the VIO's zero
+        self.spool_up, self.t_up = 0.0, 0.0  # s between the order to take off and the lift-off (PX4: 4)
 
     def now(self):
         return time.monotonic()
@@ -71,13 +102,17 @@ class Drone:
         t = self.now()
         dt = 0 if self.t is None else (t - self.t) * self.SPEEDUP
         self.t, s = t, self.s
-        if s.mode == "TAKEOFF":
-            s.down_m = max(-self.alt, s.down_m - 0.8 * dt)
-            if s.down_m <= -self.alt + 1e-6:
+        if self.t_first is None:
+            self.t_first, s.down_m = t, self.floor
+        if s.mode == "TAKEOFF" and t < self.t_up:
+            pass
+        elif s.mode == "TAKEOFF":  # PX4 climbs by so much from where it stands
+            s.down_m = max(self.floor - self.alt, s.down_m - 0.8 * dt)
+            if s.down_m <= self.floor - self.alt + 1e-6:
                 s.mode = "HOLD"
         elif s.mode == "LAND":
-            s.down_m = min(0.0, s.down_m + 0.7 * dt)
-            if s.down_m >= 0 and s.armed:
+            s.down_m = min(self.floor, s.down_m + 0.7 * dt)
+            if s.down_m >= self.floor and s.armed and not self.on_the_table:
                 s.armed = False
         elif s.mode == "OFFBOARD":
             vx, vy, vz, yr = self.v
@@ -86,7 +121,7 @@ class Drone:
             s.east_m += (vx * math.sin(y) + vy * math.cos(y)) * dt
             s.down_m += vz * dt
             s.yaw_deg = (s.yaw_deg + yr * dt + 180) % 360 - 180
-        s.alt_m, s.in_air, s.engaged = -s.down_m, s.down_m < -0.1, s.mode == "OFFBOARD"
+        s.alt_m, s.in_air, s.engaged = -s.down_m, s.down_m < self.floor - 0.1, s.mode == "OFFBOARD"
         s.pos_age_s = 0.0 if self.cable is None else self.SPEEDUP * (t - self.cable)
         return VehicleState(**vars(s))
 
@@ -101,7 +136,7 @@ class Drone:
 
     async def takeoff(self, alt):
         self.calls.append("takeoff")
-        self.alt, self.s.mode = alt, "TAKEOFF"
+        self.alt, self.s.mode, self.t_up = alt, "TAKEOFF", self.now() + self.spool_up
 
     async def start_offboard(self):
         self.calls.append("offboard")
@@ -118,6 +153,12 @@ class Drone:
             self.refuse_land -= 1
             raise RuntimeError("COMMAND_DENIED")
         self.s.mode = "LAND"
+
+    async def disarm(self):
+        self.calls.append("disarm")
+        if self.s.down_m < self.floor - 0.05:
+            raise RuntimeError("COMMAND_DENIED_NOT_LANDED")
+        self.s.armed = False
 
     def release(self):
         self.calls.append("release")
@@ -141,21 +182,26 @@ class Feed:
     def __init__(self, drone):
         self.d, self.t0 = drone, time.monotonic()
         self.watch = types.SimpleNamespace(breaks=[], ok=lambda: self._ok, gone_s=lambda: self._gone)
-        self._ok, self._gone = True, 0.01
+        self._ok, self._gone, self.turned, self.nose = True, 0.01, 0.0, 0.0
+
+    @property
+    def rpy(self):
+        s = self.d.s
+        return math.radians(s.roll_deg), math.radians(s.pitch_deg + self.nose), math.radians(s.yaw_deg + self.turned)
 
     def position(self):
         return self.d.s.north_m, self.d.s.east_m, self.d.s.down_m
 
 
-def _fly(mode, plan=None, answer=None, monkeypatch=None, **kw):
+def _fly(mode, plan=None, answer=None, monkeypatch=None, drone=None, floor=0.0, **kw):
     """plan(flight, drone, feed, elapsed) is asked 50 times per second and may break things."""
     argv = [mode, "--start", "now", "--alt", "1.0", "--no-link", "--out", "/tmp/nd_test_flight", "--max-time", "20"] + (
         ["--instruction", "the red box"] if mode == "mission" else []) + [x for k, v in kw.items() for x in (["--" + k.replace("_", "-")] + ([] if v is True else [str(v)]))]
     a = fm.arguments(argv)
     a.hover_s, a.vlm_period = 0.2, 0.0
     a.cam_offset = (0.0, 0.0, 0.0)
-    drone = Drone()
-    drone.bench = mode == "bench"
+    drone = drone or Drone()
+    drone.bench, drone.floor = mode == "bench", floor
     feed, said = Feed(drone), []
     log = types.SimpleNamespace(rows=[], log=lambda kind, **f: log.rows.append((kind, f)))
     if monkeypatch is not None:
@@ -311,6 +357,117 @@ def test_line_stops_at_the_wall():
     assert any(f["phase"] == "blocked" for k, f in rows if k == "ctl")
 
 
+@pytest.mark.parametrize("floor", [0.75, 0.08, -0.3])
+def test_the_height_counts_from_where_the_drone_stands(floor):
+    """The VIO's zero is where the camera was when the VIO was started: on a table, or it has drifted since (independent review, 26 Dec 2026)."""
+    up = []
+    fl, d, rows, _ = _fly("hover", lambda fl, d, feed, t: up.append(d.floor - d.s.down_m), seconds=2.0, floor=floor)
+    held = [floor - f["d"] for k, f in rows if k == "ctl"]
+    assert fl.outcome == "done" and max(up) < 1.1 and held[-1] == pytest.approx(1.0, abs=0.1)
+
+
+def test_a_square_at_the_height_above_the_floor():
+    fl, _, rows, _ = _fly("square", side=1.0, vmax=1.0, floor=0.75)
+    assert fl.outcome == "done" and [0.75 - f["d"] for k, f in rows if k == "ctl"][-1] == pytest.approx(1.0, abs=0.1)
+
+
+def test_the_vio_comes_back_looking_elsewhere():
+    """It begins again at zero with new axes: PX4 keeps its own heading, every correction goes the wrong way."""
+    def plan(fl, d, feed, t):
+        if d.s.mode == "OFFBOARD":
+            seen = plan.__dict__.setdefault("t", t)
+            feed._gone, feed._ok = (0.7, False) if 0.2 < t - seen < 0.4 else (0.01, t - seen <= 0.2 or t - seen > 1.4)
+            if t - seen >= 0.4:
+                feed.turned = 90.0
+    fl, d, _, _ = _fly("hover", plan, seconds=10)
+    assert fl.outcome == "aborted" and "heading" in fl.why and plan.t is not None and not d.s.armed
+
+
+# ---------------------------------------------------------------- between arming and the height
+def _armed_by_a_person(then):
+    """then(flight, drone, feed) happens 1 s after the arming, 1 s before the take-off would be ordered."""
+    def plan(fl, d, feed, t):
+        if t > 0.2 and not hasattr(plan, "t"):
+            plan.t, d.s.armed = t, True
+        elif hasattr(plan, "t") and t - plan.t > 1.0 and not hasattr(plan, "done"):
+            plan.done = True
+            then(fl, d, feed)
+    return plan
+
+
+@pytest.mark.parametrize("then, why", [
+    (lambda fl, d, feed: fl.stop("stopped by hand"), "stopped by hand"),
+    (lambda fl, d, feed: setattr(d.s, "armed", False), "disarmed"),
+    (lambda fl, d, feed: setattr(feed, "_ok", False), "VIO")])
+def test_the_two_seconds_after_arming(then, why):
+    """Until the review the program looked away in these 2 s: it took off after Ctrl+C, and it ordered a take-off for a drone that had been disarmed again - which PX4
+    remembers: the next arming would have made it jump up."""
+    fl, d, _, _ = _fly("hover", _armed_by_a_person(then), start="qgc", seconds=1)
+    assert fl.outcome == "not started" and why in fl.why
+    assert "takeoff" not in d.calls and not d.s.armed
+
+
+@pytest.mark.parametrize("height, by", [(0.0, "disarm"), (0.4, "land")])
+def test_the_vio_is_lost_during_the_take_off(height, by):
+    """Between the order and the lift-off lie about 4 s. PX4's Land lets the motors turn for 8 s more there; it takes a plain "motors off" only on the ground."""
+    def plan(fl, d, feed, t):
+        if d.s.mode == "TAKEOFF" and -d.s.down_m >= height:
+            feed._ok = False
+    d = Drone()
+    d.spool_up = 1.0
+    fl, d, _, _ = _fly("hover", plan, seconds=5, drone=d)
+    assert fl.outcome == "aborted" and by in d.calls and not d.s.armed
+    assert ("land" in d.calls) == (by == "land")
+
+
+def test_a_person_takes_over_during_the_take_off():
+    """With a gamepad. The program must let go here as well: else the link thinks that it has died, and lands the drone against his will."""
+    def plan(fl, d, feed, t):
+        if d.s.mode == "TAKEOFF" and d.s.down_m < -0.3:
+            d.s.mode, plan.t = "POSCTL", t
+        elif hasattr(plan, "t") and t - plan.t > 1.0:
+            d.s.armed = False
+    fl, d, _, said = _fly("hover", plan, seconds=5)
+    assert fl.outcome == "handed over" and "release" in d.calls and "land" not in d.calls
+
+
+@pytest.mark.parametrize("call", ["takeoff", "start_offboard", "ready_to_arm"])
+def test_a_call_that_never_comes_back(call):
+    d = Drone()
+
+    async def never(*_a):
+        d.calls.append(call)
+        await asyncio.sleep(3600)
+    if call == "ready_to_arm":
+        d.s.mode = "OFFBOARD"  # as after a flight
+    setattr(d, call, never)
+    t0 = time.monotonic()
+    fl, d, _, _ = _fly("hover", seconds=5, drone=d)
+    assert fl.outcome in ("error", "not started") and time.monotonic() - t0 < 15
+    assert not d.s.armed
+
+
+def test_px4_is_not_left_in_the_mode_of_the_flight():
+    """Left in TAKEOFF, the next arming, whoever does it and whatever for, would make the drone jump up."""
+    def plan(fl, d, feed, t):
+        if d.s.mode == "TAKEOFF" and d.s.down_m < -0.02:
+            d.s.armed = False  # a person has disarmed
+    fl, d, _, _ = _fly("hover", plan, seconds=5)
+    assert fl.outcome == "aborted" and d.s.mode == "HOLD"
+
+
+def test_the_cable_is_pulled_after_the_program_has_let_go():
+    def plan(fl, d, feed, t):
+        if d.s.mode == "OFFBOARD":
+            plan.__dict__.setdefault("t", t)
+            if t - plan.t > 0.3:
+                d.s.mode = "HOLD"
+        elif "release" in d.calls and d.cable is None:
+            d.cable = time.monotonic()
+    fl, d, _, said = _fly("hover", plan, seconds=10)  # d.s.armed stays: nothing is heard of it any more
+    assert fl.outcome == "handed over" and any("no contact" in s for s in said)
+
+
 def test_stopped_by_hand():
     fl, d, _, _ = _fly("hover", lambda fl, d, feed, t: fl.stop("Ctrl+C") if t > 1.5 else None, seconds=20)
     assert fl.outcome == "aborted" and "Ctrl+C" in fl.why and not d.s.armed
@@ -321,6 +478,73 @@ def test_on_the_bench_the_button_is_called_disarm():
     fl, d, _, said = _fly("bench", propellers_off=True, seconds=0.5)
     assert fl.outcome == "done" and any("DISARM in QGroundControl" in s for s in said)
     assert not [s for s in said if "KILL" in s.upper() or "EMERGENCY" in s]
+
+
+def test_on_the_bench_px4s_own_landing_is_ordered_once_more():
+    """PX4 went to Land by itself (the VIO was taken away). If the program then says nothing more, the link takes it for dead after 0.5 s and lets no word of it
+    through any more, also not the setting that has to be put back (PX4's simulator, 26 Dec 2026)."""
+    def plan(fl, d, feed, t):
+        d.on_the_table = True
+        if t > 1.0 and "gone" not in d.calls:
+            d.calls.append("gone")
+            feed._ok, feed._gone, d.s.mode = False, 1.5, "LAND"
+        if t > 2.5:
+            d.s.armed = False  # DISARM in QGroundControl
+    fl, d, _, _ = _fly("bench", plan, propellers_off=True, seconds=20)
+    assert fl.outcome == "done" and d.calls[d.calls.index("gone"):].count("land") == 1
+
+
+def test_the_cable_is_pulled_on_the_bench():
+    """PX4 says nothing more, so "motors off" is never seen: the program must end all the same (it did not, also not with Ctrl+C)."""
+    def plan(fl, d, feed, t):
+        d.on_the_table = True
+        if t > 1.0 and d.cable is None:
+            d.cable, d.refuse_land = time.monotonic(), 10 ** 6
+    fl, d, _, said = _fly("bench", plan, propellers_off=True, seconds=20)
+    assert fl.outcome == "done" and "no contact" in fl.why and any("DISARM" in s for s in said[-2:])
+
+
+def test_a_second_ctrl_c_ends_the_bench_test():
+    def plan(fl, d, feed, t):
+        d.on_the_table = True
+        for at in (1.0, 2.0):
+            if t > at and at not in plan.__dict__.setdefault("pressed", []):
+                plan.pressed.append(at)
+                fl.stop("stopped by hand")
+    t0 = time.monotonic()
+    fl, d, _, _ = _fly("bench", plan, propellers_off=True, seconds=20)
+    assert fl.outcome == "done" and "stopped by hand" in fl.why and 1.5 < time.monotonic() - t0 < 6 and d.s.armed
+
+
+class Settings:
+    """PX4's settings, over a cable that may be pulled."""
+
+    def __init__(self, limit, broken=False):
+        self.p, self.broken, self.sets = {"COM_DISARM_PRFLT": limit}, broken, []
+
+    async def get_param(self, name):
+        if self.broken:
+            raise RuntimeError("StatusCode.UNAVAILABLE")
+        return self.p[name]
+
+    async def set_param(self, name, value):
+        if self.broken:
+            raise RuntimeError("StatusCode.UNAVAILABLE")
+        self.p[name] = value
+        self.sets.append((name, value))
+
+
+def test_the_time_limit_for_armed_motors_comes_back():
+    """bench switches PX4's limit off ("armed for 10 s without a take-off: motors off"). The program killed or the cable pulled, as the bench test wants it: it stays off."""
+    said = []
+    left_off = Settings(-1.0)
+    asyncio.run(fm.limit_back(left_off, said.append))
+    assert left_off.p["COM_DISARM_PRFLT"] == 10.0 and len(said) == 1
+    fine = Settings(10.0)
+    asyncio.run(fm.limit_back(fine, said.append))
+    assert fine.sets == [] and len(said) == 1
+    asyncio.run(fm.limit_back(Settings(-1.0, broken=True), said.append))  # no traceback: one sentence, what happens next
+    assert len(said) == 2 and "next start" in said[1]
 
 
 def test_bench_needs_the_propellers_off():
@@ -346,6 +570,14 @@ def test_carry_tells_the_person_what_the_drone_would_do():
     assert "right" in fm.what_to_do(c(0.4, 0.2, 0, 0, "avoid", "going around right 20 deg"), s, np.array([3.0, 0, -1]))
 
 
+def test_a_person_is_not_told_to_correct_every_degree():
+    """The drone corrects its heading all the way; a person who tries that stands there and swings left and right (0.8 m before the goal, 26 Dec 2026)."""
+    s, goal, c = VehicleState(), np.array([3.0, 0, -1]), M.Command
+    assert "forward" in fm.what_to_do(c(0.5, 0, 0, 1.0, "fly"), s, goal) and "forward" in fm.what_to_do(c(0.5, 0, 0, -9.0, "fly"), s, goal)  # 6 degrees
+    assert fm.what_to_do(c(0.4, 0, 0, 20.0, "fly"), s, goal).startswith("turn right")  # 13 degrees or more
+    assert fm.what_to_do(c(0, 0, 0, 5.0, "search", "turning to +30 deg"), s, None).startswith("turn right")  # the last degrees to a new view
+
+
 class Person(Drone):
     """Carries the camera and does what the program says, in its own words."""
 
@@ -369,7 +601,7 @@ class Person(Drone):
         return VehicleState(**vars(s))
 
 
-def _carry(monkeypatch, plan=None, first=(), max_time=25):
+def _carry(monkeypatch, plan=None, first=(), max_time=60):
     """first: what the VLM says before it sees the box, which is 5 m ahead of the start."""
     a = fm.arguments(["carry", "--no-px4", "--instruction", "the red box", "--out", "/tmp/nd_test_flight", "--max-time", str(max_time)])
     a.hover_s, a.vlm_period = 0.2, 0.0
@@ -398,7 +630,7 @@ def _carry(monkeypatch, plan=None, first=(), max_time=25):
                 plan(fl, p, feed, time.monotonic() - t0)
                 await asyncio.sleep(0.02)
         m = asyncio.create_task(meddle())
-        await asyncio.wait_for(fl.carry(p.get_state), 40)
+        await asyncio.wait_for(fl.carry(p.get_state), 80)
         m.cancel()
         return fl
     return asyncio.run(go()), p, log.rows, said

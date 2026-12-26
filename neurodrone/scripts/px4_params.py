@@ -34,6 +34,7 @@ PROFILES = {
         "EKF2_HGT_REF": (3, "height reference = vision"),
         "EKF2_EV_DELAY": (50.0, "age of a position when it arrives (ms): --lag, measured by fly_mission.py and vio_load_test.py"),
         "EKF2_GPS_CTRL": (0, "no GPS indoors"),
+        "SYS_HAS_GPS": (0, "PX4 must not look at the GPS at all: by a window it could take its home, the middle of the fence, from it"),
         "EKF2_BARO_CTRL": (1, "barometer on, second to the vision: without it PX4 has no height at all once the vision is gone"),
         "EKF2_RNG_CTRL": (0, "no range sensor"),
         "EKF2_MAG_TYPE": (5, "no magnetometer (steel and cables indoors); heading from vision"),
@@ -74,7 +75,7 @@ PROFILES = {
     },
 }
 # "reboot required" in PX4 v1.17.0's own list
-REBOOT_NEEDED = {"MAV_0_FORWARD", "EKF2_EV_DELAY", "EKF2_HGT_REF", "EKF2_MAG_TYPE", "SYS_HAS_MAG", "MAV_1_CONFIG", "SER_TEL2_BAUD", "UXRCE_DDS_CFG"}
+REBOOT_NEEDED = {"MAV_0_FORWARD", "EKF2_EV_DELAY", "EKF2_HGT_REF", "EKF2_MAG_TYPE", "SYS_HAS_MAG", "SYS_HAS_GPS", "MAV_1_CONFIG", "SER_TEL2_BAUD", "UXRCE_DDS_CFG"}
 
 
 GIVEN = set()  # values that the command line gave

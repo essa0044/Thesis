@@ -67,7 +67,8 @@ def arguments(argv=None):
     ap.add_argument("--hover-s", type=float, default=3.0, help="stay this long at the goal")
     ap.add_argument("--standoff", type=float, default=1.5, help="stop this far before the target (m)")
     ap.add_argument("--search", choices=["sweep", "active"], default="sweep")
-    ap.add_argument("--vlm-when", choices=["search", "always"], default="search", help="search: the VLM is not asked again once the goal is confirmed")
+    ap.add_argument("--vlm-when", choices=["search", "always"], default=None,
+                    help="search (mission, carry): the VLM is not asked again once the goal is confirmed; always (hover, bench): it computes all the time")
     g = ap.add_argument_group("guard")
     g.add_argument("--radius", type=float, default=0.8)
     g.add_argument("--stop-dist", type=float, default=1.2)
@@ -111,6 +112,7 @@ def arguments(argv=None):
         ap.error("--alt 0.4 to 3 m, --vmax 0.1 to 1 m/s")
     a.no_avoid = a.no_avoid or (a.mode in ("line", "square", "hover") and not a.avoid)
     a.search_yaw = a.yaw_rate if a.mode in ("mission", "carry") else 0.0
+    a.vlm_when = a.vlm_when or ("search" if a.mode in ("mission", "carry") else "always")
     a.arrive_m = 0.2 if a.mode in ("line", "square") else 0.5  # how close counts as there (m)
     a.consensus_need, a.consensus_window, a.consensus_tol = 2, 3, 1.5
     a.cam_offset = (0.0, 0.0, 0.0)  # read from PX4's parameters later
@@ -130,7 +132,7 @@ def what_to_do(c: M.Command, s, goal) -> str:
     """carry: the drone's command, as words for the person who carries it."""
     if c.phase == "blocked":
         return f"STOP: {c.note}"
-    if abs(c.yaw_rate) > 0.5:
+    if abs(c.yaw_rate) > (15.0 if c.phase == "fly" else 0.5):  # on the way: only from 10 degrees on, nobody walks straighter than that
         return f"turn {'right' if c.yaw_rate > 0 else 'left'} slowly ({c.note or 'towards the goal'})"
     if c.phase == "arrived":
         return "ARRIVED: here the drone would hover and land"
@@ -157,8 +159,11 @@ def ask_tape(ask, say):
 
 
 # ----------------------------------------------------------------------------- a flight
+CALL_S = 5.0  # a call to MAVSDK that takes longer does not come back
+
+
 class Flight:
-    """veh: neurodrone.vehicle.Px4Vehicle; cams: colour and depth; feed: the VIO (watch, position())."""
+    """veh: neurodrone.vehicle.Px4Vehicle; cams: colour and depth; feed: the VIO (watch, position(), rpy)."""
 
     def __init__(self, a, veh, cams, feed, log, say, gate=None):
         self.a, self.veh, self.cams, self.feed, self.log, self.say, self.gate = a, veh, cams, feed, log, say, gate
@@ -168,13 +173,21 @@ class Flight:
         self.state = None  # newest, also for the VLM's thread
         self.worker = None
         self.outcome, self.why = "error", ""
-        self._stop = None
+        self._stop, self._pressed = None, 0
         self._breaks0 = 0
         self._armed = False  # seen armed
         self._unheard = False  # a command could not be sent
+        self._ordered_up = False  # a take-off was ordered
+        self.ground = 0.0  # height of the place where it stands, in the VIO's coordinates: their zero is where the camera was when the VIO was started
 
     def stop(self, why: str) -> None:
-        self._stop = self._stop or why
+        self._stop, self._pressed = self._stop or why, self._pressed + 1
+
+    async def _call(self, what: str, call, limit_s: float = CALL_S):
+        try:
+            return await asyncio.wait_for(call, limit_s)
+        except (TimeoutError, asyncio.TimeoutError):  # two different things before Python 3.11
+            raise RuntimeError(f"PX4 does not answer to: {what}") from None
 
     def event(self, what: str, **kw) -> None:
         self.log.log("event", what=what, **kw)
@@ -199,8 +212,9 @@ class Flight:
         w = self.feed.watch
         if self.a.no_rules:
             return s, "go", ""
+        askew = F.askew_deg(s, self.feed.rpy) if w.gone_s() < 0.2 else None
         act, why = self.rules.step(time.monotonic(), s.mode, s.pos_age_s < 1.0, w.ok(), w.gone_s(), len(w.breaks) - self._breaks0,
-                                   F.apart_m(s, self.feed.position(), self.a.cam_offset), allowed)
+                                   F.apart_m(s, self.feed.position(), self.a.cam_offset), allowed, askew)
         return s, act, why
 
     async def run(self) -> str:
@@ -213,7 +227,9 @@ class Flight:
         finally:
             if self.worker is not None:
                 self.worker.stop = True
-            if self.outcome != "handed over":
+            if self.outcome == "handed over":
+                await self._let_go()
+            else:
                 await self._come_down()
             self.event("end", outcome=self.outcome, why=self.why, n=self.state and self.state.north_m, e=self.state and self.state.east_m,
                        d=self.state and self.state.down_m)
@@ -241,10 +257,15 @@ class Flight:
                 self.say("WAIT, do not arm: the VIO is not to be trusted at the moment")
             await asyncio.sleep(0.05)
         self.event("armed by a person")
-        await asyncio.sleep(2.0)
-        if not self.feed.watch.ok():
-            self.outcome, self.why = "not started", "the VIO was lost while arming"
-            return False
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < 2.0:  # his finger is still on the button
+            s, act, why = await self._look(("HOLD", "READY"))
+            if not s.armed:
+                act, why = "land", "disarmed again"
+            if act != "go":
+                self.outcome, self.why = "not started", why
+                return False
+            await asyncio.sleep(0.05)
         return True
 
     async def _on_the_ground(self) -> bool:
@@ -254,12 +275,15 @@ class Flight:
             if time.monotonic() - t0 > 10:
                 self.outcome, self.why = "not started", "PX4 does not go to HOLD"
                 return False
-            try:
-                await self.veh.ready_to_arm()
-            except Exception as e:  # noqa: BLE001
-                self.event("hold refused", error=repr(e)[:200])
+            await self._hold_mode()
             await asyncio.sleep(0.5)
         return True
+
+    async def _hold_mode(self) -> None:
+        try:
+            await asyncio.wait_for(self.veh.ready_to_arm(), 2.0)
+        except Exception as e:  # noqa: BLE001
+            self.event("hold refused", error=repr(e)[:200])
 
     async def _get_up(self) -> bool:
         self._breaks0 = len(self.feed.watch.breaks)
@@ -271,24 +295,26 @@ class Flight:
         else:
             await self.veh.arm(wait_s=40.0)
         self._breaks0 = len(self.feed.watch.breaks)
+        self.state = await self.veh.get_state()
+        self.ground = self.state.alt_m
+        self.pilot.alt = self.ground + self.a.alt
         self.say(f"take-off to {self.a.alt} m")
-        self.event("takeoff", alt=self.a.alt)
-        await self.veh.takeoff(self.a.alt)
+        self.event("takeoff", alt=self.a.alt, ground=round(self.ground, 3))
+        self._ordered_up = True
+        await self._call("take-off", self.veh.takeoff(self.a.alt))
         t0 = time.monotonic()
         while True:
             s, act, why = await self._look(("TAKEOFF", "HOLD", "READY"))
-            if act == "leave" and time.monotonic() - t0 < 2.0:  # PX4 reports its mode once per second
-                act = "go"
             if act == "wait":
                 act = "land"  # during the take-off there is nothing to wait for
             if act == "go" and time.monotonic() - t0 > 20:
                 act, why = "land", "the take-off took more than 20 s"
             if act != "go":
                 return self._give_up(act, why)
-            if s.alt_m >= 0.9 * self.a.alt:
+            if s.alt_m - self.ground >= 0.9 * self.a.alt:
                 break
             await asyncio.sleep(0.05)
-        await self.veh.start_offboard()
+        await self._call("OFFBOARD", self.veh.start_offboard())
         t0 = time.monotonic()
         while True:
             s, act, why = await self._look(("TAKEOFF", "HOLD", "OFFBOARD"))
@@ -312,7 +338,7 @@ class Flight:
         """line, square: points in PX4's coordinates, from the place and heading at the start."""
         y = math.radians(s.yaw_deg)
         pts = {"line": [(self.a.dist, 0)], "square": [(self.a.side, 0), (self.a.side, self.a.side), (0, self.a.side), (0, 0)]}.get(self.a.mode, [])
-        return [np.array([s.north_m + f * math.cos(y) - r * math.sin(y), s.east_m + f * math.sin(y) + r * math.cos(y), -self.a.alt]) for f, r in pts]
+        return [np.array([s.north_m + f * math.cos(y) - r * math.sin(y), s.east_m + f * math.sin(y) + r * math.cos(y), -self.pilot.alt]) for f, r in pts]
 
     def _ask_the_vlm(self):
         w = self.worker = F.VlmWorker(self.a, self.cams, lambda: self.state, self.log, gate=self.gate, say=self.say)
@@ -329,11 +355,7 @@ class Flight:
         while True:
             t0 = time.monotonic()
             s, act, why = await self._look()
-            if act == "leave":
-                self._give_up(act, why)
-                await self._let_go()
-                return
-            if act == "land":
+            if act in ("leave", "land"):
                 self._give_up(act, why)
                 return
             if t0 - t_start > a.max_time:
@@ -405,6 +427,7 @@ class Flight:
         p = self.feed.position()
         self.log.log("ctl", phase=cmd.phase, note=cmd.note, mode=s.mode, armed=s.armed, vx=cmd.vx, vy=cmd.vy, vz=cmd.vz, yaw_rate=cmd.yaw_rate,
                      n=s.north_m, e=s.east_m, d=s.down_m, yaw=s.yaw_deg, roll=s.roll_deg, pitch=s.pitch_deg, vio=p,
+                     vio_rpy=[round(math.degrees(v), 2) for v in self.feed.rpy],
                      apart=F.apart_m(s, p, self.a.cam_offset), vio_ok=self.feed.watch.ok(), breaks=len(self.feed.watch.breaks),
                      depth_age=None if math.isinf(dage) else round(dage, 3), depth_frozen=self.pilot.watchdog.frozen,
                      guard_dist=None if g is None or math.isinf(g.dist_ahead_m) else round(g.dist_ahead_m, 3),
@@ -417,19 +440,39 @@ class Flight:
         self.event("let go", mode=self.state.mode)
         self.say(f"PX4 is in {self.state.mode}: the drone is yours. This program sends nothing more, only the positions go on. "
                  "Land with QGroundControl.")
+        pressed = self._pressed
         while True:
             s = self.state = await self.veh.get_state()
             if not s.armed:
                 self.say("motors off")
                 return
+            if s.pos_age_s > 10.0:
+                self._no_contact()
+                return
+            if self._pressed > pressed:
+                self.say("this program ends; the positions go on until the motors are off")
+                return
             await asyncio.sleep(0.2)
+
+    def _no_contact(self) -> None:
+        self.event("no contact")
+        self.say("no contact with PX4 any more (cable?): it lands by itself; if it does not: EMERGENCY STOP in QGroundControl")
 
     async def _come_down(self) -> None:
         """Order the landing until PX4 does it, and wait until the motors are off."""
         t0, ordered, landed_by_us, told = time.monotonic(), -1e9, False, time.monotonic()
         s = self.state = await self.veh.get_state()
         if not s.armed:
+            if self._ordered_up:
+                await self._hold_mode()  # PX4 remembers TAKEOFF or OFFBOARD: the next arming, by whomever and for whatever, would make it fly
             return
+        if not self._ordered_up or s.alt_m - self.ground < 0.1:  # still on the floor: motors off at once. PX4 refuses this order in the air
+            self.event("disarm", why=self.why)
+            try:
+                await asyncio.wait_for(self.veh.disarm(), 1.0)
+                ordered = time.monotonic()
+            except Exception as e:  # noqa: BLE001
+                self.event("disarming refused", error=repr(e)[:200])
         self.event("landing", why=self.why or self.outcome)
         while True:
             now = time.monotonic()
@@ -437,10 +480,10 @@ class Flight:
             if not s.armed:
                 self.event("motors off", after_s=round(now - t0, 1))
                 self.say(f"on the ground, motors off ({now - t0:.0f} s)")
+                await self._hold_mode()
                 return
             if s.pos_age_s > 10.0:
-                self.event("no contact")
-                self.say("no contact with PX4 any more (cable?): it lands by itself; if it does not: EMERGENCY STOP in QGroundControl")
+                self._no_contact()
                 return
             if s.mode == "LAND":
                 landed_by_us = True
@@ -467,12 +510,12 @@ class Flight:
             if not await self._wait_for_a_person():
                 return
         self._breaks0 = len(self.feed.watch.breaks)
-        await self.veh.start_offboard()
+        await self._call("OFFBOARD", self.veh.start_offboard())
         if self.a.start == "now":
             await self.veh.arm(wait_s=40.0)
         self.event("bench")
         self.say("the motors turn. Now take something away (list: jetson/README.md, stage 5). DISARM in QGroundControl ends the test.")
-        t0, last, over = time.monotonic(), None, None
+        t0, last, over, ordered, pressed = time.monotonic(), None, None, False, 0
         while True:
             s, act, why = await self._look(("OFFBOARD", "HOLD", "TAKEOFF", "READY") if time.monotonic() - t0 < 3 else IN_THE_AIR)
             now = (s.mode, s.armed, self.feed.watch.ok())
@@ -482,13 +525,20 @@ class Flight:
                 self.say(f"{time.monotonic() - t0:6.1f} s  PX4: {s.mode}, motors {'ON' if s.armed else 'OFF'}, VIO {'ok' if now[2] else 'NOT ok'}")
             if not s.armed and time.monotonic() - t0 > 2:
                 self.outcome, self.why = "done", "motors off"
+                await self._hold_mode()
+                return
+            if over is not None and (s.pos_age_s > 10.0 or self._pressed > pressed):
+                self.outcome, self.why = "done", over if self._pressed > pressed else f"{over}; no contact any more"
+                self.event("bench left", why=self.why)
+                self.say("this test ends here, but the motors may still be on: DISARM in QGroundControl")
                 return
             if over is None and (act == "land" or time.monotonic() - t0 > self.a.seconds):
-                over = why or "time is up"
+                over, pressed = why or "time is up", self._pressed
                 self.event("bench over", why=over, t=round(time.monotonic() - t0, 2))
                 self.say(f"{time.monotonic() - t0:6.1f} s  LAND ordered: {over}. On the bench the motors go on: press DISARM in QGroundControl.")
             if over is not None:
-                if s.mode != "LAND":
+                if s.mode != "LAND" or not ordered:  # once also when PX4 went there by itself: else the link takes this program for dead
+                    ordered = True
                     try:
                         await asyncio.wait_for(self.veh.land(), 1.0)
                     except Exception as e:  # noqa: BLE001
@@ -554,6 +604,17 @@ class Flight:
 
 
 # ----------------------------------------------------------------------------- before the flight
+def limits(a) -> dict:
+    return {**P.LIMITS, "vio_hz": a.min_hz}
+
+
+def open_feed(a, gate) -> VioFeed:
+    try:
+        return VioFeed(port=a.flight_port, watch=VioWatch(), gate=gate)
+    except OSError as e:
+        raise SystemExit(f"another flight program is still there ({e}). Look: pgrep -af fly_mission    End it: pkill -9 -f fly_mission") from None
+
+
 def _ram_free_mb() -> float:
     try:
         with open("/proc/meminfo") as f:
@@ -571,7 +632,7 @@ def _wifi_on() -> bool:
 
 async def facts(a, veh, cams, feed, say) -> dict:
     """5 s of looking, then one question to the VLM."""
-    pos, stamps, t0, apart = [], [], time.monotonic(), []
+    pos, stamps, t0 = [], [], time.monotonic()
     n0 = feed.n
     last_n, gap, t_last = feed.n, 0.0, time.monotonic()
     while time.monotonic() - t0 < 5.0:
@@ -587,15 +648,22 @@ async def facts(a, veh, cams, feed, say) -> dict:
     depth, dage = cams.depth()
     f.update(color_age=cams.rgb()[1], depth_age=dage,
              measured=None if depth is None else M.measured_share(depth, F.camera_models(cams)[1], np.array([1.0, 0, 0]), a.radius))
-    f.update(px4=None, mode="", apart=None, params=None, ev_delay=None, cam_offset=None, fence=None, battery=None)
+    f.update(px4=None, mode="", apart=None, askew=None, params=None, ev_delay=None, cam_offset=None, fence=None, battery=None)
     if veh is not None:
         from px4_params import PROFILES, compare
         cur = await veh.read_params()
         num = {k: v for k, (_t, v) in cur.items()}
         a.cam_offset = tuple(float(num.get(f"EKF2_EV_POS_{x}", 0.0)) for x in "XYZ")
-        s = await veh.get_state()
+        both = []  # PX4 and the VIO side by side, for a second
+        for _ in range(20):
+            s = await veh.get_state()
+            if feed.position() is not None:
+                both.append((F.apart_m(s, feed.position(), a.cam_offset), *F.askew_deg(s, feed.rpy)))
+            await asyncio.sleep(0.05)
+        apart, turned, tilted = np.median(both, 0) if both else (None, None, None)
         rows = [r for prof in ("vio", "failsafe") for r in compare(prof, cur) if r[0] not in ("EKF2_EV_DELAY", "MAV_USEHILGPS", "EKF2_REQ_NSATS")]
-        f.update(px4=s.pos_age_s < 2.0, mode=s.mode, apart=F.apart_m(s, feed.position(), a.cam_offset), params=rows, ev_delay=num.get("EKF2_EV_DELAY"),
+        f.update(px4=s.pos_age_s < 2.0, mode=s.mode, apart=None if apart is None else float(apart),
+                 askew=None if turned is None else (float(turned), float(tilted)), params=rows, ev_delay=num.get("EKF2_EV_DELAY"),
                  cam_offset=a.cam_offset, fence=num.get("GF_ACTION") == 5 and (num.get("GF_MAX_HOR_DIST") or 0) > 0, battery=s.battery_frac)
     f.update(vlm_s=None, vlm_text="")
     if a.instruction:
@@ -630,6 +698,20 @@ def start_link(a, say):
     return p
 
 
+LIMIT = "COM_DISARM_PRFLT"
+
+
+async def limit_back(veh, say) -> None:
+    """PX4 switches the motors off when they have been on for 10 s without a take-off. bench must switch this off, and what is done to the program
+    there (killed, cable pulled) keeps it from switching it on again. So every start of this program looks as well."""
+    try:
+        if await asyncio.wait_for(veh.get_param(LIMIT), 10.0) < 0:
+            await asyncio.wait_for(veh.set_param(LIMIT, 10.0), 10.0)
+            say(f"{LIMIT} is back at 10 s (off only for bench tests)")
+    except Exception:  # noqa: BLE001
+        say(f"no contact with the Pixhawk: {LIMIT} stays off (motors that are on without a take-off stay on) until the next start of this program sets it back")
+
+
 def outside_say(log):
     lock = threading.Lock()
 
@@ -652,7 +734,7 @@ async def main_async(a) -> int:
     log.log("start", argv=sys.argv, settings={k: v for k, v in vars(a).items()})
     say(f"{a.mode}: logs in {a.out}")
     gate = VioGate(min_hz=a.min_hz)
-    feed = VioFeed(port=a.flight_port, watch=VioWatch(), gate=gate)
+    feed = open_feed(a, gate)
     cams = BridgeCameras(a.shm_dir)
     cams.wait()
     link = veh = None
@@ -663,10 +745,11 @@ async def main_async(a) -> int:
             veh = Px4Vehicle(link_beat_port=a.beat_port, grpc_port=a.grpc_port)
             await veh.connect()
             await veh.set_indoor_origin()
+            await limit_back(veh, say)
             await asyncio.sleep(2.0)
         f = await facts(a, veh, cams, feed, say)
         log.log("facts", **{k: v for k, v in f.items() if k != "params"}, params=[r[:4] for r in f["params"] or []])
-        checks = P.judge(f, a.mode, vlm=bool(a.instruction))
+        checks = P.judge(f, a.mode, vlm=bool(a.instruction), lim=limits(a))
         bad = [c for c in checks if c.level == "NO" and c.name not in a.skip]
         for c in checks:
             say(f"  {'ok  ' if c.level == 'ok' else 'WARN' if c.level == 'warn' else 'SKIP' if c.name in a.skip else 'NO  '} {c.name}: {c.text}")
@@ -688,11 +771,11 @@ async def main_async(a) -> int:
             if fl.outcome == "arrived" and sys.stdin.isatty():
                 log.log("tape", target_m=await asyncio.to_thread(ask_tape, input, say))
         elif a.mode == "bench":
-            await veh.set_param("COM_DISARM_PRFLT", -1.0)
+            await veh.set_param(LIMIT, -1.0)
             try:
                 await fl.bench()
             finally:
-                await veh.set_param("COM_DISARM_PRFLT", 10.0)
+                await limit_back(veh, say)
             log.log("event", what="end", outcome=fl.outcome, why=fl.why)
         else:
             await fl.run()

@@ -74,3 +74,45 @@ def test_the_stand_in_vlm_finds_the_colour():
     got = json.loads(W.find_colour(jpeg_bytes(img), "red"))
     assert got["found"] and got["box"] == pytest.approx([500, 333, 625, 667], abs=12)
     assert json.loads(W.find_colour(jpeg_bytes(img), "blue")) == {"found": False}
+
+
+# ---------------------------------------------------------------- the VIO's own coordinate system
+LEVEL = np.zeros(6)
+CENTRE = (0.0, 0.0, 0.0)
+
+
+def _reported(frame, true):
+    ned, rpy = pose_ned(*frame.of(*W.vio_pose(np.asarray(true, float), LEVEL, CENTRE)))
+    return ned, tuple(math.degrees(v) for v in rpy)
+
+
+def test_started_on_a_table():
+    """The VIO's zero is where the camera was when it was started; then the drone was put on the floor."""
+    assert _reported(W.Frame(above=0.75), LEVEL)[0] == pytest.approx((0, 0, 0.75), abs=1e-9)  # NED: below its zero
+
+
+def test_started_with_the_nose_down():
+    """Its axes are the camera's at the start. 5 m straight and level then look like climbing; a drone that "keeps its height" sinks."""
+    (n, e, d), (r, p, y) = _reported(W.Frame(nose_down_deg=10), [5, 0, 0, 0, 0, 0])
+    a = math.radians(10)
+    assert (n, e, d) == pytest.approx((5 * math.cos(a), 0, -5 * math.sin(a)), abs=1e-9)
+    assert (r, p, y) == pytest.approx((0, 10, 0), abs=1e-6)
+
+
+def test_after_a_loss_it_goes_on_where_it_was():
+    """Way and turn in the meantime are missing: from then on everything is turned by the missing 25 degrees."""
+    f, rad = W.Frame(), math.radians
+    before = f.of(*W.vio_pose(np.array([1, 0, -1, 0, 0, rad(30)]), LEVEL, CENTRE))
+    now = np.array([1.2, 0.1, -1, 0, 0, rad(55)])
+    f.go_on_from(before, W.vio_pose(now, LEVEL, CENTRE))
+    ned, rpy = _reported(f, now)
+    assert ned == pytest.approx((1, 0, -1), abs=1e-9) and rpy[2] == pytest.approx(30, abs=1e-6)
+    ned, _ = _reported(f, now + [math.cos(rad(55)), math.sin(rad(55)), 0, 0, 0, 0])  # 1 m along its nose
+    assert (ned[0] - 1, ned[1]) == pytest.approx((math.cos(rad(30)), math.sin(rad(30))), abs=1e-9)
+
+
+def test_after_a_loss_it_begins_again():
+    f, now = W.Frame(), np.array([1.2, 0.1, -1, 0, 0, math.radians(110)])
+    f.begin_again(W.vio_pose(now, LEVEL, CENTRE))
+    ned, rpy = _reported(f, now)
+    assert ned == pytest.approx((0, 0, 0), abs=1e-9) and rpy == pytest.approx((0, 0, 0), abs=1e-6)

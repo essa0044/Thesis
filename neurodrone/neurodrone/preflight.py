@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import List
 
 LIMITS = dict(color_age_s=0.6, depth_age_s=0.3, vio_hz=45.0, vio_gap_s=0.2, vio_still_m=0.05, lag_ms=200.0, lag_diff_ms=30.0,
-              apart_m=0.3, battery=0.5, ram_mb=500.0, disk_gb=2.0, measured=0.2)
+              apart_m=0.3, turned_deg=5.0, tilted_deg=3.0, battery=0.5, ram_mb=500.0, disk_gb=2.0, measured=0.2)
 FLIES = ("hover", "line", "square", "mission")
 
 
@@ -44,6 +44,14 @@ def judge(f: dict, mode: str, vlm: bool, lim: dict = LIMITS) -> List[Check]:
         add("PX4", bool(f["px4"]), f"connected, mode {f['mode'] or '?'}" if f["px4"] else "no connection")
         ap = f["apart"]
         add("PX4 follows the VIO", ap is not None and ap <= lim["apart_m"], f"their positions differ by {num(ap, '.2f')} m (at most {lim['apart_m']})")
+        if f["askew"] is not None:
+            turned, tilted = f["askew"]
+            add("heading", turned <= lim["turned_deg"], f"PX4 and the VIO look {turned:.0f} deg apart (at most {lim['turned_deg']:.0f})" + (
+                "" if turned <= lim["turned_deg"] else ". The VIO was started again while PX4 went on: cut the Pixhawk's power (USB and battery), wait 5 s, on again"),
+                "warn" if hand else "NO")
+            add("level", tilted <= lim["tilted_deg"], f"what is level for the VIO is tilted by {tilted:.1f} deg (at most {lim['tilted_deg']:.0f})" + (
+                "" if tilted <= lim["tilted_deg"] else ". Start the VIO again while the drone stands level on the floor. The same again: the camera is not mounted level"),
+                "warn" if hand else "NO")
         wrong = [r for r in (f["params"] or []) if r[3] != "ok"]
         add("PX4's settings", f["params"] is not None and not wrong, "as in px4_params.py" if not wrong else
             "different from px4_params.py: " + ", ".join(f"{r[0]} = {r[2]} instead of {r[1]}" for r in wrong[:6]), "NO" if flies else "warn")

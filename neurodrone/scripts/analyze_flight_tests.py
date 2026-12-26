@@ -16,6 +16,8 @@ import tarfile
 
 import numpy as np
 
+from sim_flight_tests import verdict
+
 LINES = [  # (name, test); the first that fits
     ("bench, nothing fails", lambda r: r["mode"] == "bench" and r["fault"] == "none"),
     ("bench: {fault}", lambda r: r["mode"] == "bench"),
@@ -23,15 +25,17 @@ LINES = [  # (name, test); the first that fits
     ("mission, pole in the way", lambda r: r["mode"] == "mission" and r["fault"] == "none" and r["world"] == "pole"),
     ("mission, target behind the drone", lambda r: r["mode"] == "mission" and r["fault"] == "none"),
     ("{mode}: PX4's fence at 2 m", lambda r: r["fault"] == "fence"),
+    ("{mode}: {fault}", lambda r: r["fault"] in ("table", "tilted", "gps")),
     ("{mode}", lambda r: r["fault"] == "none"),
     ("mission: {fault} during {phase}", lambda r: True),
 ]
-WORDS = {"pause0.4": "VIO silent for 0.4 s", "pause0.8": "VIO silent for 0.8 s", "lost0.8": "VIO silent for 0.8 s, movement meanwhile lost", "jump1": "VIO jumps 1 m",
+WORDS = {"pause0.4": "VIO silent for 0.4 s", "pause0.8": "VIO silent for 0.8 s", "lost0.8": "VIO silent for 0.8 s, movement meanwhile lost", "newframe0.8": "VIO silent for 0.8 s, then begins again at zero", "jump1": "VIO jumps 1 m",
          "jumpup0.5": "VIO jumps 0.5 m up", "tracking1.5": "tracking lost for 1.5 s", "gone": "VIO gone", "camera": "VIO and pictures gone",
          "depthstop": "no more depth pictures", "depthfreeze": "depth picture frozen", "depthblank": "depth pictures empty", "vlmhang": "VLM never answers",
          "kill": "flight program killed", "hang": "flight program hangs", "linkkill": "link killed", "jetson": "Jetson dead", "cable": "USB cable pulled",
-         "hold": "person presses Hold, then Land", "radio": "radio gone", "ctrlc": "Ctrl+C", "estop": "EMERGENCY STOP"}
-PHASES = {"fly": "the flight to the goal", "search": "the search", "takeoff": "the take-off", "landing": "the landing"}
+         "hold": "person presses Hold, then Land", "radio": "radio gone", "ctrlc": "Ctrl+C", "estop": "EMERGENCY STOP",
+         "table": "VIO started on a table", "tilted": "VIO started tilted by 8 deg", "gps": "GPS with a fix, fence at 3 m"}
+PHASES = {"fly": "the flight to the goal", "search": "the search", "turning": "the first turn", "away": "the search, turned by more than 80 deg", "takeoff": "the take-off (still on the ground)", "climb": "the take-off (in the air)", "landing": "the landing"}
 MODES = {"hoverlow": "hover at 0.7 m for 10 s", "hover": "hover at 1 m for 20 s", "hovervlm": "hover while the VLM answers", "hovertwice": "two hovers, PX4 not restarted",
          "hoverlong": "hover at 1 m for 2 min", "square": "square of 1 m", "line": "line towards a wall", "lineavoid": "line around a pole"}
 NUMBERS = ("ground_after_s", "ground_dist_m", "land_mode_after_s", "target_m", "closest_m", "air_s", "vlm_answers", "loop_worst_s", "gcs_knows_it_flies_after_s")
@@ -73,7 +77,11 @@ def pack(src: str, dst: str) -> None:
     flights, truth = [], {}
     for d in dirs:
         with open(os.path.join(d, "result.json")) as f:
-            flights.append(json.load(f))
+            r = json.load(f)
+        was, (r["ok"], r["expected"]) = r["ok"], verdict(r)
+        if r["ok"] != was:
+            r["ok_as_flown"] = was  # the rule of the day of the flight said something else
+        flights.append(r)
         p = os.path.join(d, "truth.npz")
         if os.path.exists(p):
             T = np.load(p)["truth"][::2]
@@ -106,6 +114,8 @@ def main(argv=None) -> int:
     print(f"{len(rows)} flights, {sum(bool(r['ok']) for r in rows)} as expected\nmedian (largest)\n")
     print(markdown(summary(rows)))
     for r in rows:
+        if "ok_as_flown" in r:
+            print("judged again:", r["name"], "-", r["ok_as_flown"], "->", r["ok"], "-", r["expected"])
         if not r["ok"]:
             print("NOT as expected:", r["name"], "-", r.get("expected"), "-", r.get("outcome"), r.get("why"))
     return 0

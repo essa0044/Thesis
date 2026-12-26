@@ -43,3 +43,18 @@ selects protobuf's pure-Python implementation (0.4 vs 0.3 ms per 1280x720 image 
 `bash sim/run_vio_gaps.sh` flies PX4's own simulator (no Gazebo, no graphics card, no pictures) on a simulated visual odometry and then interrupts, delays or stops it, or freezes the flight
 program. Needs PX4 v1.17.0 built once (`sim/run_sih.sh`) and `pip install pymavlink` in its venv. One flight: `python scripts/sim_vio_gaps.py --case hover_late --px4 ~/px4-sih`; tables:
 `python scripts/analyze_vio_gaps.py results/sim_vio_gaps`. Results: `results/sim_vio_gaps/README.md`.
+
+## The real drone's flight program, with failures on purpose (26 Dec)
+
+`bash sim/run_flight_tests.sh` flies `scripts/fly_mission.py` - the program of the real drone, unchanged, with its link to PX4 - in PX4's own simulator and breaks things while it flies: the VIO, the
+depth camera, the VLM, the program itself, the link, the USB cable, the radio. `scripts/sih_world.py` plays the world around the drone: the VIO, drawn camera pictures, and a stand-in for the VLM that
+finds the red box by its colour after 4.7 s. A person at the ground station arms, and in some cases presses Hold, Land or Emergency Stop. PX4 and the link are joined by a serial cable that PX4 takes for
+USB; the ground station has the radio's data rate; the GPS has no fix. 105 flights, about 70 min with `JOBS=2` on two processor cores, no graphics card.
+
+- Some cases only: `ONLY="mission/kill@fly/free hover/none/free" N=3 OUT=/tmp/t bash sim/run_flight_tests.sh`. A case is mode/fault@phase/world; the lists are at the top of `scripts/sim_flight_tests.py`.
+- More options for the flight program: `EXTRA="--extra --hold speed"`.
+- Pack and evaluate: `python scripts/analyze_flight_tests.py --pack /tmp/t results/sim_flight_program`.
+- Needs PX4 v1.17.0 built as for `sim/run_vio_gaps.sh`, and in its venv `mavsdk<4`, pymavlink, numpy, pillow. The name /dev/ttyACM.. for PX4's end of the cable needs root; without it the cable has
+  another name and PX4 the same mode and data rate.
+
+Results: `results/sim_flight_program/README.md`.

@@ -241,6 +241,40 @@ def test_px4_and_the_vio_disagree():
     assert _rules().step(0, **{**FINE, "apart": None})[0] == "go"  # nothing to compare
 
 
+def test_the_vio_came_back_with_another_heading():
+    """After a loss it can begin again with new axes. PX4 takes its position at once, but keeps its own heading for good if the two are more than about 45 degrees
+    apart: every correction then goes the wrong way, and the drone flies off, while both agree about the position."""
+    r = _rules()
+    back = {**FINE, "vio_ok": False, "breaks": 1}  # it is back, but has not proved itself for a second yet
+    assert r.step(0.0, askew=(90.0, 0.5), **back)[0] == "wait"  # one look can be wrong
+    act, why = r.step(0.4, askew=(90.0, 0.5), **back)
+    assert act == "land" and "90 deg" in why and "heading" in why
+    r = _rules()
+    assert r.step(0.0, askew=(12.0, 0.5), **FINE)[0] == "go" and r.step(5.0, askew=(12.0, 0.5), **FINE)[0] == "go"  # PX4 follows such a one
+    r.step(5.1, askew=(20.0, 0.5), **FINE)
+    r.step(5.2, askew=(3.0, 0.5), **FINE)
+    assert r.step(5.6, askew=(20.0, 0.5), **FINE)[0] == "go"  # the count starts anew
+    assert _rules().step(0, askew=None, **FINE)[0] == "go"
+
+
+def test_the_vios_axes_are_not_level():
+    """8 degrees: 14 cm lower for every metre flown "level"."""
+    r = _rules()
+    assert r.step(0.0, askew=(0.0, 8.0), **FINE)[0] == "go" and r.step(0.9, askew=(0.0, 8.0), **FINE)[0] == "go"  # a jerk lasts shorter
+    act, why = r.step(1.1, askew=(0.0, 8.0), **FINE)
+    assert act == "land" and "8 deg" in why and "level" in why
+
+
+def test_how_the_directions_differ():
+    rad = math.radians
+    s = VehicleState(yaw_deg=-175.0, roll_deg=2.0, pitch_deg=-3.0)
+    turned, tilted = F.askew_deg(s, (rad(2), rad(-3), rad(175)))
+    assert turned == pytest.approx(10.0) and tilted == pytest.approx(0.0, abs=1e-5)
+    turned, tilted = F.askew_deg(VehicleState(yaw_deg=90.0), (0.0, rad(8), rad(90)))
+    assert turned == pytest.approx(0.0) and tilted == pytest.approx(8.0)
+    assert F.askew_deg(VehicleState(pitch_deg=8.0), (rad(8), 0.0, 0.0))[1] == pytest.approx(11.3, abs=0.1)
+
+
 def test_distance_between_px4_and_the_vio():
     """The VIO tells where the CAMERA is; PX4 where the drone's centre is."""
     s = VehicleState(north_m=2.0, east_m=1.0, down_m=-1.0, yaw_deg=90.0)

@@ -249,6 +249,15 @@ def apart_m(s, vio_ned: Optional[Sequence[float]], cam_offset: Sequence[float]) 
     return float(np.linalg.norm(centre - np.array([s.north_m, s.east_m, s.down_m])))
 
 
+def askew_deg(s, vio_rpy: Sequence[float]) -> Tuple[float, float]:
+    """How far PX4's directions and the VIO's (rad) are apart: (heading, which way is down), deg. PX4 knows "down" from its accelerometers; the VIO's axes are
+    those of the camera at the moment when the VIO was started, or began again after a loss."""
+    r, p, y = (math.degrees(v) for v in vio_rpy)
+    turned = abs((y - s.yaw_deg + 180.0) % 360.0 - 180.0)
+    a, b = (M.R_ned_from_frd(*rp, 0.0)[2] for rp in ((s.roll_deg, s.pitch_deg), (r, p)))  # "down", seen from the drone
+    return turned, math.degrees(math.atan2(float(np.linalg.norm(np.cross(a, b))), float(a @ b)))
+
+
 class Rules:
     """step() -> (what to do, why):
          go     fly on
@@ -258,13 +267,23 @@ class Rules:
          leave  a person has switched PX4 to another mode: the drone is his, send nothing more"""
     PX4_LANDS = ("LAND", "RETURN_TO_LAUNCH")
 
-    def __init__(self, lost_land_s: float = 1.0, not_ok_land_s: float = 4.0, max_breaks: int = 3, apart_m: float = 0.5, apart_s: float = 1.0):
+    def __init__(self, lost_land_s: float = 1.0, not_ok_land_s: float = 4.0, max_breaks: int = 3, apart_m: float = 0.5, apart_s: float = 1.0,
+                 turned_deg: float = 15.0, turned_s: float = 0.3, tilted_deg: float = 6.0, tilted_s: float = 1.0):
         self.lost_land_s, self.not_ok_land_s, self.max_breaks, self.apart_m, self.apart_s = lost_land_s, not_ok_land_s, max_breaks, apart_m, apart_s
+        self.turned_deg, self.turned_s, self.tilted_deg, self.tilted_s = turned_deg, turned_s, tilted_deg, tilted_s
         self._not_ok_since: Optional[float] = None
-        self._apart_since: Optional[float] = None
+        self._since = {}  # what is wrong -> since when
+
+    def _lasts(self, what: str, wrong: bool, now: float, limit_s: float) -> bool:
+        if not wrong:
+            self._since.pop(what, None)
+            return False
+        return now - self._since.setdefault(what, now) > limit_s
 
     def step(self, now: float, mode: str, fresh: bool, vio_ok: bool, gone_s: float, breaks: int, apart: Optional[float] = None,
-             allowed: Sequence[str] = ("OFFBOARD",)) -> Tuple[str, str]:
+             allowed: Sequence[str] = ("OFFBOARD",), askew: Optional[Tuple[float, float]] = None) -> Tuple[str, str]:
+        """apart: apart_m(). askew: askew_deg(), None while no position comes. It counts from the first position after a loss, not only when the VIO has
+        proved itself again: PX4 corrects with it at once."""
         if not fresh:
             return "land", "no data from PX4"
         if mode in self.PX4_LANDS:
@@ -275,19 +294,19 @@ class Rules:
             return "land", f"the VIO was lost or jumped {breaks} times"
         if gone_s > self.lost_land_s:
             return "land", f"no position from the VIO for {gone_s:.1f} s"
+        turned, tilted = askew or (0.0, 0.0)
+        if self._lasts("turned", turned > self.turned_deg, now, self.turned_s):
+            return "land", f"PX4's heading and the VIO's are {turned:.0f} deg apart"
+        if self._lasts("tilted", tilted > self.tilted_deg, now, self.tilted_s):
+            return "land", f"what is level for the VIO is tilted by {tilted:.0f} deg"
         if not vio_ok:
-            self._apart_since = None
+            self._since.pop("apart", None)
             if self._not_ok_since is None:
                 self._not_ok_since = now
             if now - self._not_ok_since > self.not_ok_land_s:
                 return "land", f"the VIO's positions cannot be trusted since {now - self._not_ok_since:.0f} s"
             return "wait", "the VIO is not to be trusted at the moment"
         self._not_ok_since = None
-        if apart is None or apart <= self.apart_m:
-            self._apart_since = None
-        else:
-            if self._apart_since is None:
-                self._apart_since = now
-            if now - self._apart_since > self.apart_s:
-                return "land", f"PX4 and the VIO disagree by {apart:.1f} m"
+        if self._lasts("apart", apart is not None and apart > self.apart_m, now, self.apart_s):
+            return "land", f"PX4 and the VIO disagree by {apart:.1f} m"
         return "go", ""
