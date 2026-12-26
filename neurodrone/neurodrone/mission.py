@@ -151,9 +151,10 @@ def corridor_distance(depth_m: np.ndarray, cam: Pinhole, dir_frd: np.ndarray, ra
     vs, us = np.nonzero(ok)
     Z = d[ok].astype(np.float32)
     P = np.empty((Z.size, 3), np.float32)  # FRD
+    cx, cy = cam.c  # the picture's middle in Gazebo, the calibrated centre point of the real camera
     P[:, 0] = Z
-    P[:, 1] = (us * step + 0.5 - w / 2) / cam.f * Z
-    P[:, 2] = (vs * step + 0.5 - h / 2) / cam.f * Z
+    P[:, 1] = (us * step + 0.5 - cx) / cam.f * Z
+    P[:, 2] = (vs * step + 0.5 - cy) / cam.f * Z
     if R_level is not None:  # points into the level frame, so the corridor stays horizontal when the drone tilts
         P = P @ R_level.T.astype(np.float32)
     s = P @ dvec
@@ -164,14 +165,39 @@ def corridor_distance(depth_m: np.ndarray, cam: Pinhole, dir_frd: np.ndarray, ra
     return float(np.partition(sel, k_robust - 1)[k_robust - 1])
 
 
+def measured_share(depth_m: np.ndarray, cam: Pinhole, dir_frd: np.ndarray, radius_m: float = 0.8, at_m: float = 2.0,
+                   R_level: Optional[np.ndarray] = None, step: int = 6) -> float:
+    """Share of the pixels in the drone's way that have a depth at all (0..1). In its way: seen inside the corridor's
+    cross-section at_m ahead. 0 if that lies outside the picture."""
+    n = float(np.linalg.norm(dir_frd))
+    if n < 1e-6:
+        return 1.0
+    d = depth_m[::step, ::step]
+    cx, cy = cam.c
+    y = (np.arange(d.shape[1], dtype=np.float32) * step + 0.5 - cx) / cam.f
+    z = (np.arange(d.shape[0], dtype=np.float32) * step + 0.5 - cy) / cam.f
+    rays = np.stack(np.broadcast_arrays(np.float32(1.0), y[None, :], z[:, None]), -1)
+    if R_level is not None:
+        rays = rays @ R_level.T.astype(np.float32)
+    along = rays @ (np.asarray(dir_frd, np.float32) / np.float32(n))
+    off2 = np.einsum("ijk,ijk->ij", rays, rays) - along * along
+    inside = (along > 0) & (off2 * at_m ** 2 < (radius_m * along) ** 2)
+    k = int(inside.sum())
+    return float((np.isfinite(d[inside]) & (d[inside] > 0)).sum() / k) if k else 0.0
+
+
 def guard(depth_m: Optional[np.ndarray], cam: Pinhole, v_frd: np.ndarray, depth_age_s: float,
           radius_m: float = 0.8, stop_dist_m: float = 1.2, ttc_s: float = 2.0, max_age_s: float = 0.5,
-          att_deg: Optional[Tuple[float, float]] = None) -> GuardResult:
+          att_deg: Optional[Tuple[float, float]] = None, min_measured: float = 0.0) -> GuardResult:
     """Block the commanded motion if an obstacle in its corridor is closer than stop_dist_m or would be reached in
     less than ttc_s. No (fresh) depth image -> blocked: never fly blind.
     att_deg = (roll, pitch) of the drone: the corridor is then horizontal along the commanded (horizontal) velocity
     instead of tilting with the camera. Without it, a drone pitched forward 10-15 deg while accelerating at 1.2-1.4 m
-    height had the floor inside its corridor and stopped in an empty world (14 Nov)."""
+    height had the floor inside its corridor and stopped in an empty world (14 Nov).
+    min_measured: blocked as well if fewer than this share of the pixels in the drone's way have a depth. A blank wall
+    without the camera's dot projector (off beside the visual odometry), or something closer than the camera can measure,
+    gives no depth, and "nothing measured" must not count as "nothing there" (26 Dec 2026). 0 = off (Gazebo: its empty
+    world has no depth either)."""
     if depth_m is None or depth_age_s > max_age_s:
         return GuardResult(math.inf, math.inf, True, "no fresh depth")
     sp = float(np.linalg.norm(v_frd))
@@ -183,6 +209,10 @@ def guard(depth_m: Optional[np.ndarray], cam: Pinhole, v_frd: np.ndarray, depth_
         return GuardResult(dist, t, True, f"obstacle {dist:.1f} m ahead")
     if t < ttc_s:
         return GuardResult(dist, t, True, f"contact in {t:.1f} s")
+    if min_measured > 0:
+        share = measured_share(depth_m, cam, v_frd, radius_m, R_level=level_rotation(att_deg))
+        if share < min_measured:
+            return GuardResult(dist, t, True, f"only {100 * share:.0f} % of the way ahead measured")
     return GuardResult(dist, t, False, "")
 
 
@@ -334,11 +364,11 @@ class Avoider:
 
     def step(self, cmd: Command, depth_m: Optional[np.ndarray], cam: Pinhole, depth_age_s: float, now: float,
              radius_m: float = 0.8, stop_dist_m: float = 1.2, ttc_s: float = 2.0,
-             att_deg: Optional[Tuple[float, float]] = None, confirm: Optional["GuardConfirm"] = None):
-        """-> (command to send, guard result for the straight path). att_deg = (roll, pitch): see guard().
+             att_deg: Optional[Tuple[float, float]] = None, confirm: Optional["GuardConfirm"] = None, min_measured: float = 0.0):
+        """-> (command to send, guard result for the straight path). att_deg = (roll, pitch), min_measured: see guard().
         confirm: a GuardConfirm; a block then only counts once enough depth pictures in a row show it."""
         v = np.array([cmd.vx, cmd.vy, 0.0])
-        g = guard(depth_m, cam, v, depth_age_s, radius_m, stop_dist_m, ttc_s, att_deg=att_deg)
+        g = guard(depth_m, cam, v, depth_age_s, radius_m, stop_dist_m, ttc_s, att_deg=att_deg, min_measured=min_measured)
         if confirm is not None:
             g = confirm(g, depth_m)
         if cmd.phase != "fly" or g.reason == "no fresh depth":
@@ -350,9 +380,13 @@ class Avoider:
         best = None
         for a in self._candidates(g.blocked):
             d = np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), 0.0])
-            if corridor_distance(depth_m, cam, d, radius_m, R_level=level_rotation(att_deg)) >= self.clear_m:
-                best = a
-                break
+            R = level_rotation(att_deg)
+            if corridor_distance(depth_m, cam, d, radius_m, R_level=R) < self.clear_m:
+                continue
+            if min_measured > 0 and measured_share(depth_m, cam, d, radius_m, R_level=R) < min_measured:
+                continue
+            best = a
+            break
         if best is None:
             self.angle = None
             if g.blocked:

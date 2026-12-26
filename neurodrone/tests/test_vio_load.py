@@ -141,6 +141,7 @@ def test_avoider_needs_two_pictures_with_confirm():
 
 def _worker(monkeypatch, when):
     import sim_mission as S
+    from neurodrone import flight
 
     class Cams:
         def rgb(self):
@@ -159,7 +160,7 @@ def _worker(monkeypatch, when):
     def fake_ask(*_a, **_k):
         calls["n"] += 1
         return '{"found": true, "box": [440, 420, 560, 580]}', 0.01
-    monkeypatch.setattr(S, "ask_ollama", fake_ask)
+    monkeypatch.setattr(flight, "ask_ollama", fake_ask)
     a = argparse.Namespace(consensus_need=2, consensus_window=3, consensus_tol=1.5, max_side=896, ollama="", model="",
                            instruction="the red box", standoff=1.5, alt=2.0, vlm_period=0.0, save_frames=None, vlm_when=when)
     from neurodrone.types import VehicleState

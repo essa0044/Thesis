@@ -15,140 +15,15 @@ Logs every step to a JSONL file; --save-frames writes the VLM images with the bo
 import _path  # noqa: F401
 import argparse
 import asyncio
-import json
-import math
-import os
 import sys
-import threading
 import time
 
 import numpy as np
 
 from neurodrone import mission as M
-from neurodrone.ollama import Cancelled, chat as ollama_chat
+from neurodrone.flight import Pilot, VlmWorker
 from neurodrone.telemetry import JsonlLogger
 from neurodrone.types import VehicleState, VelocityCmd
-from neurodrone.vlm import encode_jpeg, parse_goal
-
-
-def ask_ollama(url, model, jpeg, instruction, timeout=240, num_ctx=2048, num_gpu=None, abort=None):
-    """One VLM call -> (text, latency_s). num_ctx must be the same in every call (and in scripts/vlm_warmup.py): a
-    different value makes Ollama reload the model. The timeout is long on purpose: when the client gives up, Ollama
-    still finishes that request, so the next one waits behind it and times out too. (neurodrone.ollama.chat also
-    returns Ollama's prefill/decode split.) abort: see neurodrone.ollama.chat."""
-    r = ollama_chat(url, model, jpeg, instruction, timeout=timeout, num_ctx=num_ctx, num_gpu=num_gpu, abort=abort)
-    return r["text"], r["latency_s"]
-
-
-class VlmWorker(threading.Thread):
-    """Every --vlm-period s: latest RGB + depth + the vehicle state at capture time -> goal -> consensus."""
-
-    def __init__(self, a, cams, get_state, log, gate=None):
-        """gate: a neurodrone.vio_gate.VioGate fed by the visual odometry. The VIO then goes first: no call while it is
-        weak, and a call under way is cut off. None in the simulation (its position comes from the simulator)."""
-        super().__init__(daemon=True)
-        self.gate = gate
-        self.a, self.cams, self.get_state, self.log = a, cams, get_state, log
-        self.cons = M.Consensus(need=a.consensus_need, window=a.consensus_window, tol_m=a.consensus_tol)
-        self.goal = None
-        self.last = {}
-        self.stop = False
-        # Set by the control loop while the search turns the drone: no picture is taken then, and the first picture
-        # after the turn must be newer than release_t. Without this, the picture for the next VLM call was taken
-        # right after the previous answer, while the drone was still turning to the next view; the search had to throw
-        # that answer away, so every view cost two answers (~100 s instead of ~50 s on the laptop CPU).
-        self.hold = False
-        self.release_t = 0.0
-
-    def _wait_for_still_picture(self, max_wait_s: float = 30.0):
-        t_start = time.monotonic()
-        while self.hold and not self.stop and time.monotonic() - t_start < max_wait_s:
-            time.sleep(0.05)
-        while True:
-            rgb, age = self.cams.rgb()
-            if rgb is None or self.stop or time.monotonic() - t_start > max_wait_s:
-                return rgb, age
-            if time.monotonic() - age >= self.release_t:  # taken after the drone stopped turning
-                return rgb, age
-            time.sleep(0.1)
-
-    def run(self):
-        from neurodrone.gz_camera import DEPTH_CAM, RGB_CAM
-        k = 0
-        paused = False
-        while not self.stop:
-            # --vlm-when search: no call once a goal is accepted. While searching the drone only hovers or turns on
-            # the spot, so the VLM never shares the GPU with the visual odometry during a flight towards the goal.
-            if getattr(self.a, "vlm_when", "always") == "search" and self.goal is not None:
-                if not paused:
-                    paused = True
-                    self.log.log("vlm_paused", goal=self.goal.tolist())
-                    print("[vlm] goal confirmed - no more calls during the flight (--vlm-when search)", flush=True)
-                time.sleep(0.1)
-                continue
-            if self.gate is not None and not self.gate.may_start():
-                time.sleep(0.02)
-                continue
-            rgb, age = self._wait_for_still_picture()
-            t0 = time.monotonic()
-            t_capture = t0 - (age if age != float("inf") else 0.0)
-            depth, dage = self.cams.depth()
-            state = self.get_state()
-            if rgb is None or depth is None or state is None:
-                time.sleep(0.2)
-                continue
-            jpeg, sent = encode_jpeg(rgb, max_side=self.a.max_side, quality=90)
-            try:
-                text, lat = ask_ollama(self.a.ollama, self.a.model, jpeg, self.a.instruction,
-                                       timeout=getattr(self.a, "vlm_timeout", 240.0),
-                                       num_ctx=getattr(self.a, "num_ctx", 2048),
-                                       num_gpu=getattr(self.a, "num_gpu", None),
-                                       **({} if self.gate is None else {"abort": self.gate.must_stop}))
-            except Cancelled:
-                self.log.log("vlm_cut_off", reason=self.gate.reason)
-                print(f"[vlm] cut off, the VIO goes first ({self.gate.reason})", flush=True)
-                continue
-            except Exception as e:  # noqa: BLE001
-                self.log.log("vlm_error", error=repr(e)[:300])
-                print(f"[vlm] error: {e!r}", flush=True)
-                time.sleep(1.0)
-                continue
-            p = parse_goal(text, sent, "norm1000")
-            goal, box, dist = None, None, None
-            if p is not None and p.found and p.w is not None:
-                box = [p.x - p.w / 2, p.y - p.h / 2, p.x + p.w / 2, p.y + p.h / 2]
-                at_edge = M.box_at_edge(box)
-                dist = None if at_edge else M.box_depth(depth, DEPTH_CAM, RGB_CAM, box)
-                if dist is not None:
-                    goal = M.goal_from_box(box, dist, RGB_CAM, state, standoff_m=self.a.standoff)
-                    if getattr(self.a, "alt", None):  # fly at the mission altitude, not the altitude of the moment
-                        goal[2] = -float(self.a.alt)
-            acc = self.cons.add(goal)
-            if acc is not None:
-                self.goal = acc
-            self.last = dict(found=bool(p and p.found), usable=goal is not None, box=box, dist=dist, latency_s=lat,
-                             accepted=acc is not None,
-                             t_capture=t_capture, yaw_capture=getattr(state, "yaw_deg", None))
-            self.log.log("vlm", text=text[:300], box=box, dist_m=dist, goal=None if goal is None else goal.tolist(),
-                         accepted=None if acc is None else acc.tolist(), latency_s=lat, rgb_age_s=age)
-            print(f"[vlm] {lat:.2f} s  found={self.last['found']}  dist={dist if dist is None else round(dist, 2)}  "
-                  f"goal={'-' if goal is None else np.round(goal, 1).tolist()}  accepted={acc is not None}", flush=True)
-            if self.a.save_frames:
-                save_frame(self.a.save_frames, k, rgb, box, text)
-            k += 1
-            # at least 0.25 s: the control loop needs a step or two to act on this answer (start a turn, set hold)
-            # before the next picture is taken
-            time.sleep(max(0.25, self.a.vlm_period - (time.monotonic() - t0)))
-
-
-def save_frame(d, k, rgb, box, text):
-    from PIL import Image, ImageDraw
-    os.makedirs(d, exist_ok=True)
-    im = Image.fromarray(rgb)
-    if box:
-        w, h = im.size
-        ImageDraw.Draw(im).rectangle([box[0] * w, box[1] * h, box[2] * w, box[3] * h], outline=(255, 0, 0), width=5)
-    im.save(os.path.join(d, f"vlm_{k:04d}.jpg"), quality=85)
 
 
 async def main_async(a):
@@ -186,15 +61,7 @@ async def main_async(a):
     t_start = time.monotonic()
     outcome = "error"
     log.log("offboard", alt_m=a.alt)
-    if not a.search_yaw:
-        searcher = None
-    elif a.search == "active":
-        searcher = M.ActiveSearcher(max_rate=a.search_yaw)
-    else:
-        searcher = M.Searcher(max_rate=a.search_yaw)
-    watchdog = M.DepthWatchdog()
-    avoider = M.Avoider(max_angle_deg=a.avoid_angle, speed=a.avoid_speed)
-    confirm = M.GuardConfirm(a.guard_confirm)
+    pilot = Pilot(a, DEPTH_CAM)
     dt = 1.0 / a.rate
     last_print = 0.0
     arrived_since = None
@@ -203,32 +70,16 @@ async def main_async(a):
             t0 = time.monotonic()
             s = await veh.get_state()
             latest["state"] = s
-            cmd = M.steer(w.goal, s, vmax=a.vmax)
             depth, dage = cams.depth()
-            if watchdog.update(depth, s.north_m, s.east_m):
-                dage = float("inf")  # frozen picture: treated as no depth, the guard stops the drone
-            if a.no_avoid:
-                g = M.guard(depth, DEPTH_CAM, np.array([cmd.vx, cmd.vy, 0.0]), dage, radius_m=a.radius,
-                            stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=(s.roll_deg, s.pitch_deg))
-                g = confirm(g, depth)
-                cmd = M.apply_guard(cmd, g)
-            else:
-                cmd, g = avoider.step(cmd, depth, DEPTH_CAM, dage, time.monotonic(), radius_m=a.radius,
-                                      stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=(s.roll_deg, s.pitch_deg),
-                                      confirm=confirm)
-            turning = False
-            if cmd.phase == "search" and a.search_yaw:
-                yr, note = searcher.step(s.yaw_deg, time.monotonic(), w.last)
-                cmd = M.Command(0, 0, M.hold_altitude(s.down_m, a.alt), yr, "search", note)
-                turning = abs(yr) > 0.5
-            elif cmd.phase == "search":
-                cmd = M.Command(0, 0, M.hold_altitude(s.down_m, a.alt), 0.0, "search", cmd.note)
+            cmd, g, turning = pilot.step(s, w.goal, w.last, depth, dage, time.monotonic())
+            if pilot.watchdog.frozen:
+                dage = float("inf")
             if w.hold and not turning:
                 w.release_t = time.monotonic()
             w.hold = turning
             await veh.send_velocity(VelocityCmd(cmd.vx, cmd.vy, cmd.vz, cmd.yaw_rate))
             log.log("ctl", sim=getattr(cams, "sim_now", lambda: None)(), phase=cmd.phase, note=cmd.note,
-                    depth_frozen=watchdog.frozen, depth_age=round(dage, 3)
+                    depth_frozen=pilot.watchdog.frozen, depth_age=round(dage, 3)
                     if dage != float("inf") else None, vx=cmd.vx, vy=cmd.vy, yaw_rate=cmd.yaw_rate, n=s.north_m, e=s.east_m,
                     d=s.down_m, yaw=s.yaw_deg, guard_dist=g.dist_ahead_m, guard_ttc=g.ttc_s, guard_blocked=g.blocked,
                     goal=None if w.goal is None else w.goal.tolist())

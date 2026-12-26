@@ -101,3 +101,5 @@ class VehicleState:
     vd: float = 0.0
     roll_deg: float = 0.0
     pitch_deg: float = 0.0
+    mode: str = ""  # the autopilot's flight mode by name (OFFBOARD, HOLD, TAKEOFF, LAND, ...)
+    pos_age_s: float = 0.0  # seconds since the autopilot last reported a position

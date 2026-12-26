@@ -1,0 +1,267 @@
+"""The mission loop's parts, the same in Gazebo (scripts/sim_mission.py) and on the real drone (scripts/fly_mission.py):
+
+    VlmWorker  a thread: newest picture -> VLM -> goal, accepted when 2 of the last 3 answers agree
+    Pilot      one control step: goal + depth picture -> velocity (steering, search, guard, go-around)
+    Rules      real drone only: go on, wait, land, or let go, from what the visual odometry (VIO) and PX4 say
+
+Pilot and Rules do no input or output and take the time as an argument: every case can be tried without a drone."""
+from __future__ import annotations
+
+import math
+import os
+import threading
+import time
+from typing import Optional, Sequence, Tuple
+
+import numpy as np
+
+from . import mission as M
+from .ollama import Cancelled, chat as ollama_chat
+from .vlm import encode_jpeg, parse_goal
+
+GZ_CAM_OFFSET = (0.12, -0.03, -0.24)  # the camera of Gazebo's x500_depth: in front of / right of / below the centre (m)
+
+
+def ask_ollama(url, model, jpeg, instruction, timeout=240, num_ctx=2048, num_gpu=None, abort=None):
+    """One VLM call -> (text, latency_s). num_ctx must be the same in every call (and in scripts/vlm_warmup.py): a
+    different value makes Ollama reload the model. The timeout is long on purpose: when the client gives up, Ollama
+    still finishes that request, so the next one waits behind it and times out too. (neurodrone.ollama.chat also
+    returns Ollama's prefill/decode split.) abort: see neurodrone.ollama.chat."""
+    r = ollama_chat(url, model, jpeg, instruction, timeout=timeout, num_ctx=num_ctx, num_gpu=num_gpu, abort=abort)
+    return r["text"], r["latency_s"]
+
+
+def camera_models(cams) -> Tuple[M.Pinhole, M.Pinhole]:
+    """(colour camera, depth camera): the real camera's own calibration, or Gazebo's cameras."""
+    from .gz_camera import DEPTH_CAM, RGB_CAM
+    rgb = getattr(cams, "cam", None) or RGB_CAM
+    return rgb, getattr(cams, "depth_cam", None) or (DEPTH_CAM if rgb is RGB_CAM else rgb)
+
+
+class VlmWorker(threading.Thread):
+    """Every --vlm-period s: latest RGB + depth + the vehicle state at capture time -> goal -> consensus."""
+
+    def __init__(self, a, cams, get_state, log, gate=None, say=None):
+        """gate: a neurodrone.vio_gate.VioGate fed by the visual odometry. The VIO then goes first: no call while it is
+        weak, and a call under way is cut off. None in the simulation (its position comes from the simulator)."""
+        super().__init__(daemon=True)
+        self.gate = gate
+        self.say = say or (lambda text: print(text, flush=True))
+        self.a, self.cams, self.get_state, self.log = a, cams, get_state, log
+        self.cons = M.Consensus(need=a.consensus_need, window=a.consensus_window, tol_m=a.consensus_tol)
+        self.goal = None
+        self.last = {}
+        self.alt = getattr(a, "alt", None)  # the goal's height; the flight program changes it after a jump of the height
+        self.stop = False
+        # Set by the control loop while the search turns the drone: no picture is taken then, and the first picture
+        # after the turn must be newer than release_t. Without this, the picture for the next VLM call was taken
+        # right after the previous answer, while the drone was still turning to the next view; the search had to throw
+        # that answer away, so every view cost two answers (~100 s instead of ~50 s on the laptop CPU).
+        self.hold = False
+        self.release_t = 0.0
+        self._epoch = 0  # raised by forget(): answers to older pictures are thrown away
+        self._lock = threading.Lock()
+
+    def forget(self) -> None:
+        """The positions are no longer the ones the goal was measured in (VIO lost or jumped): goal, votes and the answer
+        under way are worth nothing, and only pictures taken from now on count."""
+        with self._lock:
+            self._epoch += 1
+            self.goal, self.last, self.cons.hist = None, {}, []
+            self.release_t = time.monotonic()
+
+    def _wait_for_still_picture(self, max_wait_s: float = 30.0):
+        t_start = time.monotonic()
+        while self.hold and not self.stop and time.monotonic() - t_start < max_wait_s:
+            time.sleep(0.05)
+        while True:
+            rgb, age = self.cams.rgb()
+            if rgb is None or self.stop or time.monotonic() - t_start > max_wait_s:
+                return rgb, age
+            if time.monotonic() - age >= self.release_t:  # taken after the drone stopped turning
+                return rgb, age
+            time.sleep(0.1)
+
+    def run(self):
+        k = 0
+        paused = False
+        while not self.stop:
+            # --vlm-when search: no call once a goal is accepted. While searching the drone only hovers or turns on
+            # the spot, so the VLM never shares the GPU with the visual odometry during a flight towards the goal.
+            if getattr(self.a, "vlm_when", "always") == "search" and self.goal is not None:
+                if not paused:
+                    paused = True
+                    goal = self.goal
+                    self.log.log("vlm_paused", goal=None if goal is None else goal.tolist())
+                    self.say("[vlm] goal confirmed - no more calls during the flight (--vlm-when search)")
+                time.sleep(0.1)
+                continue
+            paused = False
+            if self.gate is not None and not self.gate.may_start():
+                time.sleep(0.02)
+                continue
+            epoch = self._epoch
+            rgb, age = self._wait_for_still_picture()
+            t0 = time.monotonic()
+            t_capture = t0 - (age if age != float("inf") else 0.0)
+            depth, dage = self.cams.depth()
+            state = self.get_state()
+            if rgb is None or depth is None or state is None:
+                time.sleep(0.2)
+                continue
+            rgb_cam, depth_cam = camera_models(self.cams)
+            jpeg, sent = encode_jpeg(rgb, max_side=self.a.max_side, quality=90)
+            try:
+                text, lat = ask_ollama(self.a.ollama, self.a.model, jpeg, self.a.instruction,
+                                       timeout=getattr(self.a, "vlm_timeout", 240.0),
+                                       num_ctx=getattr(self.a, "num_ctx", 2048),
+                                       num_gpu=getattr(self.a, "num_gpu", None),
+                                       **({} if self.gate is None else {"abort": self.gate.must_stop}))
+            except Cancelled:
+                self.log.log("vlm_cut_off", reason=self.gate.reason)
+                self.say(f"[vlm] cut off, the VIO goes first ({self.gate.reason})")
+                continue
+            except Exception as e:  # noqa: BLE001
+                self.log.log("vlm_error", error=repr(e)[:300])
+                self.say(f"[vlm] error: {e!r}")
+                time.sleep(1.0)
+                continue
+            p = parse_goal(text, sent, "norm1000")
+            goal, box, dist = None, None, None
+            if p is not None and p.found and p.w is not None:
+                box = [p.x - p.w / 2, p.y - p.h / 2, p.x + p.w / 2, p.y + p.h / 2]
+                at_edge = M.box_at_edge(box)
+                dist = None if at_edge else M.box_depth(depth, depth_cam, rgb_cam, box, q=getattr(self.a, "box_q", 50.0))
+                if dist is not None:
+                    goal = M.goal_from_box(box, dist, rgb_cam, state, standoff_m=self.a.standoff,
+                                           cam_offset_frd=getattr(self.a, "cam_offset", None) or GZ_CAM_OFFSET)
+                    if self.alt:  # fly at the mission altitude, not the altitude of the moment
+                        goal[2] = -float(self.alt)
+            with self._lock:
+                dropped = epoch != self._epoch
+                if not dropped:
+                    acc = self.cons.add(goal)
+                    if acc is not None:
+                        self.goal = acc
+                    self.last = dict(found=bool(p and p.found), usable=goal is not None, box=box, dist=dist, latency_s=lat,
+                                     accepted=acc is not None,
+                                     t_capture=t_capture, yaw_capture=getattr(state, "yaw_deg", None))
+            if dropped:
+                self.log.log("vlm_dropped", text=text[:300], latency_s=lat)
+                self.say("[vlm] answer to a picture from before the position was lost: thrown away")
+                continue
+            self.log.log("vlm", text=text[:300], box=box, dist_m=dist, goal=None if goal is None else goal.tolist(),
+                         accepted=None if acc is None else acc.tolist(), latency_s=lat, rgb_age_s=age)
+            self.say(f"[vlm] {lat:.2f} s  found={bool(p and p.found)}  dist={dist if dist is None else round(dist, 2)}  "
+                     f"goal={'-' if goal is None else np.round(goal, 1).tolist()}  accepted={acc is not None}")
+            if self.a.save_frames:
+                save_frame(self.a.save_frames, k, rgb, box, text)
+            k += 1
+            # at least 0.25 s: the control loop needs a step or two to act on this answer (start a turn, set hold)
+            # before the next picture is taken
+            time.sleep(max(0.25, self.a.vlm_period - (time.monotonic() - t0)))
+
+
+def save_frame(d, k, rgb, box, text):
+    from PIL import Image, ImageDraw
+    os.makedirs(d, exist_ok=True)
+    im = Image.fromarray(rgb)
+    if box:
+        w, h = im.size
+        ImageDraw.Draw(im).rectangle([box[0] * w, box[1] * h, box[2] * w, box[3] * h], outline=(255, 0, 0), width=5)
+    im.save(os.path.join(d, f"vlm_{k:04d}.jpg"), quality=85)
+
+
+# ----------------------------------------------------------------------------- one control step
+class Pilot:
+    """What the drone does now. Every setting that Gazebo's runs did not have (min_measured, yaw_rate) is off by default."""
+
+    def __init__(self, a, depth_cam: M.Pinhole, hfov_deg: float = 69.0):
+        self.a, self.depth_cam, self.hfov_deg, self.alt = a, depth_cam, hfov_deg, a.alt
+        self.watchdog = M.DepthWatchdog()
+        self.avoider = M.Avoider(max_angle_deg=a.avoid_angle, speed=a.avoid_speed)
+        self.confirm = M.GuardConfirm(a.guard_confirm)
+        self.new_search()
+
+    def new_search(self) -> None:
+        a = self.a
+        if not a.search_yaw:
+            self.searcher = None
+        elif a.search == "active":
+            self.searcher = M.ActiveSearcher(max_rate=a.search_yaw, hfov_deg=self.hfov_deg)
+        else:
+            self.searcher = M.Searcher(max_rate=a.search_yaw)
+
+    def step(self, s, goal: Optional[np.ndarray], last: Optional[dict], depth: Optional[np.ndarray], depth_age_s: float, now: float):
+        """-> (command, what the guard saw straight ahead, is the search turning the drone?)"""
+        a = self.a
+        cmd = M.steer(goal, s, vmax=a.vmax, max_yaw_rate=getattr(a, "yaw_rate", 30.0))
+        if self.watchdog.update(depth, s.north_m, s.east_m):
+            depth_age_s = float("inf")  # frozen picture: treated as no depth, the guard stops the drone
+        kw = dict(radius_m=a.radius, stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=(s.roll_deg, s.pitch_deg),
+                  min_measured=getattr(a, "min_measured", 0.0))
+        if a.no_avoid:
+            g = M.guard(depth, self.depth_cam, np.array([cmd.vx, cmd.vy, 0.0]), depth_age_s, **kw)
+            g = self.confirm(g, depth)
+            cmd = M.apply_guard(cmd, g)
+        else:
+            cmd, g = self.avoider.step(cmd, depth, self.depth_cam, depth_age_s, now, confirm=self.confirm, **kw)
+        turning = False
+        if cmd.phase == "search":
+            yr, note = (0.0, cmd.note) if self.searcher is None else self.searcher.step(s.yaw_deg, now, last)
+            cmd = M.Command(0, 0, M.hold_altitude(s.down_m, self.alt), yr, "search", note)
+            turning = abs(yr) > 0.5
+        return cmd, g, turning
+
+
+# ----------------------------------------------------------------------------- when not to go on
+def apart_m(s, vio_ned: Optional[Sequence[float]], cam_offset: Sequence[float]) -> Optional[float]:
+    """How far PX4's position and the VIO's are apart (m). The VIO says where the camera is, PX4 where the drone's centre is."""
+    if vio_ned is None:
+        return None
+    centre = np.asarray(vio_ned, float) - M.R_ned_from_frd(s.roll_deg, s.pitch_deg, s.yaw_deg) @ np.asarray(cam_offset, float)
+    return float(np.linalg.norm(centre - np.array([s.north_m, s.east_m, s.down_m])))
+
+
+class Rules:
+    """step() -> (what to do, why):
+         go     fly on
+         wait   zero speed, height as it is, forget the goal: the positions are not to be trusted at the moment
+         land   order PX4 to land. Also when PX4 lands by itself already: its own landing ends, and it takes up the old
+                commands again, as soon as the VIO is back (PX4 v1.17.0, 26 Dec 2026)
+         leave  a person has switched PX4 to another mode: the drone is his, send nothing more"""
+    PX4_LANDS = ("LAND", "RETURN_TO_LAUNCH")
+
+    def __init__(self, lost_land_s: float = 1.0, not_ok_land_s: float = 4.0, max_breaks: int = 3, apart_m: float = 0.5, apart_s: float = 1.0):
+        self.lost_land_s, self.not_ok_land_s, self.max_breaks, self.apart_m, self.apart_s = lost_land_s, not_ok_land_s, max_breaks, apart_m, apart_s
+        self._not_ok_since: Optional[float] = None
+        self._apart_since: Optional[float] = None
+
+    def step(self, now: float, mode: str, fresh: bool, vio_ok: bool, gone_s: float, breaks: int, apart: Optional[float] = None,
+             allowed: Sequence[str] = ("OFFBOARD",)) -> Tuple[str, str]:
+        if not fresh:
+            return "land", "no data from PX4"
+        if mode in self.PX4_LANDS:
+            return "land", f"PX4 has switched to {mode} by itself"
+        if mode not in allowed:
+            return "leave", f"somebody has switched PX4 to {mode}"
+        if breaks > self.max_breaks:
+            return "land", f"the VIO was lost or jumped {breaks} times"
+        if gone_s > self.lost_land_s:
+            return "land", f"no position from the VIO for {gone_s:.1f} s"
+        if not vio_ok:
+            self._apart_since = None
+            if self._not_ok_since is None:
+                self._not_ok_since = now
+            if now - self._not_ok_since > self.not_ok_land_s:
+                return "land", f"the VIO's positions cannot be trusted since {now - self._not_ok_since:.0f} s"
+            return "wait", "the VIO is not to be trusted at the moment"
+        self._not_ok_since = None
+        if apart is None or apart <= self.apart_m:
+            self._apart_since = None
+        else:
+            if self._apart_since is None:
+                self._apart_since = now
+            if now - self._apart_since > self.apart_s:
+                return "land", f"PX4 and the VIO disagree by {apart:.1f} m"
+        return "go", ""

@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import importlib
 import math
+import socket
 import subprocess
 import sys
 import time
@@ -149,12 +150,21 @@ class Px4Vehicle(Vehicle):
     # program gone -> it ends MAVSDK, the commands stop, PX4 lands after COM_OF_LOSS_T.
     DEADMAN_S = 0.5
 
-    def __init__(self, address: str = "udpin://0.0.0.0:14540"):
+    def __init__(self, address: str = "udpin://0.0.0.0:14540", link_beat_port: Optional[int] = None, grpc_port: int = 50051):
+        """link_beat_port: on the real drone neurodrone/px4_link.py owns MAVSDK's server (port grpc_port) and watches this
+        program's signs of life there. None (simulation): MAVSDK's server is ours, watched by the small process below."""
         self.address = address
+        self.link_beat_port, self.grpc_port = link_beat_port, grpc_port
+        self._beat_sock = None if link_beat_port is None else socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self._beat_task: Optional[asyncio.Task] = None
+        # who has to show that it is alive: "ground" nobody; "auto" PX4 flies by itself (take-off, landing): this program;
+        # "offboard" the control loop: only a new command counts
+        self._phase = "ground"
         self._sys = None
         self._st = VehicleState()
         self._tasks: List[asyncio.Task] = []
         self._last_msg = 0.0
+        self._last_pos = -math.inf
         self._origin = None
         self._mods = None
         self._deadman = None
@@ -166,7 +176,32 @@ class Px4Vehicle(Vehicle):
         self._deadman = subprocess.Popen([sys.executable, "-c", _DEADMAN, str(server.pid), str(self.DEADMAN_S)],
                                          stdin=subprocess.PIPE, bufsize=0, start_new_session=True)  # survives Ctrl+C
 
+    def _beat(self, c: bytes) -> None:
+        if self._beat_sock is not None:
+            try:
+                self._beat_sock.sendto(c, ("127.0.0.1", self.link_beat_port))
+            except OSError:
+                pass
+
+    def _start_beats(self) -> None:
+        async def go():
+            while True:
+                if self._phase == "auto":
+                    self._beat(b"k")
+                elif self._phase == "ground":
+                    self._beat(b"p")
+                await asyncio.sleep(0.1)
+        if self._beat_sock is not None and self._beat_task is None:
+            self._beat_task = asyncio.create_task(go())
+
+    def _stop_beats(self) -> None:
+        if self._beat_task is not None:
+            self._beat_task.cancel()
+            self._beat_task = None
+
     def _alive(self, commanding: bool) -> None:
+        if commanding:
+            self._beat(b"k")
         if self._deadman is not None:
             try:
                 self._deadman.stdin.write(b"k" if commanding else b"p")
@@ -175,8 +210,12 @@ class Px4Vehicle(Vehicle):
 
     async def connect(self, timeout_s: float = 30.0) -> None:
         System, self._Vel, self._OffErr, self._FlightMode = _mavsdk()
-        self._sys = System()
-        await self._sys.connect(system_address=self.address)
+        if self.link_beat_port is None:
+            self._sys = System()
+            await self._sys.connect(system_address=self.address)
+        else:
+            self._sys = System(mavsdk_server_address="localhost", port=self.grpc_port)
+            await self._sys.connect()
 
         async def _wait():
             async for s in self._sys.core.connection_state():
@@ -184,6 +223,7 @@ class Px4Vehicle(Vehicle):
                     return
         await asyncio.wait_for(_wait(), timeout_s)
         self._start_deadman()
+        self._start_beats()
 
         t = self._sys.telemetry
         await self._set_rates(t)
@@ -233,7 +273,10 @@ class Px4Vehicle(Vehicle):
         self._st.yaw_deg, self._st.roll_deg, self._st.pitch_deg = float(a.yaw_deg), float(a.roll_deg), float(a.pitch_deg)
     def _on_armed(self, v): self._st.armed = bool(v)
     def _on_in_air(self, v): self._st.in_air = bool(v)
-    def _on_mode(self, m): self._st.engaged = (m == self._FlightMode.OFFBOARD)
+
+    def _on_mode(self, m):
+        self._st.engaged = (m == self._FlightMode.OFFBOARD)
+        self._st.mode = str(getattr(m, "name", m))
 
     def _on_rate(self, w):
         self._st.rot_rate_deg_s = math.degrees(math.sqrt(w.roll_rad_s ** 2 + w.pitch_rad_s ** 2 + w.yaw_rad_s ** 2))
@@ -245,6 +288,7 @@ class Px4Vehicle(Vehicle):
         self._st.battery_frac = r / 100.0 if r > 1.5 else float(r)  # API versions differ: 0..1 or 0..100
 
     def _on_pos(self, pv):
+        self._last_pos = time.monotonic()
         n, e, d = pv.position.north_m, pv.position.east_m, pv.position.down_m
         if self._origin is None:
             self._origin = (n, e)  # first sample ~ takeoff point if you connect on the ground
@@ -262,7 +306,8 @@ class Px4Vehicle(Vehicle):
                             yaw_deg=s.yaw_deg, rot_rate_deg_s=s.rot_rate_deg_s,
                             battery_frac=s.battery_frac, dist_home_m=s.dist_home_m, alt_m=s.alt_m,
                             north_m=s.north_m, east_m=s.east_m, down_m=s.down_m, vn=s.vn, ve=s.ve, vd=s.vd,
-                            roll_deg=s.roll_deg, pitch_deg=s.pitch_deg)
+                            roll_deg=s.roll_deg, pitch_deg=s.pitch_deg, mode=s.mode,
+                            pos_age_s=time.monotonic() - self._last_pos)
 
     async def send_velocity(self, cmd: VelocityCmd) -> None:
         await self._sys.offboard.set_velocity_body(self._Vel(cmd.vx, cmd.vy, cmd.vz, cmd.yaw_rate))
@@ -274,13 +319,16 @@ class Px4Vehicle(Vehicle):
             await self._sys.offboard.start()
         except self._OffErr as e:
             raise RuntimeError(f"offboard start refused: {e}") from e
+        self._phase = "offboard"
 
     async def hold(self) -> None:
         self._alive(False)
+        self._phase = "auto"
         await self._sys.action.hold()
 
     async def land(self) -> None:
         self._alive(False)
+        self._phase = "auto"
         await self._sys.action.land()
 
     async def set_indoor_origin(self, lat_deg: float = 48.7665, lon_deg: float = 11.4258, alt_m: float = 0.0) -> None:
@@ -303,6 +351,7 @@ class Px4Vehicle(Vehicle):
         while True:
             try:
                 await a.arm()
+                self._phase = "auto"
                 break
             except Exception:  # noqa: BLE001  (MAVSDK's ActionError: PX4 refused)
                 if time.monotonic() - t0 >= arm_wait_s:
@@ -317,6 +366,9 @@ class Px4Vehicle(Vehicle):
 
     async def close(self) -> None:
         self._alive(False)
+        self._stop_beats()
+        if self._phase == "ground":
+            self._beat(b"q")
         for t in self._tasks:
             t.cancel()
         await asyncio.gather(*self._tasks, return_exceptions=True)

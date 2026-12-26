@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 import sim_mission as sm  # noqa: E402
 
-from neurodrone import gz_camera as gc  # noqa: E402
+from neurodrone import flight, gz_camera as gc  # noqa: E402
 from neurodrone.telemetry import NullLogger  # noqa: E402
 from neurodrone.types import VehicleState  # noqa: E402
 
@@ -45,7 +45,7 @@ def test_vlm_worker_one_step(monkeypatch):
         calls.append(instr)
         return '{"found": true, "box": [450, 450, 550, 550]}', 0.3  # norm1000, centred
 
-    monkeypatch.setattr(sm, "ask_ollama", fake_ask)
+    monkeypatch.setattr(flight, "ask_ollama", fake_ask)
     a = types.SimpleNamespace(consensus_need=2, consensus_window=3, consensus_tol=1.5, max_side=896, ollama="x", model="m",
                               instruction="the red box", standoff=1.5, save_frames=None, vlm_period=0.01)
     st = VehicleState(north_m=0, east_m=0, down_m=-2, yaw_deg=0)
@@ -161,7 +161,7 @@ def test_vlm_worker_waits_while_the_search_turns(monkeypatch):
         calls.append(time.monotonic())
         return '{"found": false}', 0.01
 
-    monkeypatch.setattr(sm, "ask_ollama", fake_ask)
+    monkeypatch.setattr(flight, "ask_ollama", fake_ask)
     a = types.SimpleNamespace(consensus_need=2, consensus_window=3, consensus_tol=1.5, max_side=896, ollama="x", model="m",
                               instruction="the red box", standoff=1.5, save_frames=None, vlm_period=0.01)
     st = VehicleState(north_m=0, east_m=0, down_m=-2, yaw_deg=0)
