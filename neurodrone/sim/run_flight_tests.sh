@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# The real drone's flight program in PX4's own simulator, with failures on purpose (scripts/sim_flight_tests.py). No Gazebo, no GPU.
+#
+#   bash sim/run_flight_tests.sh                     # all flights, about 45 min with JOBS=2 on two processor cores
+#   JOBS=4 OUT=results/sim_flight_program bash sim/run_flight_tests.sh
+#
+# Needs what sim/run_vio_gaps.sh needs (PX4 v1.17.0 in PX4_DIR with the airframe 10099 and the noise patch: run that script's first lines
+# or the whole script once) and in the venv: mavsdk<4, pymavlink, numpy, pillow.
+set -u
+KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PX4_DIR="${PX4_DIR:-$HOME/px4-sih}"; VENV="${VENV:-$HOME/nd-venv}"; OUT="${OUT:-$KIT/results/sim_flight_program}"; JOBS="${JOBS:-2}"
+B="$PX4_DIR/build/px4_sitl_default"
+[ -x "$B/bin/px4" ] || { echo "PX4 is not built: bash sim/run_sih.sh"; exit 1; }
+cp "$KIT/sim/airframes/10099_sihsim_ndvio" "$B/etc/init.d-posix/airframes/"
+mkdir -p "$OUT"; cd "$KIT"
+LIST="$(mktemp)"
+add() { local n=$1; shift; for c in "$@"; do for s in $(seq 1 "$n"); do echo "$c $s" >> "$LIST"; done; done; }
+if [ -n "${ONLY:-}" ]; then add "${N:-1}" $ONLY; else
+  # nothing fails
+  add 3 mission/none/free mission/none/pole mission/none/behind
+  add 2 hover/none/free hovervlm/none/free hovertwice/none/free square/none/free line/none/wall lineavoid/none/poleonly
+  # the VIO is disturbed and comes back
+  add 2 mission/pause0.4@fly/free mission/pause0.8@fly/free mission/lost0.8@fly/free mission/jump1@fly/free mission/jumpup0.5@search/free mission/tracking1.5@fly/free
+  add 1 mission/jump1@search/free mission/jumpup0.5@fly/free mission/pause0.8@takeoff/free
+  # the VIO is gone for good
+  add 3 mission/gone@fly/free
+  add 2 mission/gone@search/free mission/gone@takeoff/free mission/gone@landing/free mission/camera@fly/free
+  # the depth camera
+  add 2 mission/depthstop@fly/free mission/depthfreeze@fly/free mission/depthblank@fly/free
+  # a program hangs or dies
+  add 3 mission/kill@fly/free mission/hang@fly/free mission/jetson@fly/free
+  add 2 mission/linkkill@fly/free
+  add 1 mission/kill@search/free mission/kill@takeoff/free mission/vlmhang@search/free mission/ctrlc@fly/free
+  # the person and his radio
+  add 2 mission/hold@fly/free mission/radio@search/behind
+  # on the bench, propellers off
+  add 1 bench/none/free bench/gone@bench/free bench/kill@bench/free bench/hang@bench/free bench/linkkill@bench/free bench/jetson@bench/free bench/radio@bench/free
+fi
+echo "$(wc -l < "$LIST") flights, $JOBS at a time -> $OUT"
+i=0; for j in $(seq 1 "$JOBS"); do
+  ( awk -v n="$JOBS" -v k="$j" 'NR % n == k % n' "$LIST" | while read -r c s; do
+      "$VENV/bin/python" scripts/sim_flight_tests.py --cases "$c" --seeds "$s" --px4 "$PX4_DIR" --out "$OUT" --instance "$j" ${EXTRA:-} 2>>"$OUT/errors.txt" | tee -a "$OUT/progress.txt" | cut -c1-300 < /dev/stdin
+    done ) < /dev/null &
+done; wait
+rm -f "$LIST"
+echo "ALL DONE"

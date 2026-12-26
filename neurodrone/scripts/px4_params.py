@@ -3,17 +3,18 @@
 
     python scripts/px4_params.py show  --profile vio      # read and compare, change nothing
     python scripts/px4_params.py apply --profile vio --cam 0.15 0 0.05 --yes   # set what differs, read back, REBOOT the Pixhawk
+    python scripts/px4_params.py apply --profile vio --cam 0.15 0 0.05 --lag 62 --yes   # the measured age of the positions (ms)
     python scripts/px4_params.py apply --profile failsafe --fence 3 2 --yes    # what PX4 does when something is lost
     python scripts/px4_params.py show  --profile safety     # values to know before the first flight (read only)
     python scripts/px4_params.py nsh   --profile vio        # the same as `param set` lines for QGC's MAVLink console
 
-The vio profile is the set Bernas used on the same hardware (Orin Nano + D435i + Isaac ROS VSLAM, PX4 v1.15.4; the
-VIO pose reaches TELEM2 through MAVROS), plus EKF2_EV_CTRL, which the PX4 VIO guide requires and his list does not
-show. Two things differ from his set since 26 Dec 2026: the barometer stays on as a second source of height, and --cam
-tells PX4 where the camera sits. The failsafe profile is ours. Both were flown in PX4 v1.17's own simulator with the
-odometry interrupted, lost, and the whole Jetson "dead": results/sim_vio_gaps (scripts/sim_vio_gaps.py).
-A parameter the installed PX4 does not have is reported, not set.
-The mission program itself stays on MAVSDK over USB (default address below), a separate link.
+The vio profile is the set Bernas used on the same hardware (Orin Nano + D435i + Isaac ROS VSLAM, PX4 v1.15.4), plus
+EKF2_EV_CTRL, which the PX4 VIO guide requires and his list does not show. Differences since 26 Dec 2026: the barometer
+stays on as a second source of height, --cam tells PX4 where the camera sits, --lag how old a position is when it
+arrives, and the positions come in over the USB cable (neurodrone/px4_link.py) instead of MAVROS and TELEM2; his way is
+the profile telem2. The failsafe profile is ours. Both were flown in PX4 v1.17's own simulator with the odometry
+interrupted, lost, and the whole Jetson "dead": results/sim_vio_gaps, results/sim_flight_program.
+A parameter the installed PX4 does not have is reported, not set. Stop fly_mission.py first: only one program can use the cable.
 
 Connection: USB to the Pixhawk 6C = serial:///dev/ttyACM0:57600 (the baud rate is ignored on USB).
 """
@@ -25,12 +26,11 @@ import sys
 # name: (value, why). Integers are written as int, floats as float; the type PX4 reports wins when setting.
 PROFILES = {
     "vio": {
-        "MAV_1_CONFIG": (102, "MAVLink instance 1 on TELEM2 (the VIO pose from MAVROS on the Jetson)"),
-        "SER_TEL2_BAUD": (921600, "TELEM2 at 921600 baud (USB-to-serial adapter on the Jetson)"),
-        "UXRCE_DDS_CFG": (0, "uXRCE-DDS off: it would otherwise claim TELEM2"),
+        "MAV_0_FORWARD": (0, "do not hand the positions that come in over USB on to the radio: they would fill it (7.7 kB/s, it takes 5.8), "
+                             "and the Kill button uses it"),
         "EKF2_EV_CTRL": (15, "fuse vision: horizontal position + vertical position + velocity + yaw (bits 0-3)"),
         "EKF2_HGT_REF": (3, "height reference = vision"),
-        "EKF2_EV_DELAY": (50.0, "vision delay (ms); tune later by minimising the innovations"),
+        "EKF2_EV_DELAY": (50.0, "age of a position when it arrives (ms): --lag, measured by fly_mission.py and vio_load_test.py"),
         "EKF2_GPS_CTRL": (0, "no GPS indoors"),
         "EKF2_BARO_CTRL": (1, "barometer on, second to the vision: without it PX4 has no height at all once the vision is gone"),
         "EKF2_RNG_CTRL": (0, "no range sensor"),
@@ -38,10 +38,17 @@ PROFILES = {
         "EKF2_REQ_NSATS": (5, "as in Bernas's set (irrelevant with GPS off)"),
         "MAV_USEHILGPS": (1, "as in Bernas's set"),
     },
+    # only for the way through MAVROS and a USB-to-serial adapter (jetson/vio/run_mavros_vio.sh)
+    "telem2": {
+        "MAV_1_CONFIG": (102, "MAVLink instance 1 on TELEM2 (the VIO pose from MAVROS on the Jetson)"),
+        "SER_TEL2_BAUD": (921600, "TELEM2 at 921600 baud (USB-to-serial adapter on the Jetson)"),
+        "UXRCE_DDS_CFG": (0, "uXRCE-DDS off: it would otherwise claim TELEM2"),
+    },
     # no remote control, no GPS: whatever is lost, the drone goes down, at once
     "failsafe": {
         "COM_OBL_RC_ACT": (4, "program stopped or position gone: Land. Default 0 (Position mode) needs sticks: it drifted for up to 36 m in the simulator"),
         "COM_FAIL_ACT_T": (0.0, "act at once; default: 5 s of Hold first"),
+        "COM_DISARM_PRFLT": (10.0, "armed but not taken off for this long: motors off (s); fly_mission.py bench switches it off for the bench only"),
         "EKF2_NOAID_TOUT": (2000000, "microseconds without the vision until its position counts as lost; default 5 s. PX4 takes 1 s off it, "
                                      "so this bridges pauses of about 1 s; with 1 s it began to land after a pause of 0.5 s"),
         "NAV_DLL_ACT": (3, "ground station, and with it the kill button, out of reach: Land; default: nothing"),
@@ -63,7 +70,7 @@ PROFILES = {
         "COM_DISARM_LAND": (None, "auto-disarm after landing (s)"),
     },
 }
-REBOOT_NEEDED = {"MAV_1_CONFIG", "SER_TEL2_BAUD", "UXRCE_DDS_CFG"}
+REBOOT_NEEDED = {"MAV_0_FORWARD", "MAV_1_CONFIG", "SER_TEL2_BAUD", "UXRCE_DDS_CFG"}
 
 
 def add_camera(profile, cam):
@@ -77,6 +84,17 @@ def add_camera(profile, cam):
         if not -0.5 <= v <= 0.5:
             raise SystemExit(f"--cam is in metres: {v} cannot be right")
         PROFILES["vio"][name] = (float(v), "the camera's place on the drone (m)")
+
+
+def add_lag(profile, lag_ms):
+    """--lag ms: how old a position is when it arrives. PX4 takes the time of arrival minus this for the time of the picture."""
+    if lag_ms is None:
+        return
+    if profile != "vio":
+        raise SystemExit("--lag belongs to --profile vio")
+    if not 5 <= lag_ms <= 300:
+        raise SystemExit(f"--lag is in milliseconds: {lag_ms} cannot be right")
+    PROFILES["vio"]["EKF2_EV_DELAY"] = (float(lag_ms), "age of a position when it arrives (ms), measured")
 
 
 def add_fence(profile, fence):
@@ -174,10 +192,12 @@ def main(argv=None):
                     help="camera in front of / right of / below the drone's centre (m)")
     ap.add_argument("--fence", type=float, nargs=2, metavar=("R", "H"), default=None,
                     help="land when further than R m from the take-off point or higher than H m")
+    ap.add_argument("--lag", type=float, default=None, metavar="MS", help="measured age of the VIO's positions on arrival (ms)")
     ap.add_argument("--connect", default="serial:///dev/ttyACM0:57600")
     ap.add_argument("--yes", action="store_true", help="really set the parameters (apply)")
     a = ap.parse_args(argv)
     add_camera(a.profile, a.cam)
+    add_lag(a.profile, a.lag)
     add_fence(a.profile, a.fence)
     if a.cmd == "nsh":
         print("\n".join(nsh_lines(a.profile)), flush=True)

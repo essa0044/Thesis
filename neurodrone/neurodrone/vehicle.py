@@ -314,12 +314,17 @@ class Px4Vehicle(Vehicle):
         self._alive(True)
 
     async def start_offboard(self) -> None:
+        before, self._phase = self._phase, "offboard"
         await self.send_velocity(VelocityCmd())  # PX4 refuses OFFBOARD without a prior setpoint
+        if self.link_beat_port is not None:  # the link passes setpoints on only after the first sign of life
+            for _ in range(8):
+                await asyncio.sleep(0.05)
+                await self.send_velocity(VelocityCmd())
         try:
             await self._sys.offboard.start()
         except self._OffErr as e:
+            self._phase = before
             raise RuntimeError(f"offboard start refused: {e}") from e
-        self._phase = "offboard"
 
     async def hold(self) -> None:
         self._alive(False)
@@ -343,21 +348,49 @@ class Px4Vehicle(Vehicle):
             raise ValueError("the origin's altitude must be 0 (PX4 v1.17.0 height jump after a pause of the vision data)")
         await self._sys.action.set_gps_global_origin(lat_deg, lon_deg, alt_m)
 
-    async def arm_and_takeoff(self, alt_m: float, timeout_s: float = 30.0, arm_wait_s: float = 0.0) -> None:
-        """arm_wait_s: keep trying to arm for this long (the position settles for a few seconds after set_indoor_origin)."""
-        a = self._sys.action
-        await a.set_takeoff_altitude(float(alt_m))
+    async def arm(self, wait_s: float = 0.0) -> None:
+        """wait_s: keep trying for this long (the position settles for a few seconds after set_indoor_origin)."""
         t0 = time.monotonic()
         while True:
             try:
-                await a.arm()
-                self._phase = "auto"
-                break
+                await self._sys.action.arm()
+                return
             except Exception:  # noqa: BLE001  (MAVSDK's ActionError: PX4 refused)
-                if time.monotonic() - t0 >= arm_wait_s:
+                if time.monotonic() - t0 >= wait_s:
                     raise
                 await asyncio.sleep(1.0)
-        await a.takeoff()
+
+    async def ready_to_arm(self) -> None:
+        """On the ground: into HOLD, the mode in which PX4 arms."""
+        await self._sys.action.hold()
+
+    async def takeoff(self, alt_m: float) -> None:
+        """PX4's own take-off of the armed drone; does not wait until it is up."""
+        self._phase = "auto"
+        await self._sys.action.set_takeoff_altitude(float(alt_m))
+        await self._sys.action.takeoff()
+
+    def release(self) -> None:
+        """A person has taken over: nothing more is commanded, and the silence is on purpose."""
+        self._phase = "ground"
+        self._alive(False)
+        self._beat(b"p")
+
+    async def read_params(self) -> dict:
+        """All parameters of PX4: {name: ("int" or "float", value)}."""
+        allp = await self._sys.param.get_all_params()
+        out = {p.name: ("int", p.value) for p in allp.int_params}
+        out.update({p.name: ("float", p.value) for p in allp.float_params})
+        return out
+
+    async def set_param(self, name: str, value: float) -> None:
+        await self._sys.param.set_param_float(name, float(value))
+
+    async def arm_and_takeoff(self, alt_m: float, timeout_s: float = 30.0, arm_wait_s: float = 0.0) -> None:
+        await self._sys.action.set_takeoff_altitude(float(alt_m))
+        await self.arm(arm_wait_s)
+        self._phase = "auto"
+        await self._sys.action.takeoff()
         t0 = time.monotonic()
         while self._st.alt_m < 0.9 * alt_m:
             if time.monotonic() - t0 > timeout_s:
@@ -367,7 +400,7 @@ class Px4Vehicle(Vehicle):
     async def close(self) -> None:
         self._alive(False)
         self._stop_beats()
-        if self._phase == "ground":
+        if self._phase == "ground" or not self._st.armed:
             self._beat(b"q")
         for t in self._tasks:
             t.cancel()

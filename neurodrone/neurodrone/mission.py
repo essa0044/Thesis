@@ -342,7 +342,11 @@ class Avoider:
     reduced speed. A direction is only flown if the camera can see it: nothing sideways or backwards. After the
     straight path is free again, the go-around direction is kept for commit_s so the drone passes the obstacle with
     margin instead of turning back into it as soon as it leaves the camera's view. If no direction is free the drone
-    stops and hovers (as without the avoider)."""
+    stops and hovers (as without the avoider).
+    start_m: go around as soon as something in the corridor is nearer than this, not only when the guard blocks. At
+    1 m/s the guard blocks 2 m ahead, and 2 m x sin 30 deg = 1.0 m > the corridor's 0.8 m: there is a way around. At
+    0.5 m/s it blocks at 1.2 m, where no direction within 30 deg is free of a pole: the drone stood before it until the
+    time was up (PX4's simulator, 26 Dec 2026). None: only when blocked, as in the simulated series of Nov and Dec 2026."""
     max_angle_deg: float = 30.0
     step_deg: float = 10.0
     speed: float = 0.5
@@ -350,6 +354,20 @@ class Avoider:
     commit_s: float = 2.0
     angle: Optional[float] = None
     until: float = -1.0
+    start_m: Optional[float] = None
+    near: int = 0  # pictures in a row with something nearer than start_m
+    picture: Optional[np.ndarray] = None
+
+    def _is_near(self, g: GuardResult, depth_m: Optional[np.ndarray], goal_m: float) -> bool:
+        if self.start_m is None:
+            return False
+        new = depth_m is not self.picture
+        self.picture = depth_m
+        if g.dist_ahead_m >= min(self.start_m, goal_m):
+            self.near = 0
+        elif new or self.near == 0:
+            self.near += 1
+        return self.near >= 2  # as the guard: one picture can be wrong
 
     def _candidates(self, blocked: bool):
         if not blocked:
@@ -364,9 +382,11 @@ class Avoider:
 
     def step(self, cmd: Command, depth_m: Optional[np.ndarray], cam: Pinhole, depth_age_s: float, now: float,
              radius_m: float = 0.8, stop_dist_m: float = 1.2, ttc_s: float = 2.0,
-             att_deg: Optional[Tuple[float, float]] = None, confirm: Optional["GuardConfirm"] = None, min_measured: float = 0.0):
+             att_deg: Optional[Tuple[float, float]] = None, confirm: Optional["GuardConfirm"] = None, min_measured: float = 0.0,
+             goal_m: float = math.inf):
         """-> (command to send, guard result for the straight path). att_deg = (roll, pitch), min_measured: see guard().
-        confirm: a GuardConfirm; a block then only counts once enough depth pictures in a row show it."""
+        confirm: a GuardConfirm; a block then only counts once enough depth pictures in a row show it.
+        goal_m: distance to the goal. What stands behind it (the target itself) is nothing to go around."""
         v = np.array([cmd.vx, cmd.vy, 0.0])
         g = guard(depth_m, cam, v, depth_age_s, radius_m, stop_dist_m, ttc_s, att_deg=att_deg, min_measured=min_measured)
         if confirm is not None:
@@ -374,11 +394,12 @@ class Avoider:
         if cmd.phase != "fly" or g.reason == "no fresh depth":
             self.angle = None
             return apply_guard(cmd, g), g
-        if not g.blocked and (self.angle is None or now >= self.until):
+        turn_off = self._is_near(g, depth_m, goal_m) or g.blocked
+        if not turn_off and (self.angle is None or now >= self.until):
             self.angle = None
             return cmd, g
         best = None
-        for a in self._candidates(g.blocked):
+        for a in self._candidates(turn_off):
             d = np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), 0.0])
             R = level_rotation(att_deg)
             if corridor_distance(depth_m, cam, d, radius_m, R_level=R) < self.clear_m:
@@ -392,7 +413,7 @@ class Avoider:
             if g.blocked:
                 return Command(0, 0, cmd.vz, cmd.yaw_rate, "blocked", g.reason + "; no free way around in view"), g
             return cmd, g  # committed direction no longer free but the straight one is
-        if g.blocked:
+        if turn_off:
             self.until = now + self.commit_s
         self.angle = best
         sp = min(self.speed, max(math.hypot(cmd.vx, cmd.vy), 0.2))

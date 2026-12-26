@@ -3,8 +3,9 @@
 #
 # Changed for the thesis (stage 6b / 7, NOT YET TESTED ON THE DRONE): the same camera must also give the mission its
 # colour picture (VLM) and depth (guard), because only one process can own the D435i. Colour and depth are therefore
-# switched on here, and the mission reads them from this node's ROS 2 topics instead of opening the camera itself:
-#     /camera/color/image_raw (+ camera_info)       colour, 1280x720 at 15 fps
+# switched on here, and nd_bridge.py, started below, hands them on to the flight program outside the container, together
+# with the VIO's positions (shared memory and UDP, no ROS outside the container):
+#     /camera/color/image_raw (+ camera_info)       colour, 1280x720 at 6 fps: the VLM takes one picture every ~5 s
 #     /camera/depth/image_rect_raw (+ camera_info)  depth, same profile as the infrared images (shared stereo module)
 # The IR dot projector stays OFF as in Bernas's set-up (it disturbs the visual odometry); stage 3 measures how much
 # depth the guard loses without it. To check on day one: VSLAM still at >= 30 Hz (`ros2 topic hz
@@ -25,6 +26,7 @@
 import os
 
 import launch
+from launch.actions import ExecuteProcess
 from launch_ros.actions import ComposableNodeContainer, Node
 from launch_ros.descriptions import ComposableNode
 
@@ -46,7 +48,7 @@ def generate_launch_description():
             'enable_color': True,                        # thesis: VLM picture
             # The driver in the Isaac ROS 3.2 image (realsense-ros 4.51.1-isaac) calls this rgb_camera.profile; the
             # newer name rgb_camera.color_profile is silently ignored there (checked in its source, 22 Dec 2026).
-            'rgb_camera.profile': '1280x720x15',         # thesis
+            'rgb_camera.profile': '1280x720x6',          # thesis (15 until 26 Dec 2026: three times the USB traffic for nothing)
             'enable_depth': True,                        # thesis: guard and 3-D goal
             'align_depth.enable': False,                 # aligning at 90 Hz costs too much CPU; the mission maps by ray
             'depth_module.emitter_enabled': 0,
@@ -104,4 +106,9 @@ def generate_launch_description():
         output='screen',
     )
 
-    return launch.LaunchDescription([visual_slam_launch_container, realsense_camera_node])
+    # thesis: pictures and positions to the flight program; if it dies, it is started again after a second
+    bridge = ExecuteProcess(
+        cmd=['python3', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nd_bridge.py')],
+        output='screen', respawn=True, respawn_delay=1.0)
+
+    return launch.LaunchDescription([visual_slam_launch_container, realsense_camera_node, bridge])

@@ -14,15 +14,36 @@ import vio_check as vc  # noqa: E402
 
 
 def test_px4_profile_compare_and_nsh():
-    cur = {"MAV_1_CONFIG": ("int", 0), "SER_TEL2_BAUD": ("int", 921600), "EKF2_EV_DELAY": ("float", 50.0),
-           "EKF2_HGT_REF": ("int", 0)}
+    cur = {"MAV_0_FORWARD": ("int", 1), "EKF2_EV_CTRL": ("int", 15), "EKF2_EV_DELAY": ("float", 50.0), "EKF2_HGT_REF": ("int", 0)}
     rows = {r[0]: r[3] for r in pp.compare("vio", cur)}
-    assert rows["MAV_1_CONFIG"] == "differs" and rows["SER_TEL2_BAUD"] == "ok" and rows["EKF2_EV_DELAY"] == "ok"
+    assert rows["MAV_0_FORWARD"] == "differs" and rows["EKF2_EV_CTRL"] == "ok" and rows["EKF2_EV_DELAY"] == "ok"
     assert rows["EKF2_HGT_REF"] == "differs" and rows["EKF2_MAG_TYPE"] == "missing in this PX4"
     lines = pp.nsh_lines("vio")
     assert "param set EKF2_EV_CTRL 15" in lines and "param set EKF2_HGT_REF 3" in lines and lines[-1] == "reboot"
     assert all(v is None for v, _ in pp.PROFILES["safety"].values())  # read-only profile
     assert pp.main(["nsh"]) == 0
+
+
+def test_the_vio_needs_no_second_wire():
+    """The positions come in over the USB cable (neurodrone/px4_link.py); TELEM2 only for the old way through MAVROS."""
+    assert not {"MAV_1_CONFIG", "SER_TEL2_BAUD", "UXRCE_DDS_CFG"} & set(pp.PROFILES["vio"])
+    assert {"MAV_1_CONFIG", "SER_TEL2_BAUD", "UXRCE_DDS_CFG"} <= set(pp.PROFILES["telem2"])
+
+
+def test_the_positions_must_not_fill_the_radio():
+    """PX4 hands on to the radio whatever comes in over USB: 60 positions x 129 bytes = 7.7 kB/s, and the Kill button's radio takes
+    5.8 kB/s (57600 baud). Seen in the simulator on 26 Dec 2026: 60 of them per second on the ground station's link."""
+    assert pp.PROFILES["vio"]["MAV_0_FORWARD"][0] == 0 and "MAV_0_FORWARD" in pp.REBOOT_NEEDED
+
+
+def test_measured_lag_goes_into_the_parameter(monkeypatch):
+    monkeypatch.setitem(pp.PROFILES, "vio", dict(pp.PROFILES["vio"]))
+    pp.add_lag("vio", 72.0)
+    assert "param set EKF2_EV_DELAY 72.0" in pp.nsh_lines("vio")
+    with pytest.raises(SystemExit, match="milliseconds"):
+        pp.add_lag("vio", 0.07)
+    with pytest.raises(SystemExit, match="belongs to"):
+        pp.add_lag("failsafe", 70)
 
 
 def test_drift_and_log_summary():

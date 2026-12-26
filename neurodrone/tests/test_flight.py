@@ -248,3 +248,62 @@ def test_distance_between_px4_and_the_vio():
     assert F.apart_m(s, (2.0, 1.2, -1.05), cam) == pytest.approx(0.0, abs=1e-6)
     assert F.apart_m(s, (2.5, 1.2, -1.05), cam) == pytest.approx(0.5, abs=1e-6)
     assert F.apart_m(s, None, cam) is None
+
+
+# ---------------------------------------------------------------- the real drone: hovering on a spot, going around in time
+def _look(p, s, goal=None, z=9.0, now=0.0, last=None, pic=None):
+    pic = np.full((360, 640), z, np.float32) if pic is None else pic
+    return p.step(s, goal, last or {}, pic, 0.05, now)
+
+
+def test_hovering_goes_back_to_its_spot():
+    """Zero speed is no place: in PX4's simulator the drone crept from 1.2 to 0.6 m towards the pole that had stopped it."""
+    p = F.Pilot(_args(hold="spot", search_yaw=0.0), DEPTH_CAM)
+    c, _, _ = _look(p, VehicleState(down_m=-2.0, yaw_deg=90.0))
+    assert c.vx == 0 and c.vy == 0
+    c, _, _ = _look(p, VehicleState(north_m=0.3, east_m=0.0, down_m=-2.0, yaw_deg=90.0), now=0.05)  # drifted to the north = its left
+    assert abs(c.vx) < 1e-6 and 0.05 < c.vy <= 0.25  # back to the right
+    c, _, _ = _look(p, VehicleState(north_m=0.0, east_m=0.02, down_m=-2.0, yaw_deg=90.0), now=0.1)
+    assert c.vx == 0 and c.vy == 0  # 2 cm are nothing
+    p.new_spot()
+    c, _, _ = _look(p, VehicleState(north_m=0.3, down_m=-2.0, yaw_deg=90.0), now=0.15)
+    assert c.vx == 0 and c.vy == 0
+    c, _, _ = _look(p, VehicleState(north_m=3.0, down_m=-2.0, yaw_deg=90.0), now=0.2)  # so far cannot be a drift
+    assert c.vx == 0 and c.vy == 0
+
+
+def test_the_spot_after_a_stop_is_where_the_stop_began():
+    p = F.Pilot(_args(hold="spot", no_avoid=True, vmax=0.5), DEPTH_CAM)
+    goal = np.array([6.0, 0.0, -2.0])
+    for k in range(3):
+        c, g, _ = _look(p, VehicleState(north_m=0.01 * k, down_m=-2.0), goal, z=1.1, now=0.05 * k)
+    assert g.blocked and c.phase == "blocked"
+    c, _, _ = _look(p, VehicleState(north_m=0.32, down_m=-2.0), goal, z=0.8, now=1.0)  # rolled on by 0.3 m while braking
+    assert c.phase == "blocked" and -0.25 <= c.vx < -0.05
+    c, _, _ = _look(p, VehicleState(north_m=0.02, down_m=-2.0), goal, z=9.0, now=2.0)
+    assert c.phase == "fly" and c.vx > 0.4  # free again
+
+
+def _pole(ahead, side=0.0, cam=DEPTH_CAM, r=0.1):
+    d = np.full((cam.height, cam.width), 9.0, np.float32)
+    u0, u1 = (int(cam.pixel(np.array([ahead, y, 0.0]))[0]) for y in (side - r, side + r))
+    d[:, max(0, u0):u1 + 1] = ahead
+    return d
+
+
+def test_going_around_starts_before_it_is_too_late():
+    """At 0.5 m/s the guard stops at 1.2 m. From there no direction within 30 degrees is free of a pole for a tube of 0.8 m radius
+    (1.2 m x sin 30 = 0.6 m): the drone would stand there for ever (PX4's simulator, 26 Dec 2026). It has to turn off at 2.5 m."""
+    goal, s = np.array([8.0, 0.0, -2.0]), VehicleState(down_m=-2.0)
+    old = F.Pilot(_args(vmax=0.5), DEPTH_CAM)
+    assert [_look(old, s, goal, pic=_pole(2.3, 0.1), now=0.05 * k)[0].phase for k in range(4)] == ["fly"] * 4
+    assert [_look(old, s, goal, pic=_pole(1.1, 0.1), now=1 + 0.05 * k)[0].phase for k in range(4)][-1] == "blocked"
+    new = F.Pilot(_args(vmax=0.5, avoid_start=2.5), DEPTH_CAM)
+    c = [_look(new, s, goal, pic=_pole(2.3, 0.1), now=0.05 * k)[0] for k in range(4)]
+    assert c[0].phase == "fly" and c[-1].phase == "avoid" and abs(c[-1].vy) > 0.1 and c[-1].vx > 0  # after two pictures
+    target = F.Pilot(_args(vmax=0.5, avoid_start=2.5), DEPTH_CAM)  # the goal is 1 m ahead, the target itself 1.4 m behind it
+    c = [_look(target, s, np.array([1.0, 0.0, -2.0]), pic=_pole(2.4, 0.0), now=0.05 * k)[0] for k in range(4)]
+    assert c[-1].phase == "fly"  # nothing to go around: it does not want to go there
+    wall = F.Pilot(_args(vmax=0.5, avoid_start=2.5), DEPTH_CAM)
+    c = [_look(wall, s, goal, z=2.3, now=0.05 * k)[0] for k in range(4)]
+    assert c[-1].phase == "fly"  # nowhere to go: on until the guard stops

@@ -174,14 +174,39 @@ def save_frame(d, k, rgb, box, text):
 
 # ----------------------------------------------------------------------------- one control step
 class Pilot:
-    """What the drone does now. Every setting that Gazebo's runs did not have (min_measured, yaw_rate) is off by default."""
+    """What the drone does now. Settings that Gazebo's runs did not have (min_measured, yaw_rate, arrive_m, avoid_start, hold) have
+    their old value by default."""
 
     def __init__(self, a, depth_cam: M.Pinhole, hfov_deg: float = 69.0):
         self.a, self.depth_cam, self.hfov_deg, self.alt = a, depth_cam, hfov_deg, a.alt
         self.watchdog = M.DepthWatchdog()
-        self.avoider = M.Avoider(max_angle_deg=a.avoid_angle, speed=a.avoid_speed)
+        self.avoider = M.Avoider(max_angle_deg=a.avoid_angle, speed=a.avoid_speed, start_m=getattr(a, "avoid_start", None))
         self.confirm = M.GuardConfirm(a.guard_confirm)
+        self.spot: Optional[Tuple[float, float]] = None
         self.new_search()
+
+    def new_spot(self) -> None:
+        """The positions have jumped: the spot to hover on is wherever the drone is now."""
+        self.spot = None
+
+    def _stay(self, cmd: M.Command, s) -> M.Command:
+        """hold="spot": while no horizontal speed is commanded, back to where the standing began, slowly. "Zero speed" alone is no
+        place: the drone creeps with every small error of its speed, also towards the obstacle that stopped it (PX4's simulator,
+        26 Dec 2026: from 1.2 m to 0.5 m in 15 s). The way back is the one just flown. A jump of the VIO must not be flown after:
+        the flight program calls new_spot() then, and more than 1 m cannot be a drift."""
+        if getattr(self.a, "hold", "speed") != "spot":
+            return cmd
+        if cmd.vx or cmd.vy:
+            self.spot = None
+            return cmd
+        if self.spot is None or math.hypot(self.spot[0] - s.north_m, self.spot[1] - s.east_m) > 1.0:
+            self.spot = (s.north_m, s.east_m)
+        dn, de = self.spot[0] - s.north_m, self.spot[1] - s.east_m
+        d = math.hypot(dn, de)
+        if d > 0.05:
+            v, y = min(0.25, 0.6 * d) / d, math.radians(s.yaw_deg)
+            cmd.vx, cmd.vy = v * (dn * math.cos(y) + de * math.sin(y)), v * (-dn * math.sin(y) + de * math.cos(y))
+        return cmd
 
     def new_search(self) -> None:
         a = self.a
@@ -195,7 +220,7 @@ class Pilot:
     def step(self, s, goal: Optional[np.ndarray], last: Optional[dict], depth: Optional[np.ndarray], depth_age_s: float, now: float):
         """-> (command, what the guard saw straight ahead, is the search turning the drone?)"""
         a = self.a
-        cmd = M.steer(goal, s, vmax=a.vmax, max_yaw_rate=getattr(a, "yaw_rate", 30.0))
+        cmd = M.steer(goal, s, vmax=a.vmax, max_yaw_rate=getattr(a, "yaw_rate", 30.0), arrive_m=getattr(a, "arrive_m", 0.5))
         if self.watchdog.update(depth, s.north_m, s.east_m):
             depth_age_s = float("inf")  # frozen picture: treated as no depth, the guard stops the drone
         kw = dict(radius_m=a.radius, stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=(s.roll_deg, s.pitch_deg),
@@ -205,13 +230,14 @@ class Pilot:
             g = self.confirm(g, depth)
             cmd = M.apply_guard(cmd, g)
         else:
-            cmd, g = self.avoider.step(cmd, depth, self.depth_cam, depth_age_s, now, confirm=self.confirm, **kw)
+            to_go = math.inf if goal is None else math.hypot(goal[0] - s.north_m, goal[1] - s.east_m)
+            cmd, g = self.avoider.step(cmd, depth, self.depth_cam, depth_age_s, now, confirm=self.confirm, goal_m=to_go, **kw)
         turning = False
         if cmd.phase == "search":
             yr, note = (0.0, cmd.note) if self.searcher is None else self.searcher.step(s.yaw_deg, now, last)
             cmd = M.Command(0, 0, M.hold_altitude(s.down_m, self.alt), yr, "search", note)
             turning = abs(yr) > 0.5
-        return cmd, g, turning
+        return self._stay(cmd, s), g, turning
 
 
 # ----------------------------------------------------------------------------- when not to go on

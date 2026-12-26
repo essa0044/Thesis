@@ -1,0 +1,684 @@
+#!/usr/bin/env python3
+"""The flight program of the REAL drone. [JETSON, on the host, inside `screen`]
+
+Needs the visual odometry (VIO) running in its container (bash /ssd/Thesis/jetson/vio/nd_vslam.sh full) and, except with
+--no-px4, the Pixhawk on the USB cable. Modes, in the order in which they are used:
+
+    carry    camera (and drone) carried by hand: says what the drone would do. Never arms.  --no-px4: camera and Jetson only
+    bench    drone tied down, propellers OFF: arms on the ground and commands zero speed, to take things away
+    hover    PX4's own take-off, holds for --seconds, lands. With --instruction the VLM answers meanwhile
+    line     straight ahead for --dist m, guard on (--avoid: also goes around)
+    square   four corners of --side m, back to the start, guard on
+    mission  search with the VLM, fly to the goal, land
+
+    python scripts/fly_mission.py carry --no-px4 --instruction "the black box"
+    python scripts/fly_mission.py hover --alt 0.7 --seconds 10
+    python scripts/fly_mission.py mission --instruction "the black box"
+
+Order of a flight: check of everything (GO / NO GO) -> a person presses ARM in QGroundControl (--start qgc; the Kill
+button uses the same radio, so this also proves that it works) -> take-off by PX4 -> OFFBOARD -> landing -> motors off.
+Ctrl+C lands. The flight goes on when the terminal or the Wi-Fi is gone.
+
+When not to go on (neurodrone/flight.py, Rules): VIO lost or jumped -> stop, throw the goal away, search again; no position
+for 1 s, more than 3 losses, PX4 and the VIO 0.5 m apart, or PX4 landing by itself -> land; a person switches PX4 to
+another mode -> let go. If this program hangs or dies, neurodrone/px4_link.py lands the drone.
+Everything is written to --out (default ~/nd_results/flights/<time>_<mode>): flight.jsonl, link.log, the VLM's pictures."""
+import _path  # noqa: F401
+import argparse
+import asyncio
+import math
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+import numpy as np
+
+from neurodrone import flight as F
+from neurodrone import mission as M
+from neurodrone import preflight as P
+from neurodrone.types import VelocityCmd
+from neurodrone.vio_feed import VioFeed, VioWatch, state_from_vio
+from neurodrone.vio_gate import VioGate
+
+IN_THE_AIR = ("OFFBOARD",)
+
+
+# ----------------------------------------------------------------------------- options
+def arguments(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("mode", choices=["carry", "bench", "hover", "line", "square", "mission"])
+    ap.add_argument("--instruction", default=None, help='what to look for, e.g. "the black box"')
+    ap.add_argument("--no-px4", action="store_true", help="carry only: camera and Jetson without the Pixhawk")
+    ap.add_argument("--propellers-off", action="store_true", help="bench: you have checked that all four propellers are off")
+    ap.add_argument("--start", choices=["qgc", "now"], default="qgc", help="qgc: wait until a person arms in QGroundControl; now: arm at once (simulator)")
+    ap.add_argument("--seconds", type=float, default=10.0, help="hover, bench: how long")
+    ap.add_argument("--dist", type=float, default=3.0, help="line: m")
+    ap.add_argument("--side", type=float, default=1.0, help="square: m")
+    ap.add_argument("--alt", type=float, default=1.0, help="height of the flight (m)")
+    ap.add_argument("--vmax", type=float, default=0.5, help="m/s")
+    ap.add_argument("--yaw-rate", type=float, default=20.0, help="fastest turn (deg/s): turning is the hardest movement for the VIO")
+    ap.add_argument("--max-time", type=float, default=180.0, help="land after this many s in the air")
+    ap.add_argument("--hover-s", type=float, default=3.0, help="stay this long at the goal")
+    ap.add_argument("--standoff", type=float, default=1.5, help="stop this far before the target (m)")
+    ap.add_argument("--search", choices=["sweep", "active"], default="sweep")
+    ap.add_argument("--vlm-when", choices=["search", "always"], default="search", help="search: the VLM is not asked again once the goal is confirmed")
+    g = ap.add_argument_group("guard")
+    g.add_argument("--radius", type=float, default=0.8)
+    g.add_argument("--stop-dist", type=float, default=1.2)
+    g.add_argument("--ttc", type=float, default=2.0)
+    g.add_argument("--guard-confirm", type=int, default=2)
+    g.add_argument("--min-measured", type=float, default=0.2, help="less of the way ahead has a depth: stop (blank wall, too close)")
+    g.add_argument("--avoid", action="store_true", help="line: go around obstacles")
+    g.add_argument("--no-avoid", action="store_true", help="mission: only stop")
+    g.add_argument("--avoid-angle", type=float, default=30.0)
+    g.add_argument("--avoid-speed", type=float, default=0.4)
+    g.add_argument("--avoid-start", type=float, default=2.5, help="go around as soon as something in the way is nearer than this (m)")
+    g.add_argument("--hold", choices=["spot", "speed"], default="spot", help="standing: back to the spot, or only zero speed (as in the simulated series)")
+    v = ap.add_argument_group("VLM")
+    v.add_argument("--ollama", default="http://127.0.0.1:11434")
+    v.add_argument("--model", default="qwen3-vl:4b-instruct")
+    v.add_argument("--max-side", type=int, default=896)
+    v.add_argument("--num-ctx", type=int, default=2048)
+    v.add_argument("--vlm-timeout", type=float, default=120.0)
+    v.add_argument("--vlm-period", type=float, default=0.5)
+    v.add_argument("--box-q", type=float, default=20.0, help="percentile of the depth inside the box that counts as the target's distance")
+    r = ap.add_argument_group("VIO")
+    r.add_argument("--min-hz", type=float, default=45.0, help="fewer positions per second: no VLM")
+    r.add_argument("--no-rules", action="store_true", help="bench only: see what PX4 does alone when something fails")
+    s = ap.add_argument_group("connections")
+    s.add_argument("--connect", default="serial:///dev/ttyACM0:57600")
+    s.add_argument("--sim-instance", type=int, default=None, help="PX4 simulator number (scripts/sih_world.py): shifts all ports")
+    s.add_argument("--no-link", action="store_true", help=argparse.SUPPRESS)  # tests
+    s.add_argument("--skip", nargs="*", default=[], help='checks to leave out, by name, e.g. --skip "battery"')
+    s.add_argument("--rate", type=float, default=20.0)
+    s.add_argument("--out", default=None)
+    a = ap.parse_args(argv)
+    if a.mode == "bench" and not a.propellers_off:
+        ap.error("bench arms the motors: take all four propellers off, look again, then add --propellers-off")
+    if a.mode == "mission" and not a.instruction:
+        ap.error('mission needs --instruction "what to fly to"')
+    if a.no_px4 and a.mode != "carry":
+        ap.error("--no-px4 belongs to carry")
+    if a.no_rules and a.mode != "bench":
+        ap.error("--no-rules belongs to bench")
+    if not 0.4 <= a.alt <= 3.0 or not 0.1 <= a.vmax <= 1.0:
+        ap.error("--alt 0.4 to 3 m, --vmax 0.1 to 1 m/s")
+    a.no_avoid = a.no_avoid or (a.mode in ("line", "square", "hover") and not a.avoid)
+    a.search_yaw = a.yaw_rate if a.mode in ("mission", "carry") else 0.0
+    a.arrive_m = 0.2 if a.mode in ("line", "square") else 0.5  # how close counts as there (m)
+    a.consensus_need, a.consensus_window, a.consensus_tol = 2, 3, 1.5
+    a.cam_offset = (0.0, 0.0, 0.0)  # read from PX4's parameters later
+    k = 10 * (a.sim_instance or 0)
+    a.link_port, a.flight_port, a.beat_port, a.mav_port, a.grpc_port = 17701 + k, 17702 + k, 17703 + k, 17704 + k, 50051 + (a.sim_instance or 0)
+    a.sysid, a.shm_dir = 1, "/dev/shm"
+    if a.sim_instance is not None:
+        a.connect, a.sysid, a.shm_dir = f"udpin://0.0.0.0:{14540 + a.sim_instance}", a.sim_instance + 1, f"/dev/shm/nd_sim_{a.sim_instance}"
+    a.out = os.path.abspath(os.path.expanduser(a.out or f"~/nd_results/flights/{time.strftime('%Y%m%d_%H%M%S')}_{a.mode}"))
+    a.save_frames = os.path.join(a.out, "vlm")
+    return a
+
+
+def what_to_do(c: M.Command, s, goal) -> str:
+    """carry: the drone's command, as words for the person who carries it."""
+    if c.phase == "blocked":
+        return f"STOP: {c.note}"
+    if abs(c.yaw_rate) > 0.5:
+        return f"turn {'right' if c.yaw_rate > 0 else 'left'} slowly ({c.note or 'towards the goal'})"
+    if c.phase == "arrived":
+        return "ARRIVED: here the drone would hover and land"
+    if c.phase == "avoid":
+        return f"walk forward and to the {'right' if c.vy > 0 else 'left'} ({c.note})"
+    if c.phase == "fly":
+        left = "" if goal is None else f", {math.hypot(goal[0] - s.north_m, goal[1] - s.east_m):.1f} m to go"
+        return f"walk forward slowly{left}"
+    return f"hold still ({c.note})"
+
+
+# ----------------------------------------------------------------------------- a flight
+class Flight:
+    """veh: neurodrone.vehicle.Px4Vehicle; cams: colour and depth; feed: the VIO (watch, position())."""
+
+    def __init__(self, a, veh, cams, feed, log, say, gate=None):
+        self.a, self.veh, self.cams, self.feed, self.log, self.say, self.gate = a, veh, cams, feed, log, say, gate
+        self.rgb_cam, self.depth_cam = F.camera_models(cams)
+        self.pilot = F.Pilot(a, self.depth_cam, hfov_deg=math.degrees(self.rgb_cam.hfov_rad))
+        self.rules = F.Rules()
+        self.state = None  # newest, also for the VLM's thread
+        self.worker = None
+        self.outcome, self.why = "error", ""
+        self._stop = None
+        self._breaks0 = 0
+
+    def stop(self, why: str) -> None:
+        self._stop = self._stop or why
+
+    def event(self, what: str, **kw) -> None:
+        self.log.log("event", what=what, **kw)
+
+    async def _look(self, allowed=IN_THE_AIR):
+        """The newest state, and whether to go on."""
+        s = self.state = await self.veh.get_state()
+        if self._stop:
+            return s, "land", self._stop
+        w = self.feed.watch
+        if self.a.no_rules:
+            return s, "go", ""
+        act, why = self.rules.step(time.monotonic(), s.mode, s.pos_age_s < 1.0, w.ok(), w.gone_s(), len(w.breaks) - self._breaks0,
+                                   F.apart_m(s, self.feed.position(), self.a.cam_offset), allowed)
+        return s, act, why
+
+    async def run(self) -> str:
+        try:
+            if await self._get_up():
+                await self._work()
+        except Exception as e:  # noqa: BLE001  whatever happens: down
+            self.outcome, self.why = "error", repr(e)[:300]
+            self.say(f"ERROR {self.why}")
+        finally:
+            if self.worker is not None:
+                self.worker.stop = True
+            if self.outcome != "handed over":
+                await self._come_down()
+            self.event("end", outcome=self.outcome, why=self.why, n=self.state and self.state.north_m, e=self.state and self.state.east_m,
+                       d=self.state and self.state.down_m)
+        return self.outcome
+
+    async def _wait_for_a_person(self) -> bool:
+        self.say("GO. Everybody out of the fly zone, the Kill button under the mouse.")
+        self.say(">>> Now ARM in QGroundControl: the drone takes off 2 s later. Ctrl+C: no flight. <<<")
+        self.event("waiting for arming")
+        told = 0.0
+        while True:
+            s = self.state = await self.veh.get_state()
+            if self._stop:
+                self.outcome, self.why = "not started", self._stop
+                return False
+            if s.armed:
+                break
+            if not self.feed.watch.ok() and time.monotonic() - told > 5:
+                told = time.monotonic()
+                self.say("WAIT, do not arm: the VIO is not to be trusted at the moment")
+            await asyncio.sleep(0.05)
+        self.event("armed by a person")
+        await asyncio.sleep(2.0)
+        if not self.feed.watch.ok():
+            self.outcome, self.why = "not started", "the VIO was lost while arming"
+            return False
+        return True
+
+    async def _on_the_ground(self) -> bool:
+        """PX4 arms in HOLD only. After a flight it is back in OFFBOARD, on the ground, and would refuse without a word to the person."""
+        t0 = time.monotonic()
+        while (await self.veh.get_state()).mode != "HOLD":
+            if time.monotonic() - t0 > 10:
+                self.outcome, self.why = "not started", "PX4 does not go to HOLD"
+                return False
+            try:
+                await self.veh.ready_to_arm()
+            except Exception as e:  # noqa: BLE001
+                self.event("hold refused", error=repr(e)[:200])
+            await asyncio.sleep(0.5)
+        return True
+
+    async def _get_up(self) -> bool:
+        self._breaks0 = len(self.feed.watch.breaks)
+        if not await self._on_the_ground():
+            return False
+        if self.a.start == "qgc":
+            if not await self._wait_for_a_person():
+                return False
+        else:
+            await self.veh.arm(wait_s=40.0)
+        self._breaks0 = len(self.feed.watch.breaks)
+        self.say(f"take-off to {self.a.alt} m")
+        self.event("takeoff", alt=self.a.alt)
+        await self.veh.takeoff(self.a.alt)
+        t0 = time.monotonic()
+        while True:
+            s, act, why = await self._look(("TAKEOFF", "HOLD", "READY"))
+            if act == "leave" and time.monotonic() - t0 < 2.0:  # PX4 reports its mode once per second
+                act = "go"
+            if act == "wait":
+                act = "land"  # during the take-off there is nothing to wait for
+            if act == "go" and time.monotonic() - t0 > 20:
+                act, why = "land", "the take-off took more than 20 s"
+            if act != "go":
+                return self._give_up(act, why)
+            if s.alt_m >= 0.9 * self.a.alt:
+                break
+            await asyncio.sleep(0.05)
+        await self.veh.start_offboard()
+        t0 = time.monotonic()
+        while True:
+            s, act, why = await self._look(("TAKEOFF", "HOLD", "OFFBOARD"))
+            if act not in ("go", "wait"):
+                return self._give_up(act, why)
+            if s.mode == "OFFBOARD":
+                break
+            if time.monotonic() - t0 > 4:
+                return self._give_up("land", "PX4 did not switch to OFFBOARD")
+            await self.veh.send_velocity(VelocityCmd())
+            await asyncio.sleep(0.05)
+        self.event("offboard")
+        return True
+
+    def _give_up(self, act: str, why: str) -> bool:
+        self.outcome, self.why = ("handed over" if act == "leave" else "aborted"), why
+        self.say(f"{'LETTING GO' if act == 'leave' else 'LANDING'}: {why}")
+        return False
+
+    def _corners(self, s):
+        """line, square: points in PX4's coordinates, from the place and heading at the start."""
+        y = math.radians(s.yaw_deg)
+        pts = {"line": [(self.a.dist, 0)], "square": [(self.a.side, 0), (self.a.side, self.a.side), (0, self.a.side), (0, 0)]}.get(self.a.mode, [])
+        return [np.array([s.north_m + f * math.cos(y) - r * math.sin(y), s.east_m + f * math.sin(y) + r * math.cos(y), -self.a.alt]) for f, r in pts]
+
+    def _ask_the_vlm(self):
+        w = self.worker = F.VlmWorker(self.a, self.cams, lambda: self.state, self.log, gate=self.gate, say=self.say)
+        w.alt = self.pilot.alt
+        w.start()
+        return w
+
+    async def _work(self) -> None:
+        a, pilot = self.a, self.pilot
+        s = self.state
+        points = self._corners(s)
+        w = self._ask_the_vlm() if a.instruction else None
+        t_start, t_print, arrived, waiting = time.monotonic(), 0.0, None, False
+        while True:
+            t0 = time.monotonic()
+            s, act, why = await self._look()
+            if act == "leave":
+                self._give_up(act, why)
+                await self._let_go()
+                return
+            if act == "land":
+                self._give_up(act, why)
+                return
+            if t0 - t_start > a.max_time:
+                self.outcome, self.why = "timeout", f"{a.max_time:.0f} s in the air"
+                self.say("LANDING: time is up")
+                return
+            if a.mode == "hover" and t0 - t_start > a.seconds:
+                self.outcome = "done"
+                self.say("done - landing")
+                return
+            depth, dage = self.cams.depth()
+            if act == "wait":
+                if not waiting:
+                    waiting = True
+                    self.event("vio lost", why=self.feed.watch.breaks[-1][1] if self.feed.watch.breaks else why)
+                    self.say(f"STOP: {why}" + ("; the goal is thrown away" if a.mode == "mission" else ""))
+                    if points:
+                        self.outcome, self.why = "aborted", "the VIO was lost: the points of this test are no longer where they were"
+                        self.say(f"LANDING: {self.why}")
+                        return
+                    pilot.new_search()
+                if w is not None:
+                    w.forget()
+                cmd, g, turning = M.Command(0, 0, 0, 0, "wait", why), None, True
+            else:
+                if waiting:  # the height may have jumped as well: stay at the height we have now
+                    waiting = False
+                    pilot.alt = -s.down_m
+                    if w is not None:
+                        w.forget()
+                        w.alt = pilot.alt
+                    pilot.new_spot()
+                    self.event("vio back", alt=pilot.alt)
+                    self.say("the VIO is back" + (": searching again" if a.mode == "mission" else ""))
+                goal = points[0] if points else (w.goal if a.mode == "mission" and w is not None else None)
+                cmd, g, turning = pilot.step(s, goal, None if w is None else w.last, depth, dage, time.monotonic())
+                if a.mode == "hover":
+                    cmd.phase, cmd.note = "hover", ""
+            if w is not None:
+                if w.hold and not turning:
+                    w.release_t = time.monotonic()
+                w.hold = turning
+            await self.veh.send_velocity(VelocityCmd(cmd.vx, cmd.vy, cmd.vz, cmd.yaw_rate))
+            self._note(s, cmd, g, dage, points[0] if points else None if w is None else w.goal)
+            if cmd.phase == "arrived":
+                arrived = arrived or time.monotonic()
+                if time.monotonic() - arrived > (a.hover_s if a.mode == "mission" else 1.0):
+                    arrived = None
+                    if a.mode == "mission":
+                        self.outcome = "arrived"
+                        self.say("ARRIVED - landing")
+                        return
+                    points.pop(0)
+                    self.event("point reached", left=len(points))
+                    if not points:
+                        self.outcome = "done"
+                        self.say("done - landing")
+                        return
+            else:
+                arrived = None
+            if time.monotonic() - t_print > 1.0:
+                t_print = time.monotonic()
+                ahead = "" if g is None else f" ahead={g.dist_ahead_m:.1f} m"
+                self.say(f"[ctl] {cmd.phase:8s} pos=({s.north_m:+.1f},{s.east_m:+.1f},{-s.down_m:.1f}) yaw={s.yaw_deg:+.0f} "
+                         f"v=({cmd.vx:.2f},{cmd.vy:+.2f}){ahead} {cmd.note}")
+            await asyncio.sleep(max(0.0, 1.0 / a.rate - (time.monotonic() - t0)))
+
+    def _note(self, s, cmd, g, dage, goal) -> None:
+        p = self.feed.position()
+        self.log.log("ctl", phase=cmd.phase, note=cmd.note, mode=s.mode, armed=s.armed, vx=cmd.vx, vy=cmd.vy, vz=cmd.vz, yaw_rate=cmd.yaw_rate,
+                     n=s.north_m, e=s.east_m, d=s.down_m, yaw=s.yaw_deg, roll=s.roll_deg, pitch=s.pitch_deg, vio=p,
+                     apart=F.apart_m(s, p, self.a.cam_offset), vio_ok=self.feed.watch.ok(), breaks=len(self.feed.watch.breaks),
+                     depth_age=None if math.isinf(dage) else round(dage, 3), depth_frozen=self.pilot.watchdog.frozen,
+                     guard_dist=None if g is None or math.isinf(g.dist_ahead_m) else round(g.dist_ahead_m, 3),
+                     guard_blocked=None if g is None else g.blocked, guard_reason=None if g is None else g.reason, battery=s.battery_frac,
+                     goal=None if goal is None else [float(v) for v in goal])
+
+    async def _let_go(self) -> None:
+        """A person has the drone. The positions go on (px4_link.py); wait until it is on the ground."""
+        self.veh.release()
+        self.event("let go", mode=self.state.mode)
+        self.say(f"PX4 is in {self.state.mode}: the drone is yours. This program sends nothing more, only the positions go on. "
+                 "Land with QGroundControl.")
+        while True:
+            s = self.state = await self.veh.get_state()
+            if not s.armed:
+                self.say("motors off")
+                return
+            await asyncio.sleep(0.2)
+
+    async def _come_down(self) -> None:
+        """Order the landing until PX4 does it, and wait until the motors are off."""
+        t0, ordered, landed_by_us, told = time.monotonic(), -1e9, False, time.monotonic()
+        s = self.state = await self.veh.get_state()
+        if not s.armed:
+            return
+        self.event("landing", why=self.why or self.outcome)
+        while True:
+            now = time.monotonic()
+            s = self.state = await self.veh.get_state()
+            if not s.armed:
+                self.event("motors off", after_s=round(now - t0, 1))
+                self.say(f"on the ground, motors off ({now - t0:.0f} s)")
+                return
+            if s.pos_age_s > 10.0:
+                self.event("no contact")
+                self.say("no contact with PX4 any more (cable?): it lands by itself; if it does not, press KILL in QGroundControl")
+                return
+            if s.mode == "LAND":
+                landed_by_us = True
+            elif landed_by_us and s.mode not in ("OFFBOARD", "TAKEOFF", "RETURN_TO_LAUNCH"):
+                self.outcome, self.why = "handed over", f"somebody has switched PX4 to {s.mode} during the landing"
+                await self._let_go()
+                return
+            if (s.mode != "LAND" or ordered < 0) and now - ordered > 1.5:  # once also when PX4 lands by itself already
+                ordered = now
+                try:
+                    await asyncio.wait_for(self.veh.land(), 1.0)
+                except Exception as e:  # noqa: BLE001
+                    self.event("landing refused", error=repr(e)[:200])
+            if now - told > 15:
+                told = now
+                self.say("still not on the ground: press KILL in QGroundControl if something is wrong")
+            await asyncio.sleep(0.05)
+
+    async def bench(self) -> None:
+        """Propellers off, tied down: OFFBOARD at zero speed on the ground, so that things can be taken away."""
+        if not await self._on_the_ground():
+            return
+        if self.a.start == "qgc":
+            if not await self._wait_for_a_person():
+                return
+        self._breaks0 = len(self.feed.watch.breaks)
+        await self.veh.start_offboard()
+        if self.a.start == "now":
+            await self.veh.arm(wait_s=40.0)
+        self.event("bench")
+        self.say("the motors turn. Now take something away (list: jetson/README.md, stage 5). KILL in QGroundControl ends the test.")
+        t0, last, over = time.monotonic(), None, None
+        while True:
+            s, act, why = await self._look(("OFFBOARD", "HOLD", "TAKEOFF", "READY") if time.monotonic() - t0 < 3 else IN_THE_AIR)
+            now = (s.mode, s.armed, self.feed.watch.ok())
+            if now != last:
+                last = now
+                self.event("bench state", mode=s.mode, armed=s.armed, vio_ok=now[2], t=round(time.monotonic() - t0, 2))
+                self.say(f"{time.monotonic() - t0:6.1f} s  PX4: {s.mode}, motors {'ON' if s.armed else 'OFF'}, VIO {'ok' if now[2] else 'NOT ok'}")
+            if not s.armed and time.monotonic() - t0 > 2:
+                self.outcome, self.why = "done", "motors off"
+                return
+            if over is None and (act == "land" or time.monotonic() - t0 > self.a.seconds):
+                over = why or "time is up"
+                self.event("bench over", why=over, t=round(time.monotonic() - t0, 2))
+                self.say(f"{time.monotonic() - t0:6.1f} s  LAND ordered: {over}. On the bench the motors go on: press KILL in QGroundControl.")
+            if over is not None:
+                if s.mode != "LAND":
+                    try:
+                        await asyncio.wait_for(self.veh.land(), 1.0)
+                    except Exception as e:  # noqa: BLE001
+                        self.event("landing refused", error=repr(e)[:200])
+                    await asyncio.sleep(0.5)
+            else:
+                await self.veh.send_velocity(VelocityCmd())
+            await asyncio.sleep(0.05)
+
+    async def carry(self, get_state) -> None:
+        """Nothing is sent. get_state: from PX4 or, without one, from the VIO alone."""
+        a, pilot = self.a, self.pilot
+        self.state = await get_state()
+        pilot.alt = -self.state.down_m
+        w = self._ask_the_vlm() if a.instruction else None
+        t_start, t_print, arrived, waiting, told = time.monotonic(), 0.0, None, False, ""
+        while not self._stop and time.monotonic() - t_start < a.max_time:
+            t0 = time.monotonic()
+            s = self.state = await get_state()
+            depth, dage = self.cams.depth()
+            pilot.alt = -s.down_m  # nobody holds a height by hand
+            if w is not None:
+                w.alt = pilot.alt
+            if not self.feed.watch.ok():
+                if not waiting:
+                    waiting = True
+                    self.event("vio lost", why=self.feed.watch.breaks[-1][1] if self.feed.watch.breaks else "")
+                    pilot.new_search()
+                if w is not None:
+                    w.forget()
+                cmd, g, turning = M.Command(0, 0, 0, 0, "blocked", "the VIO is not to be trusted at the moment"), None, True
+            else:
+                if waiting:
+                    waiting = False
+                    self.event("vio back")
+                    if w is not None:
+                        w.forget()
+                cmd, g, turning = pilot.step(s, None if w is None else w.goal, None if w is None else w.last, depth, dage, time.monotonic())
+            if w is not None:
+                if w.hold and not turning:
+                    w.release_t = time.monotonic()
+                w.hold = turning
+            self._note(s, cmd, g, dage, None if w is None else w.goal)
+            text = what_to_do(cmd, s, None if w is None else w.goal)
+            if text.split("(")[0] != told or time.monotonic() - t_print > 2.0:
+                told, t_print = text.split("(")[0], time.monotonic()
+                self.say(f">> {text}")
+            if cmd.phase == "arrived":
+                arrived = arrived or time.monotonic()
+                if time.monotonic() - arrived > a.hover_s:
+                    self.outcome = "arrived"
+                    break
+            else:
+                arrived = None
+            await asyncio.sleep(max(0.0, 1.0 / a.rate - (time.monotonic() - t0)))
+        else:
+            self.outcome, self.why = "stopped", self._stop or "time is up"
+        if w is not None:
+            w.stop = True
+        s = self.state
+        self.event("end", outcome=self.outcome, why=self.why, n=s.north_m, e=s.east_m, d=s.down_m)
+        self.say(f"{self.outcome.upper()}: at ({s.north_m:+.2f}, {s.east_m:+.2f}) m from the start")
+
+
+# ----------------------------------------------------------------------------- before the flight
+def _ram_free_mb() -> float:
+    try:
+        with open("/proc/meminfo") as f:
+            return next(int(x.split()[1]) for x in f if x.startswith("MemAvailable")) / 1024.0
+    except (OSError, StopIteration):
+        return float("nan")
+
+
+def _wifi_on() -> bool:
+    try:
+        return subprocess.run(["nmcli", "radio", "wifi"], capture_output=True, text=True, timeout=5).stdout.strip() == "enabled"
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+async def facts(a, veh, cams, feed, say) -> dict:
+    """5 s of looking, then one question to the VLM."""
+    pos, stamps, t0, apart = [], [], time.monotonic(), []
+    n0 = feed.n
+    last_n, gap, t_last = feed.n, 0.0, time.monotonic()
+    while time.monotonic() - t0 < 5.0:
+        if feed.n != last_n:
+            gap, t_last, last_n = max(gap, time.monotonic() - t_last), time.monotonic(), feed.n
+            pos.append(feed.position())
+            stamps.append(feed.lag_s)
+        await asyncio.sleep(0.004)
+    gap = max(gap, time.monotonic() - t_last)
+    p = np.array(pos) if pos else np.zeros((1, 3))
+    f = dict(vio_hz=(feed.n - n0) / (time.monotonic() - t0), vio_gap=gap, vio_ok=feed.watch.ok(), vio_lag_ms=1000 * float(np.median(stamps)) if stamps else float("inf"),
+             vio_still_m=float(np.linalg.norm(p - p.mean(0), axis=1).max()) if pos else float("inf"))
+    depth, dage = cams.depth()
+    f.update(color_age=cams.rgb()[1], depth_age=dage,
+             measured=None if depth is None else M.measured_share(depth, F.camera_models(cams)[1], np.array([1.0, 0, 0]), a.radius))
+    f.update(px4=None, mode="", apart=None, params=None, ev_delay=None, cam_offset=None, fence=None, battery=None)
+    if veh is not None:
+        from px4_params import PROFILES, compare
+        cur = await veh.read_params()
+        num = {k: v for k, (_t, v) in cur.items()}
+        a.cam_offset = tuple(float(num.get(f"EKF2_EV_POS_{x}", 0.0)) for x in "XYZ")
+        s = await veh.get_state()
+        rows = [r for prof in ("vio", "failsafe") for r in compare(prof, cur) if r[0] not in ("EKF2_EV_DELAY", "MAV_USEHILGPS", "EKF2_REQ_NSATS")]
+        f.update(px4=s.pos_age_s < 2.0, mode=s.mode, apart=F.apart_m(s, feed.position(), a.cam_offset), params=rows, ev_delay=num.get("EKF2_EV_DELAY"),
+                 cam_offset=a.cam_offset, fence=num.get("GF_ACTION") == 5 and (num.get("GF_MAX_HOR_DIST") or 0) > 0, battery=s.battery_frac)
+    f.update(vlm_s=None, vlm_text="")
+    if a.instruction:
+        rgb, _ = cams.rgb()
+        from neurodrone.vlm import encode_jpeg
+        try:
+            jpeg = (await asyncio.to_thread(encode_jpeg, rgb, a.max_side, 90))[0]
+            say("asking the VLM once (the first answer after a start takes longer) ...")
+            text, lat = await asyncio.to_thread(F.ask_ollama, a.ollama, a.model, jpeg, a.instruction, a.vlm_timeout, a.num_ctx)
+            f.update(vlm_s=lat, vlm_text=" ".join(text.split()))
+        except Exception as e:  # noqa: BLE001
+            f.update(vlm_text=repr(e)[:200])
+    f.update(ram_free_mb=_ram_free_mb(), disk_free_gb=shutil.disk_usage(a.out).free / 1e9, wifi=_wifi_on(),
+             priority=os.path.exists("/etc/systemd/system/ollama.service.d/nd-priority.conf"))
+    return f
+
+
+# ----------------------------------------------------------------------------- everything together
+def start_link(a, say):
+    """neurodrone/px4_link.py as a process of its own that outlives this one."""
+    log = os.path.join(a.out, "link.log")
+    cmd = [sys.executable, "-m", "neurodrone.px4_link", "--connect", a.connect, "--grpc-port", str(a.grpc_port), "--mav-port", str(a.mav_port),
+           "--vio-port", str(a.link_port), "--beat-port", str(a.beat_port), "--sysid", str(a.sysid), "--log", log]
+    p = subprocess.Popen(cmd, cwd=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                         stdin=subprocess.DEVNULL, start_new_session=True, text=True)
+    line = p.stdout.readline().strip()
+    if line != "READY":
+        p.wait()
+        tail = "".join(open(log).readlines()[-3:]) if os.path.exists(log) else ""
+        raise SystemExit(f"no connection to the Pixhawk ({a.connect}). {tail}\nIs the USB cable in? Is another program using it "
+                         "(pgrep -af px4_link; px4_params.py, vio_check.py, QGroundControl on this cable)?")
+    return p
+
+
+def outside_say(log):
+    lock = threading.Lock()
+
+    def say(text):
+        log.log("say", text=text)
+        with lock:
+            try:
+                print(text, flush=True)
+            except OSError:
+                pass  # the terminal is gone; the flight goes on
+    return say
+
+
+async def main_async(a) -> int:
+    from neurodrone.bridge_camera import BridgeCameras
+    from neurodrone.telemetry import JsonlLogger
+    os.makedirs(a.out, exist_ok=True)
+    log = JsonlLogger(os.path.join(a.out, "flight.jsonl"))
+    say = outside_say(log)
+    log.log("start", argv=sys.argv, settings={k: v for k, v in vars(a).items()})
+    say(f"{a.mode}: logs in {a.out}")
+    gate = VioGate(min_hz=a.min_hz)
+    feed = VioFeed(port=a.flight_port, watch=VioWatch(), gate=gate)
+    cams = BridgeCameras(a.shm_dir)
+    cams.wait()
+    link = veh = None
+    try:
+        if not a.no_px4:
+            from neurodrone.vehicle import Px4Vehicle
+            link = start_link(a, say)
+            veh = Px4Vehicle(link_beat_port=a.beat_port, grpc_port=a.grpc_port)
+            await veh.connect()
+            await veh.set_indoor_origin()
+            await asyncio.sleep(2.0)
+        f = await facts(a, veh, cams, feed, say)
+        log.log("facts", **{k: v for k, v in f.items() if k != "params"}, params=[r[:4] for r in f["params"] or []])
+        checks = P.judge(f, a.mode, vlm=bool(a.instruction))
+        bad = [c for c in checks if c.level == "NO" and c.name not in a.skip]
+        for c in checks:
+            say(f"  {'ok  ' if c.level == 'ok' else 'WARN' if c.level == 'warn' else 'SKIP' if c.name in a.skip else 'NO  '} {c.name}: {c.text}")
+        log.log("checks", checks=[vars(c) for c in checks], skipped=a.skip)
+        if bad:
+            say("NO GO: " + ", ".join(c.name for c in bad))
+            log.log("event", what="no go", names=[c.name for c in bad])
+            return 1
+        fl = Flight(a, veh, cams, feed, log, say, gate=gate)
+        loop = asyncio.get_running_loop()
+        if sys.platform != "win32":
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                loop.add_signal_handler(sig, fl.stop, "stopped by hand")
+            signal.signal(signal.SIGHUP, signal.SIG_IGN)  # the terminal or the Wi-Fi is gone: fly on
+        if a.mode == "carry":
+            async def from_vio():
+                return state_from_vio(feed)
+            await fl.carry(veh.get_state if veh is not None else from_vio)
+        elif a.mode == "bench":
+            await veh.set_param("COM_DISARM_PRFLT", -1.0)
+            try:
+                await fl.bench()
+            finally:
+                await veh.set_param("COM_DISARM_PRFLT", 10.0)
+            log.log("event", what="end", outcome=fl.outcome, why=fl.why)
+        else:
+            await fl.run()
+        say(f"outcome: {fl.outcome}{' - ' + fl.why if fl.why else ''}")
+        return 0 if fl.outcome in ("done", "arrived") else 3
+    finally:
+        if veh is not None:
+            await veh.close()
+        feed.close()
+        if link is not None:
+            try:
+                link.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                say("the link to PX4 stays until the drone is on the ground and disarmed")
+        log.close()
+
+
+def main(argv=None) -> int:
+    a = arguments(argv)
+    try:
+        return asyncio.run(main_async(a))
+    except TimeoutError as e:
+        print(e)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

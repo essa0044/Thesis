@@ -205,7 +205,7 @@ def px4_cmd(build, inst, tool, *args):
 
 def vio_params(baro):
     from px4_params import PROFILES
-    skip = {"MAV_1_CONFIG", "SER_TEL2_BAUD", "UXRCE_DDS_CFG", "EKF2_REQ_NSATS", "MAV_USEHILGPS"}  # serial port, GPS leftovers
+    skip = {"MAV_0_FORWARD", "EKF2_REQ_NSATS", "MAV_USEHILGPS"}  # the radio, GPS leftovers
     p = {k: v for k, (v, _w) in PROFILES["vio"].items() if k not in skip}
     p["EKF2_BARO_CTRL"] = 1 if baro else 0  # the profile has it on since 26 Dec 2026; Bernas had it off
     return p

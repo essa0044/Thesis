@@ -136,8 +136,8 @@ def verdict(before, load, a):
         need(d1 <= max(a.max_drift, 2 * (d0 or 0.0)), f"back on the mark the position was {d1:.2f} m off "
                                                      f"({'?' if d0 is None else format(d0, '.2f')} m without the VLM)")
     if a.config == "full":
-        need(load["color_hz"] >= 5 and load["depth_hz"] >= 15,
-             f"colour {load['color_hz']:.1f} / depth {load['depth_hz']:.1f} pictures/s (needs 5 / 15 for the flight)")
+        need(load["color_hz"] >= 4 and load["depth_hz"] >= 15,  # the camera sends 6 and 60
+             f"colour {load['color_hz']:.1f} / depth {load['depth_hz']:.1f} pictures/s (needs 4 / 15 for the flight)")
     return not bad, bad
 
 
