@@ -282,6 +282,19 @@ submission, citation style (IEEE in use).
 
 ## Changes to this plan
 
+- 26 Dec 2026: **no access to the lab workstation from 15 Jan 2027.** Nothing on the drone needs it: the Windows laptop
+  takes over as the Jetson's screen, as ground station (QGroundControl + telemetry radio) and, if needed, for the
+  simulator (it flew the 15 Nov series; with the VLM on the Jetson its small GPU only draws Gazebo). The Jetson gets its
+  internet over Wi-Fi (jetson/README.md, "Without the workstation").
+  **To do on the workstation while it is there (lab days 7-14 Jan), in this order:**
+  1. stage 2c, pipeline B in simulation: the only job that needs its fast GPU (RQ3); unattended, can run beside the
+     Jetson tests;
+  2. simulation with the changed guard (`--guard-confirm 2`), with `--vlm-when search`, and with an absent target;
+  3. copy what exists only there to an external disk: `~/ssd_backup`, `~/stage3_vlm`, `~/stage3_guard`, the VLM
+     pictures of stage 2 (not on GitHub), and the Windows side's benchmark folder;
+  4. the image of the Jetson's SD card (item 9), onto the external disk, not the workstation;
+  5. test the laptop link, the Jetson's Wi-Fi, and QGroundControl with the radio on the laptop.
+
 - 22 Dec 2026 (rule, Essa): **the VIO has priority; the VLM may answer later but never at the VIO's cost.** Kept in three
   layers: processor cores and memory (`jetson/vio/nd_priority.sh`), GPU (`neurodrone/vio_gate.py`: no VLM call while the
   VIO is weak, a running call is cut off), flight (`--vlm-when search`: no VLM call once the goal is confirmed). A Jetson

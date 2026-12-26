@@ -31,6 +31,20 @@ sudo iptables -I FORWARD 1 -d 192.168.55.0/24 -m conntrack --ctstate RELATED,EST
 DNS=$(awk '/^nameserver/{print $2; exit}' /run/systemd/resolve/resolv.conf); ssh -t essa04@192.168.55.1 "sudo ip route replace default via 192.168.55.100 dev l4tbr0 && sudo resolvectl dns l4tbr0 $DNS 1.1.1.1 && sudo resolvectl domain l4tbr0 '~.' && sudo date -u -s '$(date -u '+%Y-%m-%d %H:%M:%S')'"
 ```
 
+**Without the workstation (from 15 Jan 2027).** The Windows laptop is the screen and keyboard: USB-C from the Jetson to
+the laptop, PowerShell, `ssh essa04@192.168.55.1` (to be tested while the workstation is still there). The internet
+comes over the Jetson's own Wi-Fi card (part of the developer kit), e.g. from a phone hotspot. [JETSON], once:
+
+```
+nmcli dev wifi list                                  # is the hotspot listed? (no list at all = card or antenna missing)
+sudo nmcli --ask dev wifi connect "HOTSPOT NAME"     # asks for the hotspot's password
+ping -c 2 github.com
+```
+
+It reconnects by itself after a restart, and the clock then sets itself. If the workstation's internet lines were run
+since the last start, restart the Jetson first (they send all traffic to the workstation). In flight there is no cable:
+the laptop then reaches the Jetson over the same Wi-Fi (`hostname -I` on the Jetson shows its address there).
+
 **Steps:**
 
 1. `sudo apt update && sudo apt upgrade -y && sudo reboot` (stays on JetPack 6.2.x), then
