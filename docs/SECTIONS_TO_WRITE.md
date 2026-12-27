@@ -4,7 +4,7 @@ For the assistant (see `docs/HANDOVER.md`, section 6). One frame per remaining s
 number from the evaluation script's output; delete what does not apply. Alternatives stand as `{passed: ... | not passed: ...}`. A placeholder that you cannot fill from a file is deleted with its sentence, not guessed.
 The findings below are only the ones that can be expected. **If the data show something else, that is the finding, and it comes first.**
 
-Before pushing: `grep -n "<\|{passed" thesis/chapters/*.md` must find nothing of these frames.
+Before pushing: `grep -nE '<>|<[a-zA-Z0-9/][^>|]*>|\{(passed|not passed)' thesis/chapters/*.md` must find nothing.
 
 After each section also: the table `{#tbl:stages}` in Chapter 6 (last column: "- passed" / "- not passed, see Section ..."), the list "Where this chapter stands" if there is one, `docs/Report_for_Thesis.md` (new section 18.x:
 what was run, problems and fixes, result table, findings, limits; more detail than the thesis), and the sentences named under "Elsewhere".
@@ -34,7 +34,9 @@ Table: The visual odometry alone and beside the VLM. {#tbl:stage6a}
 | | with the VLM | <> | <> s | <> / <> ms | <> m | <> MB | <> (<> s each) |
 | full | alone | | | | | | |
 | | with the VLM | | | | | | |
-| full, without the rule | with the VLM | | | | | | |
+| {full, 30 pictures per second | alone, with the VLM: two rows more, only if it was needed} | | | | | | | |
+| full, without the rule (60 pictures) | with the VLM | | | | | | |
+| fly zone, 3 walks | with the VLM | | | | | | |
 
 ![<caption: positions per second and their age over time; grey: the VLM computes; left with the rule, right without it>](figures/fig_stage6a.png){#fig:stage6a width=100%}
 
@@ -55,7 +57,10 @@ pause was <gap> s. A position was <lag> ms old when it arrived{, <x> ms more tha
 ```
 
 Elsewhere: abstract (one sentence), Ch. 1 contributions (RQ3), Ch. 3 hardware ("have run on the Jetson only in test programs" is then out of date), Ch. 6 "Software on the Jetson" (memory budget: whether it fits), "Indoor positioning" (the sentence
-"What the thesis adds to this recipe"), Ch. 7 RQ3 ("Three questions remain"), limitations ("No real flight yet"), future work, Ch. 8 last paragraphs.
+"What the thesis adds to this recipe"), Ch. 7 RQ3 ("Three questions remain"), limitations ("No real flight yet"), future work, Ch. 8 last paragraphs. Also: Ch. 3 the priority rules ("Rule 1 can only be tested on the Jetson", "None of the rules has been tried with the real VIO yet") and Ch. 6 the opening paragraph, the row 6a of the
+stage table, "A mission can go on when the VIO begins again" ("nobody knows yet how often") and "Memory is the tightest point". Find the rest with `grep -n "stage 6a\|not yet\|yet" thesis/chapters/*.md`.
+
+If only 30 pictures per second passed: say both results. The pass value is 30 positions per second with 60 pictures and 25 with 30; both were fixed on 27 Dec 2026, before the first run.
 
 ---
 
@@ -239,6 +244,7 @@ The thesis then says so in the abstract, in Section 1 (scope) and in Chapter 7 (
 > computer, and complete missions in a real room in which a person took the place of the motors. What is missing is the real drone's dynamics: vibration, wind from the propellers, and the odometry in fast movements.
 
 Chapter 6: stages 5–8 stay in the table with "not done: <reason>". Chapter 7, RQ3: what the carried missions show and what they cannot. The supervisor must have agreed to this way before (docs/PLAN.md, section 4).
+Take out what was only announced: "Stage 6 measures this directly in the lab" (Ch. 6, "Why not GPS?") if the GPS was not measured.
 
 ---
 

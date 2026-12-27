@@ -763,3 +763,8 @@ def test_px4s_log_must_keep_the_visual_positions():
     for has, level in ((True, "ok"), (False, "warn")):
         assert [c.level for c in P.judge({**GOOD, "px4_log": has}, "hover", vlm=False) if c.name == "PX4's log"] == [level]
     assert not [c for c in P.judge(GOOD, "hover", vlm=False) if c.name == "PX4's log"]
+
+
+def test_every_run_says_with_which_program_and_settings_it_was_made():
+    r = fm.start_record(fm.arguments(["hover", "--min-hz", "22"]))
+    assert r["settings"]["min_hz"] == 22 and r["version"]  # a commit of this repository

@@ -776,6 +776,12 @@ def outside_say(log):
     return say
 
 
+def start_record(a) -> dict:
+    """The first line of every log: with which options and which version of the program."""
+    from neurodrone.telemetry import program_version
+    return dict(argv=sys.argv, settings=dict(vars(a)), version=program_version())
+
+
 async def main_async(a) -> int:
     from neurodrone.bridge_camera import BridgeCameras
     from neurodrone.telemetry import JsonlLogger
@@ -785,7 +791,7 @@ async def main_async(a) -> int:
     if a.phone:
         from neurodrone import phone
         phone.attach()
-    log.log("start", argv=sys.argv, settings={k: v for k, v in vars(a).items()})
+    log.log("start", **start_record(a))
     say(f"{a.mode}: logs in {a.out}")
     gate = VioGate(min_hz=a.min_hz)
     feed = open_feed(a, gate)

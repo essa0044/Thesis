@@ -5,7 +5,7 @@
 
 Reads everything that the steps of jetson/README.md, stage 6a, have written into the folder: the load tests (ir_1, full_1, full_norule, flyzone_1 ...), what the VIO does after a loss
 (frame_loss.json, frame_tilted.json), the blank wall (wall_off, wall_on) and the carried runs (carry_1 ...). Whatever is missing is named. Written: stage6a.md, stage6a.json.
-Limits (set before the first run, scripts/vio_load_test.py): while the VLM computes at least 30 positions per second in the worst 5 s, no pause over 0.2 s, tracking never lost, at least
+Limits (set before the first run, scripts/vio_load_test.py): while the VLM computes at least 30 positions per second (25 when the camera takes only 30 pictures) in the worst 5 s, no pause over 0.2 s, tracking never lost, at least
 500 MB free, at most 0.2 m off at the mark. The blank wall: 5 stops in 5 approaches."""
 import _path  # noqa: F401
 import argparse
@@ -88,14 +88,15 @@ def decide(c) -> list:
         out.append("Only 30 pictures per second pass: start the VIO with `nd_vslam.sh full 30`, and give every fly_mission.py and lab_series.py --min-hz 22")
     else:
         out.append(f"They do NOT fit at 60 pictures per second ({why(full)}). " + ("30 per second neither: " + why(half) + ". Then a smaller VLM (--model qwen3-vl:2b-instruct-q8_0). That neither: this is the result; what can still be done: docs/PLAN.md, end of section 3" if half else "Next: step 4 with `full 30`"))
+    use = half if not ok(full) and ok(half) else full  # the setting that will be flown: its numbers count from here on
     if ir and not ok(ir):
         out.append(f"Infrared only did not pass either: {why(ir)}")
     cut = [s["cut_check"]["frees_gpu"] for s in load.values() if (s.get("cut_check") or {}).get("frees_gpu") is not None]
     if cut and not all(cut):
         out.append("Cutting a VLM call does not free the GPU: only --vlm-when search protects the VIO")
-    if any(s["load"].get("vlm_cut_off", 0) > s["load"].get("vlm_answers", 0) for s in full.values()):
+    if any(s["load"].get("vlm_cut_off", 0) > s["load"].get("vlm_answers", 0) for s in use.values()):
         out.append("More VLM calls were cut off than answered: the VIO is safe, but the search will be slow")
-    lag = [s["load"]["lag_s_median"] for s in full.values() if s["load"].get("lag_s_median") is not None]
+    lag = [s["load"]["lag_s_median"] for s in use.values() if s["load"].get("lag_s_median") is not None]
     if lag:
         out.append(f"A position is {1000 * np.median(lag):.0f} ms old when it arrives: this number for `px4_params.py apply --profile vio --lag` (fly_mission.py measures it again with the Pixhawk)")
     if not zone:
@@ -183,7 +184,7 @@ def main(argv=None) -> int:
     with open(os.path.join(folder, "stage6a.json"), "w") as fh:
         json.dump(dict(follows=decide(c), **{k: v for k, v in c.items() if k != "load"}, load={n: {k: v for k, v in s.items() if k != "vlm_calls"} for n, s in c["load"].items()}), fh, indent=1)
     if a.figure:
-        names = [n for n in ("full_1", "full_norule") if n in c["load"]] or list(c["load"])[:2]
+        names = [n for n in ("full_1", "full30_1", "full_norule") if n in c["load"]] or list(c["load"])[:2]
         if names:
             figure(folder, names, a.figure)
     return 0

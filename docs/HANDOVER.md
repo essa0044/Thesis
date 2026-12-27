@@ -38,7 +38,7 @@ and tried in simulators, but most of it has never run on the real devices. Your 
 | corrections already made in the text | `docs/TEXT_CORRECTIONS.md` |
 | older versions of the plan | `docs/PLAN_HISTORY.md` |
 
-The code (`neurodrone/neurodrone/`), the files that matter now:
+The code: programs in `neurodrone/scripts/`, what they share in `neurodrone/neurodrone/`. The files that matter now:
 
 | File | Does |
 |---|---|
@@ -112,12 +112,12 @@ The same seven steps every time. Do not skip the check of the numbers: subagents
 
 1. **Get the file.** He packs with `bash jetson/pack.sh <stage>` and attaches the `.tgz`, or leaves it in `Downloads` on the laptop (then fetch it with the tools for his computer).
 2. **Unpack** into a new folder outside the repository. Look at what is there before you run anything.
-3. **Run the script** of the table below on it. It prints the tables and says what follows.
-4. **Look at the raw data yourself:** two or three runs, line by line (`flight.jsonl`), and the pictures in `vlm/`. Does the story fit the table? Anything that no rule explains goes into the report.
+3. **Run the script** of the table below on it, **from the folder `neurodrone/`** (`cd neurodrone`). It prints the tables and says what follows.
+4. **Look at the raw data yourself:** two or three runs, line by line (`flight.jsonl`; its first line says with which options and which version), and the pictures in `vlm/`. Does the story fit the table? Anything that no rule explains goes into the report.
 5. **Copy** the results into the repository: `results/jetson/<stage>/` = the script's output (`.md`, `.json`, `.csv`), the logs (`flight.jsonl` gzipped, `link.log`, `notes.json`), a few telling pictures, a short `README.md` (what was
    run, when, with which version, how judged, limits, files). Not over about 50 MB per stage; PX4's `.ulg` files stay outside, their tables go in.
 6. **Write:** first the report (`docs/Report_for_Thesis.md`, new section 18.10, 18.11 ...), then the thesis section from its frame in `docs/SECTIONS_TO_WRITE.md`, then the sentences that this file lists for the other chapters, then
-   the table and the change list in `docs/PLAN.md`. A cheap subagent may draft from the script's output; **you compare every number with the file** before it is pushed.
+   the table and the change list in `docs/PLAN.md`, then sections 5 and 12 of this file (what was "never tried" is known now). A cheap subagent may draft from the script's output; **you compare every number with the file** before it is pushed.
 7. **Build** (`bash thesis/build.sh`), run the tests if code was changed, commit, push. Tell Essa in five lines: what came out, what it means, what he does next.
 
 | Stage (step of the plan) | He sends | You run | Decides |
@@ -141,7 +141,7 @@ Ask for the exact text on the screen or a photo of it, and for the output of `ba
 | `ssh` gives no answer over USB-C | it is still starting (1-2 min), or the cable only charges | wait; another USB-C cable; `ping 192.168.55.1`; over the Wi-Fi with its address |
 | Wi-Fi gone after a flight or a crash | `nmcli radio wifi off` is remembered across restarts. The flight program switches it on again, after 15 min at the latest | over USB-C: `sudo nmcli radio wifi on` |
 | `git pull`: certificate is not yet valid | the Jetson has no clock battery, it believes in an old date | internet on, wait a minute; or `sudo date -s "2027-01-08 10:00"` |
-| no internet over the workstation | the lines under "Internet through the workstation" are lost at every restart | run them again; after 14 Jan: phone hotspot |
+| no internet over the workstation | the lines under "Internet through the workstation" are lost at every restart | take the phone hotspot, the normal way (`jetson/README.md`, "Internet for the Jetson"). There is no workstation after 14 Jan |
 | `no space left on device` | the SD card (32 GB) is full; big things belong on `/ssd` | `df -h`; Docker must say `/ssd/docker` (`docker info`), else `bash jetson/setup_vio.sh` |
 | VLM: `cudaMalloc failed: out of memory` although memory is free | the file cache blocks the GPU's memory | `bash jetson/day.sh` (empties it and restarts Ollama) |
 | the board freezes after about 15 answers | Ollama's prompt cache is on | `day.sh` must say `prompt cache off`; else `bash jetson/setup_tools.sh` |
@@ -194,7 +194,10 @@ Ask for the exact text on the screen or a photo of it, and for the output of `ba
 | slow drift, logs look right | VIO runs away without saying so | less speed, more texture; compare with marks on the floor |
 | shakes, sounds rough | vibration, loose part, damaged propeller | `analyze_ulog.py`: vibration above 4.9 = look for the cause before the next flight |
 | loses the VIO at every turn | turning is the hardest movement | `--yaw-rate 15`; more light |
-| stops and stays where nothing is | guard sees propeller, landing gear, floor or stray points | `vlm/` pictures, `guard_dist` in the log; camera higher; `realsense_bench.py guard` |
+| `STOP: only 9 % of the way ahead measured`, and it stays | the camera gets no depth: plain white wall, glass, sun, or something closer than 0.3 m. The guard stops on purpose when it cannot see | posters or tape on the plain surface. To see it: end the run, leave the camera where it is, `bridge_check.py`: in `look_depth.jpg` black = not measured |
+| stops and stays where nothing is, with a distance (`obstacle 0.9 m ahead`) | guard sees propeller, landing gear, floor or stray points | `guard_dist` in the log; `look_depth.jpg` as above; camera higher; `realsense_bench.py guard` |
+| it is on the ground and the motors go on turning | PX4 has not noticed the landing (normal: off after 4-6 s) | hands off; QGroundControl: Disarm; if it refuses: Emergency Stop, **only on the ground**. Do not end the program before. Then the log |
+| it went to the wrong object | the VLM was wrong: **a result, no fault** | it counts (`Does it count?` y), nothing is deleted or flown again. Again only when the set-up was wrong |
 | sinks or climbs on the way | "level" of the VIO is tilted | start the VIO only when the drone stands level |
 
 ## 8. If a test fails: the ways that are prepared

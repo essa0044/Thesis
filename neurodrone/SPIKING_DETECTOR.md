@@ -107,7 +107,7 @@ closed-loop scenarios give identical results at 0.15 and 0.20.
 ## How to run
 
 ```bash
-pytest                                              # 620 tests, about 9 min on two cores
+pytest                                              # 732 tests, about 9 min on two cores
 python scripts/compare_snn.py --out results/snn_compare.json   # the tables above (1 seed), ~2 min
 python scripts/sim_closed_loop.py --impl hybrid     # any scenario script, either detector
 python scripts/sweep_snn.py --theta0 4 6 8 --beta 0.08 0.12    # threshold sweep (spiking)

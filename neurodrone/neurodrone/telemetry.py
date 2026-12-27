@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import threading
@@ -37,6 +38,14 @@ class JsonlLogger:
     def close(self) -> None:
         with self._lock:
             self._f.close()
+
+
+def program_version() -> str:
+    """The commit of this repository, with "-dirty" when a file was changed after it. "" without git."""
+    try:
+        return subprocess.run(["git", "-C", os.path.dirname(os.path.abspath(__file__)), "describe", "--always", "--dirty"], capture_output=True, text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
 
 
 class NullLogger:

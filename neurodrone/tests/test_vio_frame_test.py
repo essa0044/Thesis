@@ -93,3 +93,13 @@ def test_started_tilted():
         t.close()
     assert r["tilted"]["pitch_deg"] == pytest.approx(0, abs=0.5) and r["level"]["pitch_deg"] == pytest.approx(15, abs=0.5)
     assert "AT THE START" in r["verdict"]
+
+
+def test_the_result_before_the_way_out_is_kept(tmp_path):
+    """First "it BEGINS AGAIN", then the same test with ND_REANCHOR=1: both are needed for the thesis."""
+    p = tmp_path / "frame_loss.json"
+    T.keep_older(str(p))  # nothing there yet
+    for k in (1, 2):
+        p.write_text(str(k))
+        T.keep_older(str(p))
+        assert not p.exists() and (tmp_path / f"frame_loss_{k}.json").read_text() == str(k)

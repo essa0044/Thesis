@@ -103,7 +103,7 @@ def after_a_loss(feed, ask, say, times: int = 3, cover_s: float = 2.0, wait_s: f
         v = "it GOES ON where it was. A mission can go on after a loss (the goal is measured again)"
     elif any(abs(x["heading_change_deg"]) > 15 for x in seen):
         v = ("it BEGINS AGAIN with another heading. The drone would land after every loss once it has turned by more than 15 degrees. The way out is prepared: start the VIO with "
-             "`ND_REANCHOR=1 bash /ssd/Thesis/jetson/vio/nd_vslam.sh full` (its new coordinates are laid onto the old ones) and run this test again: it must then say GOES ON")
+             "`ND_REANCHOR=1 bash /ssd/Thesis/jetson/vio/nd_vslam.sh full` (`full 30` if that is your setting; its new coordinates are laid onto the old ones) and run this test again: it must then say GOES ON")
     else:
         v = "the heading stays, but the position jumps. The drone flies on, and the goal is measured again"
     out["verdict"] = v
@@ -134,6 +134,15 @@ def started_tilted(feed, ask, say, wait_s: float = 20.0) -> dict:
     return dict(test="started tilted", tilted=tilted, level=level, verdict=v)
 
 
+def keep_older(path: str) -> None:
+    """An earlier result (before ND_REANCHOR=1, for example) becomes <name>_1.json, _2.json, ..."""
+    base, k = path[:-len(".json")], 1
+    while os.path.exists(f"{base}_{k}.json"):
+        k += 1
+    if os.path.exists(path):
+        os.rename(path, f"{base}_{k}.json")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tilted", action="store_true", help="the second question")
@@ -159,6 +168,7 @@ def main(argv=None) -> int:
     out = os.path.expanduser(a.out)
     os.makedirs(out, exist_ok=True)
     path = os.path.join(out, "frame_tilted.json" if a.tilted else "frame_loss.json")
+    keep_older(path)
     with open(path, "w") as f:
         json.dump(r, f, indent=1)
     print(f"written: {path}")

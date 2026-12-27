@@ -5,7 +5,7 @@ and keeps the list. [JETSON, window 2, inside `screen`]
     python scripts/lab_series.py carried            # stage 4a: camera and Jetson in your hands, 21 runs
     python scripts/lab_series.py flights            # stage 8: the real drone, 36 flights (--repeats 2: 24)
     python scripts/lab_series.py flights --list     # what is done and what is left
-    python scripts/lab_series.py flights --again 7  # run 7 once more; the old one stays, marked as not valid
+    python scripts/lab_series.py flights --again 7  # run 7 once more; the old one is kept as <run>_void1 and does not count
     python scripts/analyze_lab.py ~/nd_results/stage8     # tables and figure, at any time
 
 carried   3 objects x {free way, pole in the way} x object {in front, at your right-hand side, behind you} = 18 runs, and 3 with an object that is not in the room
@@ -26,6 +26,7 @@ import time
 
 import fly_mission as fm
 from analyze_flights import one
+from neurodrone.telemetry import program_version
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TARGETS, ABSENT = ("the black box", "the cardboard box", "the wooden chair"), "the yellow ball"
@@ -164,20 +165,13 @@ class Series:
             self.say(f"Not flown: {x['outcome']}. Put right what it says; the same run comes again.")
             self.put_aside(r, "nogo")
             return True
-        n = dict(outcome=x["outcome"], **ask_notes(r, x["outcome"], self.series, self.ask, self.say), version=self._version(), at=time.strftime("%Y-%m-%d %H:%M"))
+        n = dict(outcome=x["outcome"], **ask_notes(r, x["outcome"], self.series, self.ask, self.say), version=program_version(), at=time.strftime("%Y-%m-%d %H:%M"))
         with open(os.path.join(self.folder(r), "notes.json"), "w") as f:
             json.dump(n, f, indent=1)
         if not n["valid"]:
             self.put_aside(r, "void")
             self.say("Kept as not valid; the same run comes again.")
         return True
-
-    @staticmethod
-    def _version() -> str:
-        try:
-            return subprocess.run(["git", "-C", HERE, "describe", "--always", "--dirty"], capture_output=True, text=True, timeout=10).stdout.strip()
-        except (OSError, subprocess.TimeoutExpired):
-            return ""
 
     def go(self) -> None:
         while self.left():

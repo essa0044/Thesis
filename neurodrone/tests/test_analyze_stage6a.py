@@ -62,6 +62,12 @@ def test_what_follows(tmp_path, tests, words):
     assert _has(_day(tmp_path, **tests), *words)
 
 
+def test_the_numbers_are_those_of_the_setting_that_will_be_flown(tmp_path):
+    slow = _bad("VIO rate fell to 24 Hz (needs 30)", lag_s_median=0.097, vlm_cut_off=27, vlm_answers=9)
+    out = _day(tmp_path, full_1=slow, full30_1=dict(GOOD, load=dict(GOOD["load"], lag_s_median=0.066)))
+    assert _has(out, "66 ms old") and not _has(out, "More VLM calls were cut off")
+
+
 def test_from_the_load_test_to_the_picture(tmp_path):
     """With what vio_load_test.py really writes."""
     import test_vio_load as T

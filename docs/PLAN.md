@@ -48,7 +48,7 @@ question of the thesis, and nobody has published an answer.
 | **You need** | Jetson with its power supply, camera with its 30 cm cable, **one board** (wood or a stiff box lid, about 40 x 30 cm), cable ties or tape, extension lead, laptop, phone (hotspot and "loudspeaker"), one thick book. The first time internet for the Jetson |
 | **You do** | Fix camera (front edge, level, looking forward) and Jetson on the board. Tape the board's outline on the table. Start the VIO, start the test, press START on the phone. Then do what the phone says: move the board in a slow loop, lay it back into its outline. 5 minutes per run, 3 runs: infrared only; everything the flight needs (`full`); the same without the rule "VIO first". Then 10 minutes "what does the VIO do after a loss": it tells you when to cover the lenses and when to turn |
 | **Commands** | `jetson/README.md`, stage 6a, steps 0-5b |
-| **Good** | `RESULT: PASS`: at least 30 positions per second in the worst 5 s, no pause over 0.2 s, less than 0.2 m off at the mark, never lost |
+| **Good** | `RESULT: PASS`: at least 30 positions per second in the worst 5 s (25 when the camera only takes 30 pictures per second), no pause over 0.2 s, less than 0.2 m off at the mark, never lost |
 | **Not good** | the program says what is wrong. First way out: 30 pictures per second instead of 60 (same page). Second: a smaller VLM. If neither helps, that is the result, and it goes into the thesis: table at the end of section 3 |
 | **Send me** | `bash jetson/pack.sh stage6a` |
 
@@ -143,7 +143,7 @@ One new thing at a time, each first once and then three times: a square of 1 m s
 
 | | |
 |---|---|
-| **You need** | as step 10, plus black box, cardboard box, wooden chair, soft pole, tape measure. With one battery about 5 flights per charge, so a second battery saves a day |
+| **You need** | as step 10, plus black box, cardboard box, wooden chair, soft pole, tape measure. All flights together are about 60 (step 10: 10, step 11: 16, here 36). With one battery about 5 flights per charge and then more than an hour of charging (estimates), so a second battery saves a day or two |
 | **You do** | `lab_series.py flights` inside `screen`: 36 flights (3 objects x free way or pole x object in front, at the side, behind x sweep and active search), or 24 with `--repeats 2` if time is short. It says what to set up, switches the Wi-Fi off during each flight, asks afterwards for the tape. All flights with the same settings |
 | **What counts** | fixed beforehand, section 7 |
 | **Commands** | `jetson/README.md`, stage 8 |
@@ -210,6 +210,7 @@ our board and takes its position from a small optical-flow sensor; GRaD-Nav++, a
 
 | What the tests show | Still done | What the thesis says |
 |---|---|---|
+| the VIO holds beside the VLM only with 30 pictures per second (pass value 25, section 7) | everything as planned, with this setting in every later step | the two fit on this board only when the camera gives half the pictures; both settings with their numbers |
 | the VIO holds alone, but not beside the VLM; also not with 30 pictures per second and with the smaller VLM | carried missions (step 5) all the same; in the air only what needs no VLM: hover, square, stopping at a block, going round a pole (steps 10, 11 a-c). No missions in the air | on this board a VLM of this size and the VIO cannot run side by side, and by how much they miss it (step 2) |
 | it holds on the table, but not in the fly zone, also with posters and more light | no flights; carried missions in a room where it holds | where it holds and where it does not (step 3) |
 | it holds in your hands, but not in the air | the flights that went, with their logs; no series | the difference between carried and flown, and the vibration in PX4's log |
@@ -242,7 +243,7 @@ our board and takes its position from a small optical-flow sensor; GRaD-Nav++, a
 1. **The shop:** when does the kit come? The answer decides between the three lines above.
 2. **The supervisor (email):** the dates; the fallback without flights; who allows the fly zone, its rules and what insurance it needs; the rules for using AI tools in the text; page limit; German abstract; declaration.
 
-**Ordered with the kit** (`Beschaffung_VLM_Drone.xlsx`; compare on day 0): Holybro X500 V2 kit with Pixhawk 6C, GPS and 433 MHz radio; one battery 4S 5000 mAh with XT90 and the adapter to XT60; charger iSDT K1 Duo; Holybro camera
+**Ordered with the kit** (`personal-pc/downloads/Beschaffung_VLM_Drone.xlsx`, the other lists there are older; compare on day 0): Holybro X500 V2 kit with Pixhawk 6C, GPS and 433 MHz radio; one battery 4S 5000 mAh with XT90 and the adapter to XT60; charger iSDT K1 Duo; Holybro camera
 mount; barrel plug 5.5 x 2.5 mm with screw terminals; XT30 lead; USB-A to USB-C cable 1 m (Jetson to Pixhawk: positions **and** commands go over it, so fix both ends).
 
 **Still to buy** (small, but they stop a day when they are missing)
@@ -295,7 +296,7 @@ Fixed on 27 Dec 2026, before the first of these runs. **Not to be changed after 
 
 | Stage (step) | Passed when | Evaluated by |
 |---|---|---|
-| 6a VIO beside the VLM (2) | worst 5 s at least 30 positions/s, no pause over 0.2 s, tracking never lost, at most 0.2 m off at the mark, at least 500 MB of memory free | `analyze_stage6a.py` |
+| 6a VIO beside the VLM (2) | worst 5 s at least 30 positions/s (with the way out "30 pictures per second": 25), no pause over 0.2 s, tracking never lost, at most 0.2 m off at the mark, at least 500 MB of memory free | `analyze_stage6a.py` |
 | 6a plain surface (3a) | guard stops 5 of 5 at 0.8 m or more, projector off | the same |
 | 6a fly zone (3b) | 3 of 3 walks at most 0.2 m off, tracking never lost | the same |
 | 4a carried missions (5), 8 lab series (12) | a run is a **success** when the program says it has arrived, it is the right object, the tape shows 0.5-2.5 m to it and nothing was touched. Object not in the room: success when nothing is "found". No limit for the whole series: whatever comes out is the result | `analyze_lab.py` |
@@ -333,6 +334,8 @@ marked as not valid; after a change in the program or the settings a new series 
 
 (Before the evening of 27 Dec 2026: `docs/PLAN_HISTORY.md`.)
 
+- 27 Dec 2026 (night): **the handover was tried out.** Two simpler models worked only from these pages: one with the made-up results of a lab day, one with 14 questions. What they did not find or misunderstood is repaired: the
+  pass value for 30 pictures per second (25), the table "What stage 6a has decided" (`jetson/README.md`), more rows in the fault tables. Every log now says with which version of the program it was made.
 - 27 Dec 2026 (evening): **no optical-flow sensor** (Essa: "if this doesnt work i will simply report as such in my thesis"). If the position from the camera is not good enough, that is a result. What can still be done in each case: table at
   the end of section 3.
 - 27 Dec 2026 (evening): **rewritten for Essa** after his request for one plan with everything he has to do and needs: per step what you need, what you do, what is good, what to send. New: the rules for what counts are fixed for all

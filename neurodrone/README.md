@@ -182,7 +182,7 @@ The Orin's ARM cores will be slower (unmeasured): run `replay_snn.py` on the dev
 neurodrone/  types config snn snn_spiking reflex coordinator safety vlm events depth camera vehicle runtime telemetry sim closedloop
 scripts/     run_px4 bench_vlm replay_snn compare_snn sim_closed_loop trace_scenario sweep_vlm_latency sweep_snn make_demo_events
 config/default.yaml   every tunable (a test keeps it in sync with the code)
-tests/       620 tests: both detectors, coordinator, VLM, pipeline, flight program, link to PX4, scripts, simulator
+tests/       732 tests: both detectors, coordinator, VLM, pipeline, flight program, link to PX4, scripts, simulator
 ```
 
 Next steps I'd take: a Gazebo/PX4-SITL camera + event bridge (v2e can turn rendered video into events), a

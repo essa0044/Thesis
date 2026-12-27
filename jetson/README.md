@@ -170,7 +170,7 @@ at a slow walking pace and lay it back exactly into the outline; then once turn 
 ```
 $PY $ND/vio_load_test.py --config full --phone --out ~/nd_results/stage6a/flyzone_1
 ```
-Three times (`flyzone_2`, `flyzone_3`), one of them close to the net and the walls. Good: tracking never lost, less than 0.2 m off at the mark. Bad: more texture on the floor and walls (posters, printed patterns, coloured tape), more light,
+(If only 30 pictures per second passed in point 4: window 1 `full 30`, and here `--min-hz 25 --gate-hz 22` as well.) Three times (`flyzone_2`, `flyzone_3`), one of them close to the net and the walls. Good: tracking never lost, less than 0.2 m off at the mark. Bad: more texture on the floor and walls (posters, printed patterns, coloured tape), more light,
 then again; still bad = that is the result (`docs/PLAN.md`, end of section 3).
 
 **8. The whole flight program without a drone** (30 minutes, the VIO running as `full`; start it while the board lies level). You carry the board, the phone lies on it or hangs on you, the black box is about 4 m away, first in view, then behind your back:
@@ -243,6 +243,16 @@ bash /ssd/Thesis/jetson/vio/nd_vslam.sh full
 ```
 Every 10 s it must say about `per second: 60 positions, 6 colour pictures, 60 depth pictures`. Leave it running. Out of `screen`: Ctrl+A, then D.
 
+**What stage 6a has decided holds for every start from then on, also where this page only says `full`:**
+
+| Stage 6a said | Window 1 | Window 2 |
+|---|---|---|
+| all good with 60 pictures | `bash /ssd/Thesis/jetson/vio/nd_vslam.sh full` | nothing to add |
+| only 30 pictures per second pass | `bash /ssd/Thesis/jetson/vio/nd_vslam.sh full 30` | `--min-hz 22` at every `fly_mission.py`; `--options "--min-hz 22"` at the **first** start of `lab_series.py` |
+| after a loss it BEGINS AGAIN | `ND_REANCHOR=1` in front of the same line | nothing to add |
+
+Decide both before run 1 of a series: all its runs are made with the same settings.
+
 **Start it only while the drone (or the camera) stands level on the floor, nose into the fly zone.** The VIO takes this moment for its zero and for "level". Started with the nose down by 8 degrees, the simulated drone sank from 1.07 m to 0.7 m on 2.9 m
 of "level" flight. `fly_mission.py` compares both with the Pixhawk before every take-off (`level`, `heading`) and says `NO` when they do not fit. Where on the floor does not matter, and the height does not either: it is measured before the take-off.
 
@@ -296,7 +306,7 @@ The program ends when the motors are off. If you switch PX4 to another mode in Q
 
 ## Stage 4a: 21 missions carried by hand
 
-Step 5 of the plan; stage 6a, point 8, must have worked once. The complete system of the flight - camera, VIO, VLM, search, goal, guard, go-around - on the real computer, with you in place of the motors. About 3 minutes per run. If the drone comes too
+Step 5 of the plan; stage 6a, point 8, must have worked once, also with the object behind you, a hand in front and the lens covered. The complete system of the flight - camera, VIO, VLM, search, goal, guard, go-around - on the real computer, with you in place of the motors. About 3 minutes per run. If the drone comes too
 late, this is the real-world part of the thesis.
 
 **The room.** The object stands where it is for all six runs with it; you turn the start direction instead: camera towards the object, object at your right-hand side, object behind you. The way from the start mark (tape, the board's outline) to the object is
@@ -310,7 +320,7 @@ Before each run it says what to set up; Enter starts it. Do only what the phone 
 looking at the object, step sideways), `STOP`. After `ARRIVED` stand still and measure from the camera to the nearest face of the object. Then it asks: right object? tape? anything touched? does the run count? **`n` to the last one only when the
 set-up was wrong, never because the result is bad.** Runs 19-21 look for a yellow ball that is **not** in the room: it must say `NOT FOUND` after two to three minutes.
 
-`q` + Enter stops for now, the same command goes on later. `--list` shows what is done, `--again 7` repeats run 7 (the old one stays, marked as not valid). If stage 6a said 30 pictures per second: add `--options "--min-hz 22"` at the **first** start; the options stay
+`q` + Enter stops for now, the same command goes on later. `--list` shows what is done, `--again 7` repeats run 7 (the old one is kept as `..._void1` and does not count). If stage 6a said 30 pictures per second: add `--options "--min-hz 22"` at the **first** start; the options stay
 the same for the whole series.
 
 **Afterwards:**
@@ -494,7 +504,8 @@ Window 1 as always. Window 2 [JETSON], **inside `screen -S flight`** (the Wi-Fi 
 $PY $ND/lab_series.py flights                    # 36 flights; if time is short: --repeats 2  (24 flights), only at the first start
 ```
 Before each flight it says what to set up; it starts the flight program, you arm; the Wi-Fi goes off when the drone is armed and comes back after the landing (`screen -r flight` brings the window back). Then it asks: right object? tape? anything
-touched? does the flight count? `q` stops for now (battery), `--list` shows what is done, `--again 7` repeats flight 7. If the VIO was started again between two flights: `px4_params.py reboot`.
+touched? does the flight count? `q` stops for now (battery), `--list` shows what is done, `--again 7` repeats flight 7 (the old one is kept as `..._void1` and does not count; only when the set-up was wrong). If the VIO was started again between two flights: `px4_params.py reboot`. If stage 6a said 30 pictures per second: add
+`--options "--min-hz 22"` at the **first** start, as in stage 4a.
 
 If the Wi-Fi does not come back: over USB-C, `sudo nmcli radio wifi on`; it comes by itself after 15 minutes at the latest.
 
