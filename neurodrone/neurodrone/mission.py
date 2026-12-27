@@ -496,6 +496,10 @@ class Searcher:
     max_rate: float = 20.0  # deg/s
     k_yaw: float = 1.5
     tol_deg: float = 3.0
+    # Once it looks, it stays until it is this far off. PX4 turns on by about 6 degrees after the order to stop (its own simulator, 27 Dec 2026: from 27.3 to
+    # 33.0 degrees within 4 s), a person who carries the camera more. With 3 degrees here too the view was corrected while the VLM was looking, its answer
+    # did not count, and every view cost two answers.
+    keep_deg: float = 10.0
     yaw0: Optional[float] = None
     i: int = 0
     settled_at: Optional[float] = None
@@ -506,7 +510,7 @@ class Searcher:
             self.yaw0 = yaw_deg
         off = self.offsets[self.i % len(self.offsets)]
         err = (self.yaw0 + off - yaw_deg + 180.0) % 360.0 - 180.0
-        if abs(err) > self.tol_deg:
+        if abs(err) > (self.tol_deg if self.settled_at is None else self.keep_deg):
             self.settled_at = None
             return max(-self.max_rate, min(self.max_rate, self.k_yaw * err)), f"turning to {off:+.0f} deg"
         if self.settled_at is None:
@@ -568,6 +572,7 @@ class ActiveSearcher:
     max_rate: float = 20.0
     k_yaw: float = 1.5
     tol_deg: float = 3.0
+    keep_deg: float = 10.0  # as in Searcher
     center_tol_deg: float = 8.0
     belief: Optional[np.ndarray] = None
     target: Optional[float] = None
@@ -626,10 +631,11 @@ class ActiveSearcher:
         if fresh:
             self.seen = last["t_capture"]
             self.update(bool(last.get("found")), float(last["yaw_capture"]), last.get("box"))
+            self.settled_at = None  # a new view: turn to it exactly
             if last.get("found") and abs(float(self._wrap(self.target - yaw_deg))) <= self.center_tol_deg:
                 self.target = yaw_deg % 360.0  # already centred: stay and let the consensus confirm
         err = float(self._wrap(self.target - yaw_deg))
-        if abs(err) > self.tol_deg:
+        if abs(err) > (self.tol_deg if self.settled_at is None else self.keep_deg):
             self.settled_at = None
             return max(-self.max_rate, min(self.max_rate, self.k_yaw * err)), f"turning to {self.target:.0f} deg"
         if self.settled_at is None:

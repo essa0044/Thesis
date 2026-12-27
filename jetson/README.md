@@ -285,14 +285,13 @@ scripts/realsense_bench.py timing --duration 60 --out ~/nd_results/stage3/timing
 The complete system of the flight - camera, VIO, VLM, search, goal, guard, go-around - on the real computer, with you in place of the motors. First step 8 of stage 6a
 must have worked once. About 3 minutes per run, 21 runs. If the drone comes too late, this is the real-world part of the thesis.
 
-**Set-up.** Camera level at about 1.2 m, looking forward: on the tripod on the cart of stage 4b (push and turn the cart), or in your hands while a second person carries the
-Jetson. A tape mark on the floor = start, always the same place and direction. The object 4-5 m ahead and about 1.5 m to one side. For the pole runs a thin pole on the
+**Set-up.** Camera and Jetson on one board, as in stage 6a, held level at about 1.2 m, camera looking forward; the phone reads the orders aloud. A tape mark on the floor = start, always the same place and direction. The object 4-5 m ahead and about 1.5 m to one side. For the pole runs a thin pole on the
 straight line from the start to the object, 2.5 m from the start.
 
 **One run.** Window 1: the VIO as in "The flight program" below (`nd_vslam.sh full`); start it while the camera stands level on the start mark (tripod, or on a box on the floor), because it takes this
 moment for "level"; leave it running for all runs. Window 2 [JETSON], camera standing still on the start mark:
 ```
-$PY $ND/fly_mission.py carry --no-px4 --instruction "the black box" --out ~/nd_results/stage4a/black_free_1
+$PY $ND/fly_mission.py carry --no-px4 --phone --instruction "the black box" --out ~/nd_results/stage4a/black_free_1
 ```
 Do only what it says: `turn right slowly` (on the spot, about 20 degrees per second), `hold still` (the VLM is looking, about 5 s per answer), `walk forward slowly`, `walk forward and to the right`
 (keep looking at the object, step sideways), `STOP`. When it says `ARRIVED`, stand still, measure from the camera to the nearest face of the object with the tape and type the number in (`1.62`).
@@ -302,9 +301,9 @@ Do only what it says: `turn right slowly` (on the spot, about 20 degrees per sec
 | 3 with a free path, 3 with the pole | `"the black box"` | `black_free_1` ... `black_pole_3` |
 | 3 + 3 | `"the cardboard box"` | `cardboard_free_1` ... |
 | 3 + 3 | `"the wooden chair"` | `chair_free_1` ... |
-| 3 with something that is **not there** | `"the yellow ball"`, and add `--max-time 120` | `absent_1` ... `absent_3` |
+| 3 with something that is **not there** | `"the yellow ball"` | `absent_1` ... `absent_3` |
 
-Write down what the log cannot know: if it stopped at the wrong object, if you touched the pole. In the last three it should find nothing until the time is up; if it "arrives" somewhere, note
+Write down what the log cannot know: if it stopped at the wrong object, if you touched the pole. In the last three it has you turn once all the way round (two to three minutes) and must then say `NOT FOUND`; if it "arrives" somewhere, note
 where: that is the invented-object problem of Chapter 4 in the real world.
 
 **Afterwards** [JETSON]:
@@ -551,6 +550,24 @@ Only when every line has worked twice does the drone get its propellers.
 Needs only the Jetson and the D435i. Nobody we know of has run a 4B VLM and the visual odometry together on this board,
 so this is tested before the drone is assembled around it. About 1-2 hours, most of it the installation.
 
+**What the VIO is.** A program on the Jetson, in the Docker container of 8-9 December (NVIDIA's Isaac ROS Visual SLAM). The camera only gives pictures and
+movement data; the program compares every picture with the one before and works out how the camera has moved.
+
+**The set-up: camera and Jetson on one board.** No tripod, no cart, no long camera cable:
+- a piece of wood or a stiff box lid, about 40 x 30 cm. Camera at the front edge, level, looking forward, nothing in front of the lenses; the Jetson behind it, nothing over its fan. Fix both with tape
+  or cable ties, the camera's cable too: it goes into a blue USB port and must not slip out;
+- power: the Jetson's own power supply on an extension lead, its cable taped to the board as well;
+- you hold the board like a tray, about 1.2 m high, and move everything together, as on the drone later;
+- the mark is the board's outline, taped on the table (or the floor): start there, put it back into the outline at the end.
+
+**Laptop and phone instead of the cable to the workstation.** Once, with the Jetson beside the computer (the short USB-C cable is enough): connect it to your phone's hotspot, see "Without the
+workstation" at the top of this file, then `hostname -I` shows its address, for example `192.168.43.17`. From then on: phone hotspot on, laptop in the same hotspot, and wherever a line below
+says `ssh essa04@192.168.55.1`, use that address instead [LAPTOP, PowerShell]. The first `git pull` loads about 60 MB.
+
+**The phone tells you what to do.** Every test below takes `--phone`: it prints a line like `PHONE: open http://192.168.43.17:8091`. Open that address in the phone's browser, press START, switch the
+phone's screen lock off for that time and the sound on. It shows the newest order in big letters and reads it aloud (`turn right slowly`, `STOP`, `BACK ON THE MARK`). It turns red and says
+`NO CONNECTION, stand still` when the Wi-Fi breaks.
+
 **The rule: the VIO goes first.** It is the drone's sense of its own movement; the VLM may answer later, never at the
 VIO's cost. Three layers keep it:
 
@@ -560,10 +577,10 @@ VIO's cost. Three layers keep it:
 | GPU | a Jetson has no priority setting for it (NVIDIA); the driver gives each program ~1 ms in turn. So the program calling the VLM watches the VIO (`vio_gate.py`): no call while it is weak, a call under way is cut off at < 45 poses/s, a 0.1 s gap or lost tracking - before the drone's own limit of 30/s | reacts within ~0.1 s; tested here |
 | flight | `--vlm-when search`: no VLM call at all once the goal is confirmed | the only full guarantee while flying towards the goal; during the search (hovering, turning on the spot) both still share the GPU |
 
-**0. Connect** [WORKSTATION]: camera in the Jetson's blue USB port, USB-C to the workstation, power last. Then the
+**0. Connect:** camera in the Jetson's blue USB port, power last. Then either laptop and phone hotspot (above), or [WORKSTATION] USB-C and the
 two blocks under "Internet through the workstation" at the top of this file (again after every restart).
 
-**1. Window 1** [WORKSTATION, new terminal], one line at a time:
+**1. Window 1** [LAPTOP or WORKSTATION, new terminal], one line at a time:
 ```
 ssh essa04@192.168.55.1
 sudo jetson_clocks
@@ -585,24 +602,24 @@ bash /ssd/Thesis/jetson/vio/nd_vslam.sh ir
 ```
 The first start in a new container installs the packages (internet, a few minutes). Leave this window running.
 
-**3. Window 2** [WORKSTATION, new terminal]: the test. Put a mark (tape) under the camera's tripod.
+**3. Window 2** [LAPTOP or WORKSTATION, new terminal]: the test. The board lies on the table, its outline taped.
 ```
 ssh essa04@192.168.55.1
 cd /ssd/Thesis
 PY=~/nd_venv/bin/python; ND=neurodrone/scripts
-$PY $ND/vio_load_test.py --config ir --out ~/nd_results/stage6a/ir_1
+$PY $ND/vio_load_test.py --config ir --phone --out ~/nd_results/stage6a/ir_1
 ```
-Press Enter when the camera stands on the mark. 5 minutes in three phases: VIO alone (1 min), VIO + VLM non-stop
+Press Enter when the board lies on its mark, then take it in your hands. 5 minutes in three phases: VIO alone (1 min), VIO + VLM non-stop
 (3 min), VIO alone (1 min). Besides rate and gaps it measures how old the positions are when they arrive (`lag`) and how
-far off the position is when the camera is back on the mark (`drift`): the VIO can go wrong without saying so. In each phase move the camera slowly in a loop as far as its cable allows, and put it back
-on the mark when it says `BACK ON THE MARK`. Then about 20 s for a last check: whether cutting off a VLM call really
+far off the position is when the camera is back on the mark (`drift`): the VIO can go wrong without saying so. In each phase move the board slowly in a loop of a metre or two, the camera looking into the room and not at you, and lay it back
+into its outline when it says `BACK ON THE MARK`. Then about 20 s for a last check: whether cutting off a VLM call really
 frees the GPU. It ends with a table and `RESULT: PASS` or the reasons why not.
 
 **4. The case the flight needs:** window 1: Ctrl+C, then `bash /ssd/Thesis/jetson/vio/nd_vslam.sh full` (also colour for
 the VLM and depth for the guard; 60 infrared pictures per second, no map, a longer queue for the motion sensor: see the
 head of `nd_vslam_realsense.py`). Window 2:
 ```
-$PY $ND/vio_load_test.py --config full --out ~/nd_results/stage6a/full_1
+$PY $ND/vio_load_test.py --config full --phone --out ~/nd_results/stage6a/full_1
 ```
 Repeat each test once more if the result was close to a limit (`ir_2`, `full_2`). If `full` fails on rate, gaps or drift, try
 half the pictures: window 1 `bash /ssd/Thesis/jetson/vio/nd_vslam.sh full 30`, window 2 the same line with
@@ -611,7 +628,7 @@ half the pictures: window 1 `bash /ssd/Thesis/jetson/vio/nd_vslam.sh full 30`, w
 **5. For the thesis, the same without the rule** (shows what the rule is worth): window 1 stays as it is; window 2:
 ```
 bash jetson/vio/nd_priority.sh off
-$PY $ND/vio_load_test.py --config full --rule off --out ~/nd_results/stage6a/full_norule
+$PY $ND/vio_load_test.py --config full --rule off --phone --out ~/nd_results/stage6a/full_norule
 bash jetson/vio/nd_priority.sh on
 ```
 
@@ -643,31 +660,32 @@ $PY $ND/vio_frame_test.py --tilted
 
 **6. Can the guard see a blank wall?** (10 minutes; the VIO off: Ctrl+C in window 1, then `exit`.) The VIO needs the dot projector
 off. Without the dots a plain white wall can come back without any depth, and the guard takes "nothing measured" for "nothing
-there". Camera on its tripod, 3 m in front of the plainest wall of the fly zone. Window 2, one line at a time:
+there". Take the plainest smooth surface there is, at least about 1.5 m wide: a white wall, a door, a cupboard, a whiteboard. A cardboard box does not count: it has edges and texture, and the
+guard has already stopped for it. Stand 3 m in front of it with the board, level and about 1 m high. Window 2, one line at a time:
 ```
-$PY $ND/realsense_bench.py guard --no-imu --emitter off --duration 90 --out ~/nd_results/stage6a/wall_off
-$PY $ND/realsense_bench.py guard --no-imu --emitter on --duration 90 --out ~/nd_results/stage6a/wall_on
+$PY $ND/realsense_bench.py guard --no-imu --emitter off --duration 90 --phone --out ~/nd_results/stage6a/wall_off
+$PY $ND/realsense_bench.py guard --no-imu --emitter on --duration 90 --phone --out ~/nd_results/stage6a/wall_on
 ```
-In each run push the tripod slowly to 0.5 m from the wall and back, 5 times. It must say `BLOCKED` at about 1.2 m every time;
+In each run walk slowly with the board to 0.5 m from the surface and back, 5 times. It must say `BLOCKED` at about 1.2 m every time;
 `measured_share_min` at the end is the share of the picture that had a depth. No `BLOCKED` with the projector off = the guard gets
 a rule "too little measured = stop" before anything flies, and plain walls get posters or coloured tape.
 
-**7. Does the VIO hold where the drone will fly?** (30 minutes, in the fly zone; Jetson on an extension lead, on a cart or carried by a
-second person.) Start `nd_vslam.sh full` again. Tape a mark on the floor. Hold the camera at about 1.2 m, walk a square of 3 x 3 m at a
-slow walking pace and put the camera back exactly on the mark; then once turn on the spot (half a turn in about 10 s) and back:
+**7. Does the VIO hold where the drone will fly?** (30 minutes, in the fly zone, the Jetson's power on an extension lead.)
+Start `nd_vslam.sh full` again. Tape the board's outline on the floor. Hold the board at about 1.2 m, walk a square of 3 x 3 m at a
+slow walking pace and lay it back exactly into the outline; then once turn on the spot (half a turn in about 10 s) and back:
 ```
-$PY $ND/vio_load_test.py --config full --out ~/nd_results/stage6a/flyzone_1
+$PY $ND/vio_load_test.py --config full --phone --out ~/nd_results/stage6a/flyzone_1
 ```
 Do it three times (`flyzone_2`, `flyzone_3`), one of them close to the net and the walls. Good: tracking never lost, less than 0.2 m off
 at the mark. Bad: more texture on the floor and walls (posters, printed patterns, coloured tape), more light, then again; still bad = order
 the optical-flow sensor now (docs/PLAN.md).
 
-**8. The whole flight program without a drone** (30 minutes, same day, the VIO running as `full`). Camera and Jetson carried or on a cart, battery or extension lead,
-the black box about 4 m away, first in view, then behind your back:
+**8. The whole flight program without a drone** (30 minutes, same day, the VIO running as `full`; start it while the board lies level). You carry the board, the phone lies on it or hangs on you,
+the black box is about 4 m away, first in view, then behind your back:
 ```
-$PY $ND/fly_mission.py carry --no-px4 --instruction "the black box" --out ~/nd_results/stage6a/carry_1
+$PY $ND/fly_mission.py carry --no-px4 --phone --instruction "the black box" --out ~/nd_results/stage6a/carry_1
 ```
-Do what it says: turn when it says turn, stand still when it says hold still (then the VLM looks, about 5 s per answer), walk when it says walk. Cover the lens for
+Do what the phone says: turn when it says turn, stand still when it says hold still (then the VLM looks, about 5 s per answer), walk when it says walk. Cover the lens for
 two seconds once while walking: it must say that the VIO is not to be trusted and start to search again. Hold a hand or a board in front of the camera: `STOP`.
 It ends with `ARRIVED` about 1.5-2 m before the box. Three times. This tests everything of the flight program except the Pixhawk.
 

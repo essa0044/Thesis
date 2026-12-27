@@ -21,7 +21,7 @@ import time
 import numpy as np
 
 from neurodrone import mission as M
-from neurodrone.flight import Pilot, VlmWorker
+from neurodrone.flight import SETTLE_S, Pilot, VlmWorker
 from neurodrone.telemetry import JsonlLogger
 from neurodrone.types import VehicleState, VelocityCmd
 
@@ -57,6 +57,7 @@ async def main_async(a):
     await veh.start_offboard()
     print(f"OFFBOARD at {a.alt} m; looking for: {a.instruction}", flush=True)
     w = VlmWorker(a, cams, lambda: latest["state"], log)
+    w.release_t = time.monotonic() + SETTLE_S  # a picture from before the first control step does not count for the search
     w.start()
     t_start = time.monotonic()
     outcome = "error"
@@ -75,7 +76,7 @@ async def main_async(a):
             if pilot.watchdog.frozen:
                 dage = float("inf")
             if w.hold and not turning:
-                w.release_t = time.monotonic()
+                w.release_t = time.monotonic() + SETTLE_S
             w.hold = turning
             await veh.send_velocity(VelocityCmd(cmd.vx, cmd.vy, cmd.vz, cmd.yaw_rate))
             log.log("ctl", sim=getattr(cams, "sim_now", lambda: None)(), phase=cmd.phase, note=cmd.note,

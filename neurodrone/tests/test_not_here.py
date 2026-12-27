@@ -67,8 +67,10 @@ def test_zero_never_gives_up():
 
 
 # ---------------------------------------------------------------- the whole search, closed loop
-def _search(search, bearing=None, answer_s=3.9, start=17.0, limit_s=300.0):
-    """-> (how it ended, looks, s). bearing: where the object is; None: nowhere."""
+def _search(search, bearing=None, answer_s=3.9, start=17.0, limit_s=300.0, creeps=False):
+    """-> (how it ended, looks, s). bearing: where the object is; None: nowhere. creeps: the heading follows as in PX4's simulator, most of it after 0.25 s, the
+    last quarter after 1.6 s: ordered to stop at 27.3 degrees, the drone turned on to 33.0 within 4 s."""
+    ordered = quick = slow = start
     p = F.Pilot(_args(search=search, looks=2), DEPTH_CAM)
     free = np.full((48, 64), 20.0, np.float32)
     s, t, last, due, seen_at, looks, still = VehicleState(yaw_deg=start, down_m=-2.0), 0.0, None, None, None, 0, 0.0
@@ -76,11 +78,13 @@ def _search(search, bearing=None, answer_s=3.9, start=17.0, limit_s=300.0):
         cmd, _g, turning = p.step(s, None, last, free, 0.0, t)
         if p.not_here():
             return "not here", looks, t
-        s.yaw_deg += cmd.yaw_rate * 0.05
+        ordered += cmd.yaw_rate * 0.05
+        quick, slow = quick + (ordered - quick) * 0.05 / 0.25, slow + (ordered - slow) * 0.05 / 1.6
+        s.yaw_deg = 0.72 * quick + 0.28 * slow if creeps else ordered
         t += 0.05
         if turning:
             due, still = None, t
-        elif due is None and t - still > 0.3:
+        elif due is None and t - still > F.SETTLE_S:
             due, seen_at = t + answer_s, (t, s.yaw_deg)
         if due is not None and t >= due:
             looks += 1
@@ -100,6 +104,25 @@ def test_nothing_there(search, most):
 @pytest.mark.parametrize("search", ["sweep", "active"])
 def test_never_gives_up_before_it_has_looked_there(search):
     assert {_search(search, b)[0] for b in range(0, 360, 5)} == {"found"}
+
+
+@pytest.mark.parametrize("search, most", [("sweep", 13), ("active", 16)])
+def test_every_view_costs_one_answer(search, most):
+    """PX4 turns on a little after the order to stop: about 6 degrees at 20 degrees per second (its own simulator, 27 Dec 2026). That was just more than the
+    tolerance of 3 degrees, so the search corrected the view while the VLM was looking and threw the answer away: 22 answers for 12 views."""
+    how, looks, t = _search(search, creeps=True)
+    assert how == "not here" and looks <= most and t < 125
+    assert {_search(search, b, creeps=True)[0] for b in range(0, 360, 15)} == {"found"}
+
+
+def test_blown_out_of_its_view_it_turns_back():
+    s = M.Searcher()
+    s.step(0.0, 0.0, None)
+    assert s.step(5.0, 1.0, None)[0] == 0.0  # looks on
+    rate, note = s.step(14.0, 2.0, None)
+    assert rate < -2 and "turning" in note
+    assert s.step(5.0, 3.0, None)[0] < 0  # and now all the way back
+    assert s.step(2.0, 4.0, None)[0] == 0.0
 
 
 def test_a_new_search_begins_at_zero():
@@ -143,6 +166,12 @@ def test_carried_by_hand_it_says_so_too(monkeypatch):
 def test_the_real_drone_uses_it_unless_told_otherwise():
     assert fm.arguments(["mission", "--instruction", "x"]).looks == 2 and fm.arguments(["carry", "--instruction", "x"]).looks == 2
     assert fm.arguments(["mission", "--instruction", "x", "--looks", "0"]).looks == 0
+
+
+def test_a_person_gets_more_time_than_the_drone():
+    """Once around = 1080 degrees of turning and twelve answers: nobody does that by hand in three minutes."""
+    assert fm.arguments(["mission", "--instruction", "x"]).max_time == 180 and fm.arguments(["carry", "--instruction", "x"]).max_time == 300
+    assert fm.arguments(["carry", "--instruction", "x", "--max-time", "60"]).max_time == 60
 
 
 # ---------------------------------------------------------------- how it is counted

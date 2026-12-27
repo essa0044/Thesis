@@ -270,7 +270,11 @@ def main(argv=None, stream_cmd=None, ask_vlm=None, tegra=None, ask=input):
     ap.add_argument("--num-ctx", type=int, default=2048)
     ap.add_argument("--wait-s", type=float, default=20.0, help="how long to wait for the first pose")
     ap.add_argument("--note", default="")
+    ap.add_argument("--phone", action="store_true", help="show and read aloud on a phone what to do (neurodrone/phone.py)")
     a = ap.parse_args(argv)
+    if a.phone:
+        from neurodrone import phone
+        phone.attach()
     a.out = os.path.expanduser(a.out)
     if os.path.exists(os.path.join(a.out, "summary.json")):
         raise SystemExit(f"{a.out} already holds a result: use a new folder (ir_2, full_2, ...)")

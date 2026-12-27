@@ -38,6 +38,9 @@ def camera_models(cams) -> Tuple[M.Pinhole, M.Pinhole]:
     return rgb, getattr(cams, "depth_cam", None) or (DEPTH_CAM if rgb is RGB_CAM else rgb)
 
 
+SETTLE_S = 0.5  # after a turn the heading creeps on for a moment (see Searcher.keep_deg): the first picture is taken so much later
+
+
 class VlmWorker(threading.Thread):
     """Every --vlm-period s: latest RGB + depth + the vehicle state at capture time -> goal -> consensus."""
 

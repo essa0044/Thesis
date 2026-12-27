@@ -557,6 +557,7 @@ def build_parser():
     ap.add_argument("--radius", type=float, default=0.8)
     ap.add_argument("--stop-dist", type=float, default=1.2)
     ap.add_argument("--ttc", type=float, default=2.0)
+    ap.add_argument("--phone", action="store_true", help="show and read aloud on a phone what the program says (neurodrone/phone.py)")
     ap.add_argument("--confirm", type=int, default=2, help="guard: depth pictures in a row before a block counts (1 = off)")
     ap.add_argument("--no-imu", dest="imu", action="store_false", help="do not level with the IMU (use --roll/--pitch)")
     ap.add_argument("--roll", type=float, default=0.0)
@@ -571,6 +572,9 @@ def main(argv=None, cams=None, ask=input):
     if a.cmd == "vlm-score":
         return 0 if cmd_vlm_score(a.review) else 1
     a.out = os.path.expanduser(a.out)
+    if a.phone:
+        from neurodrone import phone
+        phone.attach()
     own = cams is None
     cams = cams or open_camera(a, imu=a.imu)  # --no-imu switches it off; without a Motion Module it falls back
     stop_preview = None

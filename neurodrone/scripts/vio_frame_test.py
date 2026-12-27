@@ -140,7 +140,11 @@ def main(argv=None) -> int:
     ap.add_argument("--times", type=int, default=3)
     ap.add_argument("--cover", type=float, default=2.0, help="keep the lenses covered for so long after the loss (s)")
     ap.add_argument("--out", default="~/nd_results/stage6a")
+    ap.add_argument("--phone", action="store_true", help="show and read aloud on a phone what to do (neurodrone/phone.py)")
     a = ap.parse_args(argv)
+    if a.phone:
+        from neurodrone import phone
+        phone.attach()
     try:
         feed = VioFeed(port=FLIGHT_PORT)
     except OSError as e:

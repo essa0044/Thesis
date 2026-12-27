@@ -55,6 +55,7 @@ def arguments(argv=None):
     ap.add_argument("mode", choices=["carry", "bench", "hover", "line", "square", "mission"])
     ap.add_argument("--instruction", default=None, help='what to look for, e.g. "the black box"')
     ap.add_argument("--no-px4", action="store_true", help="carry only: camera and Jetson without the Pixhawk")
+    ap.add_argument("--phone", action="store_true", help="carry only: show and read aloud on a phone what to do (neurodrone/phone.py)")
     ap.add_argument("--propellers-off", action="store_true", help="bench: you have checked that all four propellers are off")
     ap.add_argument("--start", choices=["qgc", "now"], default="qgc", help="qgc: wait until a person arms in QGroundControl; now: arm at once (simulator)")
     ap.add_argument("--seconds", type=float, default=10.0, help="hover, bench: how long")
@@ -63,7 +64,7 @@ def arguments(argv=None):
     ap.add_argument("--alt", type=float, default=1.0, help="height of the flight (m)")
     ap.add_argument("--vmax", type=float, default=0.5, help="m/s")
     ap.add_argument("--yaw-rate", type=float, default=20.0, help="fastest turn (deg/s): turning is the hardest movement for the VIO")
-    ap.add_argument("--max-time", type=float, default=180.0, help="land after this many s in the air")
+    ap.add_argument("--max-time", type=float, default=None, help="land after this many s in the air (default 180; carry: end after 300)")
     ap.add_argument("--hover-s", type=float, default=3.0, help="stay this long at the goal")
     ap.add_argument("--standoff", type=float, default=1.5, help="stop this far before the target (m)")
     ap.add_argument("--search", choices=["sweep", "active"], default="sweep")
@@ -110,6 +111,8 @@ def arguments(argv=None):
         ap.error('mission needs --instruction "what to fly to"')
     if a.no_px4 and a.mode != "carry":
         ap.error("--no-px4 belongs to carry")
+    if a.phone and a.mode != "carry":
+        ap.error("--phone belongs to carry: before a flight the Wi-Fi goes off")
     if a.no_rules and a.mode != "bench":
         ap.error("--no-rules belongs to bench")
     if not 0.4 <= a.alt <= 3.0 or not 0.1 <= a.vmax <= 1.0:
@@ -117,6 +120,7 @@ def arguments(argv=None):
     a.no_avoid = a.no_avoid or (a.mode in ("line", "square", "hover") and not a.avoid)
     a.search_yaw = a.yaw_rate if a.mode in ("mission", "carry") else 0.0
     a.vlm_when = a.vlm_when or ("search" if a.mode in ("mission", "carry") else "always")
+    a.max_time = a.max_time or (300.0 if a.mode == "carry" else 180.0)
     a.arrive_m = 0.2 if a.mode in ("line", "square") else 0.5  # how close counts as there (m)
     a.consensus_need, a.consensus_window, a.consensus_tol = 2, 3, 1.5
     a.cam_offset = (0.0, 0.0, 0.0)  # read from PX4's parameters later
@@ -350,6 +354,7 @@ class Flight:
     def _ask_the_vlm(self):
         w = self.worker = F.VlmWorker(self.a, self.cams, lambda: self.state, self.log, gate=self.gate, say=self.say)
         w.alt = self.pilot.alt
+        w.release_t = time.monotonic() + F.SETTLE_S  # a picture from before the first control step does not count for the search
         w.start()
         return w
 
@@ -407,7 +412,7 @@ class Flight:
                     return
             if w is not None:
                 if w.hold and not turning:
-                    w.release_t = time.monotonic()
+                    w.release_t = time.monotonic() + F.SETTLE_S
                 w.hold = turning
             await self._send(VelocityCmd(cmd.vx, cmd.vy, cmd.vz, cmd.yaw_rate))
             self._note(s, cmd, g, dage, points[0] if points else None if w is None else w.goal)
@@ -590,7 +595,7 @@ class Flight:
                 cmd, g, turning = pilot.step(s, None if w is None else w.goal, None if w is None else w.last, depth, dage, time.monotonic())
             if w is not None:
                 if w.hold and not turning:
-                    w.release_t = time.monotonic()
+                    w.release_t = time.monotonic() + F.SETTLE_S
                 w.hold = turning
             self._note(s, cmd, g, dage, None if w is None else w.goal)
             if w is not None and pilot.not_here():
@@ -745,6 +750,9 @@ async def main_async(a) -> int:
     os.makedirs(a.out, exist_ok=True)
     log = JsonlLogger(os.path.join(a.out, "flight.jsonl"))
     say = outside_say(log)
+    if a.phone:
+        from neurodrone import phone
+        phone.attach()
     log.log("start", argv=sys.argv, settings={k: v for k, v in vars(a).items()})
     say(f"{a.mode}: logs in {a.out}")
     gate = VioGate(min_hz=a.min_hz)
