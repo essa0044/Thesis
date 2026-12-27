@@ -409,7 +409,8 @@ def guard_loop(a, cams, out_path, duration_s):
             last = f.idx
             depth, age = cams.depth()
             att = level_att(cams.accel_mean()) if a.imu and getattr(cams, "has_imu", True) else (a.roll, a.pitch)
-            graw = M.guard(depth, cams.cam, v, age, radius_m=a.radius, stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=att)
+            graw = M.guard(depth, cams.cam, v, age, radius_m=a.radius, stop_dist_m=a.stop_dist, ttc_s=a.ttc, att_deg=att,
+                           min_measured=getattr(a, "min_measured", 0.0))
             g = confirm(graw)
             rec = dict(raw_blocked=graw.blocked, t=time.time(), idx=f.idx, dist_m=None if not math.isfinite(g.dist_ahead_m) else round(g.dist_ahead_m, 3),
                        ttc_s=None if not math.isfinite(g.ttc_s) else round(g.ttc_s, 2), blocked=g.blocked, reason=g.reason,
@@ -439,7 +440,7 @@ def guard_summary(recs, events):
     m = [r["measured"] for r in recs if r.get("measured") is not None]
     return dict(n=len(recs), blocked_share=sum(r["blocked"] for r in recs) / len(recs), block_events=len(events),
                 raw_blocked_share=sum(raw) / len(recs), raw_block_events=sum(1 for i, b in enumerate(raw) if b and (i == 0 or not raw[i - 1])),
-                first_block_dist_m=[e["dist_m"] for e in events], dist_min_m=min(d) if d else None,
+                first_block_dist_m=[e["dist_m"] for e in events], dist_min_m=min(d) if d else None, block_reasons=[e["reason"] for e in events],
                 age_median_s=float(np.median([r["age_s"] for r in recs])),
                 measured_share_min=min(m) if m else None, measured_share_median=float(np.median(m)) if m else None)
 
@@ -559,6 +560,7 @@ def build_parser():
     ap.add_argument("--ttc", type=float, default=2.0)
     ap.add_argument("--phone", action="store_true", help="show and read aloud on a phone what the program says (neurodrone/phone.py)")
     ap.add_argument("--confirm", type=int, default=2, help="guard: depth pictures in a row before a block counts (1 = off)")
+    ap.add_argument("--min-measured", type=float, default=0.2, help="guard: less of the way ahead has a depth: BLOCKED as well, as in fly_mission.py (0 = off, as in December 2026)")
     ap.add_argument("--no-imu", dest="imu", action="store_false", help="do not level with the IMU (use --roll/--pitch)")
     ap.add_argument("--roll", type=float, default=0.0)
     ap.add_argument("--pitch", type=float, default=0.0)

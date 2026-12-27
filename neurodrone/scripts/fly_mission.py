@@ -45,6 +45,7 @@ from neurodrone.px4_link import usb_url
 from neurodrone.types import VelocityCmd
 from neurodrone.vio_feed import VioFeed, VioWatch, state_from_vio
 from neurodrone.vio_gate import VioGate
+from neurodrone.wifi import Wifi, state as wifi_state
 
 IN_THE_AIR = ("OFFBOARD",)
 
@@ -63,6 +64,10 @@ def arguments(argv=None):
     ap.add_argument("--phone", action="store_true", help="carry only: show and read aloud on a phone what to do (neurodrone/phone.py)")
     ap.add_argument("--propellers-off", action="store_true", help="bench: you have checked that all four propellers are off")
     ap.add_argument("--start", choices=["qgc", "now"], default="qgc", help="qgc: wait until a person arms in QGroundControl; now: arm at once (simulator)")
+    ap.add_argument("--wifi-off", action="store_true",
+                    help="flights: the Wi-Fi goes off when you have armed and on again after the landing (once before: bash jetson/setup_flight.sh). Run it inside `screen`")
+    ap.add_argument("--note", default="", help='what is special about this run, e.g. bench: "camera pulled"; goes into the log and the tables')
+    ap.add_argument("--no-questions", action="store_true", help="do not ask for the tape at the end (scripts/lab_series.py asks itself)")
     ap.add_argument("--seconds", type=float, default=10.0, help="hover, bench: how long")
     ap.add_argument("--dist", type=float, default=3.0, help="line: m")
     ap.add_argument("--side", type=float, default=1.0, help="square: m")
@@ -120,6 +125,8 @@ def arguments(argv=None):
         ap.error("--no-px4 belongs to carry")
     if a.phone and a.mode != "carry":
         ap.error("--phone belongs to carry: before a flight the Wi-Fi goes off")
+    if a.wifi_off and a.mode in ("carry", "bench"):
+        ap.error("--wifi-off belongs to flights")
     if a.no_rules and a.mode != "bench":
         ap.error("--no-rules belongs to bench")
     if not 0.4 <= a.alt <= 3.0 or not 0.1 <= a.vmax <= 1.0:
@@ -159,10 +166,16 @@ def what_to_do(c: M.Command, s, goal) -> str:
     return f"hold still ({c.note})"
 
 
-def ask_tape(ask, say):
-    """carry, at the end: the true distance to the target (m), typed in by the person; None: not measured."""
+def wants_tape(a, outcome: str) -> bool:
+    """Is there a distance that only a tape can tell? Carried and flown missions: to the target. line: to the obstacle in front of which the guard held the drone until its time was up."""
+    return not a.no_questions and (a.mode in ("carry", "mission") and outcome == "arrived" or a.mode == "line" and outcome == "timeout")
+
+
+def ask_tape(ask, say, mode: str = "carry"):
+    """At the end: the true distance (m), typed in by the person; None: not measured."""
+    what = {"carry": "from the camera to the object", "line": "from the middle of the drone to the obstacle"}.get(mode, "from the middle of the drone to the nearest side of the object")
     while True:
-        t = ask("Tape: distance from the camera to the object, in m (Enter: not measured): ").strip().replace(",", ".")
+        t = ask(f"Tape: distance {what}, in m (Enter: not measured): ").strip().replace(",", ".")
         if not t:
             return None
         try:
@@ -179,6 +192,7 @@ CALL_S = 5.0  # a call to MAVSDK that takes longer does not come back
 
 class Flight:
     """veh: neurodrone.vehicle.Px4Vehicle; cams: colour and depth; feed: the VIO (watch, position(), rpy)."""
+    FINGER_S = 2.0  # between arming and take-off: his finger is still on the button
 
     def __init__(self, a, veh, cams, feed, log, say, gate=None):
         self.a, self.veh, self.cams, self.feed, self.log, self.say, self.gate = a, veh, cams, feed, log, say, gate
@@ -188,6 +202,8 @@ class Flight:
         self.state = None  # newest, also for the VLM's thread
         self.worker = None
         self.outcome, self.why = "error", ""
+        self.radio = None  # neurodrone.wifi.Wifi with --wifi-off: radio(on) -> what the Wi-Fi is now
+        self._radio_off = None  # the task that switches it off
         self._stop, self._pressed = None, 0
         self._breaks0 = 0
         self._armed = False  # seen armed
@@ -206,6 +222,16 @@ class Flight:
 
     def event(self, what: str, **kw) -> None:
         self.log.log("event", what=what, **kw)
+
+    async def _wifi(self, on: bool) -> None:
+        """Nothing of the flight waits for this or depends on it."""
+        try:
+            state = await asyncio.wait_for(asyncio.to_thread(self.radio, on), 30)
+        except Exception as e:  # noqa: BLE001
+            state = repr(e)[:100]
+        self.event("wifi", wanted="on" if on else "off", state=state)
+        if not on and state != "disabled":
+            self.say("the Wi-Fi is still on (once: bash jetson/setup_flight.sh); the flight goes on")
 
     async def _send(self, c: VelocityCmd) -> None:
         """A command that does not get through ends nothing here: the rules see that PX4 is silent, and land."""
@@ -248,6 +274,9 @@ class Flight:
                 await self._come_down()
             self.event("end", outcome=self.outcome, why=self.why, n=self.state and self.state.north_m, e=self.state and self.state.east_m,
                        d=self.state and self.state.down_m)
+            if self._radio_off is not None:
+                await self._radio_off
+                await self._wifi(True)
         return self.outcome
 
     async def _wait_for_a_person(self) -> bool:
@@ -272,8 +301,10 @@ class Flight:
                 self.say("WAIT, do not arm: the VIO is not to be trusted at the moment")
             await asyncio.sleep(0.05)
         self.event("armed by a person")
+        if self.radio is not None:
+            self._radio_off = asyncio.create_task(self._wifi(False))
         t0 = time.monotonic()
-        while time.monotonic() - t0 < 2.0:  # his finger is still on the button
+        while time.monotonic() - t0 < self.FINGER_S:
             s, act, why = await self._look(("HOLD", "READY"))
             if not s.armed:
                 act, why = "land", "disarmed again"
@@ -649,13 +680,6 @@ def _ram_free_mb() -> float:
         return float("nan")
 
 
-def _wifi_on() -> bool:
-    try:
-        return subprocess.run(["nmcli", "radio", "wifi"], capture_output=True, text=True, timeout=5).stdout.strip() == "enabled"
-    except (OSError, subprocess.TimeoutExpired):
-        return False
-
-
 async def facts(a, veh, cams, feed, say) -> dict:
     """5 s of looking, then one question to the VLM."""
     pos, stamps, t0 = [], [], time.monotonic()
@@ -674,7 +698,7 @@ async def facts(a, veh, cams, feed, say) -> dict:
     depth, dage = cams.depth()
     f.update(color_age=cams.rgb()[1], depth_age=dage,
              measured=None if depth is None else M.measured_share(depth, F.camera_models(cams)[1], np.array([1.0, 0, 0]), a.radius))
-    f.update(px4=None, mode="", apart=None, askew=None, params=None, ev_delay=None, cam_offset=None, fence=None, battery=None)
+    f.update(px4=None, mode="", apart=None, askew=None, params=None, ev_delay=None, cam_offset=None, fence=None, battery=None, px4_log=None)
     if veh is not None:
         from px4_params import PROFILES, compare
         cur = await veh.read_params()
@@ -690,7 +714,8 @@ async def facts(a, veh, cams, feed, say) -> dict:
         rows = [r for prof in ("vio", "failsafe") for r in compare(prof, cur) if r[0] not in ("EKF2_EV_DELAY", "MAV_USEHILGPS", "EKF2_REQ_NSATS")]
         f.update(px4=s.pos_age_s < 2.0, mode=s.mode, apart=None if apart is None else float(apart),
                  askew=None if turned is None else (float(turned), float(tilted)), params=rows, ev_delay=num.get("EKF2_EV_DELAY"),
-                 cam_offset=a.cam_offset, fence=num.get("GF_ACTION") == 5 and (num.get("GF_MAX_HOR_DIST") or 0) > 0, battery=s.battery_frac)
+                 cam_offset=a.cam_offset, fence=num.get("GF_ACTION") == 5 and (num.get("GF_MAX_HOR_DIST") or 0) > 0, battery=s.battery_frac,
+                 px4_log=None if "SDLOG_PROFILE" not in num else bool(int(num["SDLOG_PROFILE"]) & 128))
     f.update(vlm_s=None, vlm_text="")
     if a.instruction:
         rgb, _ = cams.rgb()
@@ -702,7 +727,7 @@ async def facts(a, veh, cams, feed, say) -> dict:
             f.update(vlm_s=lat, vlm_text=" ".join(text.split()))
         except Exception as e:  # noqa: BLE001
             f.update(vlm_text=repr(e)[:200])
-    f.update(ram_free_mb=_ram_free_mb(), disk_free_gb=shutil.disk_usage(a.out).free / 1e9, wifi=_wifi_on(),
+    f.update(ram_free_mb=_ram_free_mb(), disk_free_gb=shutil.disk_usage(a.out).free / 1e9, wifi=wifi_state() == "enabled", wifi_goes_off=a.wifi_off,
              priority=os.path.exists("/etc/systemd/system/ollama.service.d/nd-priority.conf"))
     return f
 
@@ -788,6 +813,7 @@ async def main_async(a) -> int:
             log.log("event", what="no go", names=[c.name for c in bad])
             return 1
         fl = Flight(a, veh, cams, feed, log, say, gate=gate)
+        fl.radio = Wifi() if a.wifi_off else None
         loop = asyncio.get_running_loop()
         if sys.platform != "win32":
             for sig in (signal.SIGINT, signal.SIGTERM):
@@ -797,8 +823,6 @@ async def main_async(a) -> int:
             async def from_vio():
                 return state_from_vio(feed)
             await fl.carry(veh.get_state if veh is not None else from_vio)
-            if fl.outcome == "arrived" and sys.stdin.isatty():
-                log.log("tape", target_m=await asyncio.to_thread(ask_tape, input, say))
         elif a.mode == "bench":
             await veh.set_param(LIMIT, -1.0)
             try:
@@ -809,6 +833,8 @@ async def main_async(a) -> int:
         else:
             await fl.run()
         say(f"outcome: {fl.outcome}{' - ' + fl.why if fl.why else ''}")
+        if wants_tape(a, fl.outcome) and sys.stdin.isatty():
+            log.log("tape", target_m=await asyncio.to_thread(ask_tape, input, say, a.mode))
         return 0 if fl.outcome in ("done", "arrived") else 3
     finally:
         if veh is not None:

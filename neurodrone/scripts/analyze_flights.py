@@ -5,7 +5,9 @@
 
 seconds: from the first control step to the end. answers: of the VLM; cut off: calls broken off to protect the VIO. from goal: distance between
 the last position and the goal, both as the VIO believes them. nearest: the least distance to something in the way that the guard saw.
-tape: the true distance to the target, typed in at the end of a carried run."""
+tape: the true distance, typed in at the end. spot max, spot rms: hover only, how far it was from its middle place (from 2 s after the beginning; as the VIO believes) - the
+limit of step 10 is 0.3 m. height: how much the height changed meanwhile. from start: distance between the first and the last position (a square, or carried back onto the mark:
+the drift). to PX4: least positions per second that the link handed on (link.log). Columns without any value are left out."""
 import _path  # noqa: F401
 import argparse
 import csv
@@ -14,11 +16,15 @@ import gzip
 import json
 import math
 import os
+import re
 import statistics
 import sys
 
+import numpy as np
+
 COLUMNS = ("run", "mode", "target", "outcome", "seconds", "answers", "answer_s", "cut_off", "stopped", "went_round", "nearest_m", "from_goal_m", "tape_m",
-           "vio_lost", "vio_hz", "lag_ms")
+           "spot_max_m", "spot_rms_m", "height_m", "from_start_m", "vio_lost", "vio_hz", "to_px4_hz", "lag_ms", "note")
+STANDS_AFTER_S = 2.0
 
 
 def rows_of(folder):
@@ -29,6 +35,25 @@ def rows_of(folder):
                 yield json.loads(line)
             except ValueError:
                 pass  # the last line of a run that was cut off
+
+
+def hovering(ctl) -> dict:
+    """How well it kept its place."""
+    at = [r for r in ctl if r["phase"] == "hover" and r["t"] - ctl[0]["t"] > STANDS_AFTER_S and r.get("vio_ok", True)]
+    if len(at) < 20:
+        return dict(spot_max_m=None, spot_rms_m=None, height_m=None)
+    n, e, d = (np.array([r[k] for r in at], float) for k in "ned")
+    far = np.hypot(n - np.median(n), e - np.median(e))
+    return dict(spot_max_m=round(float(far.max()), 2), spot_rms_m=round(float(np.sqrt(np.mean(far ** 2))), 2), height_m=round(float(np.ptp(d)), 2))
+
+
+def least_to_px4(folder):
+    try:
+        with open(os.path.join(folder, "link.log")) as f:
+            v = [int(x) for x in re.findall(r"(\d+) positions/s to PX4", f.read())]
+    except OSError:
+        return None
+    return min(v) if v else None
 
 
 def one(folder) -> dict:
@@ -56,7 +81,8 @@ def one(folder) -> dict:
                 answer_s=round(statistics.median(lat), 1) if lat else None, cut_off=len(kinds.get("vlm_cut_off", [])),
                 stopped=times("blocked", good), went_round=times("avoid", good), nearest_m=round(min(ahead), 2) if ahead else None,
                 from_goal_m=round(math.hypot(end["n"] - goal[0], end["e"] - goal[1]), 2) if end and goal and end.get("n") is not None else None,
-                tape_m=first("tape", "target_m"), vio_lost=sum(r["what"] == "vio lost" for r in events), vio_hz=first("facts", "vio_hz") and round(first("facts", "vio_hz"), 1),
+                tape_m=first("tape", "target_m"), note=s.get("note") or None, to_px4_hz=least_to_px4(folder), **hovering(ctl),
+                from_start_m=round(math.hypot(end["n"] - ctl[0]["n"], end["e"] - ctl[0]["e"]), 2) if end and ctl and end.get("n") is not None else None, vio_lost=sum(r["what"] == "vio lost" for r in events), vio_hz=first("facts", "vio_hz") and round(first("facts", "vio_hz"), 1),
                 lag_ms=first("facts", "vio_lag_ms") and round(first("facts", "vio_lag_ms")))
 
 
@@ -73,8 +99,9 @@ def main(argv=None) -> int:
         w = csv.DictWriter(f, COLUMNS)
         w.writeheader()
         w.writerows(runs)
-    text = [[c.replace("_", " ") for c in COLUMNS]] + [["-" if r[c] is None else str(r[c]) for c in COLUMNS] for r in runs]
-    width = [max(len(x[i]) for x in text) for i in range(len(COLUMNS))]
+    shown = [c for c in COLUMNS if any(r[c] is not None for r in runs)]
+    text = [[c.replace("_", " ") for c in shown]] + [["-" if r[c] is None else str(r[c]) for c in shown] for r in runs]
+    width = [max(len(x[i]) for x in text) for i in range(len(shown))]
     for x in text:
         print("  ".join(v.ljust(n) for v, n in zip(x, width)).rstrip())
     lost = sum(r["outcome"].startswith("not found") for r in runs)

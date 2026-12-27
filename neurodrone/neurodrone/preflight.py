@@ -58,6 +58,8 @@ def judge(f: dict, mode: str, vlm: bool, lim: dict = LIMITS) -> List[Check]:
         add("camera's place", f["cam_offset"] is not None and any(abs(v) > 1e-6 for v in f["cam_offset"]),
             f"PX4 was told {f['cam_offset']} m in front of / right of / below the centre", "warn")
         add("fence", bool(f["fence"]), "PX4 lands outside the fence" if f["fence"] else "no fence set (px4_params.py --profile failsafe --fence R H)", "warn")
+        if f.get("px4_log") is not None:
+            add("PX4's log", f["px4_log"], "keeps the visual positions" if f["px4_log"] else "would leave the visual positions out: px4_params.py apply --profile log --yes, then restart the Pixhawk", "warn")
         b = f["battery"]
         add("battery", b is not None and b >= lim["battery"], "not known" if b is None else f"{100 * b:.0f} % (at least {100 * lim['battery']:.0f})",
             "NO" if flies else "warn")
@@ -67,5 +69,6 @@ def judge(f: dict, mode: str, vlm: bool, lim: dict = LIMITS) -> List[Check]:
     add("memory", f["ram_free_mb"] >= lim["ram_mb"], f"{f['ram_free_mb']:.0f} MB free (at least {lim['ram_mb']:.0f})")
     add("disk", f["disk_free_gb"] >= lim["disk_gb"], f"{f['disk_free_gb']:.0f} GB free for the logs")
     if flies:
-        add("Wi-Fi", not f["wifi"], "off" if not f["wifi"] else "still on (sudo nmcli radio wifi off)", "warn")
+        add("Wi-Fi", not f["wifi"] or f.get("wifi_goes_off"), "off" if not f["wifi"] else "goes off when you arm, and on again after the landing" if f.get("wifi_goes_off")
+            else "still on (--wifi-off switches it off for the flight)", "warn")
     return out

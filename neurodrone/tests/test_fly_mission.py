@@ -680,3 +680,68 @@ def test_the_tape_is_asked_for():
         assert fm.ask_tape(lambda _q: typed, said.append) == metres
     answers = iter(["about two", "2.1"])
     assert fm.ask_tape(lambda _q: next(answers), said.append) == 2.1 and "a number" in said[-1]
+
+
+# ---------------------------------------------------------------- Wi-Fi off in the air, the tape after a flight, a note
+def _radio(rows, state=("disabled", "enabled")):
+    def switch(on):
+        rows.append(on)
+        return state[on]
+    return switch
+
+
+def test_the_wifi_is_off_in_the_air_and_on_again_afterwards(monkeypatch):
+    """"The point is to use the drone without Wi-Fi": it goes off when a person has armed (before that he needs it to read GO), and the log shows it."""
+    switched = []
+
+    def plan(fl, d, feed, t):
+        fl.radio = fl.radio or _radio(switched)
+        if d.calls and d.calls[-1] == "takeoff" and "seen" not in plan.__dict__:
+            plan.seen = list(switched)
+        if d.s.mode == "HOLD" and not d.s.armed and "offboard" not in d.calls:
+            d.s.armed = t > 0.3
+    monkeypatch.setattr(fm.Flight, "FINGER_S", 0.2)
+    fl, d, rows, said = _fly("hover", plan, seconds=0.5, start="qgc")
+    assert fl.outcome == "done" and plan.seen == [False] and switched == [False, True]
+    ev = [f for k, f in rows if k == "event"]
+    names = [f["what"] for f in ev]
+    assert names.index("armed by a person") < names.index("wifi") < names.index("takeoff")
+    assert [(f["wanted"], f["state"]) for f in ev if f["what"] == "wifi"] == [("off", "disabled"), ("on", "enabled")]
+
+
+def test_a_wifi_that_cannot_be_switched_off_does_not_stop_the_flight(monkeypatch):
+    monkeypatch.setattr(fm.Flight, "FINGER_S", 0.2)
+
+    def plan(fl, d, feed, t):
+        fl.radio = fl.radio or _radio([], ("enabled", "enabled"))
+        if d.s.mode == "HOLD" and not d.s.armed and "offboard" not in d.calls:
+            d.s.armed = t > 0.3
+    fl, d, rows, said = _fly("hover", plan, seconds=0.5, start="qgc")
+    assert fl.outcome == "done" and any("setup_flight.sh" in x for x in said)
+
+
+def test_without_the_option_nobody_touches_the_wifi():
+    fl, *_ = _fly("hover", seconds=0.3)
+    assert fl.radio is None and not fm.arguments(["hover"]).wifi_off and fm.arguments(["hover", "--wifi-off"]).wifi_off
+    for bad in (["carry", "--wifi-off"], ["bench", "--propellers-off", "--wifi-off"]):  # carried, the phone needs it; on the bench the cable is in
+        with pytest.raises(SystemExit):
+            fm.arguments(bad)
+
+
+def test_the_check_before_the_flight_knows_that_the_wifi_goes_off():
+    assert [c.level for c in P.judge({**GOOD, "wifi": True, "wifi_goes_off": True}, "mission", vlm=True) if c.name == "Wi-Fi"] == ["ok"]
+
+
+def test_when_the_tape_is_asked_for():
+    a = fm.arguments(["mission", "--instruction", "x"])
+    assert fm.wants_tape(a, "arrived") and not fm.wants_tape(a, "not found") and not fm.wants_tape(fm.arguments(["hover"]), "done")
+    assert fm.wants_tape(fm.arguments(["carry", "--instruction", "x"]), "arrived") and fm.wants_tape(fm.arguments(["line"]), "timeout")
+    assert not fm.wants_tape(fm.arguments(["mission", "--instruction", "x", "--no-questions"]), "arrived")
+    assert fm.arguments(["bench", "--propellers-off", "--note", "camera pulled"]).note == "camera pulled"
+
+
+def test_px4s_log_must_keep_the_visual_positions():
+    """The real Pixhawk's default leaves them out (PX4 v1.17.0, logged_topics.cpp); its simulator does not."""
+    for has, level in ((True, "ok"), (False, "warn")):
+        assert [c.level for c in P.judge({**GOOD, "px4_log": has}, "hover", vlm=False) if c.name == "PX4's log"] == [level]
+    assert not [c for c in P.judge(GOOD, "hover", vlm=False) if c.name == "PX4's log"]

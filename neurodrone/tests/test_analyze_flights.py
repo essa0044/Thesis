@@ -52,3 +52,35 @@ def test_the_whole_folder(tmp_path, capsys):
     out = capsys.readouterr().out
     assert out.count("the black box") == 2 and "2 runs, 2 done or arrived" in out
     assert len(open(tmp_path / "runs.csv").read().splitlines()) == 3
+
+
+def _hover(amp=0.1, vlm=False):
+    """30 s in the hover with one control step every 0.1 s; the first 2 s, in which it comes to a stand, do not count."""
+    import math
+    rows = [dict(kind="start", settings=dict(mode="hover", instruction="the black box" if vlm else None, note="battery 2"))]
+    rows += [dict(kind="ctl", t=i / 10, phase="hover", n=1.0 + (0.8 if i < 15 else amp * math.sin(i / 10)), e=2.0, d=-1.0 - 0.02 * (i % 2), vio_ok=True, wall=1.7e9 + i / 10) for i in range(300)]
+    return rows + [dict(kind="event", t=30.0, what="end", outcome="done", why="", n=1.0, e=2.1, d=-1.0)]
+
+
+def test_the_hover_and_its_limit(tmp_path):
+    """docs/PLAN.md, step 10: within 0.3 m of its spot with the VLM answering -> small flights; not -> the optical-flow sensor."""
+    write(tmp_path / "h", _hover())
+    (tmp_path / "h" / "link.log").write_text("1.0 [link] 60 positions/s to PX4, 0 too old so far, 0 bytes waiting\n2.0 [link] 47 positions/s to PX4, 3 too old so far, 0 bytes waiting\n")
+    x = A.one(str(tmp_path / "h"))
+    assert x["spot_max_m"] == pytest.approx(0.1, abs=0.03) and x["spot_rms_m"] == pytest.approx(0.07, abs=0.02) and x["height_m"] == pytest.approx(0.02)
+    assert x["to_px4_hz"] == 47 and x["note"] == "battery 2"
+    write(tmp_path / "far", _hover(0.5))
+    assert A.one(str(tmp_path / "far"))["spot_max_m"] > 0.4
+
+
+def test_a_mission_is_no_hover_but_has_an_end(tmp_path):
+    write(tmp_path / "m", RUN)
+    x = A.one(str(tmp_path / "m"))
+    assert x["spot_max_m"] is None and x["from_start_m"] == pytest.approx(2.9, abs=0.01)  # how far from the first control step it ended
+
+
+def test_an_empty_column_is_not_printed(tmp_path, capsys):
+    write(tmp_path / "b1", RUN)
+    A.main([str(tmp_path)])
+    head = capsys.readouterr().out.splitlines()[0]
+    assert "spot max m" not in head and "tape m" in head and "note" not in head

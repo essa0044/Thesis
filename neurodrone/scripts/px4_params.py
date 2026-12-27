@@ -5,6 +5,7 @@
     python scripts/px4_params.py apply --profile vio --cam 0.15 0 0.05 --yes   # set what differs, read back, REBOOT the Pixhawk
     python scripts/px4_params.py apply --profile vio --cam 0.15 0 0.05 --lag 62 --yes   # the measured age of the positions (ms)
     python scripts/px4_params.py apply --profile failsafe --fence 3 2 --yes    # what PX4 does when something is lost
+    python scripts/px4_params.py apply --profile log --yes     # PX4's own log also keeps the visual positions (needed by scripts/analyze_ulog.py)
     python scripts/px4_params.py show  --profile safety     # values to know before the first flight (read only)
     python scripts/px4_params.py nsh   --profile vio        # the same as `param set` lines for QGC's MAVLink console
 
@@ -62,6 +63,12 @@ PROFILES = {
         "MPC_Z_VEL_MAX_UP": (1.0, "the same upwards (m/s); default 3"),
         "MPC_TILTMAX_AIR": (20.0, "largest tilt (deg); default 45"),
     },
+    # PX4 writes a log of every flight onto its SD card, from arming to disarming. By default it leaves the visual positions out, and then nobody can see from the
+    # log when the last one arrived before a landing. (PX4's simulator has them in: that is how the flights of 27 Dec 2026 were explained.)
+    "log": {
+        "SDLOG_PROFILE": (129, "default topics (bit 0) and those for computer vision (bit 7)"),
+        "SDLOG_MODE": (0, "from arming to disarming"),
+    },
     # read-only: what the safety pilot must know before the first flight (never set by this script)
     "safety": {
         "COM_OF_LOSS_T": (None, "s without OFFBOARD setpoints before the failsafe"),
@@ -75,7 +82,7 @@ PROFILES = {
     },
 }
 # "reboot required" in PX4 v1.17.0's own list
-REBOOT_NEEDED = {"MAV_0_FORWARD", "EKF2_EV_DELAY", "EKF2_HGT_REF", "EKF2_MAG_TYPE", "SYS_HAS_MAG", "SYS_HAS_GPS", "MAV_1_CONFIG", "SER_TEL2_BAUD", "UXRCE_DDS_CFG"}
+REBOOT_NEEDED = {"SDLOG_PROFILE", "SDLOG_MODE", "MAV_0_FORWARD", "EKF2_EV_DELAY", "EKF2_HGT_REF", "EKF2_MAG_TYPE", "SYS_HAS_MAG", "SYS_HAS_GPS", "MAV_1_CONFIG", "SER_TEL2_BAUD", "UXRCE_DDS_CFG"}
 
 
 GIVEN = set()  # values that the command line gave

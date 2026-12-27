@@ -204,9 +204,10 @@ def default_vlm(a):
     return ask
 
 
-def vlm_loop(ask, stop, lat, errors, gate=None, cuts=None, waited=None):
+def vlm_loop(ask, stop, lat, errors, gate=None, cuts=None, waited=None, calls=None):
     """VLM calls one after the other until `stop`. With a gate the VIO goes first: wait while it is weak, cut the call
-    that is under way when it becomes weak (cuts: (time, reason); waited: seconds spent waiting)."""
+    that is under way when it becomes weak (cuts: (time, reason); waited: seconds spent waiting; calls: (begin, end, how it ended))."""
+    calls = [] if calls is None else calls
     k = int(time.time()) % 1_000_000
     while not stop.is_set():
         if gate is not None and not gate.may_start():
@@ -216,12 +217,16 @@ def vlm_loop(ask, stop, lat, errors, gate=None, cuts=None, waited=None):
             waited.append(time.time() - t0)
             continue
         k += 1
+        t0 = time.time()
         try:
             lat.append(ask(k, gate.must_stop if gate is not None else None))
+            calls.append((t0, time.time(), "answer"))
         except Cancelled:
+            calls.append((t0, time.time(), "cut off"))
             cuts.append((time.time(), gate.reason))
             print(f"  VLM call cut off, the VIO goes first ({gate.reason})", flush=True)
         except Exception as e:  # noqa: BLE001
+            calls.append((t0, time.time(), "error"))
             errors.append(str(e)[:300])
             print(f"  VLM error: {str(e)[:160]}", flush=True)
             stop.wait(2.0)
@@ -286,7 +291,7 @@ def main(argv=None, stream_cmd=None, ask_vlm=None, tegra=None, ask=input):
     vio = VioStream(stream_cmd or docker_cmd(a, total + 900), os.path.join(a.out, "vio.jsonl"), gate)
     tl = tegra or J.TegraLogger(interval_ms=1000, path=os.path.join(a.out, "tegra.jsonl"))
     stop, lat, errors, phases = threading.Event(), [], [], {}
-    cuts, waited, cut_result = [], [], None
+    cuts, waited, calls, cut_result = [], [], [], None
     try:
         t_wait = time.time()
         while vio.poses() < 5:
@@ -306,7 +311,7 @@ def main(argv=None, stream_cmd=None, ask_vlm=None, tegra=None, ask=input):
             th = None
             if name == "load":
                 stop.clear()
-                th = threading.Thread(target=vlm_loop, args=(ask_vlm, stop, lat, errors, gate, cuts, waited), daemon=True)
+                th = threading.Thread(target=vlm_loop, args=(ask_vlm, stop, lat, errors, gate, cuts, waited, calls), daemon=True)
                 th.start()
             t0 = time.time()
             print(f"\n[{name}] {seconds:.0f} s, {what}: move the camera slowly in a loop, back on the mark for the last "
@@ -347,7 +352,7 @@ def main(argv=None, stream_cmd=None, ask_vlm=None, tegra=None, ask=input):
                      vlm_median_s=statistics.median(lat[:n_in_phase]) if n_in_phase else None,
                      vlm_cut_off=len(cuts), vlm_cut_reasons=[r for _, r in cuts][:10], vlm_waited_s=sum(waited))
     ok, why = verdict(s["before"], s["load"], a)
-    s.update(config=a.config, rule=a.rule, cut_check=cut_result, note=a.note, passed=ok, reasons=why,
+    s.update(config=a.config, rule=a.rule, cut_check=cut_result, note=a.note, passed=ok, reasons=why, times=phases, vlm_calls=calls, at=time.strftime("%Y-%m-%d %H:%M"),
              limits=dict(min_hz=a.min_hz, max_gap_s=a.max_gap, min_free_mb=a.min_free_mb, max_extra_lag_s=a.max_extra_lag,
                          max_drift_m=a.max_drift))
     json.dump(s, open(os.path.join(a.out, "summary.json"), "w"), indent=1)
