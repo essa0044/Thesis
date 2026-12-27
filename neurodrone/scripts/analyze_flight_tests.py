@@ -3,6 +3,7 @@
 
     python scripts/analyze_flight_tests.py --pack ~/ft_raw results/sim_flight_program      # raw folder -> packed folder, then the tables
     python scripts/analyze_flight_tests.py results/sim_flight_program                      # the tables again
+    python scripts/analyze_flight_tests.py results/sim_flight_program results/sim_flight_program/active_search     # two series as one
 
 Packed: flights.json (one entry per flight: what was done, what happened, was it as expected), truth_10hz.npz (one array per flight:
 seconds since its start, n, e, d in m, roll, pitch, yaw in rad, the simulator's truth), logs.tar.xz (everything the programs and PX4 wrote)."""
@@ -150,18 +151,27 @@ def load(folder: str):
         return json.load(f)
 
 
+def load_all(folders):
+    """Several packed series as one: the flights and their true paths; with more than one folder the names begin with 1:, 2:, ..."""
+    rows, truth = [], {}
+    for i, folder in enumerate(folders, 1):
+        first = f"{i}:" if len(folders) > 1 else ""
+        rows += [dict(r, name=first + r["name"]) for r in load(folder)]
+        with np.load(os.path.join(folder, "truth_10hz.npz")) as z:
+            truth.update({first + k: z[k] for k in z.files})
+    return rows, truth
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("folder")
+    ap.add_argument("folder", nargs="+", help="packed series; several are taken together")
     ap.add_argument("--pack", metavar="RAW", default=None)
     a = ap.parse_args(argv)
     if a.pack:
-        pack(a.pack, a.folder)
-    rows = load(a.folder)
+        pack(a.pack, a.folder[0])
+    rows, truth = load_all(a.folder)
     print(f"{len(rows)} flights, {sum(bool(r['ok']) for r in rows)} as expected\nmedian (largest)\n")
     print(markdown(summary(rows)))
-    with np.load(os.path.join(a.folder, "truth_10hz.npz")) as z:
-        truth = {k: z[k] for k in z.files}
     print("| Sensor noise | Hovers | off its place, root mean square (m) | farthest (m) | Flights around the pole | nearest, median (smallest) (m) | nearer than the propellers reach |\n|---|---|---|---|---|---|---|")
     for q in by_noise(rows, truth):
         if q["near_m"] or q["wander_m"]:

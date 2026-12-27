@@ -113,3 +113,21 @@ def test_wander_and_nearest_pass_for_every_strength_of_the_noise():
     assert [x["noise"] for x in q] == [0.3, 1.0] and q[0]["hovers"] == 1 and q[1]["near_m"] == [] and q[1]["farthest_m"] == [0.0]
     assert q[0]["farthest_m"][0] == pytest.approx(0.3, abs=0.001) and 0.1 < q[0]["wander_m"][0] < 0.2
     assert q[0]["near_m"] == [pytest.approx(0.5, abs=0.01)]
+
+
+def test_two_series_together(tmp_path, capsys):
+    """The same list of flights with each of the two searches: the same names in both folders, one table."""
+    for k, folder in enumerate(("one", "two")):
+        d = tmp_path / "raw" / folder / "hover_none_free_1"
+        d.mkdir(parents=True)
+        (d / "result.json").write_text(json.dumps(dict(r("hover", "none", air_s=20.0), name=d.name, landed=True, error=None, outcome="done", closest_m=(4.7, 0.1)[k],
+                                                         events=[["offboard", 1e9], ["landing", 1e9 + 10]])))
+        T = np.zeros((400, 7))
+        T[:, 0] = np.arange(400) / 20 + 1e9
+        T[200:, 1] = 0.1 * k
+        np.savez_compressed(d / "truth.npz", truth=T, events=np.zeros((0, 2)), world="free")
+        A.pack(str(tmp_path / "raw" / folder), str(tmp_path / folder))
+    rows, truth = A.load_all([str(tmp_path / "one"), str(tmp_path / "two")])
+    assert len(rows) == 2 and len(truth) == 2 and {x["name"] for x in rows} == set(truth)
+    assert A.main([str(tmp_path / "one"), str(tmp_path / "two")]) == 0
+    assert "2 flights, 1 as expected" in capsys.readouterr().out
