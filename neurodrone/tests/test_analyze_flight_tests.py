@@ -28,6 +28,17 @@ def test_every_flight_belongs_to_one_line():
     assert "medium" in A.line_of(r("mission", "none", noise=0.3))
 
 
+def test_flights_with_nothing_there_have_lines_of_their_own():
+    a, b = A.line_of(r("mission", "none", world="notthere")), A.line_of(r("mission", "lost0.8", "search", "notthere"))
+    assert a == "mission, the object is not there" and b.startswith(a) and "VIO silent" in b
+
+
+def test_the_object_in_every_direction_has_a_line_per_direction():
+    assert A.line_of(r("mission", "none", world="at120")) == "mission, the object 120 deg to the right"
+    assert A.line_of(r("mission", "none", world="at300")) == "mission, the object 60 deg to the left"
+    assert A.line_of(r("mission", "none", world="at0")) == "mission, the object straight ahead" and A.line_of(r("mission", "none", world="at180")) == "mission, the object straight behind"
+
+
 def test_numbers_of_a_line():
     rows = [r("mission", "kill", "fly", ground_after_s=t, ground_dist_m=m, air_s=20.0) for t, m in ((3.0, 0.4), (2.0, 0.6), (5.0, 0.5))]
     rows[1]["ok"] = False

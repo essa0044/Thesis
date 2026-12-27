@@ -56,6 +56,8 @@ WORLDS = {
     "behind": ROOM + [Box((-1.5, 4.5, -0.4), (0.25, 0.25, 0.4), COLOURS["red"])],
     # a wall straight ahead, 3.5 m
     "wall": ROOM + [Box((3.7, 0.0, -1.5), (0.2, 3.0, 1.5), COLOURS["wall"])],
+    # the red box 4 m away, so many degrees to the right of straight ahead: how long does the search take?
+    **{f"at{deg}": ROOM + [Box((4 * math.cos(math.radians(deg)), 4 * math.sin(math.radians(deg)), -0.4), (0.25, 0.25, 0.4), COLOURS["red"])] for deg in range(0, 360, 15)},
 }
 
 

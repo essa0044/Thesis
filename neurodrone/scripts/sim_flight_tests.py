@@ -58,7 +58,7 @@ def moment(phase):
 
 
 def options(mode, world, fault):
-    long = "45" if fault.startswith("depth") or fault == "vlmhang" else "180" if world in ("behind", "notthere") else "120"
+    long = "45" if fault.startswith("depth") or fault == "vlmhang" else "180" if world in ("behind", "notthere") or world.startswith("at") else "120"
     o = {"mission": ["--instruction", LOOKS_FOR.get(world, "the red box"), "--alt", "1.2", "--max-time", long],
          "hovertwice": ["--alt", "1.0", "--seconds", "8"],
          "hoverlow": ["--alt", "0.7", "--seconds", "10"], "hoverlong": ["--alt", "1.0", "--seconds", "120"],  # the real drone's first two

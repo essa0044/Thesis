@@ -128,3 +128,10 @@ def test_a_failure_while_the_drone_turns(tmp_path):
     log.update()
     assert log.since_turned(80.0) is not None
     assert T.moment("turning") == (10.0, 0.0) and T.moment("away") == (80.0, 0.0)
+
+
+def test_time_for_a_whole_turn_wherever_the_object_is():
+    for world in ("behind", "notthere", "at0", "at195"):
+        o = T.options("mission", world, "none")
+        assert o[o.index("--max-time") + 1] == "180" and "the red box" in o
+    assert T.options("mission", "free", "none")[-1] == "120"

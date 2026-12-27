@@ -25,6 +25,9 @@ LINES = [  # (name, test); the first that fits
     ("bench: {fault}", lambda r: r["mode"] == "bench"),
     ("mission, free way", lambda r: r["mode"] == "mission" and r["fault"] == "none" and r["world"] == "free"),
     ("mission, pole in the way", lambda r: r["mode"] == "mission" and r["fault"] == "none" and r["world"] == "pole"),
+    ("mission, the object is not there", lambda r: r["world"] == "notthere" and r["fault"] == "none"),
+    ("mission, the object is not there; {fault} during {phase}", lambda r: r["world"] == "notthere"),
+    ("mission, the object {where}", lambda r: r["world"].startswith("at") and r["fault"] == "none"),
     ("mission, target behind the drone", lambda r: r["mode"] == "mission" and r["fault"] == "none"),
     ("{mode}: PX4's fence at 2 m", lambda r: r["fault"] == "fence"),
     ("{mode}: {fault}", lambda r: r["fault"] in ("table", "tilted", "gps")),
@@ -45,10 +48,17 @@ POLE, REACH = (2.7, -0.1, 0.08), 0.42  # the world "pole" of sih_world.py: north
 NUMBERS = ("ground_after_s", "ground_dist_m", "land_mode_after_s", "target_m", "closest_m", "air_s", "vlm_answers", "loop_worst_s", "gcs_knows_it_flies_after_s")
 
 
+def where(world: str) -> str:
+    """The worlds at0 ... at345 of sih_world.py: so many degrees to the right of straight ahead."""
+    deg = int(world[2:])
+    return {0: "straight ahead", 180: "straight behind"}.get(deg) or (f"{deg} deg to the right" if deg < 180 else f"{360 - deg} deg to the left")
+
+
 def line_of(r) -> str:
     name = next(n for n, fits in LINES if fits(r))
     mode = "line" if r["fault"] == "fence" else MODES.get(r["mode"], r["mode"])
-    return name.format(fault=WORDS.get(r["fault"], r["fault"]), phase=PHASES.get(r["phase"], r["phase"]), mode=mode) + NOISE.get(r.get("imu_noise"), "")
+    at = where(r["world"]) if r["world"].startswith("at") else ""
+    return name.format(fault=WORDS.get(r["fault"], r["fault"]), phase=PHASES.get(r["phase"], r["phase"]), mode=mode, where=at) + NOISE.get(r.get("imu_noise"), "")
 
 
 def summary(rows):

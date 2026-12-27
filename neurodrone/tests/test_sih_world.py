@@ -116,3 +116,14 @@ def test_after_a_loss_it_begins_again():
     f.begin_again(W.vio_pose(now, LEVEL, CENTRE))
     ned, rpy = _reported(f, now)
     assert ned == pytest.approx((0, 0, 0), abs=1e-9) and rpy == pytest.approx((0, 0, 0), abs=1e-6)
+
+
+@pytest.mark.parametrize("deg", [0, 45, 120, 180, 345])
+def test_the_box_can_stand_in_every_direction(deg):
+    red = [b for b in W.WORLDS[f"at{deg}"] if b.colour == W.COLOURS["red"]]
+    assert len(red) == 1
+    n, e, _ = red[0].centre
+    assert math.hypot(n, e) == pytest.approx(4.0) and math.degrees(math.atan2(e, n)) % 360 == pytest.approx(deg, abs=1e-6)
+    _, rgb = W.draw(np.array([0.0, 0.0, -1.2]), M.R_ned_from_frd(0, 0, deg), M.Pinhole(160, 90, 1.211), W.WORLDS[f"at{deg}"])
+    x = np.nonzero((rgb == W.COLOURS["red"]).all(axis=2))[1]
+    assert len(x) > 20 and abs(x.mean() / 159 - 0.5) < 0.03  # the drone that looks there has it in the middle of the picture
