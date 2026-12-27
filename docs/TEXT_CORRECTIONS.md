@@ -2,7 +2,8 @@
 
 Every number in `thesis/chapters/` was compared with the raw files by a separate checker that had not written the text. This is its list, sorted by weight.
 **Status: applied in the chapters on 26-27 Dec 2026.** 24 of 26 points are done. Two are partly done and wait for something: 13 (Essa's own check of the stage 3 pictures) and 17 (the numbers of
-stage 2c).
+stage 2c). The line under each point says where. `NN:line` = chapter file and line at commit `0307ae8`, before the corrections. "Checked twice" = computed again from the raw files, by separate code,
+before it went into this list.
 
 **What holds:** all main numbers. The re-analysis of all 120 simulated flights gives the stored results (28/29/30/30 successes, 211.9 s -> 31.7 s), the VLM scores of
 Chapter 4 come out the same, stage 2's and stage 3's counts, latencies and guard distances agree with the raw files, all references resolve. What has to change are
