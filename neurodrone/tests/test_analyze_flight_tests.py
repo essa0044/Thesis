@@ -69,6 +69,7 @@ def test_packed_and_read_again(tmp_path):
         with gzip.open(d / "flight.jsonl.gz", "wt") as f:
             f.write('{"kind": "ctl"}\n' * 50)
         (d / "px4_px4.log").write_text("x" * 100)
+        (d / "px4.ulg").write_bytes(b"PX4's own log, many MB")
     A.pack(str(src), str(dst))
     rows = A.load(str(dst))
     assert [x["name"] for x in rows] == ["mission_none_free_1", "mission_none_free_2"]
@@ -76,7 +77,7 @@ def test_packed_and_read_again(tmp_path):
     a = z["mission_none_free_2"]
     assert a.shape == (20, 7) and a.dtype == np.float32 and a[0, 0] == 0 and a[-1, 0] == pytest.approx(1.9) and a[0, 1] == 2
     with tarfile.open(dst / "logs.tar.xz") as t:
-        assert "mission_none_free_1/link.log" in t.getnames()
+        assert "mission_none_free_1/link.log" in t.getnames() and "mission_none_free_1/px4.ulg" not in t.getnames()
         assert t.extractfile("mission_none_free_2/flight.jsonl").read() == b'{"kind": "ctl"}\n' * 50  # unpacked first: xz then finds far more to save
 
 

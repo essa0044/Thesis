@@ -11,6 +11,7 @@ link to PX4 over a serial cable (Cable) in PX4's USB mode; the ground station ha
 Judged from the simulator's true positions, not from what the program believes."""
 import _path  # noqa: F401
 import argparse
+import glob
 import gzip
 import json
 import math
@@ -153,6 +154,12 @@ class Log:
 
     def has(self, what):
         return any(r["kind"] == "event" and r["what"] == what for r in self.rows)
+
+
+def keep_px4_log(wd, d):
+    """PX4's own log (.ulg, some MB) of the flight that has just ended, into its folder; the next flight on the same instance deletes it."""
+    logs = glob.glob(os.path.join(wd, "log", "*", "*.ulg"))
+    return shutil.copy(max(logs, key=os.path.getmtime), os.path.join(d, "px4.ulg")) if logs else None
 
 
 def fly_one(a, inst, case, seed):
@@ -303,6 +310,8 @@ def fly_one(a, inst, case, seed):
     if res.get("fault_wall") and "wall_minus_mono" in res:
         res["fault_wall_mono"] = res["fault_wall"] - res["wall_minus_mono"]
     res["ok"], res["expected"] = verdict(res)
+    if not res["ok"]:
+        keep_px4_log(os.path.join(build, f"nd_inst_{inst}"), d)
     with open(os.path.join(d, "result.json"), "w") as f:
         json.dump(res, f, indent=1)
     p = os.path.join(d, "flight.jsonl")

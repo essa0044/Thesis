@@ -141,7 +141,7 @@ def pack(src: str, dst: str) -> None:
                     i = tarfile.TarInfo(os.path.relpath(p, src)[:-3])
                     i.size, i.mtime = len(b), int(os.path.getmtime(p))
                     t.addfile(i, io.BytesIO(b))
-                elif os.path.isfile(p) and not p.endswith((".npz", ".jpg", "result.json")):
+                elif os.path.isfile(p) and not p.endswith((".npz", ".jpg", ".ulg", "result.json")):
                     t.add(p, arcname=os.path.relpath(p, src))
 
 

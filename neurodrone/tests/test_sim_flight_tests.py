@@ -144,3 +144,13 @@ def test_a_vlm_that_misses_the_object_in_some_pictures():
     good = dict(r, fault="none")
     assert T.verdict(r) == T.verdict(good)  # judged like a flight in which nothing fails
     assert T.verdict(dict(r, outcome="not found")) == T.verdict(dict(good, outcome="not found")) and not T.verdict(dict(r, outcome="not found"))[0]
+
+
+def test_px4s_own_log_is_kept(tmp_path):
+    wd, d = tmp_path / "inst", tmp_path / "flight"
+    (wd / "log" / "2026-12-27").mkdir(parents=True), d.mkdir()
+    assert T.keep_px4_log(str(wd), str(d)) is None
+    for i, name in enumerate(("12_00_00.ulg", "12_05_00.ulg")):
+        (wd / "log" / "2026-12-27" / name).write_bytes(name.encode())
+        os.utime(wd / "log" / "2026-12-27" / name, (1000 + i, 1000 + i))
+    assert open(T.keep_px4_log(str(wd), str(d)), "rb").read() == b"12_05_00.ulg"  # the newest

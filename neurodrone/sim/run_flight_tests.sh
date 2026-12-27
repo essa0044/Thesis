@@ -4,6 +4,7 @@
 #   bash sim/run_flight_tests.sh                     # all flights, about 80 min with JOBS=2 on two processor cores
 #   JOBS=4 OUT=results/sim_flight_program bash sim/run_flight_tests.sh
 #   ONLY="hover/none/free mission/kill@fly/free" N=3 bash sim/run_flight_tests.sh      # some cases, 3 flights each
+#   FIRST=10 ...                                     # a second series beside the first one: simulators 11, 12, ... instead of 1, 2, ...
 # Broken off? The same line again: flights that are in OUT already are not flown again.
 #
 # Needs what sim/run_vio_gaps.sh needs (PX4 v1.17.0 in PX4_DIR with the airframe 10099 and the noise patch: run that script's first lines
@@ -62,7 +63,7 @@ i=0; for j in $(seq 1 "$JOBS"); do
   ( awk -v n="$JOBS" -v k="$j" 'NR % n == k % n' "$LIST" | while read -r c s noise; do
       name="$(tr '/@' '__' <<< "$c")"; case "$noise" in 0.1) ;; 1.0) name="${name}_noisy" ;; *) name="${name}_noise$noise" ;; esac
       [ -f "$OUT/${name}_$s/result.json" ] && continue
-      "$VENV/bin/python" scripts/sim_flight_tests.py --cases "$c" --seeds "$s" --imu-noise "$noise" --px4 "$PX4_DIR" --out "$OUT" --instance "$j" ${EXTRA:-} 2>>"$OUT/errors.txt" | tee -a "$OUT/progress.txt" | cut -c1-300 < /dev/stdin
+      "$VENV/bin/python" scripts/sim_flight_tests.py --cases "$c" --seeds "$s" --imu-noise "$noise" --px4 "$PX4_DIR" --out "$OUT" --instance "$((j + ${FIRST:-0}))" ${EXTRA:-} 2>>"$OUT/errors.txt" | tee -a "$OUT/progress.txt" | cut -c1-300 < /dev/stdin
     done ) < /dev/null &
 done; wait
 rm -f "$LIST"
