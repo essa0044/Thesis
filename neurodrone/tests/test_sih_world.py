@@ -76,6 +76,14 @@ def test_the_stand_in_vlm_finds_the_colour():
     assert json.loads(W.find_colour(jpeg_bytes(img), "blue")) == {"found": False}
 
 
+def test_the_stand_in_vlm_misses_as_often_as_told():
+    yes, no = '{"found": true, "box": [1, 2, 3, 4]}', '{"found": false}'
+    rng = np.random.default_rng(3)
+    assert all(W.missed(yes, 0.0, rng) == yes and W.missed(yes, 1.0, rng) == no and W.missed(no, 0.5, rng) == no for _ in range(50))
+    a, b = ([W.missed(yes, 0.3, g) for _ in range(3000)] for g in (np.random.default_rng(1), np.random.default_rng(1)))
+    assert a == b and 0.27 < a.count(no) / 3000 < 0.33
+
+
 # ---------------------------------------------------------------- the VIO's own coordinate system
 LEVEL = np.zeros(6)
 CENTRE = (0.0, 0.0, 0.0)

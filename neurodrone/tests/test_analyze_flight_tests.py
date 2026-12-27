@@ -36,6 +36,7 @@ def test_flights_with_nothing_there_have_lines_of_their_own():
 def test_the_object_in_every_direction_has_a_line_per_direction():
     assert A.line_of(r("mission", "none", world="at120")) == "mission, the object 120 deg to the right"
     assert A.line_of(r("mission", "none", world="at300")) == "mission, the object 60 deg to the left"
+    assert A.line_of(r("mission", "miss0.3", world="at120")) == "mission, the object 120 deg to the right; VLM misses it in 3 of 10 pictures"
     assert A.line_of(r("mission", "none", world="at0")) == "mission, the object straight ahead" and A.line_of(r("mission", "none", world="at180")) == "mission, the object straight behind"
 
 

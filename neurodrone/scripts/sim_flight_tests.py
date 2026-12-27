@@ -43,11 +43,16 @@ FAULTS = {
     "cable": "cable", "estop": "estop",
     # already so before the flight: PX4's own fence at 2 m; the VIO was started on a table, or with the camera tilted; the GPS has a fix (and the fence is at 3 m)
     "fence": None, "table": None, "tilted": None, "gps": None,
+    "miss0.3": None,  # the VLM does not see the object in 3 of 10 pictures
 }
-BEFORE = ("none", "fence", "table", "tilted", "gps")
+BEFORE = ("none", "fence", "table", "tilted", "gps", "miss0.3")
 TABLE_M, TILT_DEG = 0.75, 8.0
 NOBODY_LEFT = ("kill", "hang", "linkkill", "jetson")  # the flight program cannot report any more: PX4 and the truth decide
 LOOKS_FOR = {"free": "the red box", "pole": "the red box", "behind": "the red box"}
+
+
+def miss_of(fault) -> float:
+    return float(fault[4:]) if fault.startswith("miss") else 0.0
 
 
 def moment(phase):
@@ -183,7 +188,7 @@ def fly_one(a, inst, case, seed):
         procs["world"] = subprocess.Popen([sys.executable, os.path.join(HERE, "sih_world.py"), "--instance", str(inst), "--world", world, "--seed", str(seed),
                                            "--vio-lag-ms", str(LAG_MS - 8), "--vlm-port", str(vlm_port), "--out", os.path.join(d, "world.npz"),
                                            "--vio-above", str(TABLE_M if fault == "table" else 0.0), "--vio-nose-down", str(TILT_DEG if fault == "tilted" else 0.0),
-                                           "--cam", *map(str, CAM)], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=open(os.path.join(d, "world.log"), "w"), text=True)
+                                           "--vlm-miss", str(miss_of(fault)), "--cam", *map(str, CAM)], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=open(os.path.join(d, "world.log"), "w"), text=True)
         person = S.Watcher(inst)
         person.start()
         out = open(os.path.join(d, "stdout.txt"), "w")
@@ -310,7 +315,7 @@ def fly_one(a, inst, case, seed):
 
 def expected(r):
     """What should have happened in this case -> (did it?, in words)."""
-    fault, down = r["fault"], r.get("landed") and not r.get("error")
+    fault, down = "none" if r["fault"].startswith("miss") else r["fault"], r.get("landed") and not r.get("error")
     t, m = r.get("ground_after_s"), r.get("ground_dist_m")
     if r["mode"] == "bench":
         if fault == "none":

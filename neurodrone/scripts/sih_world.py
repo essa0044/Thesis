@@ -31,6 +31,7 @@ import struct
 import sys
 import threading
 import time
+import zlib
 from collections import namedtuple
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -194,9 +195,14 @@ def find_colour(jpeg: bytes, instruction: str) -> str:
     return json.dumps(dict(found=True, box=[int(round(1000 * x)) for x in (lo[0] / w, hi[0] / h, (lo[1] + 1) / w, (hi[1] + 1) / h)]))
 
 
-def vlm_server(port, delay_s, hang):
+def missed(text: str, miss: float, rng) -> str:
+    """The answer of a VLM that does not see the object in this share of the pictures, each time by chance."""
+    return '{"found": false}' if miss > 0 and rng.random() < miss else text
+
+
+def vlm_server(port, delay_s, hang, miss=0.0, seed=0):
     """Answers like Ollama. hang: a multiprocessing Event; while it is set nothing is answered."""
-    model = "qwen3-vl:4b-instruct"
+    model, rng = "qwen3-vl:4b-instruct", np.random.default_rng(seed)
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -219,7 +225,7 @@ def vlm_server(port, delay_s, hang):
             if self.path != "/api/chat":
                 return self._send({"done": True})
             msg = body["messages"][-1]
-            text = find_colour(base64.b64decode(msg["images"][0]), msg["content"])
+            text = missed(find_colour(base64.b64decode(msg["images"][0]), msg["content"]), miss, rng)
             time.sleep(delay_s)
             while hang.is_set():
                 time.sleep(0.1)
@@ -275,6 +281,7 @@ def main(argv=None):
     ap.add_argument("--ports", type=int, nargs="*", default=None, help="who gets the positions")
     ap.add_argument("--vlm-port", type=int, default=0)
     ap.add_argument("--vlm-s", type=float, default=4.7, help="seconds per answer (the Jetson: 4.69)")
+    ap.add_argument("--vlm-miss", type=float, default=0.0, help="in this share of the pictures it does not see the object, by chance")
     ap.add_argument("--vio-hz", type=float, default=60.0)
     ap.add_argument("--vio-lag-ms", type=float, default=50.0)
     ap.add_argument("--vio-above", type=float, default=0.0, help="the VIO was started so much higher than where the drone now stands, e.g. on a table (m)")
@@ -296,7 +303,8 @@ def main(argv=None):
     state.value = b"ok"
     kids = [mp.Process(target=pictures, args=(a, pose, state, stop), daemon=True)]
     if a.vlm_port:
-        kids.append(mp.Process(target=vlm_server, args=(a.vlm_port, a.vlm_s, hang), daemon=True))
+        by_chance = [a.seed, zlib.crc32(a.world.encode())]  # the same misses for every search with the same seed and world
+        kids.append(mp.Process(target=vlm_server, args=(a.vlm_port, a.vlm_s, hang, a.vlm_miss, by_chance), daemon=True))
     for p in kids:
         p.start()
     orders, events, truth = [], [], []

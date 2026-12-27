@@ -135,3 +135,12 @@ def test_time_for_a_whole_turn_wherever_the_object_is():
         o = T.options("mission", world, "none")
         assert o[o.index("--max-time") + 1] == "180" and "the red box" in o
     assert T.options("mission", "free", "none")[-1] == "120"
+
+
+def test_a_vlm_that_misses_the_object_in_some_pictures():
+    assert (T.miss_of("miss0.3"), T.miss_of("none"), T.miss_of("gone")) == (0.3, 0.0, 0.0)
+    assert "miss0.3" in T.FAULTS and "miss0.3" in T.BEFORE
+    r = dict(mode="mission", fault="miss0.3", phase="", world="at90", outcome="arrived", target_m=1.6, closest_m=1.2, landed=True, motors_off=True, flew=True, error=None, events=[], modes_abs=[])
+    good = dict(r, fault="none")
+    assert T.verdict(r) == T.verdict(good)  # judged like a flight in which nothing fails
+    assert T.verdict(dict(r, outcome="not found")) == T.verdict(dict(good, outcome="not found")) and not T.verdict(dict(r, outcome="not found"))[0]

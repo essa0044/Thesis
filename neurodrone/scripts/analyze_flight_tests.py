@@ -28,6 +28,7 @@ LINES = [  # (name, test); the first that fits
     ("mission, the object is not there", lambda r: r["world"] == "notthere" and r["fault"] == "none"),
     ("mission, the object is not there; {fault} during {phase}", lambda r: r["world"] == "notthere"),
     ("mission, the object {where}", lambda r: r["world"].startswith("at") and r["fault"] == "none"),
+    ("mission, the object {where}; {fault}", lambda r: r["world"].startswith("at")),
     ("mission, target behind the drone", lambda r: r["mode"] == "mission" and r["fault"] == "none"),
     ("{mode}: PX4's fence at 2 m", lambda r: r["fault"] == "fence"),
     ("{mode}: {fault}", lambda r: r["fault"] in ("table", "tilted", "gps")),
@@ -39,7 +40,8 @@ WORDS = {"pause0.4": "VIO silent for 0.4 s", "pause0.8": "VIO silent for 0.8 s",
          "depthstop": "no more depth pictures", "depthfreeze": "depth picture frozen", "depthblank": "depth pictures empty", "vlmhang": "VLM never answers",
          "kill": "flight program killed", "hang": "flight program hangs", "linkkill": "link killed", "jetson": "Jetson dead", "cable": "USB cable pulled",
          "hold": "person presses Hold, then Land", "radio": "radio gone", "ctrlc": "Ctrl+C", "estop": "EMERGENCY STOP",
-         "table": "VIO started on a table", "tilted": "VIO started tilted by 8 deg", "gps": "GPS with a fix, fence at 3 m"}
+         "table": "VIO started on a table", "tilted": "VIO started tilted by 8 deg", "gps": "GPS with a fix, fence at 3 m",
+         "miss0.3": "VLM misses it in 3 of 10 pictures"}
 PHASES = {"fly": "the flight to the goal", "search": "the search", "turning": "the first turn", "away": "the search, turned by more than 80 deg", "takeoff": "the take-off (still on the ground)", "climb": "the take-off (in the air)", "landing": "the landing"}
 MODES = {"hoverlow": "hover at 0.7 m for 10 s", "hover": "hover at 1 m for 20 s", "hovervlm": "hover while the VLM answers", "hovertwice": "two hovers, PX4 not restarted",
          "hoverlong": "hover at 1 m for 2 min", "square": "square of 1 m", "line": "line towards a wall", "lineavoid": "line around a pole"}
