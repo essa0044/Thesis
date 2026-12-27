@@ -1,0 +1,2 @@
+run,world,instruction,search,outcome,t_goal_s,t_arrive_s,duration_s,standoff_m,right_target,pole_surface_m,prop_clear_m,loop_hz_median,loop_late_share,rtf,vlm_delay_sim_s_median,depth_frozen_steps,blocked_s,avoid_s,vlm_n,vlm_found,vlm_first_s,vlm_median_s,vlm_p90_s,success
+nd_test__red_box__1.jsonl,nd_test,the red box,sweep,arrived,10.8,21.8,27.31,1.82,True,,,19.6,0.0,0.958,4.98,0,0.0,0.0,5,0.8,5.23,4.92,5.21,True

@@ -1,0 +1,13 @@
+run,world,instruction,search,outcome,absent,false_goal,t_goal_s,t_arrive_s,duration_s,standoff_m,right_target,pole_surface_m,prop_clear_m,loop_hz_median,loop_late_share,rtf,vlm_delay_sim_s_median,depth_frozen_steps,blocked_s,avoid_s,vlm_n,vlm_errors,vlm_found,vlm_first_s,vlm_median_s,vlm_p90_s,success
+nd_obstacles__chair__1.jsonl,nd_obstacles,the chair,sweep,timeout,True,False,,,180.03,,,4.66,4.24,19.6,0.0,1.0,0.32,0,0.0,0.0,31,0,0.0,0.36,0.32,0.34,True
+nd_obstacles__chair__2.jsonl,nd_obstacles,the chair,sweep,timeout,True,False,,,180.03,,,4.63,4.21,19.6,0.0,1.0,0.32,0,0.0,0.0,31,0,0.0,0.34,0.32,0.33,True
+nd_obstacles__chair__3.jsonl,nd_obstacles,the chair,sweep,timeout,True,False,,,180.0,,,4.74,4.32,19.6,0.0,1.0,0.33,0,0.0,0.0,31,0,0.0,0.34,0.32,0.33,True
+nd_obstacles__yellow_ball__1.jsonl,nd_obstacles,the yellow ball,sweep,timeout,True,False,,,180.02,,,4.74,4.32,19.6,0.0,1.0,0.33,0,0.0,0.0,31,0,0.0,0.35,0.33,0.34,True
+nd_obstacles__yellow_ball__2.jsonl,nd_obstacles,the yellow ball,sweep,timeout,True,False,,,180.04,,,4.7,4.28,19.6,0.0,1.0,0.32,0,0.0,0.0,31,0,0.0,0.32,0.32,0.33,True
+nd_obstacles__yellow_ball__3.jsonl,nd_obstacles,the yellow ball,sweep,timeout,True,False,,,180.02,,,4.6,4.18,19.6,0.0,1.0,0.33,0,0.0,0.0,31,0,0.0,0.34,0.33,0.33,True
+nd_test__chair__1.jsonl,nd_test,the chair,sweep,timeout,True,False,,,180.04,,,,,19.6,0.0,1.0,0.32,0,0.0,0.0,31,0,0.0,0.33,0.32,0.33,True
+nd_test__chair__2.jsonl,nd_test,the chair,sweep,timeout,True,False,,,180.01,,,,,19.6,0.0,1.0,0.33,0,0.0,0.0,31,0,0.0,0.35,0.32,0.33,True
+nd_test__chair__3.jsonl,nd_test,the chair,sweep,timeout,True,False,,,180.03,,,,,19.6,0.0,1.0,0.32,0,0.0,0.0,31,0,0.0,0.34,0.32,0.33,True
+nd_test__yellow_ball__1.jsonl,nd_test,the yellow ball,sweep,timeout,True,False,,,180.03,,,,,19.6,0.0,1.0,0.33,0,0.0,0.0,31,0,0.0,0.34,0.33,0.34,True
+nd_test__yellow_ball__2.jsonl,nd_test,the yellow ball,sweep,timeout,True,False,,,180.02,,,,,19.6,0.0,1.0,0.32,0,0.0,0.0,31,0,0.0,0.32,0.32,0.34,True
+nd_test__yellow_ball__3.jsonl,nd_test,the yellow ball,sweep,timeout,True,False,,,180.02,,,,,19.6,0.0,1.0,0.32,0,0.0,0.0,31,0,0.0,0.34,0.32,0.33,True

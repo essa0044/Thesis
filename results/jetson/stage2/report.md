@@ -18,7 +18,7 @@ Runs on 7 Dec 2026, about 11:23 to 12:41. Code commit 063c739.
   `neurodrone/results/series/final_20261115.md`).
 - Raw runs (log per run, PX4 log per run, VLM check, run_info.txt): `neurodrone/results/series/20261207_1123_sweep`
   and `20261207_1202_active`. Re-running `analyze_series.py` on them gives the two tables exactly. The VLM pictures
-  (`frames/`) stayed on the lab workstation.
+  are in `frames/` there.
 
 ## Raw tables
 

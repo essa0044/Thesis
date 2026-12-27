@@ -1,0 +1,9 @@
+{
+ "prop_radius_m": 0.42,
+ "standoff_ok_m": [
+  0.5,
+  2.5
+ ],
+ "runs": [],
+ "groups": []
+}

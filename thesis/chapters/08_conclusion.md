@@ -12,4 +12,4 @@ The complete flight program of the real drone was then flown 160 times in the sa
 
 The Jetson Orin Nano Super 8 GB and the RealSense D435i are in use and have been tested on the bench. The drone, an X500 V2 with a Pixhawk 6C, is ordered and has not arrived yet. Next come the visual odometry beside the VLM on the Jetson, recordings with the camera on a cart, and then the finished drone, first with the propellers off and then in the lab's fly zone. These results will show how much of the simulated performance survives real depth, real latency and real lab scenes.
 
-The code, the logs of the reported flights and the results of this thesis are in its repository. The raw answers of stage 1, the pictures of stage 2 and the timing and depth logs of stage 3 are kept outside it.
+The code, the logs of the reported flights and the results of this thesis are in its repository. The raw answers of stage 1 and the timing and depth logs of stage 3 are kept outside it, as are seven pictures of stage 3 that show other people in the lab.

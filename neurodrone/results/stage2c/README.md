@@ -45,13 +45,12 @@ No VLM call failed and no depth picture froze. The simulation ran at 0.99 of rea
 ## Files
 
 - `runs.csv`: one row per flight, these 132 and the 120 of the laptop (15 Nov) and of the Jetson (7 Dec). The columns are explained in `scripts/analyze_series.py` and `scripts/compare_series.py`.
-- `logs.tar.xz`: the raw logs (20 lines per second, every VLM answer), settings and tables of the five parts, and the log of the whole series. The camera pictures are only on the lab workstation.
 - `fig_stage2c.png`: the figure of the thesis.
+- The raw logs, settings, tables and camera pictures of the five parts: `../series/stage2c_*`; the log of the whole series: `../series/stage2c.log`.
 
 All numbers of the table again, from the raw logs (in `neurodrone/`):
 
-    mkdir -p /tmp/s2c && tar -xJf results/stage2c/logs.tar.xz -C /tmp/s2c
-    S=results/series; R=/tmp/s2c
+    S=results/series
     python scripts/compare_series.py --out runs.csv \
       laptop=$S/20261115_1817_sweep,$S/20261115_2035_active jetson=$S/20261207_1123_sweep,$S/20261207_1202_active \
-      fast_gpu=$R/stage2c_A_sweep,$R/stage2c_A_active new_rules=$R/stage2c_B_sweep,$R/stage2c_B_active absent=$R/stage2c_C_absent
+      fast_gpu=$S/stage2c_A_sweep,$S/stage2c_A_active new_rules=$S/stage2c_B_sweep,$S/stage2c_B_active absent=$S/stage2c_C_absent

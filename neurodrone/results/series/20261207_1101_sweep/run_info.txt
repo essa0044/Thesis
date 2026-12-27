@@ -1,0 +1,11 @@
+date: 2026-12-07T11:01:19+01:00
+neurodrone commit: e1184ac6275e4090a8a4ffcb63e2d8a6cc799f09
+px4: v1.17.0
+gazebo: 8.15.0 (newest installed; PX4 uses it)
+px4 params from env: PX4_PARAM_NAV_DLL_ACT=0 
+ollama: {"version":"0.40.21"}
+model: qwen3-vl:4b-instruct
+runs: 1  worlds: nd_test  targets: the red box  max_time: 360  search: sweep  num_gpu: auto  search_yaw: 20  headless: 1
+gazebo renderer:  (GZ_GPU=NVIDIA)
+rgb camera: 2 Hz (RGB_HZ=2)
+results are copied to: (nowhere: no Windows Downloads folder found)

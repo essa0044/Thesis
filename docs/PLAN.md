@@ -51,8 +51,8 @@ it until it says `ARRIVED`. Three times. That is the first run of the new progra
 Commands: stage 6a, steps 6-8.
 
 **Step 4. Leave the workstation** - half a day, done by **Thu 14 Jan**.
-Copy what exists only there onto an external disk (`~/ssd_backup`, `~/stage3_vlm`, `~/stage3_guard`, the VLM pictures of stages 2 and 2c in `~/Thesis/neurodrone/results/series`, the benchmark folder on
-its Windows side) and make the image of the Jetson's SD card. Then connect the Jetson to the Windows laptop instead: `ssh` over USB-C, internet over
+Everything of the workstation's Ubuntu side that the thesis needs is on GitHub since 27 Dec (logs and pictures of stages 2, 2c and 3). Not on GitHub: seven pictures of stage 3 with other people in them
+(`~/stage3_vlm/frames`, the repository is public), the benchmark folder on its Windows side, and on the Jetson `~/nd_results` (raw answers of stage 1, timing and depth logs of stage 3): copy these onto an external disk and make the image of the Jetson's SD card. Then connect the Jetson to the Windows laptop instead: `ssh` over USB-C, internet over
 the phone's hotspot, QGroundControl installed. From then on the laptop does everything the workstation did, and nothing on the drone needs either of
 them in flight. Commands: `jetson/README.md`, "Without the workstation".
 

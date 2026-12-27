@@ -1,0 +1,58 @@
+{
+ "prop_radius_m": 0.42,
+ "standoff_ok_m": [
+  0.5,
+  2.5
+ ],
+ "runs": [
+  {
+   "run": "nd_test__red_box__1.jsonl",
+   "world": "nd_test",
+   "instruction": "the red box",
+   "search": "sweep",
+   "outcome": "arrived",
+   "t_goal_s": 10.8,
+   "t_arrive_s": 21.8,
+   "duration_s": 27.31,
+   "standoff_m": 1.82,
+   "right_target": true,
+   "pole_surface_m": null,
+   "prop_clear_m": null,
+   "loop_hz_median": 19.6,
+   "loop_late_share": 0.0,
+   "rtf": 0.958,
+   "vlm_delay_sim_s_median": 4.98,
+   "depth_frozen_steps": 0,
+   "blocked_s": 0.0,
+   "avoid_s": 0.0,
+   "vlm_n": 5,
+   "vlm_found": 0.8,
+   "vlm_first_s": 5.23,
+   "vlm_median_s": 4.92,
+   "vlm_p90_s": 5.21,
+   "success": true
+  }
+ ],
+ "groups": [
+  {
+   "world": "nd_test",
+   "instruction": "the red box",
+   "search": "sweep",
+   "runs": 1,
+   "success": 1,
+   "arrived": 1,
+   "right_target": 1,
+   "t_arrive_median_s": 21.8,
+   "standoff_median_m": 1.82,
+   "prop_clear_min_m": null,
+   "avoid_median_s": 0.0,
+   "vlm_median_s": 4.92,
+   "vlm_calls_median": 5,
+   "sim_errors": 0,
+   "depth_frozen_steps": 0,
+   "loop_hz_min": 19.6,
+   "rtf_min": 0.96,
+   "loop_late_max": 0.0
+  }
+ ]
+}

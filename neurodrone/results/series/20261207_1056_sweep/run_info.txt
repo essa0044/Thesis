@@ -1,0 +1,10 @@
+date: 2026-12-07T10:56:30+01:00
+neurodrone commit: 39b176ceb5543721ea3631590735130112ea9a70
+px4: v1.17.0
+gazebo: 7.9.0
+ollama: {"version":"0.40.21"}
+model: qwen3-vl:4b-instruct
+runs: 1  worlds: nd_test  targets: the red box  max_time: 360  search: sweep  num_gpu: auto  search_yaw: 20  headless: 1
+gazebo renderer:  (GZ_GPU=NVIDIA)
+rgb camera: 2 Hz (RGB_HZ=2)
+results are copied to: (nowhere: no Windows Downloads folder found)

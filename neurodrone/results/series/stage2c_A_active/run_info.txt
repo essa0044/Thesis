@@ -1,0 +1,12 @@
+date: 2026-12-26T15:28:59+01:00
+neurodrone commit: 0307ae8cf2afa9ff9f4af100b2030e1c1dca7282
+px4: v1.17.0
+gazebo: 8.15.0 (newest installed; PX4 uses it)
+NAV_DLL_ACT set after start-up: 0
+ollama: {"version":"0.40.26"}
+model: qwen3-vl:4b-instruct
+runs: 5  worlds: nd_test nd_obstacles  targets: the red box;the blue barrel;the green box  max_time: 360  search: active  num_gpu: auto  search_yaw: 20  headless: 1  guard_confirm: 1  vlm_when: always
+NVIDIA RTX 6000 Ada Generation, 620.73.04
+gazebo renderer:  (GZ_GPU=NVIDIA)
+rgb camera: 2 Hz (RGB_HZ=2)
+results are copied to: (nowhere: no Windows Downloads folder found)

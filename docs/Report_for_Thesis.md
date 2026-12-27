@@ -1351,7 +1351,7 @@ All 39 flights in which something was gone for good in the air, or the VIO began
 - **Part B (60):** the same with the rules of 22 December: no VLM question after the goal is confirmed; the guard stops only after two pictures in a row that show something in the way.
 - **Part C (12):** "the yellow ball" and "the chair", which are not in the worlds; sweep, 180 s limit, rules of part B.
 
-**Result: 60/60, 60/60 and 12/12.** Logs, table and figure: `neurodrone/results/stage2c/`; script: `neurodrone/scripts/compare_series.py`. No failed VLM call, no frozen depth picture, simulation speed at least 0.99 of real time.
+**Result: 60/60, 60/60 and 12/12.** Table and figure: `neurodrone/results/stage2c/`; logs and pictures: `neurodrone/results/series/stage2c_*`; script: `neurodrone/scripts/compare_series.py`. No failed VLM call, no frozen depth picture, simulation speed at least 0.99 of real time.
 
 | | Jetson (2a) | Fast GPU (A) | New rules (B) |
 |---|---|---|---|
