@@ -19,7 +19,8 @@ does). Submission: proposed Fri 9 Apr 2027, latest Fri 30 Apr (no fixed deadline
 | 2c The VLM on a fast graphics card, as on a ground computer; two new flight rules; objects that are not there | 120 of 120; 15 s per mission instead of 29 s with the Jetson (without a radio link); 12 of 12 flights with a missing object flew to nothing | Ch. 6, Report 18.8 |
 | 3 The real camera on a tripod | passed with limits: right object 99 of 105, guard stopped 5 of 5 for box, pole and person | Ch. 6, Report 18.5 |
 | VIO late, lost or gone, in PX4's own simulator | balance never affected; seven traps found, all closed | section 3, Report 18.6 |
-| The flight program of the real drone, in PX4's own simulator | written, 167 flights with failures on purpose: 165 as expected; the other two met a pole with ten times the sensor noise. Not yet run on the Jetson | step 6, Report 18.7 |
+| The flight program of the real drone, in PX4's own simulator | written, 334 flights with failures on purpose: 328 as expected; five of the others met a pole with ten times the sensor noise, in one the motors did not stop. Not yet run on the Jetson | step 6, Report 18.7 |
+| Which search, when the object can be anywhere | the active search finds it in half the time of the sweep (33 s instead of 65 s; 360 simulated flights); it is now the default of the flight program | Ch. 6, Report 18.9 |
 | Not done | 4 (cart), 6a (VIO + VLM on the Jetson); 5-8 need the drone | below |
 
 ## 1. The steps
@@ -62,14 +63,14 @@ them in flight. Commands: `jetson/README.md`, "Without the workstation".
 
 **Step 5. Carried missions and cart recordings** - laptop + Jetson + camera, 1-2 days, any time in January after step 3.
 *Carried missions (new, the more important half):* the program of step 3, with you in place of the motors: black box, cardboard box and wooden chair, each with a free path and with a pole
-in the way, 3 times each = 18 runs of about 3 minutes, and 3 runs with an object that is not there. At the end you type in the distance to the object by tape. This is the complete system on the real computer with the real
+in the way, 3 times each = 18 runs of about 3 minutes (first with the camera towards the object, then with the object at your side, then with your back to it: only there the search has something to do), and 3 runs with an object that is not there. At the end you type in the distance to the object by tape. This is the complete system on the real computer with the real
 camera, VLM, position and guard: does it find the right thing, where does it stop, does it stop or go round at the pole, how often is the position lost? **If the drone comes too late, this is the
 real-world part of the thesis.** *Cart recordings:* the same 6 cases once each, plus two half turns, recorded and replayed (half a day). Commands: stages 4a and 4b.
 
 **Step 6. The flight program for the real drone** - written on 26 Dec (`neurodrone/scripts/fly_mission.py`), nothing for Essa to do.
 One program with the modes carry, bench, hover, square, line and mission. It takes pictures and positions from the VIO's camera node, checks everything before the
 take-off (GO / NO GO), and lets a person arm. A second small program owns the USB cable to the Pixhawk and lands the drone when the first one hangs. Everything goes over
-this one cable: **the USB-to-serial adapter and MAVROS are no longer needed.** The final version has flown 167 times in PX4's own simulator, most of them with something broken on
+this one cable: **the USB-to-serial adapter and MAVROS are no longer needed.** The final version has flown 334 times in PX4's own simulator, most of them with something broken on
 purpose. Still open: its first run on the Jetson (step 3). How it is used: `jetson/README.md`, "The flight program".
 
 ### When the kit arrives (day 0)
@@ -94,7 +95,7 @@ This is the last check that can break nothing. **Only after it do the propellers
 Fly zone closed, nobody inside, QGroundControl open at the emergency stop, Wi-Fi off. You arm in QGroundControl; the program takes off to 0.7 m, holds 10 s, lands
 (`fly_mission.py hover --alt 0.7 --seconds 10`); three times, then 1.0 m for 2 minutes, then with the VLM answering. Once the VIO is stopped on purpose at 0.7 m: it must
 land by itself. Propellers off again after every session. **Decision:** the drone stays within 0.3 m of its spot with the VLM answering -> step 11; it does not -> the
-optical-flow sensor. (Why 0.3 m: in the simulator the drone passed a pole safely in 40 of 40 flights when it wandered by up to 0.2 m in the hover, but not in all when it wandered by 0.4-0.7 m.)
+optical-flow sensor. (Why 0.3 m: in the simulator the drone passed a pole safely in 60 of 60 flights when it wandered by up to 0.2 m in the hover, but not in all when it wandered by 0.4-0.8 m.)
 
 **Step 11. Small flights** - week 3-4, at most 0.5 m/s.
 One new thing at a time: a square of 1 m sides (`square`), then flying towards a foam block (`line`: the guard must stop), then around a soft pole (`line --avoid`), then
@@ -102,7 +103,7 @@ the first whole mission with the VLM's goal (`mission`). Each one first in the s
 Jetson and filmed with a phone.
 
 **Step 12. The lab series** - week 4-5.
-3 targets x {free path, pole in the way} x {sweep, active search} x 3 = **36 flights**, or 24 with 2 each if time is short. Counted as in the simulation: target
+3 targets x {free path, pole in the way} x {sweep, active search} x 3 = **36 flights**, or 24 with 2 each if time is short. The three flights of a case begin with the object in front of the drone, at its side and behind it: with objects in front the two searches hardly differ (found on 27 Dec in 144 simulated flights). Counted as in the simulation: target
 reached, time, distance to the target, closest pass; plus the drift of the VIO. About 5 flights per battery, so 2-3 days. Wi-Fi off in every flight: that
 is the proof that nothing on the ground takes part.
 
@@ -204,7 +205,8 @@ What changed most, because the supervisor may ask:
 
 1. The "2 of 3 answers" rule does **not** filter invented objects (same picture, same mistake): 49 % accepted against 51 % with one answer.
 2. The two close passes in the simulation came from a stalled simulator, not from a missing memory of the obstacle.
-3. The active search has no proven advantage beyond about one answer, and none over all flights on the Jetson.
+3. With the targets in front of the drone the active search has no proven advantage beyond about one answer. With the object anywhere around the drone it needs half the time of the sweep, mostly because of the
+   order of its views (27 Dec, Report 18.9).
 4. "Same code, same request as in the benchmark" is not true (system prompt, picture size).
 5. "Nobody flies on the 8 GB Orin Nano" is not true (SINGER, GRaD-Nav++, and since 18 Dec SARA-3D with the text half of our own model): the claim becomes "no VLM of this size on it that looks
    through the drone's camera, and nobody measured VIO and VLM together".
@@ -257,8 +259,13 @@ Essa has to look through the 140 answers of stage 3 (`review.csv`, column `corre
 
 ## Changes to this plan
 
-- 27 Dec 2026 (noon): **"not found" is in the flight program, and the search is twice as fast.** When every direction was in two pictures without the object, the drone says so and lands (`--looks 2`).
-  Flying it on the workstation showed an older fault: PX4 turns on by about 6 degrees after a turn, which was just more than the tolerance, so every view cost two VLM answers instead of one. Corrected.
+- 27 Dec 2026 (afternoon): **the active search is now the default of the flight program.** With the object anywhere around the drone it needs half the time of the sweep (33 s instead of 65 s, 360 simulated flights,
+  Report 18.9). With the object in front only, the two hardly differ. So the carried missions (step 5) and the lab flights (step 12) begin with the object in front, at the side and behind.
+  The whole list of failures was flown a second time, with the active search: 334 flights together, 328 as expected (Report 18.7). New: in one flight the motors did not stop after the landing. PX4 had
+  neither a position nor a barometer (the simulated one had failed by itself) and did not notice the ground. On the real drone this needs two failures at once, and only a person can then stop the motors.
+  After 12 s the program now says that the motors are still on, and that the emergency stop in QGroundControl is to be used if the drone stands on the ground.
+- 27 Dec 2026 (noon): **"not found" is in the flight program, and every view of the search costs one answer again.** When every direction was in two pictures without the object, the drone says so and lands (`--looks 2`).
+  Flying it on the workstation showed an older fault: PX4 turns on a little after a turn, to 5 degrees past the wanted heading, just more than the tolerance, so every view cost two VLM answers instead of one. Corrected.
   Steps 2, 3 and 5 need no tripod, no cart and no helper any more: one board, laptop over the hotspot, and the phone reads the orders aloud (Essa's camera cable is 30 cm long).
 - 27 Dec 2026: **stage 2c is flown and evaluated (step 1 done)**, correction 17 is closed: Chapter 6 has a new section and the numbers in the table of the two pipelines, Chapters 0, 1, 5, 7 and 8 one
   sentence each. New: `neurodrone/scripts/compare_series.py`, `neurodrone/results/stage2c/` (Report 18.8). Seen on the way: the program has no rule for "the object is not here". In the 12 flights

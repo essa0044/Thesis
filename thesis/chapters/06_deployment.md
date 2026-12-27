@@ -117,61 +117,63 @@ Table: Something stops for good: the position (alone, or with the flight program
 
 **Why.** The flights of Section @sec:viogaps tested PX4 and the vehicle code, not the program that will fly the real drone. This section tests that program as a whole. Does it reach the goal? Does the drone come down when a part of the system fails?
 
-**How.** The simulator and PX4's settings are those of Section @sec:viogaps; the VIO's positions came 60 ms late instead of 50. The flight program, its link and MAVSDK ran unchanged, as they will on the Jetson. New are drawn colour and depth pictures and a stand-in for the VLM, which finds a red box by its colour and answers after 4.7 s, the Jetson's time. The VLM's own mistakes are therefore not tested. The drone flew at 0.5 m/s and 1.2 m high to a box 5 m ahead, in some flights with a pole in the way. The rules for judging were fixed before the flights and use the simulator's true positions. A mission has to land 1–2 m from the target's surface, with the drone's centre never closer than 0.45 m to anything. After a loss of the position or the program, the drone has to be on the ground within 9 s and 2 m. The final version flew 167 times on 27 December 2026. Besides "weak" and "strong" sensor noise there was a "medium" one, 0.3 of the simulator's own.
+**How.** The simulator and PX4's settings are those of Section @sec:viogaps; the VIO's positions came 60 ms late instead of 50. The flight program, its link and MAVSDK ran unchanged, as they will on the Jetson. New are drawn colour and depth pictures and a stand-in for the VLM, which finds a red box by its colour and answers after 4.7 s, the Jetson's time. The VLM's own mistakes are therefore not tested. The drone flew at 0.5 m/s and 1.2 m high to a box 5 m ahead, in some flights with a pole in the way. The rules for judging were fixed before the flights and use the simulator's true positions. A mission has to land 1–2 m from the target's surface, with the drone's centre never closer than 0.45 m to anything. After a loss of the position or the program, the drone has to be on the ground within 9 s and 2 m. The final version flew through the whole list of cases twice on 27 December 2026, once with the sweep and once with the active search of Section @sec:search: 334 flights. Besides "weak" and "strong" sensor noise there was a "medium" one, 0.3 of the simulator's own.
 
-**165 of 167 flights went as expected.** The other two met the pole with strong noise (Table @tbl:fp-all).
+**328 of 334 flights went as expected.** Five of the others met the pole with strong noise; in the sixth the motors did not stop after the landing (Table @tbl:fp-all).
 
-Table: The 167 flights of the final program. Sensor noise is weak except in the last two rows. {#tbl:fp-all}
+Table: The 334 flights of the final program. Sensor noise is weak except in the last two rows. {#tbl:fp-all}
 
 | Group | Flights | As expected |
 |---|---|---|
-| Nothing fails (hover, line, square, mission) | 32 | 32 |
-| Object not there | 7 | 7 |
-| VIO disturbed, comes back | 15 | 15 |
-| VIO with other coordinates, GPS with a fix | 13 | 13 |
-| Failure on the way up | 11 | 11 |
-| VIO gone for good | 11 | 11 |
-| Depth pictures missing, frozen or empty | 6 | 6 |
-| Program, link, cable, Jetson or VLM fails | 16 | 16 |
-| Person, radio, fence | 9 | 9 |
-| On the bench, without propellers | 8 | 8 |
-| Medium or strong noise, without the pole | 19 | 19 |
-| Medium / strong noise, pole in the way | 10 / 10 | 10 / 8 |
+| Nothing fails (hover, line, square, mission) | 64 | 64 |
+| Object not there | 14 | 14 |
+| VIO disturbed, comes back | 30 | 30 |
+| VIO with other coordinates, GPS with a fix | 26 | 26 |
+| Failure on the way up | 22 | 22 |
+| VIO gone for good | 22 | 21 |
+| Depth pictures missing, frozen or empty | 12 | 12 |
+| Program, link, cable, Jetson or VLM fails | 32 | 32 |
+| Person, radio, fence | 18 | 18 |
+| On the bench, without propellers | 16 | 16 |
+| Medium or strong noise, without the pole | 38 | 38 |
+| Medium / strong noise, pole in the way | 20 / 20 | 20 / 15 |
 
-**When the position, the program or the computer was gone for good, the drone was on the ground within 5 s.** This holds for all 39 flights in which the position, the program, the link, the cable or the Jetson failed in the air, or the VIO began again with other coordinates. With weak noise it took at most 3.6 s, with strong noise at most 4.7 s. The largest distance from the place of the failure was 1.35 m (Table @tbl:fp-gone, Figure @fig:flightprogram c, d). Rules 4 (comparison with PX4), 5 (no position) and 6 (dead-man's switch) of Section @sec:viofirst are made for these cases. Without the radio it took 14.5 s. Without depth pictures the drone stopped at once and stood until its time was up (six of six). When the VIO was only disturbed on the way to the goal, the drone went on or searched again (rule 3) and landed at the target.
+**When the position, the program or the computer was gone for good, the drone was on the ground within 5 s.** This holds for all 78 flights in which the position, the program, the link, the cable or the Jetson failed in the air, or the VIO began again with other coordinates. With weak noise it took at most 3.6 s, with strong noise at most 4.7 s. The largest distance from the place of the failure was 1.35 m (Table @tbl:fp-gone, Figure @fig:flightprogram c, d). Rules 4 (comparison with PX4), 5 (no position) and 6 (dead-man's switch) of Section @sec:viofirst are made for these cases. Without the radio it took 15 s. Without depth pictures the drone stopped at once and stood until its time was up (twelve of twelve). When the VIO was only disturbed on the way to the goal, the drone went on or searched again (rule 3) and landed at the target.
 
 Table: Something fails while the drone flies to the goal or searches. Time until it is on the ground and distance then from the place of the failure, median (largest). {#tbl:fp-gone}
 
 | Failure | Flights | On the ground after | Distance |
 |---|---|---|---|
-| VIO gone, flying, weak noise | 3 | 3.5 s (3.5 s) | 0.48 m (0.54 m) |
-| VIO gone, flying, strong noise | 3 | 3.3 s (4.7 s) | 0.42 m (1.35 m) |
-| VIO begins again, turned, searching | 3 | 3.5 s (3.6 s) | 0.06 m (0.08 m) |
-| Program killed, flying, weak noise | 3 | 2.8 s (2.8 s) | 0.48 m (0.50 m) |
-| Program hangs, flying | 3 | 2.8 s (2.9 s) | 0.48 m (0.50 m) |
-| Link killed, flying | 2 | 3.5 s (3.5 s) | 0.77 m (0.78 m) |
-| USB cable pulled, flying | 2 | 3.5 s (3.5 s) | 0.80 m (0.80 m) |
-| Jetson dead, flying | 3 | 3.5 s (3.5 s) | 0.81 m (0.84 m) |
-| Radio gone, searching | 2 | 14.5 s (14.6 s) | 0.08 m (0.09 m) |
+| VIO gone, flying, weak noise | 6 | 3.5 s (3.5 s) | 0.50 m (0.56 m) |
+| VIO gone, flying, strong noise | 6 | 3.4 s (4.7 s) | 0.55 m (1.35 m) |
+| VIO begins again, turned, searching | 6 | 3.5 s (3.6 s) | 0.07 m (0.10 m) |
+| Program killed, flying, weak noise | 6 | 2.8 s (2.8 s) | 0.48 m (0.50 m) |
+| Program hangs, flying | 6 | 2.8 s (2.9 s) | 0.48 m (0.51 m) |
+| Link killed, flying | 4 | 3.5 s (3.6 s) | 0.77 m (0.89 m) |
+| USB cable pulled, flying | 4 | 3.5 s (3.5 s) | 0.80 m (0.82 m) |
+| Jetson dead, flying | 6 | 3.5 s (3.5 s) | 0.82 m (0.91 m) |
+| Radio gone, searching | 4 | 14.6 s (14.8 s) | 0.07 m (0.09 m) |
 
-![The real drone's flight program in PX4's own simulator. When the position, the program, the link or the computer failed for good, the drone was on the ground within 5 s, and without the radio after 14.5 s. With strong sensor noise it did not always keep its distance from a pole. (a) Nearest distance between the drone's centre and the pole's surface, 10 flights per column: the final program, and the version before the last correction. (b) The visual position is silent for 0.8 s and begins again at zero after the drone has turned: distance from the place of the loss, before the independent check (2 flights) and with the final program (3 flights), each up to the landing. (c, d) Time until the drone was on the ground and its distance then, one mark per flight; failures while flying or searching at 1.2 m. PX4 v1.17.0's own simulator, simulated VIO and VLM.](figures/fig_flight_program.png){#fig:flightprogram width=100%}
+![The real drone's flight program in PX4's own simulator. When the position, the program, the link or the computer failed for good, the drone was on the ground within 5 s, and without the radio after 15 s. With strong sensor noise it did not always keep its distance from a pole. (a) Nearest distance between the drone's centre and the pole's surface, 20 flights per column for the final program, 10 for the version before the last correction. (b) The visual position is silent for 0.8 s and begins again at zero after the drone has turned: distance from the place of the loss, before the independent check (2 flights) and with the final program (6 flights), each up to the landing. (c, d) Time until the drone was on the ground and its distance then, one mark per flight; failures while flying or searching at 1.2 m. PX4 v1.17.0's own simulator, simulated VIO and VLM.](figures/fig_flight_program.png){#fig:flightprogram width=100%}
 
 **An independent check found three dangers that 105 flights had not shown.** A second instance of the AI assistant (Claude), which had not written the program, read it together with the source code of PX4 and NVIDIA. The simulated VIO had been too good: its coordinates were always level, began on the floor and kept their heading after a loss. The old program was then flown again with a VIO that behaves badly. When the VIO began again with another heading, the drone flew off in two of two flights and came down 4.9 m and 3.8 m away (Figure @fig:flightprogram b). When the VIO had been started on a table, the program broke off the take-off (two of two). When it had been started with the camera tilted by 8°, the drone sank from 1.1 m to 0.7 m on the way (two of two). Rule 4 was written for these three cases. In the final series the drone landed in the first case, flew at the right height in the second and was refused the take-off in the third.
 
-**With strong sensor noise the drone does not keep its distance from the pole.** In an earlier series, one flight passed the pole at 0.24 m, nearer than the propellers reach (0.42 m). The guard then got its memory (Section @sec:safety). With weak and medium noise all flights stayed clear (Table @tbl:fp-pole). With strong noise neither version did so reliably: in the final series one flight passed the pole at 0.26 m. With the memory 2 of 20 flights with strong noise came nearer than 0.42 m (the final series and the one before it, which had the same guard), without it 2 of 10. This is no clear difference. The cause that remains is the position itself: with strong noise the drone was up to 0.53 m off its place even while hovering. The guard cannot repair this.
+**With strong sensor noise the drone does not keep its distance from the pole.** In an earlier series, one flight passed the pole at 0.24 m, nearer than the propellers reach (0.42 m). The guard then got its memory (Section @sec:safety). With weak and medium noise all flights stayed clear (Table @tbl:fp-pole). With strong noise neither version did so reliably: in the final series two of 20 flights passed the pole at 0.26 m. With the memory 3 of 30 flights with strong noise came nearer than 0.42 m (the final series and the one before it, which had the same guard), without it 2 of 10. This is no clear difference. The cause that remains is the position itself: with strong noise the drone was up to 0.77 m off its place even while hovering. The guard cannot repair this.
 
-Table: Flying around a pole, 10 flights per row. Nearest distance between the drone's centre and the pole's surface while the program steered. {#tbl:fp-pole}
+Table: Flying around a pole. Nearest distance between the drone's centre and the pole's surface while the program steered. {#tbl:fp-pole}
 
 | Noise | Version | Smallest / median / largest | Nearer than 0.42 m |
 |---|---|---|---|
-| weak | final | 0.78 / 0.84 / 0.89 m | 0 of 10 |
+| weak | final | 0.78 / 0.85 / 0.91 m | 0 of 20 |
 | medium | before the memory | 0.76 / 0.88 / 0.94 m | 0 of 10 |
-| medium | final | 0.81 / 0.87 / 0.90 m | 0 of 10 |
+| medium | final | 0.75 / 0.87 / 0.97 m | 0 of 20 |
 | strong | before the memory | 0.22 / 0.67 / 1.74 m | 2 of 10 |
 | strong | with the memory, series before | 0.37 / 0.66 / 0.90 m | 1 of 10 |
-| strong | final | 0.26 / 0.79 / 1.10 m | 1 of 10 |
+| strong | final | 0.26 / 0.79 / 1.10 m | 2 of 20 |
 
-**When the object was not there, the drone said so in seven of seven flights.** It looked in all twelve directions, got twelve answers and landed after 138–141 s in the air. The stand-in for the VLM never errs, so this tests the rule (Section @sec:search) and not the VLM.
+**When the object was not there, the drone said so in fourteen of fourteen flights.** It looked in every direction and landed. With the sweep this took twelve answers and 138–141 s in the air, with the active search eleven answers and 101–105 s. The stand-in for the VLM never errs, so this tests the rule (Section @sec:search) and not the VLM.
+
+**Without position and barometer PX4 does not notice the ground.** In one flight the VIO was taken away 0.5 s after the order to land. The drone was on the ground after 1.8 s, but its motors were still on when the test ended more than three minutes later. The simulated barometer had stopped sending data long before, a fault of the simulator. Without both PX4 has no height: it lowers the drone by thrust alone, and its land detector never reports the ground. In 80 more flights with the VIO gone during the landing, the motors stopped in 76 of 76 with the barometer and in 0 of 4 without it. On the real drone this needs two failures at once, and then only a person can stop the motors, with the emergency stop. The flight program now says so when the motors are still on after 12 s.
 
 **What was changed because of the flights.**
 
@@ -179,9 +181,42 @@ Table: Flying around a pole, 10 flights per row. Nearest distance between the dr
 - *Standing still.* With "zero speed" the drone stood 1.0 m before a wall and crept on to 0.5–0.7 m within 19 s (three of three). Now it flies back to its spot, and takes a new spot after a loss or a jump.
 - *Radio.* PX4 passed every position from the USB cable on to the radio: 7.7 kB/s, where the radio takes 5.8 kB/s. The emergency stop needs this radio. The forwarding is now off.
 - *Ground station.* MAVSDK reports itself as a ground station, so PX4 would not have noticed the loss of the real one. The link now holds these messages back.
-- *Search.* Every view had cost two answers. PX4 turns the drone on by about 6° after the order to stop, the program allowed 3°, and so it threw the first answer of every new view away. Now it waits 0.5 s after a turn and allows 10° while it looks. With the target behind the drone a mission took 83 s and 7 answers instead of 109 s and 12–14 answers. In the Gazebo flights this fault did not occur.
+- *Search.* Every view had cost two answers. After the order to stop PX4 turns the drone on a little, to about 5° past the wanted heading. The program allowed 3°, and so it threw the first answer of every new view away. Now it waits 0.5 s after a turn and allows 10° while it looks. With the target behind the drone the sweep took 83 s and 7 answers instead of 109 s and 12–14 answers. In the Gazebo flights this fault did not occur.
 
-**Limits.** As in Section @sec:viogaps, the flights before the last two series all had the same sensor noise, so repeated flights were not independent tries. In the last two series, and in the comparison of Table @tbl:fp-pole, every flight has its own. The limits of Section @sec:viogaps hold here too, the pictures are drawn, and the VLM never errs. There are few flights per case. Nothing of this has run on the Jetson yet, and what the real VIO does after a loss is not known. Before the real drone flies near anything, it must hover within 0.3 m of its spot.
+**Limits.** As in Section @sec:viogaps, the flights before the last two versions of the program all had the same sensor noise, so repeated flights were not independent tries. In the final series and the one before it, and in the comparison of Table @tbl:fp-pole, every flight has its own. The limits of Section @sec:viogaps hold here too, the pictures are drawn, and the VLM never errs. There are few flights per case. Nothing of this has run on the Jetson yet, and what the real VIO does after a loss is not known. Before the real drone flies near anything, it must hover within 0.3 m of its spot.
+
+## Which search, when the object can be anywhere {#sec:directions}
+
+**Why.** In the simulated series of Chapter 5 and of stage 2 the targets stood in front of the drone, at most just out of the picture. There the sweep and the active search of Section @sec:search hardly differed. In a real room the object can be anywhere.
+
+**How.** The flight program flew in PX4's own simulator as in the last section, but nothing failed. The red box stood 4 m from the drone in 24 directions, 15° apart, counted to the right from straight ahead. The stand-in for the VLM saw the box whenever it was in the picture (48 flights per search), or missed it by chance in 3 of 10 pictures (72 flights per search). A third search was added as a fair opponent for the active one, "once around": a fixed list that goes to the right in steps of 55° and then a second time between the first views. It turns as little as possible and uses an answer only to decide whether to go on. The time runs from the beginning of the search until two answers agree on the place.
+
+Table: Three searches with the object in 24 directions around the drone, 360 flights in PX4's own simulator. {#tbl:directions}
+
+| | Sweep | Once around | Active search |
+|---|---|---|---|
+| *The VLM always sees the box* | 48 flights | 48 flights | 48 flights |
+| Time until the place is confirmed, mean (longest) | 65 s (135 s) | 40 s (102 s) | 33 s (56 s) |
+| VLM answers, mean | 6.9 | 5.5 | 4.4 |
+| Turned on the spot, mean | 509° | 190° | 169° |
+| *The VLM misses it in 3 of 10 pictures* | 72 flights | 72 flights | 72 flights |
+| Found within 180 s | 54 | 61 | 66 |
+| Time of these, mean | 79 s | 62 s | 49 s |
+| Said wrongly that it is not there | 4 | 2 | 6 |
+
+![Three searches with the object anywhere around the drone. (a) Time until the place of the object is confirmed, against its direction; the VLM always sees it; one mark per flight, lines through the means. (b) Share of the flights in which the place was confirmed by then, all directions together. Dashed: the VLM always sees the object (48 flights per search). Solid: it misses it in 3 of 10 pictures (72 flights per search).](figures/fig_directions.png){#fig:directions width=100%}
+
+**The active search needed half the time of the sweep:** 33 s instead of 65 s on average (permutation test over the 24 directions, p < 0.001). With the box up to 45° from straight ahead the sweep was as good (17 s against 21 s). With the box behind the drone, from 120° on, it needed 112 s and the active search 38 s (Table @tbl:directions, Figure @fig:directions a).
+
+**With a VLM that always sees the object, most of this comes from the order of the views.** The sweep turns from side to side. Its views are 30° apart and 69° wide, so it sees most directions twice before it has seen all of them once. The list that goes once around avoids both and came close to the active search; the difference of 7 s is not significant (p = 0.15). It was slow where the box stood at the edge of two views (30°, 195°, 315° and 330°, 62–102 s). There the list goes on and comes back late, while the active search turns towards the box.
+
+**With a VLM that misses the object now and then, choosing by the answers pays.** The active search found the box in 66 of 72 flights within the 180 s that a flight may take, the sweep in 54 (Fisher's exact test, p = 0.013). Once around found it in 61 flights and needed 16 s longer than the active search (p = 0.02). After a first sight the active search stays with this direction. The lists go on after the next miss.
+
+**The rule "not found" has a price.** When the VLM missed the box in 3 of 10 pictures, the active search said in 6 of 72 flights that it is not there. Looking at every direction three times instead of twice would lower this number and lengthen the search for things that really are missing. With nothing there the active search ended after 101 s, the sweep after 138 s.
+
+**What follows.** The active search is now the default of the flight program. The comparison in the lab will begin with the object in front of the drone, at its side and behind it.
+
+**Limits.** There was one red box without rivals, always 4 m away, in an empty room. The stand-in misses it by pure chance, while a real VLM may miss the same view again and again, and it never invents anything.
 
 ## Staged test plan
 
@@ -195,12 +230,12 @@ Table: Staged test plan from simulation to lab flights. {#tbl:stages}
 | 1 | VLM bench on the Jetson | the computer | latency per answer on new pictures (50+ calls), first-call time, memory, temperature and clock throttling over 30 min, power; accuracy on the Chapter 4 samples at 896 px | median ≤ 10 s; accuracy within about 2 points of the workstation; ≥ 1 GB free; no throttling - passed |
 | 2 | Jetson in the loop with Gazebo | VLM (2a) or mission code and VLM (2b) on the Jetson; PX4 and Gazebo on the lab workstation, over the USB-C link; 2c: the VLM on a fast GPU, the flight code of 22 December, and missing targets | the Chapter 5 series with the real VLM delay | success comparable to stage 0; 20 Hz held on the Jetson - 2a and 2c passed; 2b was not run, the 20 Hz check moves to stages 3 and 5 |
 | 3 | RealSense bench | real RGB and depth, camera on a tripod | depth against tape at 0.5–5 m; VLM found rate and wrong-object rate on real pictures; guard distance with an object moved towards the camera; frame time stamps; dot projector on/off; the goal distance against tape was planned but not measured | errors and found rate known; guard stops at the set distance - passed, with limits (Section @sec:stage3) |
-| 4 | Record and replay | camera and Jetson on a cart, pushed along the planned paths | recorded sequences replayed through the mission code: goals, consensus and guard decisions against measured truth | goals within about 0.5 m; guard triggers only where it should |
+| 4 | Carried missions (4a); record and replay (4b) | camera and Jetson on one board; a person carries it and does what the flight program orders; the same paths recorded on a cart | 4a, the complete system without the drone: right object found, stops and detours at a pole, distance at the end against tape, losses of the position; the object in front, at the side, behind and missing. 4b: the recordings replayed through the mission code, goals and guard decisions against measured truth | 4a: stops 1–2 m before the right object, says so when it is missing; 4b: goals within about 0.5 m, guard triggers only where it should |
 | 5 | Flight controller on the bench, propellers off | real Pixhawk 6C and Jetson, drone tied down | link and message rates; OFFBOARD accepted; 20 Hz with the complete flight program; what happens when the VIO is stopped, the camera pulled, the program killed, the USB cable unplugged, the ground station closed | every failsafe behaves as set, twice; the ground station stops the motors |
 | 6a | VIO and VLM together on the Jetson, camera only | the visual odometry beside the VLM; needs no drone | positions per second, longest pause, age of the positions, drift back to a mark, without and with the VLM; whether the odometry goes on where it was after a loss of the tracking, or begins again; then the complete flight program, carried by hand: it says what the drone would do | at least 30 positions per second, no pause over 0.2 s, less than 0.2 m off; the person who follows its orders arrives at the target |
 | 6 | Indoor position on the finished drone | first GPS standing still (why not GPS), then VIO into PX4 (set-up of Section @sec:vio); first carried by hand with the propellers off, then a first hover in the lab's fly zone with PX4's own take-off, hold and landing | GPS wander and jumps with the drone standing still; drift back to a mark; hover for 2 min, without and with the VLM answering | less than 0.2 m off when carried; within 0.3 m of its spot in the hover with the VLM answering |
 | 7 | First flights, step by step | the full drone, at most 0.5 m/s, fly zone closed, a person at the emergency stop | (a) scripted moves; (b) guard only, towards a foam obstacle, with the stopping distance; (c) go-around a soft pole; (d) VLM goal from hover with turn-stop-look search; (e) the full test list | each sub-step safe before the next |
-| 8 | Lab test series | Wi-Fi off in every flight | the Chapter 5 test list (targets, with and without an obstacle, sweep and active) with three flights per case, same metrics | simulation-to-reality comparison |
+| 8 | Lab test series | Wi-Fi off in every flight | the Chapter 5 test list (targets, with and without an obstacle, sweep and active) with three flights per case, which begin with the target in front of the drone, at its side and behind it; same metrics | simulation-to-reality comparison |
 
 Stages 3 and 4 also provide the real-depth data for the sim-to-real comparison if the flights are delayed or do not take place.
 

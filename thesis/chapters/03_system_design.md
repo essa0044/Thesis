@@ -72,8 +72,11 @@ While no goal is accepted, the drone searches by **turn, stop and look**: it tur
 
 - **Sweep (baseline).** A fixed list of headings around the start heading: 0°, +30°, −30°, +60°, −60° … 180°.
 - **Active search.** A belief over 36 directions (10° each, uniform at the start) is updated by every answer. "Not found" multiplies the directions inside the camera's 69° view by 0.3 — not zero, because the VLM sometimes misses targets. "Found" moves 80 % of the belief to the direction of the box and turns the drone to centre the box, so the confirming answer comes from a different picture. The next view, when nothing is found, is the heading whose view holds the most belief, minus 0.15 per 180° of turning; the view just seen is skipped. This is a simple form of active perception [@bajcsy1988active; @aloimonos1988active]: the sensor is moved to where the next answer is expected to be most informative.
+- **Once around (for comparison).** A fixed list that goes to the right in steps of 55° and then a second time between the first views. It was added for the comparison in Section @sec:directions.
 
-**When the object is not there.** The program counts for every direction in how many pictures the VLM answered "not found". When every direction was in two of them, the drone says that the object is not there and lands. With the sweep this takes the twelve views of one round. A picture that shows the object, even cut off or without a usable depth, sets the directions in it back to zero. This rule was added after stage 2c (Section @sec:stage2c). The series flown in Gazebo did not have it: there the drone searched until its time was up.
+The active search is the default of the real drone's program, because it was the fastest when the object can be anywhere (Section @sec:directions). There the next picture is taken 0.5 s after a turn has ended, because the drone turns on a little after the order to stop.
+
+**When the object is not there.** The program counts for every direction in how many pictures the VLM answered "not found". When every direction was in two of them, the drone says that the object is not there and lands. With the sweep this takes the twelve views of one round, with the active search about eleven. A picture that shows the object, even cut off or without a usable depth, sets the directions in it back to zero. This rule was added after stage 2c (Section @sec:stage2c). The series flown in Gazebo did not have it: there the drone searched until its time was up.
 
 ## Safety layer: depth guard and go-around {#sec:safety}
 

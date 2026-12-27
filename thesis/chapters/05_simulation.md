@@ -69,7 +69,7 @@ Table: Search effort in the successful runs (means). {#tbl:effort}
 | Green box | at the right edge | 4.0 / 4.0 | 213 / 223 |
 | Blue barrel | at the left edge | 4.7 / 3.7 | 248 / 202 |
 
-With 50 s per answer, one answer is worth 50 s here. With the Jetson's VLM, which answers in about 5 s, the series was flown again, and over all its runs both searches needed practically the same number of answers (Section @sec:stage2). The five runs of a case also start from the same place, see nearly the same picture and ask a VLM that has no randomness. The tests above therefore describe these six scenes, not searches in general. A world in which targets can be behind or far to the side of the drone would say more; it was not flown.
+With 50 s per answer, one answer is worth 50 s here. With the Jetson's VLM, which answers in about 5 s, the series was flown again, and over all its runs both searches needed practically the same number of answers (Section @sec:stage2). The five runs of a case also start from the same place, see nearly the same picture and ask a VLM that has no randomness. The tests above therefore describe these six scenes, not searches in general. A world in which targets can be behind or far to the side of the drone says more. It was flown later with the program of the real drone (Section @sec:directions). There the active search needed half the time of the sweep.
 
 ## Failure analysis {#sec:simfail}
 

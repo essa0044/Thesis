@@ -11,9 +11,9 @@ Every folder holds one log per flight (`<world>__<target>__<run>.jsonl`, 20 line
 | `20261207_1036_first_try` | lab workstation: cameras and the Jetson's VLM only, no flight | no |
 | `20261207_1056_sweep`, `20261207_1101_sweep` | lab workstation: broken off while PX4 was still being built | no |
 | `20261207_1107_sweep` | lab workstation: the first complete flight with the Jetson's VLM | no |
-| `20261207_1123_sweep`, `20261207_1202_active` | **stage 2a**, 2 x 30 flights, the Jetson's VLM, about 5 s per answer | Section 6.8.2 |
-| `stage2c_A_sweep`, `stage2c_A_active` | **stage 2c, part A**, 2 x 30 flights, VLM on the fast graphics card, 0.4 s per answer | Section 6.8.3 |
-| `stage2c_B_sweep`, `stage2c_B_active` | **part B**, the same with the flight rules of 22 December | Section 6.8.3 |
-| `stage2c_C_absent` | **part C**, 12 flights with an object that is not there | Section 6.8.3 |
+| `20261207_1123_sweep`, `20261207_1202_active` | **stage 2a**, 2 x 30 flights, the Jetson's VLM, about 5 s per answer | Chapter 6, stage 2a |
+| `stage2c_A_sweep`, `stage2c_A_active` | **stage 2c, part A**, 2 x 30 flights, VLM on the fast graphics card, 0.4 s per answer | Chapter 6, stage 2c |
+| `stage2c_B_sweep`, `stage2c_B_active` | **part B**, the same with the flight rules of 22 December | Chapter 6, stage 2c |
+| `stage2c_C_absent` | **part C**, 12 flights with an object that is not there | Chapter 6, stage 2c |
 
 Stage 2c together: `../stage2c/README.md` (its log: `stage2c.log`).

@@ -113,6 +113,14 @@ def by_noise(rows, truth):
     return out
 
 
+def slim(line: bytes) -> bytes:
+    """One line of a log with five decimals per number: 15 digits of noise cannot be packed."""
+    try:
+        return json.dumps(json.loads(line, parse_float=lambda x: round(float(x), 5))).encode()
+    except ValueError:  # the last line of a program that was killed
+        return line
+
+
 def pack(src: str, dst: str) -> None:
     os.makedirs(dst, exist_ok=True)
     dirs = sorted(os.path.dirname(p) for p in glob.glob(os.path.join(src, "*", "result.json")))
@@ -138,7 +146,7 @@ def pack(src: str, dst: str) -> None:
             for p in sorted(glob.glob(os.path.join(d, "**", "*"), recursive=True)):
                 if p.endswith(".jsonl.gz"):  # unpacked, xz saves far more
                     with gzip.open(p) as f:
-                        b = f.read()
+                        b = b"".join(slim(x) + b"\n" for x in f.read().splitlines())
                     i = tarfile.TarInfo(os.path.relpath(p, src)[:-3])
                     i.size, i.mtime = len(b), int(os.path.getmtime(p))
                     t.addfile(i, io.BytesIO(b))

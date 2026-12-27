@@ -1287,29 +1287,29 @@ Next: stage 4 recordings. For stage 5: align only for VLM frames and run the gua
 
 **What was written.** `scripts/fly_mission.py`, the flight program (modes carry, bench, hover, line, square, mission): checks (GO / NO GO), a person arms, PX4's take-off, OFFBOARD, landing, motors off. `neurodrone/px4_link.py`, the link: a process of its own that owns the USB cable, passes the VIO's positions on (60/s), lets commands through only while the flight program is at work, and orders PX4 to land after 0.5 s of silence. `jetson/vio/nd_bridge.py` hands over pictures and positions from the VIO's container. No MAVROS, no second container, no USB-to-serial adapter.
 
-**How it was flown.** PX4 v1.17.0's own simulator (SIH) with the real drone's PX4 settings; program, link and MAVSDK unchanged. `scripts/sih_world.py` plays the VIO (true pose + 5 mm noise, 60/s, 60 ms late), drawn pictures and a stand-in for the VLM (finds the red box by colour, answers after 4.7 s). 0.5 m/s, 1.2 m high in the missions. Judged from the true positions by rules fixed before the flights: a mission lands 1-2 m from the target's surface with the drone's centre never closer than 0.45 m to anything; after a loss of position or program on the ground within 9 s and 2 m. Final series: 167 flights, commit f487502, 27 Dec. The series of the version before (160 flights, commit 7c1d15e, 156 as expected) is kept in `before_the_search_fix/`. Tables and data: `neurodrone/results/sim_flight_program/`.
+**How it was flown.** PX4 v1.17.0's own simulator (SIH) with the real drone's PX4 settings; program, link and MAVSDK unchanged. `scripts/sih_world.py` plays the VIO (true pose + 5 mm noise, 60/s, 60 ms late), drawn pictures and a stand-in for the VLM (finds the red box by colour, answers after 4.7 s). 0.5 m/s, 1.2 m high in the missions. Judged from the true positions by rules fixed before the flights: a mission lands 1-2 m from the target's surface with the drone's centre never closer than 0.45 m to anything; after a loss of position or program on the ground within 9 s and 2 m. Final series: the whole list of 167 cases twice, 334 flights, 27 Dec, 11:58-13:26: with the sweep (commit f487502, main folder) and with the active search (commit 2e966c5, `active_search/`); guard, landing and the rules after a loss are the same code. The series of the version before (160 flights, commit 7c1d15e, 156 as expected) is kept in `before_the_search_fix/`. Tables and data: `neurodrone/results/sim_flight_program/`.
 
 ![The flight program with failures](../neurodrone/results/sim_flight_program/fig_flight_program.png)
 
-**Result: 165 of 167 as expected.** The other two met the pole with strong sensor noise (8 of 10 as expected there).
+**Result: 328 of 334 as expected** (sweep 165 of 167, active search 163 of 167). Five of the others met the pole with strong sensor noise (15 of 20 as expected there); in the sixth the motors did not stop after the landing (12 below).
 
 | what fails (weak noise where nothing is said) | as expected | on the ground after: median (largest) | away then: median (largest) |
 |---|---|---|---|
-| nothing | 32 of 32 | - | - |
-| the object is not there | 7 of 7 | says so and lands after 138-141 s in the air | - |
-| VIO silent up to 0.8 s, jumps or loses its tracking on the way to the goal or in the search, comes back | 14 of 14 | goes on, lands at the target | - |
-| VIO gone, flying to the goal | 3 of 3 | 3.5 s (3.5) | 0.48 m (0.54) |
-| the same, strong noise | 3 of 3 | 3.3 s (4.7) | 0.42 m (1.35) |
-| VIO begins again with another heading, searching | 3 of 3 | 3.5 s (3.6) | 0.06 m (0.08) |
-| flight program killed / hangs, flying | 6 of 6 | 2.8 s (2.8) / 2.8 s (2.9) | 0.48 m (0.50) / 0.48 m (0.50) |
-| link killed / cable pulled, flying | 4 of 4 | 3.5 s (3.5) / 3.5 s (3.5) | 0.77 m (0.78) / 0.80 m (0.80) |
-| Jetson dead, flying | 3 of 3 | 3.5 s (3.5) | 0.81 m (0.84) |
-| radio gone, searching | 2 of 2 | 14.5 s (14.6) | 0.08 m (0.09) |
-| depth pictures missing, frozen or empty | 6 of 6 | stops and stands until the time limit | - |
+| nothing | 64 of 64 | - | - |
+| the object is not there | 14 of 14 | says so and lands after 138-141 s in the air (sweep), 101-105 s (active search) | - |
+| VIO silent up to 0.8 s, jumps or loses its tracking on the way to the goal or in the search, comes back | 28 of 28 | goes on, lands at the target | - |
+| VIO gone, flying to the goal | 6 of 6 | 3.5 s (3.5) | 0.50 m (0.56) |
+| the same, strong noise | 6 of 6 | 3.4 s (4.7) | 0.55 m (1.35) |
+| VIO begins again with another heading, searching | 6 of 6 | 3.5 s (3.6) | 0.07 m (0.10) |
+| flight program killed / hangs, flying | 6 of 6 / 6 of 6 | 2.8 s (2.8) / 2.8 s (2.9) | 0.48 m (0.50) / 0.48 m (0.51) |
+| link killed / cable pulled, flying | 4 of 4 / 4 of 4 | 3.5 s (3.6) / 3.5 s (3.5) | 0.77 m (0.89) / 0.80 m (0.82) |
+| Jetson dead, flying | 6 of 6 | 3.5 s (3.5) | 0.82 m (0.91) |
+| radio gone, searching | 4 of 4 | 14.6 s (14.8) | 0.07 m (0.09) |
+| depth pictures missing, frozen or empty | 12 of 12 | stops and stands until the time limit | - |
 
-All 39 flights in which something was gone for good in the air, or the VIO began again with other coordinates: on the ground after 1.8-4.7 s, at most 1.35 m away.
+All 78 flights in which something was gone for good in the air, or the VIO began again with other coordinates: on the ground after 1.8-4.7 s, at most 1.35 m away.
 
-**What the flights and PX4's source code showed** (each closed, with a test).
+**What the flights and PX4's source code showed** (1-11 closed, each with a test; 12 can only be announced).
 
 1. *The radio would have been full.* PX4 passes everything that comes in over USB on to the radio: 7.7 kB/s of positions, the radio takes 5.8 kB/s. The emergency stop uses this radio. Now `MAV_0_FORWARD 0`.
 2. *MAVSDK says that it is a ground station.* PX4 would never have noticed that the real one was out of reach. The link keeps these heartbeats back.
@@ -1321,7 +1321,8 @@ All 39 flights in which something was gone for good in the air, or the VIO began
 8. *PX4 would not arm because of a compass that is not used.* Now `SYS_HAS_MAG 0`.
 9. *QGroundControl has no "Kill" button.* On the ground there is Disarm, in the air Emergency Stop, both behind the status word. The emergency stop is offered in time.
 10. *Emergency stop, pulled cable, silent PX4:* each now ends the program with one clear sentence.
-11. *Every view of the search cost two answers.* After the order to stop turning PX4 turns the drone on by about 6 degrees; the program allowed 3, took the first answer of every new view for one from an old view and threw it away. Found on 27 Dec, when the new "not found" rule was flown for the first time: 4 of 5 flights ran into the 180 s limit with 22-24 answers for 12 views. Now the program waits 0.5 s after a turn and allows 10 degrees while it looks. Target behind the drone: 7 answers and 83 s in the air instead of 12-14 answers and 109 s. In the Gazebo series the fault did not occur.
+11. *Every view of the search cost two answers.* After the order to stop turning PX4 turns the drone on, to 3-6 degrees past the wanted heading (median 5, 234 views); the program allowed 3, took the first answer of every new view for one from an old view and threw it away. Found on 27 Dec, when the new "not found" rule was flown for the first time: 4 of 5 flights ran into the 180 s limit with 22-24 answers for 12 views. Now the program waits 0.5 s after a turn and allows 10 degrees while it looks. Target behind the drone: 7 answers and 83 s in the air instead of 12-14 answers and 109 s. In the Gazebo series the fault did not occur.
+12. *Without position and barometer PX4 does not notice the ground.* In one flight (VIO gone 0.5 s after the order to land) the drone was on the ground after 1.8 s, but the motors were still on more than three minutes later. PX4's simulated barometer had stopped sending data by itself (a fault of the simulator, in 20 of the 789 flights kept from the workstation). PX4 then lowers the drone by thrust alone, and its land detector never reports the ground. Flown 80 more times: with the barometer the motors stopped in 76 of 76 flights, 3.8 s after the touch-down in the median and 4.6 s at most; with the barometer dead in 0 of 4. On the real drone this needs two failures at once, and only a person can then stop the motors (emergency stop; PX4 refuses a normal disarm). After 12 s the program now says that the motors are still on and names the emergency stop. The barometer must stay on as a second source of height.
 
 **The independent check (26 Dec, evening).** A second instance of the AI assistant (Claude) that had not written the program checked it and made twelve findings; three were dangers that the first 105 flights (commit 80a38cf) had not shown, because the simulated VIO had been too good. The old program, flown again with a VIO that behaves badly (2 flights each):
 
@@ -1334,9 +1335,9 @@ All 39 flights in which something was gone for good in the air, or the VIO began
 - *Memory:* the guard remembers for 10 s what has left the picture.
 - *Spot:* it is where the drone comes to a stand by itself, not where the stop was ordered.
 - *Arrived:* stays arrived until the drone is 0.8 m from the goal.
-- *Noise:* all flights before the last two series had the same sensor noise (the simulator starts it from a fixed number), so repeats were not independent. Now every flight has its own (`sim/sih_noise.patch`), also the comparison flights around the pole below.
+- *Noise:* all flights before the final series and the one before it had the same sensor noise (the simulator starts it from a fixed number), so repeats were not independent. Now every flight has its own (`sim/sih_noise.patch`), also the comparison flights around the pole below.
 
-**What the memory does not solve.** Around the pole, 10 flights each, nearest distance: weak noise 0.78-0.89 m; medium 0.81-0.90 m (764cfe0: 0.76-0.94 m); strong 0.26-1.10 m, 1 of 10 nearer than the propellers reach (7c1d15e, with the same guard: 0.37-0.90 m, 1 of 10; 764cfe0: 0.22-1.74 m, 2 of 10). With strong noise neither version keeps its distance from the pole, and 2 of 20 flights with the memory against 2 of 10 without it show no clear difference. The position is the limit there, not the guard.
+**What the memory does not solve.** Around the pole, 20 flights each (the versions before: 10), nearest distance: weak noise 0.78-0.91 m; medium 0.75-0.97 m (764cfe0: 0.76-0.94 m); strong 0.26-1.10 m, 2 of 20 nearer than the propellers reach (7c1d15e, with the same guard: 0.37-0.90 m, 1 of 10; 764cfe0: 0.22-1.74 m, 2 of 10). With strong noise neither version keeps its distance from the pole, and 3 of 30 flights with the memory against 2 of 10 without it show no clear difference. The position is the limit there, not the guard.
 
 **Still open.**
 
@@ -1372,6 +1373,40 @@ All 39 flights in which something was gone for good in the air, or the VIO began
 5. Active search against sweep: one answer and about 4 s less for the barrel in the empty world (ten flights each: 13.7–14.5 s against 17.7–18.4 s); nothing for the two boxes; mixed for the barrel behind the poles. Mean over the 120 flights 14.6 s against 15.5 s (permutation test within the cases, p < 0.001). The medians of the cases hide this (15.0 s each in part A, 14.4 and 14.2 s in part B).
 
 **Next.** Stage 6a on the Jetson (VIO and VLM together). No job needs the workstation's graphics card any more.
+
+### 18.9 Which search, when the object can be anywhere (27 Dec 2026)
+
+**What was run.** 360 flights of the real drone's program in PX4 v1.17.0's own simulator, on the lab workstation, processor only, 27 Dec, 12:29-13:59. Nothing fails, weak sensor noise. The red box stands 4 m from the drone in 24 directions, 15 degrees apart. In the series before (Chapter 5, stages 2a and 2c) the targets stood in front of the drone, and the searches hardly differed.
+
+- **The VLM always sees the box (48 flights per search):** the stand-in finds it whenever it is in the picture and answers after 4.7 s.
+- **The VLM misses it (72 flights per search):** by chance in 3 of 10 pictures.
+- **Three searches:** the sweep, the active search and, new and only for this comparison, "once around" (`--search round`): a fixed list, to the right in steps of 55 degrees, then a second time between the first views.
+
+**Result: the active search needs half the time of the sweep.** Tables and data: `neurodrone/results/search_directions/`; script: `neurodrone/scripts/analyze_search.py`. Measured: seconds from the beginning of the search until two answers agreed on the place.
+
+![Three searches, the object in 24 directions](../neurodrone/results/search_directions/fig_directions.png)
+
+| | Sweep | Once around | Active search |
+|---|---|---|---|
+| VLM always sees the box, 48 flights each: mean time (longest) | 65 s (135 s) | 40 s (102 s) | 33 s (56 s) |
+| VLM answers, mean | 6.9 | 5.5 | 4.4 |
+| turned on the spot, mean | 509 deg | 190 deg | 169 deg |
+| object up to 45 deg from straight ahead: mean time | 17 s | 36 s | 21 s |
+| object at the side, 60-105 deg | 53 s | 39 s | 39 s |
+| object behind, from 120 deg on | 112 s | 45 s | 38 s |
+| VLM misses it in 3 of 10 pictures, 72 flights each: found | 54 (75 %) | 61 (85 %) | 66 (92 %) |
+| of these: mean time | 79 s | 62 s | 49 s |
+| said wrongly that it is not there | 4 | 2 | 6 |
+
+**Findings.**
+
+1. Object anywhere: the active search saves 32 s against the sweep (95 % interval 17 to 47 s, permutation test over the 24 directions, p < 0.001). Up to 45 degrees from straight ahead the sweep is as good.
+2. With a VLM that always sees the object, most of this comes from the order of the views: the sweep turns from side to side and sees most directions twice before it has seen all of them once. Once around is only 7 s slower than the active search (p = 0.15, not significant). It lacks the turn towards a box that is cut off (62-102 s with the box at 30, 195, 315 and 330 degrees).
+3. With a VLM that misses the object now and then, choosing by the answers pays: found in 66 of 72 flights against 54 with the sweep (Fisher's exact test, p = 0.013), and 16 s faster than once around (p = 0.02). Found, against once around: no significant difference (p = 0.30).
+4. The rule "not found" costs something: with the active search 6 of 72 flights (8 %) said wrongly that the object is not there. `--looks 3` would look three times instead of twice (not flown).
+5. The active search is now the default of `fly_mission.py`. In the lab series and in the carried missions the three flights of every case begin with the object in front, at the side and behind.
+
+**Limits.** One red box without rivals at one distance, an empty room, a stand-in that misses by pure chance and never invents anything. No real picture.
 
 ## 19. Open questions and sources
 

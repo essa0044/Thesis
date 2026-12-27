@@ -285,8 +285,8 @@ scripts/realsense_bench.py timing --duration 60 --out ~/nd_results/stage3/timing
 The complete system of the flight - camera, VIO, VLM, search, goal, guard, go-around - on the real computer, with you in place of the motors. First step 8 of stage 6a
 must have worked once. About 3 minutes per run, 21 runs. If the drone comes too late, this is the real-world part of the thesis.
 
-**Set-up.** Camera and Jetson on one board, as in stage 6a, held level at about 1.2 m, camera looking forward; the phone reads the orders aloud. A tape mark on the floor = start, always the same place and direction. The object 4-5 m ahead and about 1.5 m to one side. For the pole runs a thin pole on the
-straight line from the start to the object, 2.5 m from the start.
+**Set-up.** Camera and Jetson on one board, as in stage 6a, held level at about 1.2 m, camera looking forward; the phone reads the orders aloud. A tape mark on the floor = start, always the same place. The object 4-5 m away. **Run 1 of every case: camera towards the object; run 2: the object at your right-hand
+side; run 3: the object behind your back** (only then the search has something to do). For the pole runs a thin pole on the straight line from the start to the object, 2.5 m from the start.
 
 **One run.** Window 1: the VIO as in "The flight program" below (`nd_vslam.sh full`); start it while the camera stands level on the start mark (tripod, or on a box on the floor), because it takes this
 moment for "level"; leave it running for all runs. Window 2 [JETSON], camera standing still on the start mark:
@@ -461,6 +461,10 @@ sudo jetson_clocks && bash jetson/vio/nd_priority.sh on
 | `$PY $ND/fly_mission.py line --dist 3` | straight ahead; the guard must stop it before an obstacle. `--avoid`: it goes around | on |
 | `$PY $ND/fly_mission.py mission --instruction "the black box"` | search, fly there, land | on |
 
+**Where it looks** while it does not see the object: `--search active` (the default since 27 Dec) turns to where the answers so far leave most, and towards a box that is cut off; `--search sweep` goes
+from side to side, as in the Gazebo flights. With the object anywhere around the drone the first found it after 33 s on average in the simulator, the second after 65 s
+(`neurodrone/results/search_directions/README.md`). The lab series flies both. After a full look round without the object the program says `looked in every direction, the black box is not here` and lands.
+
 **What you see.** First a list of checks, each `ok`, `WARN` or `NO`. One `NO` = it does not fly and says why. Then:
 ```
 GO. Everybody out of the fly zone. In QGroundControl leave the panel behind the status word (top left) open: EMERGENCY STOP is there while the drone flies.
@@ -473,6 +477,8 @@ Leave the panel open during the flight, then the emergency stop is one movement 
 - **You start every flight with Arm.** It goes over the same radio as the emergency stop: if arming works, the emergency stop works too. Then hands off.
 - **Ctrl+C in window 2 = land.** The normal way to break off.
 - **Emergency Stop = motors off at once, the drone falls.** Only when landing does not help (it flies at somebody or into the net).
+  **And when the drone stands on the ground and the motors do not stop:** normally they are off 4-6 s after the touch-down; after 12 s the program says `the motors are still on ...`. This happened in
+  the simulator when the VIO and the barometer were both gone: PX4 then does not know its height and does not notice the ground.
 
 The program ends when the motors are off. The logs are in `~/nd_results/flights/<date>_<mode>/`.
 

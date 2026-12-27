@@ -56,6 +56,9 @@ what the drone did meanwhile, begin again at zero with another heading, and it c
 - More options for the flight program: `EXTRA="--extra --hold speed"`. More noise of the motion sensors: `NOISE=0.3` or `NOISE=1.0` (the simulator's own, very strong; without it 0.1).
 - PX4's simulator starts its noise from a fixed number, so without `sim/sih_noise.patch` all flights have the same noise. With it every flight has its own.
 - Pack and evaluate: `python scripts/analyze_flight_tests.py --pack /tmp/t results/sim_flight_program`.
+- Comparing the searches: the worlds `at0`, `at15` ... `at345` have the red box 4 m away in that direction (degrees), the fault `miss0.3` lets the VLM miss it in 3 of 10 pictures, and
+  `EXTRA="--extra --search active|sweep|round"` chooses the search (one of the three; active is the default). Tables: `scripts/analyze_search.py`; results: `results/search_directions/README.md`.
+  `FIRST=10` starts a second series beside the first.
 - Needs PX4 v1.17.0 built as for `sim/run_vio_gaps.sh`, and in its venv `mavsdk<4`, pymavlink, numpy, pillow. The name /dev/ttyACM.. for PX4's end of the cable needs root; without it the cable has
   another name and PX4 the same mode and data rate.
 

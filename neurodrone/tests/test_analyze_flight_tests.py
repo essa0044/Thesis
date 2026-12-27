@@ -115,6 +115,13 @@ def test_wander_and_nearest_pass_for_every_strength_of_the_noise():
     assert q[0]["near_m"] == [pytest.approx(0.5, abs=0.01)]
 
 
+def test_packed_logs_keep_five_decimals():
+    """15 digits of noise cannot be packed; a hundredth of a millimetre is enough."""
+    line = b'{"wall": 1798375303.143, "n": -0.19571830332279205, "goal": [1.0, 2.123456789], "note": "at 0.123456789", "k": 7, "x": null}'
+    assert json.loads(A.slim(line)) == {"wall": 1798375303.143, "n": -0.19572, "goal": [1.0, 2.12346], "note": "at 0.123456789", "k": 7, "x": None}
+    assert A.slim(b'{"broken') == b'{"broken'  # the last line of a program that was killed
+
+
 def test_two_series_together(tmp_path, capsys):
     """The same list of flights with each of the two searches: the same names in both folders, one table."""
     for k, folder in enumerate(("one", "two")):
