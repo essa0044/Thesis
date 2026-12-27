@@ -19,7 +19,7 @@ does). Submission: proposed Fri 9 Apr 2027, latest Fri 30 Apr (no fixed deadline
 | 2c The VLM on a fast graphics card, as on a ground computer; two new flight rules; objects that are not there | 120 of 120; 15 s per mission instead of 29 s with the Jetson (without a radio link); 12 of 12 flights with a missing object flew to nothing | Ch. 6, Report 18.8 |
 | 3 The real camera on a tripod | passed with limits: right object 99 of 105, guard stopped 5 of 5 for box, pole and person | Ch. 6, Report 18.5 |
 | VIO late, lost or gone, in PX4's own simulator | balance never affected; seven traps found, all closed | section 3, Report 18.6 |
-| The flight program of the real drone, in PX4's own simulator | written, 160 flights with failures on purpose: 156 as expected; the other four met a pole with ten times the sensor noise. Not yet run on the Jetson | step 6, Report 18.7 |
+| The flight program of the real drone, in PX4's own simulator | written, 167 flights with failures on purpose: 165 as expected; the other two met a pole with ten times the sensor noise. Not yet run on the Jetson | step 6, Report 18.7 |
 | Not done | 4 (cart), 6a (VIO + VLM on the Jetson); 5-8 need the drone | below |
 
 ## 1. The steps
@@ -69,7 +69,7 @@ real-world part of the thesis.** *Cart recordings:* the same 6 cases once each, 
 **Step 6. The flight program for the real drone** - written on 26 Dec (`neurodrone/scripts/fly_mission.py`), nothing for Essa to do.
 One program with the modes carry, bench, hover, square, line and mission. It takes pictures and positions from the VIO's camera node, checks everything before the
 take-off (GO / NO GO), and lets a person arm. A second small program owns the USB cable to the Pixhawk and lands the drone when the first one hangs. Everything goes over
-this one cable: **the USB-to-serial adapter and MAVROS are no longer needed.** The final version has flown 160 times in PX4's own simulator, most of them with something broken on
+this one cable: **the USB-to-serial adapter and MAVROS are no longer needed.** The final version has flown 167 times in PX4's own simulator, most of them with something broken on
 purpose. Still open: its first run on the Jetson (step 3). How it is used: `jetson/README.md`, "The flight program".
 
 ### When the kit arrives (day 0)
@@ -94,7 +94,7 @@ This is the last check that can break nothing. **Only after it do the propellers
 Fly zone closed, nobody inside, QGroundControl open at the emergency stop, Wi-Fi off. You arm in QGroundControl; the program takes off to 0.7 m, holds 10 s, lands
 (`fly_mission.py hover --alt 0.7 --seconds 10`); three times, then 1.0 m for 2 minutes, then with the VLM answering. Once the VIO is stopped on purpose at 0.7 m: it must
 land by itself. Propellers off again after every session. **Decision:** the drone stays within 0.3 m of its spot with the VLM answering -> step 11; it does not -> the
-optical-flow sensor. (Why 0.3 m: in the simulator the drone passed a pole safely in 20 of 20 flights when it wandered by up to 0.14 m in the hover, but not in all when it wandered by 0.7 m.)
+optical-flow sensor. (Why 0.3 m: in the simulator the drone passed a pole safely in 40 of 40 flights when it wandered by up to 0.2 m in the hover, but not in all when it wandered by 0.4-0.7 m.)
 
 **Step 11. Small flights** - week 3-4, at most 0.5 m/s.
 One new thing at a time: a square of 1 m sides (`square`), then flying towards a foam block (`line`: the guard must stop), then around a soft pole (`line --avoid`), then
