@@ -67,6 +67,8 @@ def arguments(argv=None):
     ap.add_argument("--hover-s", type=float, default=3.0, help="stay this long at the goal")
     ap.add_argument("--standoff", type=float, default=1.5, help="stop this far before the target (m)")
     ap.add_argument("--search", choices=["sweep", "active"], default="sweep")
+    ap.add_argument("--looks", type=int, default=2,
+                    help='every direction was in so many pictures and the VLM never saw the object: "not found", land (2 = once around, about 2 minutes; 0 = search until --max-time)')
     ap.add_argument("--vlm-when", choices=["search", "always"], default=None,
                     help="search (mission, carry): the VLM is not asked again once the goal is confirmed; always (hover, bench): it computes all the time")
     g = ap.add_argument_group("guard")
@@ -342,6 +344,9 @@ class Flight:
         pts = {"line": [(self.a.dist, 0)], "square": [(self.a.side, 0), (self.a.side, self.a.side), (0, self.a.side), (0, 0)]}.get(self.a.mode, [])
         return [np.array([s.north_m + f * math.cos(y) - r * math.sin(y), s.east_m + f * math.sin(y) + r * math.cos(y), -self.pilot.alt]) for f, r in pts]
 
+    def _not_here(self) -> str:
+        return f"looked in every direction, {self.a.instruction} is not here"
+
     def _ask_the_vlm(self):
         w = self.worker = F.VlmWorker(self.a, self.cams, lambda: self.state, self.log, gate=self.gate, say=self.say)
         w.alt = self.pilot.alt
@@ -396,6 +401,10 @@ class Flight:
                 cmd, g, turning = pilot.step(s, goal, None if w is None else w.last, depth, dage, time.monotonic())
                 if a.mode == "hover":
                     cmd.phase, cmd.note = "hover", ""
+                if a.mode == "mission" and pilot.not_here():
+                    self.outcome, self.why = "not found", self._not_here()
+                    self.say(f"LANDING: {self.why}")
+                    return
             if w is not None:
                 if w.hold and not turning:
                     w.release_t = time.monotonic()
@@ -584,6 +593,9 @@ class Flight:
                     w.release_t = time.monotonic()
                 w.hold = turning
             self._note(s, cmd, g, dage, None if w is None else w.goal)
+            if w is not None and pilot.not_here():
+                self.outcome, self.why = "not found", self._not_here()
+                break
             text = what_to_do(cmd, s, None if w is None else w.goal)
             if text.split("(")[0] != told or time.monotonic() - t_print > 2.0:
                 told, t_print = text.split("(")[0], time.monotonic()
@@ -602,7 +614,7 @@ class Flight:
             w.stop = True
         s = self.state
         self.event("end", outcome=self.outcome, why=self.why, n=s.north_m, e=s.east_m, d=s.down_m)
-        self.say(f"{self.outcome.upper()}: at ({s.north_m:+.2f}, {s.east_m:+.2f}) m from the start")
+        self.say(f"{self.outcome.upper()}: " + (f"{self.why}; " if self.outcome == "not found" else "") + f"at ({s.north_m:+.2f}, {s.east_m:+.2f}) m from the start")
 
 
 # ----------------------------------------------------------------------------- before the flight

@@ -520,6 +520,33 @@ class Searcher:
         return 0.0, f"looking at {off:+.0f} deg"
 
 
+class Looked:
+    """Has the search looked everywhere? Counts for every direction in how many pictures it was that the VLM answered with "not found". When every
+    direction was in `times` of them, the object is not here, and searching on costs only battery (stage 2c, 26 Dec 2026: with a missing object the
+    drone had looked everywhere after 64 s and went on turning until its time was up, 180 s). Two pictures per direction = the twelve views of one
+    sweep. A picture that shows the object, also one that gives no goal (cut off, no depth), sets the directions in it back to zero: it is here.
+    times = 0: never."""
+
+    def __init__(self, hfov_deg: float = 69.0, times: int = 2, bins: int = 72):
+        self.hfov_deg, self.times = hfov_deg, times
+        self._at = (np.arange(bins) + 0.5) * 360.0 / bins
+        self.forget()
+
+    def forget(self) -> None:
+        self.n, self._last = np.zeros(len(self._at), int), None
+
+    def answer(self, last: Optional[dict]) -> None:
+        """last: the newest answer, dict with found, t_capture and yaw_capture. The control loop sees the same one for many steps; it counts once."""
+        if not last or last.get("t_capture") is None or last.get("yaw_capture") is None or last["t_capture"] == self._last:
+            return
+        self._last = last["t_capture"]
+        see = np.abs((self._at - last["yaw_capture"] + 180.0) % 360.0 - 180.0) <= self.hfov_deg / 2
+        self.n = np.where(see, 0 if last.get("found") else self.n + 1, self.n)
+
+    def everywhere(self) -> bool:
+        return self.times > 0 and bool((self.n >= self.times).all())
+
+
 @dataclass
 class ActiveSearcher:
     """Active-sensing search: the VLM answers decide where to look next (the baseline Searcher sweeps a fixed list).

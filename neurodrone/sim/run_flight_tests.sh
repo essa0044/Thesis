@@ -23,6 +23,9 @@ if [ -n "${ONLY:-}" ]; then add "${N:-1}" $ONLY; else
   add 3 mission/none/free mission/none/behind hover/none/free
   add 2 hoverlow/none/free hovervlm/none/free hovertwice/none/free square/none/free line/none/wall lineavoid/none/poleonly
   add 1 hoverlong/none/free
+  # what it looks for is not there; and the same with the VIO lost for a moment during the search
+  add 5 mission/none/notthere
+  add 2 mission/lost0.8@search/notthere
   # the VIO is disturbed and comes back
   add 2 mission/pause0.4@fly/free mission/pause0.8@fly/free mission/lost0.8@fly/free mission/jump1@fly/free mission/jumpup0.5@search/free mission/tracking1.5@fly/free
   add 1 mission/jump1@search/free mission/jumpup0.5@fly/free mission/pause0.8@takeoff/free

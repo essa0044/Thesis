@@ -91,6 +91,10 @@ async def main_async(a):
                     break
             else:
                 arrived_since = None
+            if pilot.not_here():
+                print(f"NOT FOUND: looked in every direction, {a.instruction} is not here - landing", flush=True)
+                outcome = "not_found"
+                break
             if time.monotonic() - t_start > a.max_time:
                 print(f"TIMEOUT after {a.max_time:.0f} s - landing", flush=True)
                 outcome = "timeout"
@@ -152,6 +156,9 @@ def main():
     ap.add_argument("--search-yaw", type=float, default=0.0, help="while no goal is accepted: turn-stop-look search, turning at up to this many deg/s (0 = just hover)")
     ap.add_argument("--search", choices=["sweep", "active"], default="sweep",
                     help="sweep: fixed list of headings; active: the VLM answers choose the next view (active sensing)")
+    ap.add_argument("--looks", type=int, default=0,
+                    help="every direction was in so many pictures without the object: not found, land (2 = once around; 0 = search until "
+                         "--max-time, as in all series until 26 Dec 2026)")
     ap.add_argument("--hover-s", type=float, default=3.0, help="hover this long at the goal, then land")
     ap.add_argument("--max-time", type=float, default=180.0, help="give up and land after this many s in OFFBOARD")
     ap.add_argument("--no-fly", action="store_true")

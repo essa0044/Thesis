@@ -58,7 +58,7 @@ def moment(phase):
 
 
 def options(mode, world, fault):
-    long = "45" if fault.startswith("depth") or fault == "vlmhang" else "180" if world == "behind" else "120"
+    long = "45" if fault.startswith("depth") or fault == "vlmhang" else "180" if world in ("behind", "notthere") else "120"
     o = {"mission": ["--instruction", LOOKS_FOR.get(world, "the red box"), "--alt", "1.2", "--max-time", long],
          "hovertwice": ["--alt", "1.0", "--seconds", "8"],
          "hoverlow": ["--alt", "0.7", "--seconds", "10"], "hoverlong": ["--alt", "1.0", "--seconds", "120"],  # the real drone's first two
@@ -326,6 +326,8 @@ def expected(r):
     if fault == "table":
         want, there = {"hoverlow": 0.7, "mission": 1.2}.get(r["mode"], 1.0), r["mode"] != "mission" or 1.0 <= r["target_m"] <= 2.0
         return bool(down and there and r["outcome"] in ("done", "arrived") and abs(r["highest_m"] - want) <= 0.2), "flies at its height above the floor, not above the table"
+    if r.get("world") == "notthere" and fault in ("none", "lost0.8"):
+        return bool(down and r["outcome"] == "not found" and r["closest_m"] >= 0.45), "looks in every direction, says that it is not there, lands"
     on_the_way_up = r["phase"] in ("takeoff", "climb")  # nothing is waited for there: it lands
     if fault in ("none", "gps", "pause0.4", "pause0.8", "lost0.8", "jump1", "jumpup0.5", "tracking1.5") and not (on_the_way_up and fault != "pause0.4"):
         if r["mode"] == "mission":

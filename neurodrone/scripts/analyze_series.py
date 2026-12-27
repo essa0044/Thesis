@@ -4,7 +4,7 @@
     python scripts/analyze_series.py results/series/*.jsonl --worlds sim/worlds --out results/series/summary
 
 Per run (from the JSONL log and the world file the run used):
-  outcome          arrived / timeout / stopped / error (from the log's "end" record)
+  outcome          arrived / not_found (looked everywhere) / timeout / stopped / error (from the log's "end" record)
   t_goal_s         OFFBOARD start -> first accepted VLM goal
   t_arrive_s       OFFBOARD start -> first "arrived" step
   standoff_m       final horizontal distance from the drone's centre to the target's surface (aim: 1.5 m)
@@ -16,7 +16,7 @@ Per run (from the JSONL log and the world file the run used):
   vlm_n, vlm_found, vlm_first_s, vlm_median_s, vlm_p90_s   VLM calls, share that found the target, latency of the
                    first call (model loading) and of the others
   absent           the named target is not in the world; then false_goal says whether the VLM + the 2-of-3 rule accepted a
-                   goal anyway, success means "no goal accepted", and "timeout" is the expected outcome
+                   goal anyway, success means "no goal accepted", and "timeout" or "not_found" is the expected outcome
   success          arrived and right_target and 0.5 <= standoff_m <= 2.5 and prop_clear_m >= 0 (or no pole)
 Positions: the world files are ENU (x east, y north); PX4 logs NED, so north = y, east = x (drone spawned at 0, 0).
 Writes <out>.csv (one row per run), <out>.json (runs + groups) and prints a Markdown table per world x target.
@@ -158,7 +158,7 @@ def analyze_run(path, worlds_dir):
     no_hit = res["prop_clear_m"] is None or res["prop_clear_m"] >= 0
     res["success"] = bool(res["outcome"] == "arrived" and res["right_target"] and ok_standoff and no_hit)
     if res["absent"]:
-        res["success"] = res["outcome"] == "timeout" and not acc
+        res["success"] = res["outcome"] in ("timeout", "not_found") and not acc
     return res
 
 

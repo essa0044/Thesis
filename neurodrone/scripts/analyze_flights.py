@@ -77,7 +77,8 @@ def main(argv=None) -> int:
     width = [max(len(x[i]) for x in text) for i in range(len(COLUMNS))]
     for x in text:
         print("  ".join(v.ljust(n) for v, n in zip(x, width)).rstrip())
-    print(f"\n{len(runs)} runs, {sum(r['outcome'].split(' ')[0] in ('done', 'arrived') for r in runs)} done or arrived; also in {os.path.join(folder, 'runs.csv')}")
+    lost = sum(r["outcome"].startswith("not found") for r in runs)
+    print(f"\n{len(runs)} runs, {sum(r['outcome'].split(' ')[0] in ('done', 'arrived') for r in runs)} done or arrived{f', {lost} not found' if lost else ''}; also in {os.path.join(folder, 'runs.csv')}")
     return 0
 
 

@@ -49,6 +49,8 @@ WORLDS = {
     "free": ROOM + [Box((5.0, -1.8, -0.4), (0.25, 0.25, 0.4), COLOURS["red"]), Box((4.5, 3.5, -0.4), (0.25, 0.25, 0.4), COLOURS["blue"])],
     # a pole 2.5 m ahead on the straight way to the red box
     "pole": ROOM + [Box((5.5, -1.0, -0.4), (0.25, 0.25, 0.4), COLOURS["red"]), Box((2.7, -0.1, -1.25), (0.08, 0.08, 1.25), COLOURS["yellow"])],
+    # what the drone looks for (the red box) is not there
+    "notthere": ROOM + [Box((4.5, 3.5, -0.4), (0.25, 0.25, 0.4), COLOURS["blue"]), Box((-2.0, -3.0, -0.4), (0.25, 0.25, 0.4), COLOURS["green"])],
     "poleonly": ROOM + [Box((2.7, -0.1, -1.25), (0.08, 0.08, 1.25), COLOURS["yellow"])],
     # the red box behind the drone's right shoulder: the search has to turn
     "behind": ROOM + [Box((-1.5, 4.5, -0.4), (0.25, 0.25, 0.4), COLOURS["red"])],

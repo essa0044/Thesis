@@ -174,7 +174,7 @@ def save_frame(d, k, rgb, box, text):
 
 # ----------------------------------------------------------------------------- one control step
 class Pilot:
-    """What the drone does now. Settings that Gazebo's runs did not have (min_measured, yaw_rate, arrive_m, avoid_start, hold) have
+    """What the drone does now. Settings that Gazebo's runs did not have (min_measured, yaw_rate, arrive_m, avoid_start, hold, looks) have
     their old value by default."""
 
     def __init__(self, a, depth_cam: M.Pinhole, hfov_deg: float = 69.0):
@@ -185,6 +185,7 @@ class Pilot:
         self.at: Optional[np.ndarray] = None  # arrived at this goal
         self.confirm = M.GuardConfirm(a.guard_confirm)
         self.spot: Optional[Tuple[float, float]] = None
+        self.looked = M.Looked(hfov_deg, times=getattr(a, "looks", 0))
         self.new_search()
 
     def new_spot(self) -> None:
@@ -216,6 +217,7 @@ class Pilot:
 
     def new_search(self) -> None:
         a = self.a
+        self.looked.forget()  # after a loss of the VIO the headings may be others
         if not a.search_yaw:
             self.searcher = None
         elif a.search == "active":
@@ -247,10 +249,15 @@ class Pilot:
                                        seen=None if self.seen is None else lambda d: self.seen.ahead(s, d, a.radius), **kw)
         turning = False
         if cmd.phase == "search":
+            self.looked.answer(last)
             yr, note = (0.0, cmd.note) if self.searcher is None else self.searcher.step(s.yaw_deg, now, last)
             cmd = M.Command(0, 0, M.hold_altitude(s.down_m, self.alt), yr, "search", note)
             turning = abs(yr) > 0.5
         return self._stay(cmd, s), g, turning
+
+    def not_here(self) -> bool:
+        """The search has looked in every direction and the VLM has not seen the object."""
+        return self.looked.everywhere()
 
 
 # ----------------------------------------------------------------------------- when not to go on
