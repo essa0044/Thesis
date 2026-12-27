@@ -1343,6 +1343,34 @@ All 39 flights in which something was gone for good in the air, or the VIO began
 - How noisy the real position is: in the hover test (step 10) the drone must stay within 0.3 m of its spot before it flies near anything.
 - Not covered by the simulator: the VLM's mistakes, a VIO that drifts unnoticed, wind, the effect of walls and ground on the air. Few flights per case.
 
+### 18.8 Stage 2c: the VLM on a fast GPU, the rules of 22 December, missing objects (26-27 Dec)
+
+**What was run.** 132 flights on the lab workstation (NVIDIA RTX 6000 Ada), 26 Dec, 14:57–17:46. PX4 v1.17.0, Gazebo 8.15.0 without a window, Ollama 0.40.26, the Jetson's model file (q4_K_M, digest 84f7ed8042fa), commit 0307ae8. PX4 and Gazebo restarted for every flight. The VLM ran on the simulator's own computer: no radio link, no video encoding.
+
+- **Part A (60):** the flights of stage 2a, only the VLM on the fast GPU.
+- **Part B (60):** the same with the rules of 22 December: no VLM question after the goal is confirmed; the guard stops only after two pictures in a row that show something in the way.
+- **Part C (12):** "the yellow ball" and "the chair", which are not in the worlds; sweep, 180 s limit, rules of part B.
+
+**Result: 60/60, 60/60 and 12/12.** Logs, table and figure: `neurodrone/results/stage2c/`; script: `neurodrone/scripts/compare_series.py`. No failed VLM call, no frozen depth picture, simulation speed at least 0.99 of real time.
+
+| | Jetson (2a) | Fast GPU (A) | New rules (B) |
+|---|---|---|---|
+| one VLM answer (median) | 5.1 s | 0.42 s | 0.45 s |
+| time to goal, median of 12 cases | 31.7 s (20.6–38.7) | 14.9 s (12.5–18.3) | 14.2 s (12.1–17.8) |
+| VLM answers per flight | 4–7 | 11–14 | 2–5 |
+| stand-off, median | 1.94 m (0.99–2.35) | 1.55 m (1.10–1.78) | 1.96 m (1.54–2.07) |
+| closest propeller pass at a pole | 0.40 m | 0.43 m | 0.42 m |
+
+**Findings.**
+
+1. The answer is 12 times faster, the mission only 1.5 to 2.2 times shorter (mean 15.3 s against 29.0 s). All of the saving is waiting time. A link could add 4.7 s per answer before the ground computer is as slow as the Jetson; its loss is the problem, not its delay.
+2. New rules: 197 VLM questions instead of 717 (73 % fewer). The drone stops further away, but always inside 0.5–2.5 m. Cause: the first goal, from 9–12 m away, is 0.9 m to the side because of the simulated heading error (6 degrees); in part A the later answers corrected it to 0.4 m. Not expected with VIO (not measured).
+3. Of the 495 answers in part A that gave a goal (717 answers in all), 7 put it more than 2.75 m from the target's surface (a pole in the box, or a depth from behind the target). Two agreeing answers in three kept them all away from the drone. A wrong goal, once confirmed, would no longer be corrected; this did not happen in 72 flights.
+4. Missing objects: 372 answers, all "not found". Easy test (48 different views); the true rate can still be as high as 26 % (95 % confidence interval). No rule says "it is not here": all 12 directions seen after 64 s, then on until 180 s.
+5. Active search against sweep: one answer and about 4 s less for the barrel in the empty world (ten flights each: 13.7–14.5 s against 17.7–18.4 s); nothing for the two boxes; mixed for the barrel behind the poles. Mean over the 120 flights 14.6 s against 15.5 s (permutation test within the cases, p < 0.001). The medians of the cases hide this (15.0 s each in part A, 14.4 and 14.2 s in part B).
+
+**Next.** Stage 6a on the Jetson (VIO and VLM together). No job needs the workstation's graphics card any more.
+
 ## 19. Open questions and sources
 
 **Open questions.**

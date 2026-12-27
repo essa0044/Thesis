@@ -1,8 +1,7 @@
 # Corrections to the thesis text (check of 26 Dec 2026)
 
 Every number in `thesis/chapters/` was compared with the raw files by a separate checker that had not written the text. This is its list, sorted by weight.
-**Status: applied in the chapters on 26-27 Dec 2026.** 24 of 26 points are done. Two are partly done and wait for something: 13 (Essa's own check of the stage 3 pictures) and 17 (the numbers of
-stage 2c). The line under each point says where. `NN:line` = chapter file and line at commit `0307ae8`, before the corrections. "Checked twice" = computed again from the raw files, by separate code,
+**Status: applied in the chapters on 26-27 Dec 2026.** 25 of 26 points are done. One is partly done and waits: 13 (Essa's own check of the stage 3 pictures). The line under each point says where. `NN:line` = chapter file and line at commit `0307ae8`, before the corrections. "Checked twice" = computed again from the raw files, by separate code,
 before it went into this list.
 
 **What holds:** all main numbers. The re-analysis of all 120 simulated flights gives the stored results (28/29/30/30 successes, 211.9 s -> 31.7 s), the VLM scores of
@@ -17,7 +16,8 @@ mostly **explanations** and claims that go further than the data.
    tested against invention. New: "The rule removes only errors that change between pictures; on absent RefDrone targets three looks at the same scene
    still accepted 49 % against 51 % for one look, so invented objects remain an open risk." Stage 2c part C (12 flights with absent targets) and stage 4 give numbers from flight pictures.
     **-> done.** 03 Consensus, 04 (new paragraph on the replay; Decision), 07 RQ1, table, RQ2, Limitations, 08, 00. The text says 43-53 % for 2 of 3 looks (20
-    combinations of three sizes, centres within 0.11 of the picture); the median is the same 49 %. Numbers from flight pictures: stage 2c part C, stage 4.
+    combinations of three sizes, centres within 0.11 of the picture); the median is the same 49 %. Numbers from flight pictures: stage 2c part C (27 Dec: 0 of 12 flights, 372 answers
+    "not found", but simple scenes; 05, 06, 07), stage 4 still to come.
 2. **The two close passes were the simulator's fault, not a missing memory of the obstacle** (05:31, 05:76, 05:78, 05:87, 00:7, 07:41). *The first one checked twice:* in
    the pass at 0.04 m the depth picture lagged the movement by about 1.7 s (in the other 59 flights with a pole at most 0.15-0.3 s); our age check did not see it. The pass at 0.23 m followed a depth stall of ~1 s. One
    of the three failures also followed a simulator upset (accelerometer timeout in PX4's log). New: "Two of three failures came from the pole's depth inside the box;
@@ -69,7 +69,8 @@ mostly **explanations** and claims that go further than the data.
 16. Latency statements (07:26, 07:13, 08:5, 06:115, 02:62), "4B best on every task" (04:44: tie with the 8B on RefCOCO testB, p = 0.18), "seven families" not six (01:35).
     **-> done.** p = 0.5 for 4B against 8B on RefCOCO testB with the scoring behind the table (0.18 belongs to the newer parser).
 17. Pipeline B (06:21) was never measured: stage 2c part A closes this.
-    **-> partly done.** 06, 07 and the table of the pipelines say that pipeline B was not measured. Missing: the numbers (stage 2c part A).
+    **-> done** (27 Dec). Measured in simulation: 0.42 s per answer against 5.1 s, 15 s per mission against 29 s, 60 of 60 in both. 06 (table of the pipelines, new section "Stage 2c"), 07 RQ3,
+    08, 00, 01. The radio link was not simulated; the text says so.
 18. **Novelty** (02:15, 02:62, 02:111, 01:15): "none runs on the 8 GB Orin Nano" is wrong. SINGER (Orin Nano 8 GB) and GRaD-Nav++ (Orin Nano) fly with small vision-language encoders on it. What is left and still true: no published drone that
     runs a generative VLM of billions of parameters on this board, and nobody who measured VIO and VLM together on one Jetson (`docs/related_work/onboard_vio_and_vlm.md`).
     **-> done.** 02 (trained policies on the Orin Nano, new section "Position and language model on one chip", tables, gap), 06. Six new entries in

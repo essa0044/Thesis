@@ -1,6 +1,6 @@
 # Deployment on the Quadrotor {#sec:deploy}
 
-This chapter answers RQ3: how the software is deployed on a standard quadrotor platform. It compares the two pipeline architectures, describes how the parts are connected and what runs where, how the drone knows its position indoors and what it does when this position fails, and the staged plan by which the system goes from the simulation to flights in the lab. State of 26 December 2026: the Jetson and the camera are in the lab and stages 1 to 3 are done, except for the parts named below. The quadrotor kit is ordered and has not arrived yet. The results of the later stages will complete this chapter.
+This chapter answers RQ3: how the software is deployed on a standard quadrotor platform. It compares the two pipeline architectures, describes how the parts are connected and what runs where, how the drone knows its position indoors and what it does when this position fails, and the staged plan by which the system goes from the simulation to flights in the lab. State of 27 December 2026: the Jetson and the camera are in the lab and stages 1 to 3 are done, except for the parts named below. The quadrotor kit is ordered and has not arrived yet. The results of the later stages will complete this chapter.
 
 ## Two pipelines {#sec:pipelines}
 
@@ -13,12 +13,13 @@ Table: Pipeline A (VLM on board) and pipeline B (VLM on a ground station). {#tbl
 | Where the VLM runs | Jetson Orin Nano (8 GB, shared with everything else) | desktop GPU on the ground |
 | Data sent over the radio | none needed (telemetry only) | the RGB stream (e.g. RTSP, H.264) down, goal candidates up |
 | Model size | about 4 B parameters at 4 bit (5.1 GB in use, stage 1) | any; e.g. a 30 B model |
-| VLM delay | 4.7 s per answer (measured, stage 1) | about 0.6 s on the GPU (measured, Chapter 4) plus network and video encoding (not measured) |
+| VLM delay | 4.7 s per answer (stage 1), 5.1 s in the simulated mission (stage 2) | 0.4 s on the GPU in the simulated mission (stage 2c), plus network and video encoding (not measured) |
+| Time to the target in the simulated mission | 29 s (mean of 60 flights, stage 2) | 15 s (mean of 60 flights, stage 2c), without a radio link |
 | Behaviour if the link fails | unaffected | no new goals; the guard and the control loop stay on board, so the drone stops or holds |
 | Depth guard | on board | on board (never over the network) |
 | Suits | independent operation, no infrastructure | large models, development, debugging |
 
-In both pipelines the safety-relevant part — the depth guard and the control loop — stays on board, so the network can only delay the goal, never the reaction to an obstacle. Chapter 4 showed that for drone views a larger model gives no better boxes (69 % for the 4B, 69 % for the 30B), so the larger models that pipeline B allows buy little for this task; they would help mainly with the correct "not found" answers (66–72 % against 49 %). What pipeline B would gain is time: about 0.6 s per answer instead of 4.7 s. Its price is a computer on the ground and a radio link. The thesis deploys **pipeline A**, because the drone should work without a network. Pipeline B is supported by the code (the VLM is reached over HTTP, so the same program can use a model on another machine), but it has not been measured yet. Stage 2c of the plan below repeats the simulated flights with the VLM on a fast GPU for this comparison.
+In both pipelines the safety-relevant part — the depth guard and the control loop — stays on board, so the network can only delay the goal, never the reaction to an obstacle. Chapter 4 showed that for drone views a larger model gives no better boxes (69 % for the 4B, 69 % for the 30B), so the larger models that pipeline B allows buy little for this task; they would help mainly with the correct "not found" answers (66–72 % against 49 %). What pipeline B gains is time. In stage 2c (Section @sec:stage2c) the simulated flights were repeated with the VLM on a fast GPU: an answer took 0.4 s instead of 5.1 s, and a mission 15 s instead of 29 s, with the same success. This is the best case, because no radio link was simulated. The price is a computer on the ground and a link that must hold until the goal is found. The thesis deploys **pipeline A**, because the drone should work without a network, and 14 s per mission are a small price for that. The same program can run pipeline B, because the VLM is reached over HTTP.
 
 ## Hardware integration
 
@@ -258,7 +259,7 @@ Table: Stage 2a against the Chapter 5 final series (60 runs each). Ranges are ov
 
 **The answer is no longer the only big cost.** The flight and the going-around do not get faster, so the time to goal shrank less than the answer time. In nd_test, for the red box, a run took 21.1 s: two matching answers (about 10 s) before the drone set off, and about 11 s of flying.
 
-**More answers arrive during the flight, and they move the goal.** The median number of answers per run rose from 2–6 to 4–7, but the number needed until the goal was accepted did not (2–5 against 2–6). The later answers updated the goal: at the end of a flight it lay 0.25 m (median) and up to 1.34 m from where it had first been accepted. The medians of the stand-off came closer to the aim in nd_obstacles (1.57–2.00 m against 1.92–2.05 m) and stayed about the same in nd_test, while the single runs spread more: standard deviation 0.26 m against 0.08 m. Five of the 60 runs ended closer than the aim of 1.5 m, the closest at 0.99 m. The real drone will not ask the VLM again once the goal is confirmed (Section @sec:viofirst), so this effect will be missing there.
+**More answers arrive during the flight, and they move the goal.** The median number of answers per run rose from 2–6 to 4–7, but the number needed until the goal was accepted did not (2–5 against 2–6). The later answers updated the goal: at the end of a flight it lay 0.25 m (median) and up to 1.34 m from where it had first been accepted. The medians of the stand-off came closer to the aim in nd_obstacles (1.57–2.00 m against 1.92–2.05 m) and stayed about the same in nd_test, while the single runs spread more: standard deviation 0.26 m against 0.08 m. Five of the 60 runs ended closer than the aim of 1.5 m, the closest at 0.99 m. The real drone will not ask the VLM again once the goal is confirmed (Section @sec:viofirst), so this effect will be missing there; stage 2c shows what this costs.
 
 **Over all flights the active search had no advantage.** Until the goal was accepted, both searches needed 2.0 answers for the red box, 4.0 (sweep) and 4.1 (active) for the green box, and 3.9 each for the barrel. In the empty world the barrel gave the same picture as on the laptop: 5.0 answers with the sweep against 4.2 with the active search, and 38.7 s against 32.3 s to the goal (means). In the world with the poles it was the other way round, with 2.8 against 3.6 answers. There the barrel's box lay at the 2 % limit of the edge rule: in four of the five sweep runs the goal was accepted from the first view, while the active search first turned to centre the barrel. The time to the goal was about the same for both (median of group medians 28.0 s for the sweep, 31.7 s for the active search). Turning is the smaller part of the search time: a turn of 30° took 1.8–1.9 s and one of 60° 3.4 s, an answer 4.6–5.2 s (medians).
 
@@ -266,7 +267,34 @@ Table: Stage 2a against the Chapter 5 final series (60 runs each). Ranges are ov
 
 **Caveat.** The VLM's delay is wall-clock time. At a real-time factor of 0.93–0.96 it was about 4–7 % shorter in simulated time than measured. This does not change the comparison.
 
-Stage 2a passed: success was comparable to stage 0. The 20 Hz check on the Jetson is not covered, because the mission program ran on the workstation; it moves to stage 3 (frame timing and the depth guard on the Jetson while the VLM answers non-stop) and stage 5 (the full program on the Jetson with the real flight controller). Stage 2b, the mission program on the Jetson against the simulator, was not run. Stage 2c is still to be flown: 60 runs with the VLM on a fast GPU, 60 with the flight code of 22 December and 12 with missing targets.
+Stage 2a passed: success was comparable to stage 0. The 20 Hz check on the Jetson is not covered, because the mission program ran on the workstation; it moves to stage 3 (frame timing and the depth guard on the Jetson while the VLM answers non-stop) and stage 5 (the full program on the Jetson with the real flight controller). Stage 2b, the mission program on the Jetson against the simulator, was not run.
+
+### Stage 2c: the VLM on a fast GPU, two new flight rules and missing objects {#sec:stage2c}
+
+**Stage 2c was 132 simulated flights in three parts.** Part A repeated the 60 flights of stage 2a (Section @sec:stage2) with the same model file and the same flight rules, but with the VLM on a fast GPU (NVIDIA RTX 6000 Ada). Part B repeated them with two new rules: the VLM is not asked again once the goal is confirmed (Section @sec:viofirst), and the guard stops the drone only after two pictures in a row that show an obstacle. Part C was 12 flights to an object that was not there: "the yellow ball" and "the chair", each three times in both worlds. The VLM ran on the simulator's own computer. No radio link and no video encoding was simulated, so the times are the best case for a ground computer.
+
+Table: Stage 2c against stage 2a (60 flights each). Times and stand-off are medians, with the smallest and largest value in brackets. {#tbl:stage2c}
+
+| | Jetson (stage 2a) | Fast GPU (part A) | Fast GPU, new rules (part B) |
+|---|---|---|---|
+| Success | 60/60 | 60/60 | 60/60 |
+| One VLM answer | 5.1 s | 0.42 s | 0.45 s |
+| Time to the goal (12 cases) | 31.7 s (20.6–38.7) | 14.9 s (12.5–18.3) | 14.2 s (12.1–17.8) |
+| VLM answers per flight | 4–7 | 11–14 | 2–5 |
+| Stand-off (aim 1.5 m) | 1.94 m (0.99–2.35) | 1.55 m (1.10–1.78) | 1.96 m (1.54–2.07) |
+| Closest propeller pass at a pole | 0.40 m | 0.43 m | 0.42 m |
+
+![Where the time of a mission goes, and where it ends. (a) Mean time per flight until the target. (b) Distance from the target's surface at the end, for the laptop of Chapter 5, the Jetson of stage 2a and parts A and B of stage 2c: one point per successful flight, line: median.](figures/fig_stage2c.png){#fig:stage2c width=100%}
+
+**A fast ground computer makes the answer 12 times faster, but the mission only 1.5 to 2.2 times shorter.** Success was the same (Table @tbl:stage2c). The mean time fell from 29.0 s to 15.3 s, and what was saved was time spent waiting for answers (Figure @fig:stage2c a). Flying took 10 s in both. A radio link could add 4.7 s to every answer before the ground computer would be as slow as the Jetson. Its weak point is therefore not the delay of the link but its loss: without the link there is no goal.
+
+**The new rules save 73 % of the VLM's answers (197 instead of 717), but the drone stops farther away.** Success and the distance to the poles stayed the same, and the mean time was 0.5 s shorter because the drone stops earlier. On the Jetson the first rule would have saved 149 of the 348 answers of stage 2a, all of them given after the goal was confirmed, when the drone flies and depends on the visual odometry. The median stand-off was 1.96 m instead of 1.55 m, always inside the allowed 0.5–2.5 m (Figure @fig:stage2c b). The reason is that the first goal is the least exact one. It is computed from 9–12 m away, where the heading error of 6° in this simulation puts it 0.9 m to the side. In part A the later answers, given from nearer, corrected this to 0.4 m. In part B the first goal stays. The real drone takes heading and position from the same visual odometry, so this error is not expected there, but that has not been measured.
+
+**The rule of two agreeing answers kept the wrong ones out.** Of the 495 answers in part A that gave a goal, 7 put it more than 2.75 m from the target's surface, because a pole stood in the box or the depth came from behind the target. None of them became the goal that was flown to; the same held for 18 of 252 answers in stage 2a. The rule does not help when two answers agree on the same wrong depth, as in two flights of Chapter 5. Under the new rules such a goal would no longer be corrected once it is confirmed. This did not happen in the 72 flights.
+
+**The drone never flew to an object that was not there.** All 372 answers of part C were "not found". The test was easy: simple scenes and only 48 different views. On drone photographs the same model draws a box for about half of the missing targets (Chapter 4). With 0 of 12 flights the true rate can still be as high as 26 % (95 % confidence interval), and higher if the three flights of a case count as one. The drone had looked in all 12 directions after 64 s, but it searched on until the limit of 180 s, because the program has no rule that says "it is not here".
+
+**The active search saves one answer, for one target.** In the empty world it found the barrel with four answers instead of five: its ten flights took 13.7–14.5 s, the ten with the sweep 17.7–18.4 s. For the two boxes both searches were the same. In the world with the poles the barrel gave no clear picture: the sweep either took it from the first view (12–14 s) or had to search for it (20 s), and the active search needed 12–17 s. On average over the 120 flights of parts A and B the active search was 0.9 s faster (14.6 s against 15.5 s; permutation test within the cases, p < 0.001). The flights of a case are nearly copies of each other, so this holds for these scenes and says little about others.
 
 ### Stage 3: the RealSense camera on the bench {#sec:stage3}
 

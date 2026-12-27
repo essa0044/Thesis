@@ -1,6 +1,6 @@
 # Plan to the end of the thesis
 
-State of **26 Dec 2026**. This is the single plan from now to the submitted thesis: what happens when, how far the drone is
+State of **27 Dec 2026**. This is the single plan from now to the submitted thesis: what happens when, how far the drone is
 built at each point, what is needed for it and what decides whether a step passed. Update it whenever something changes and note the
 change at the bottom. Operating manuals with every command: `jetson/README.md` (Jetson, camera, all stages on the real hardware),
 `neurodrone/sim/README.md` (simulation). Running record: `docs/Report_for_Thesis.md`. The older version with the detailed protocol of
@@ -16,20 +16,21 @@ does). Submission: proposed Fri 9 Apr 2027, latest Fri 30 Apr (no fixed deadline
 | 0 Simulation, VLM on a slow CPU | 57 of 60 flights reached the target without a collision | Ch. 5, Report 15.8 |
 | 1 VLM on the Jetson | 4.69 s per answer, accuracy as on the workstation, 1.7 GB left free | Ch. 6, Report 18.2 |
 | 2a The Jetson's VLM in the simulated mission | 60 of 60; 32 s to the goal instead of 212 s | Ch. 6, Report 18.3 |
+| 2c The VLM on a fast graphics card, as on a ground computer; two new flight rules; objects that are not there | 120 of 120; 15 s per mission instead of 29 s with the Jetson (without a radio link); 12 of 12 flights with a missing object flew to nothing | Ch. 6, Report 18.8 |
 | 3 The real camera on a tripod | passed with limits: right object 99 of 105, guard stopped 5 of 5 for box, pole and person | Ch. 6, Report 18.5 |
 | VIO late, lost or gone, in PX4's own simulator | balance never affected; seven traps found, all closed | section 3, Report 18.6 |
 | The flight program of the real drone, in PX4's own simulator | written, 160 flights with failures on purpose: 156 as expected; the other four met a pole with ten times the sensor noise. Not yet run on the Jetson | step 6, Report 18.7 |
-| Not done | 2c (waits for the graphics card), 4 (cart), 6a (VIO + VLM on the Jetson); 5-8 need the drone | below |
+| Not done | 4 (cart), 6a (VIO + VLM on the Jetson); 5-8 need the drone | below |
 
 ## 1. The steps
 
 ### Now, without the drone
 
-**Step 1. Let stage 2c finish** - workstation, runs alone, about 4 h once the graphics card is free.
-It flies 132 simulated missions: 60 with a fast VLM (for the comparison "computer on the ground against computer on board", RQ3), 60 with
-today's flight code, 12 with an object that does not exist. It waits by itself until the card has been free for 10 minutes and shows
-`ALL DONE` at the end. Do **not** `git pull` on the workstation before that (it flies with the code it started with). Then copy
-`~/stage2c.tgz` to the laptop. This is the only job left that needs the workstation's graphics card.
+**Step 1. Stage 2c** - done on 27 Dec, nothing left to do.
+132 simulated missions on the workstation, all evaluated (`neurodrone/results/stage2c/`). *Computer on the ground against computer on board (RQ3):* the answer comes 12 times faster (0.42 s
+instead of 5.1 s), the mission takes 15 s instead of 29 s, success is the same (60 of 60). So the Jetson costs about 14 s per mission, and the drone needs no Wi-Fi. *The rules of 22 December:* as
+successful and as fast; the drone stops about 2.0 m from the target instead of 1.6 m. *Objects that are not there:* 12 of 12 flights right, but the scenes were simple. **No job needs the
+workstation's graphics card any more, and `git pull` there is fine again.**
 
 **Step 2. VIO and VLM together on the Jetson** - camera + Jetson on a table, 1-2 h, any day now, at the latest 7-8 Jan.
 This answers the main open question: do the positions still come in time while the VLM computes on the same chip? Start the VIO, start
@@ -50,7 +51,7 @@ it until it says `ARRIVED`. Three times. That is the first run of the new progra
 Commands: stage 6a, steps 6-8.
 
 **Step 4. Leave the workstation** - half a day, done by **Thu 14 Jan**.
-Copy what exists only there onto an external disk (`~/ssd_backup`, `~/stage3_vlm`, `~/stage3_guard`, the VLM pictures of stage 2, the benchmark folder on
+Copy what exists only there onto an external disk (`~/ssd_backup`, `~/stage3_vlm`, `~/stage3_guard`, the VLM pictures of stages 2 and 2c in `~/Thesis/neurodrone/results/series`, the benchmark folder on
 its Windows side) and make the image of the Jetson's SD card. Then connect the Jetson to the Windows laptop instead: `ssh` over USB-C, internet over
 the phone's hotspot, QGroundControl installed. From then on the laptop does everything the workstation did, and nothing on the drone needs either of
 them in flight. Commands: `jetson/README.md`, "Without the workstation".
@@ -164,10 +165,10 @@ The optical-flow sensor is our fallback, and step 2 is a result for the thesis w
 
 | When | What |
 |---|---|
-| until Wed 6 Jan | step 1 (runs alone) |
+| done on 27 Dec | step 1 |
 | **7-8 Jan** (earlier if possible) | steps 2 and 3 -> decision about the optical-flow sensor |
 | **until Thu 14 Jan** | step 4: last day the workstation is needed |
-| 15-29 Jan | step 5 (carried missions first), writing Chapter 6 (stages 2c, 4, 6a) |
+| 15-29 Jan | step 5 (carried missions first), writing Chapter 6 (stages 4, 6a) |
 | day 0 to day 8 | steps 7-9 (propellers off) |
 | weeks 2-3 after day 0 | step 10 |
 | weeks 3-4 | step 11 |
@@ -194,7 +195,7 @@ The optical-flow sensor is our fallback, and step 2 is a result for the thesis w
 ## 6. Writing: what is left
 
 The whole text was checked against the raw files on 26 Dec by a checker that had not written it: the main numbers were right, several explanations were not. **All 26 points are
-corrected in the text** (list: `docs/TEXT_CORRECTIONS.md`); two of them wait for something: the numbers of the ground station (step 1) and your own look at the 140 answers (below).
+corrected in the text** (list: `docs/TEXT_CORRECTIONS.md`); one of them still waits: your own look at the 140 answers (below).
 What changed most, because the supervisor may ask:
 
 1. The "2 of 3 answers" rule does **not** filter invented objects (same picture, same mistake): 49 % accepted against 51 % with one answer.
@@ -211,8 +212,8 @@ What changed most, because the supervisor may ask:
 | 2 Related work | done | - | - |
 | 3 System design | done | hardware table as built | after step 7 |
 | 4 VLM evaluation | done | - | - |
-| 5 Simulation | done | stage 2c | January |
-| 6 Deployment | up to stage 3, with the failure tests and the flight program of 26 Dec | stages 2c, 4, 6a, then 5-8 as they finish | continuous |
+| 5 Simulation | done | - | - |
+| 6 Deployment | up to stage 3 (with 2c), the failure tests and the flight program of 26 Dec | stages 4, 6a, then 5-8 as they finish | continuous |
 | 7 Discussion, 8 Conclusion | drafts | answers to RQ1-3, limits, simulation against reality | last 4 weeks |
 
 Essa has to look through the 140 answers of stage 3 (`review.csv`, column `correct`): so far only Claude has judged them.
@@ -252,6 +253,9 @@ Essa has to look through the 140 answers of stage 3 (`review.csv`, column `corre
 
 ## Changes to this plan
 
+- 27 Dec 2026: **stage 2c is flown and evaluated (step 1 done)**, correction 17 is closed: Chapter 6 has a new section and the numbers in the table of the two pipelines, Chapters 0, 1, 5, 7 and 8 one
+  sentence each. New: `neurodrone/scripts/compare_series.py`, `neurodrone/results/stage2c/` (Report 18.8). Seen on the way: the program has no rule for "the object is not here". In the 12 flights
+  with a missing object the drone had looked everywhere after 64 s and went on turning until its time was up (180 s). A small change, not made yet: once around without a box -> land and say so.
 - 26-27 Dec 2026 (night): **the flight program for the real drone is written (step 6) and the 26 corrections are in the thesis text**, after Essa's "do whatever you can". Everything goes over the
   one USB cable to the Pixhawk: no adapter, no MAVROS, one order less. New in step 3: the whole program carried by hand, without a drone, in January. "Kill button" is now called what
   QGroundControl calls it: `Disarm` on the ground, `Emergency Stop` in the air. Hovering means "back to the spot" again, with limits (section 3, rule 6). Behind it: 160 flights in PX4's own
