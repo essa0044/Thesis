@@ -67,7 +67,8 @@ def arguments(argv=None):
     ap.add_argument("--max-time", type=float, default=None, help="land after this many s in the air (default 180; carry: end after 300)")
     ap.add_argument("--hover-s", type=float, default=3.0, help="stay this long at the goal")
     ap.add_argument("--standoff", type=float, default=1.5, help="stop this far before the target (m)")
-    ap.add_argument("--search", choices=["sweep", "active"], default="sweep")
+    ap.add_argument("--search", choices=["sweep", "active", "round"], default="sweep",
+                    help="where to look while the object is not seen: from side to side (sweep), where the answers so far leave most (active), once around (round)")
     ap.add_argument("--looks", type=int, default=2,
                     help='every direction was in so many pictures and the VLM never saw the object: "not found", land (2 = once around, about 2 minutes; 0 = search until --max-time)')
     ap.add_argument("--vlm-when", choices=["search", "always"], default=None,

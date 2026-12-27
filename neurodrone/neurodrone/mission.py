@@ -524,6 +524,12 @@ class Searcher:
         return 0.0, f"looking at {off:+.0f} deg"
 
 
+# The fixed list that turns least: once around to the right in steps of 60 deg (a view is 69 deg wide, so every direction was seen once after six views), then again
+# between the first views. The sweep looks near the start heading first, but it sees every direction once only after eleven views, and its way from side to side is
+# longer (1,080 against 690 deg for the twelve views).
+ROUND = (0, 60, 120, 180, 240, 300, 30, 90, 150, 210, 270, 330)
+
+
 class Looked:
     """Has the search looked everywhere? Counts for every direction in how many pictures it was that the VLM answered with "not found". When every
     direction was in `times` of them, the object is not here, and searching on costs only battery (stage 2c, 26 Dec 2026: with a missing object the

@@ -226,7 +226,7 @@ class Pilot:
         elif a.search == "active":
             self.searcher = M.ActiveSearcher(max_rate=a.search_yaw, hfov_deg=self.hfov_deg)
         else:
-            self.searcher = M.Searcher(max_rate=a.search_yaw)
+            self.searcher = M.Searcher(max_rate=a.search_yaw, **(dict(offsets=M.ROUND) if a.search == "round" else {}))
 
     def step(self, s, goal: Optional[np.ndarray], last: Optional[dict], depth: Optional[np.ndarray], depth_age_s: float, now: float):
         """-> (command, what the guard saw straight ahead, is the search turning the drone?)"""
