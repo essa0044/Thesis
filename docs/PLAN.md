@@ -32,21 +32,25 @@ instead of 5.1 s), the mission takes 15 s instead of 29 s, success is the same (
 successful and as fast; the drone stops about 2.0 m from the target instead of 1.6 m. *Objects that are not there:* 12 of 12 flights right, but the scenes were simple. **No job needs the
 workstation's graphics card any more, and `git pull` there is fine again.**
 
-**Step 2. VIO and VLM together on the Jetson** - camera + Jetson on a table, 1-2 h, any day now, at the latest 7-8 Jan.
-This answers the main open question: do the positions still come in time while the VLM computes on the same chip? Start the VIO, start
-`vio_load_test.py`, move the camera in a loop and put it back on its mark, once with infrared only and once with everything the flight needs.
-It measures positions per second, the longest pause, how old they are and how far off at the mark, without and with the VLM.
+**The set-up for steps 2, 3 and 5:** camera and Jetson fixed on **one board** (wood or a stiff box lid, about 40 x 30 cm; camera at the front edge). Its 30 cm cable is then long enough, you carry the
+board like a tray, and no tripod, cart or helper is needed. Power: the Jetson's own supply on an extension lead. Commands from the laptop over the phone's hotspot. The phone shows in big letters what to
+do and reads it aloud (`--phone`). All of it is described at the beginning of stage 6a in `jetson/README.md`.
+
+**Step 2. VIO and VLM together on the Jetson** - on a table, 1-2 h, any day now, at the latest 7-8 Jan.
+The VIO is the program on the Jetson that works out from the camera's pictures how the camera has moved. This step answers the main open question: do its positions still come in time while the VLM
+computes on the same chip? Start the VIO, start `vio_load_test.py`, take the board, move it in a loop and lay it back into its outline (tape on the table), once with infrared only and once with
+everything the flight needs. It measures positions per second, the longest pause, how old they are and how far off at the mark, without and with the VLM.
 *Good:* at least 30 per second, no pause over 0.2 s, less than 0.2 m off. *Not good:* 30 pictures per second instead of 60, then a smaller VLM.
 Then 10 minutes on the table, a small program says what to do: does the VIO go on where it was after a loss, or does it begin again at zero? If it begins again, every loss ends the
 flight (with a landing) until I have added a correction.
 Commands: `jetson/README.md`, stage 6a, steps 0-5b.
 
-**Step 3. White wall, a walk through the fly zone, and the flight program in your hands** - same day, ~1.5 h.
-Push the camera 5 times towards a plain wall with its dot projector off: the guard must say `BLOCKED` at about 1.2 m (found on 26 Dec: where the camera
-measures nothing, the guard believes there is nothing). Then carry camera and Jetson through the fly zone, three times round a 3 x 3 m square and once
-half a turn on the spot, back onto the mark. *Good:* less than 0.2 m off, tracking never lost. *Not good:* posters or coloured tape on the floor and
+**Step 3. A plain surface, a walk through the fly zone, and the flight program in your hands** - same day, ~1.5 h.
+Walk 5 times with the board towards something smooth and plain (white wall, door, cupboard, whiteboard), the camera's dot projector off: the guard must say `BLOCKED` at about 1.2 m. A cardboard box does
+not count, it has edges and texture. (Found on 26 Dec: where the camera measures nothing, the guard believed that there is nothing.) Then carry the board through the fly zone, three times round a 3 x 3 m
+square and once half a turn on the spot, back into its outline. *Good:* less than 0.2 m off, tracking never lost. *Not good:* posters or coloured tape on the floor and
 walls, more light, again; still not good: order the optical-flow sensor the same day (section 5), it then arrives before the first hover.
-Last, the whole flight program without a drone: it tells you what the drone would do ("turn right slowly", "walk forward slowly, 2.3 m to go", "STOP"), and you do
+Last, the whole flight program without a drone: the phone says what the drone would do ("turn right slowly", "walk forward slowly, 2.3 m to go", "STOP"), and you do
 it until it says `ARRIVED`. Three times. That is the first run of the new program on the Jetson: expect small faults, and send me what it prints.
 Commands: stage 6a, steps 6-8.
 
@@ -186,7 +190,7 @@ The optical-flow sensor is our fallback, and step 2 is a result for the thesis w
 1. **The shop:** when does the kit come? The answer decides between the three lines above.
 2. **The supervisor (email this week):** the dates, the fallback without flights, the fly zone and its rules, the rules for using AI tools in the text, page limit,
    German abstract, declaration.
-3. Small things: a short USB-A to USB-C cable for the Pixhawk, fixed with tape or a cable tie (it carries positions **and** commands: if it slips out, the drone lands), vibration-damping
+3. Small things: an extension lead and a board for camera and Jetson (steps 2, 3, 5), a short USB-A to USB-C cable for the Pixhawk, fixed with tape or a cable tie (it carries positions **and** commands: if it slips out, the drone lands), vibration-damping
    foam or rubber dampers for the camera, foam mats or a foam block, a LiPo bag, a multimeter (the lab has one?). The USB-to-serial adapter is **no longer needed**.
 4. **Optical-flow sensor** (Holybro H-Flow, ~230 EUR): only if step 2 or 3 fails, then the same day. It gives the Pixhawk its speed over the ground without the Jetson.
 5. Not needed: a remote control (QGroundControl's emergency stop over the 433 MHz radio instead; PX4's own take-off, hold and landing work on the VIO alone in the simulator). A USB gamepad on
@@ -253,6 +257,9 @@ Essa has to look through the 140 answers of stage 3 (`review.csv`, column `corre
 
 ## Changes to this plan
 
+- 27 Dec 2026 (noon): **"not found" is in the flight program, and the search is twice as fast.** When every direction was in two pictures without the object, the drone says so and lands (`--looks 2`).
+  Flying it on the workstation showed an older fault: PX4 turns on by about 6 degrees after a turn, which was just more than the tolerance, so every view cost two VLM answers instead of one. Corrected.
+  Steps 2, 3 and 5 need no tripod, no cart and no helper any more: one board, laptop over the hotspot, and the phone reads the orders aloud (Essa's camera cable is 30 cm long).
 - 27 Dec 2026: **stage 2c is flown and evaluated (step 1 done)**, correction 17 is closed: Chapter 6 has a new section and the numbers in the table of the two pipelines, Chapters 0, 1, 5, 7 and 8 one
   sentence each. New: `neurodrone/scripts/compare_series.py`, `neurodrone/results/stage2c/` (Report 18.8). Seen on the way: the program has no rule for "the object is not here". In the 12 flights
   with a missing object the drone had looked everywhere after 64 s and went on turning until its time was up (180 s). A small change, not made yet: once around without a box -> land and say so.
