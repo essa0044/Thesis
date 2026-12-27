@@ -49,7 +49,7 @@ question of the thesis, and nobody has published an answer.
 | **You do** | Fix camera (front edge, level, looking forward) and Jetson on the board. Tape the board's outline on the table. Start the VIO, start the test, press START on the phone. Then do what the phone says: move the board in a slow loop, lay it back into its outline. 5 minutes per run, 3 runs: infrared only; everything the flight needs (`full`); the same without the rule "VIO first". Then 10 minutes "what does the VIO do after a loss": it tells you when to cover the lenses and when to turn |
 | **Commands** | `jetson/README.md`, stage 6a, steps 0-5b |
 | **Good** | `RESULT: PASS`: at least 30 positions per second in the worst 5 s, no pause over 0.2 s, less than 0.2 m off at the mark, never lost |
-| **Not good** | the program says what is wrong. First way out: 30 pictures per second instead of 60 (same page). Then a smaller VLM. Then the flow sensor (section 5) |
+| **Not good** | the program says what is wrong. First way out: 30 pictures per second instead of 60 (same page). Second: a smaller VLM. If neither helps, that is the result, and it goes into the thesis: table at the end of section 3 |
 | **Send me** | `bash jetson/pack.sh stage6a` |
 
 **Step 3. A plain wall, a walk through the fly zone, and the flight program in your hands** - about 2 h, same day or the next
@@ -62,7 +62,7 @@ question of the thesis, and nobody has published an answer.
 | **You do** | (a) Walk 5 times slowly towards the plain surface, projector off, and 5 times with it on. (b) Walk three times round a square of 3 x 3 m, once turn half round on the spot, lay the board back into its outline. (c) Box about 4 m away: the phone says what the drone would do (`turn right slowly`, `walk forward slowly`, `STOP`), you do it until it says `ARRIVED`. Three times; once cover the lens for 2 s, once hold a hand in front |
 | **Commands** | `jetson/README.md`, stage 6a, steps 6-8 |
 | **Good** | (a) `BLOCKED` at about 1.2 m every time. (b) less than 0.2 m off, never lost. (c) it ends 1.5-2 m in front of the box |
-| **Not good** | (a) tell me before anything else. (b) posters and tape, more light, again; still not good: order the flow sensor **the same day**. (c) send me what it printed |
+| **Not good** | (a) tell me before anything else. (b) posters and tape, more light, again; still not good: table at the end of section 3. (c) send me what it printed |
 | **Send me** | `bash jetson/pack.sh stage6a` |
 
 **Step 4. Leave the workstation** - half a day, done by **Thu 14 Jan**
@@ -85,7 +85,7 @@ question of the thesis, and nobody has published an answer.
 | **What counts** | fixed beforehand, section 7. Every run counts, bad ones too; only a wrong set-up is repeated |
 | **Send me** | `bash jetson/pack.sh stage4a` |
 
-*Optional, half a day more:* the same ways recorded on a cart and replayed (stage 4b). It shows how exact the distance to the object is at 6, 4, 2.5 and 1.5 m. Leave it out if time is short.
+*Optional, half a day more:* the same ways recorded on a cart and replayed (stage 4b). It shows how exact the distance to the object is at 6, 4, 2.5 and 1.5 m. Leave it out if time is short; only if the VIO holds nowhere it takes the place of the carried missions.
 
 **Step 6. The flight program** - done. Nothing for you to do.
 
@@ -131,7 +131,7 @@ This is the last check that can break nothing. **Only after it do the propellers
 | **You need** | permission for the fly zone, a second person who watches, safety glasses, charged battery, spare propellers, phone on a stand that films, the checklist "Flight day" in `jetson/README.md` |
 | **You do** | everybody out, zone closed, laptop open at the emergency stop. You arm in QGroundControl, hands off: the program takes off to 0.7 m, holds 10 s, lands. Three times. Then 1.0 m for 2 minutes. Then the same with the VLM answering. Then once with the VIO stopped on purpose at 0.7 m: it must land by itself. After the **first** flight stop and look at PX4's log (`px4_logs.py`, `analyze_ulog.py`: vibration, battery, motors) |
 | **Good** | within 0.3 m of its spot with the VLM answering; the evaluation shows no `LOOK` line |
-| **Not good** | tips over: motor order or propellers. Circles: `--cam`. Shakes: vibration. All in `docs/HANDOVER.md`, section 7. Still not within 0.3 m: flow sensor |
+| **Not good** | tips over: motor order or propellers. Circles: `--cam`. Shakes: vibration. All in `docs/HANDOVER.md`, section 7. Still not within 0.3 m: no missions in the air, table at the end of section 3 |
 | **Send me** | `bash jetson/pack.sh stage6`, the videos |
 
 **Step 11. Small flights** - weeks 3-4, at most 0.5 m/s
@@ -206,12 +206,21 @@ uses the same wrong position.)
 **What others did** (`docs/related_work/onboard_vio_and_vlm.md`): we found nobody who measured VIO and VLM together on one Jetson in flight. SINGER flies on
 our board and takes its position from a small optical-flow sensor; GRaD-Nav++, also on it, does not say where its speed comes from; the others use LiDAR or motion capture.
 
+**If the position turns out not to be good enough** there is no second sensor (Essa, 27 Dec): it is a result, and the thesis reports it with its numbers. Nobody has published them yet. What can still be done then:
+
+| What the tests show | Still done | What the thesis says |
+|---|---|---|
+| the VIO holds alone, but not beside the VLM; also not with 30 pictures per second and with the smaller VLM | carried missions (step 5) all the same; in the air only what needs no VLM: hover, square, stopping at a block, going round a pole (steps 10, 11 a-c). No missions in the air | on this board a VLM of this size and the VIO cannot run side by side, and by how much they miss it (step 2) |
+| it holds on the table, but not in the fly zone, also with posters and more light | no flights; carried missions in a room where it holds | where it holds and where it does not (step 3) |
+| it holds in your hands, but not in the air | the flights that went, with their logs; no series | the difference between carried and flown, and the vibration in PX4's log |
+| it holds nowhere | no flights, no carried missions; the recordings of stage 4b instead (they need no position) | stage 6a as the result; camera and VLM from stages 3 and 4b; the whole mission from the simulation |
+
 ## 4. Dates
 
 | When | What |
 |---|---|
 | until 6 Jan | email to the supervisor, delivery date from the shop, things of section 5 together; look through the 140 answers of stage 3 (section 6) |
-| **7-8 Jan** (earlier if possible) | steps 2 and 3 -> decision about the flow sensor |
+| **7-8 Jan** (earlier if possible) | steps 2 and 3 -> what can be flown (table at the end of section 3) |
 | **until Thu 14 Jan** | step 4: last day the workstation is needed |
 | 15-29 Jan | step 5, reading Chapter 6 with the new results |
 | day 0 to day 8 | steps 7-9 (propellers off) |
@@ -247,12 +256,11 @@ mount; barrel plug 5.5 x 2.5 mm with screw terminals; XT30 lead; USB-A to USB-C 
 | foam block 1 x 1 m, soft pole (pool noodle), foam mats | step 11 | yes |
 | posters, printed patterns or coloured tape for floor and walls | step 3 | if the walk through the fly zone fails |
 | a USB gamepad for the laptop | step 10 | no; a cheap extra for a hand landing |
-| **flow sensor Holybro H-Flow** (about 230 EUR) | instead of the VIO | **only** if step 2, 3 or 10 fails, then the same day. Everything for it is prepared: `jetson/README.md`, "If the VIO is not good enough" |
 
 **Borrow or have:** board 40 x 30 cm, cable ties, wide tape, extension lead (10 m), tape measure (5 m), one thick book, a pole (coat or lamp stand), black box, cardboard box, wooden chair, external disk, microSD card reader,
 multimeter, hex keys, kitchen scales, two straps, safety glasses, a stand for the phone.
 
-**Not needed:** a remote control (arming and the emergency stop go through QGroundControl over the 433 MHz radio), a USB-to-serial adapter, a tripod or a long camera cable.
+**Not needed:** a remote control (arming and the emergency stop go through QGroundControl over the 433 MHz radio), a USB-to-serial adapter, a tripod or a long camera cable, an optical-flow sensor (section 3, end).
 
 ## 6. Writing: what is left
 
@@ -306,10 +314,10 @@ marked as not valid; after a change in the program or the settings a new series 
 
 | Risk | Early sign | What then | Decided by |
 |---|---|---|---|
-| VIO and VLM do not fit together | step 2 fails | 30 pictures/s; smaller VLM; flow sensor | 8 Jan |
+| VIO and VLM do not fit together | step 2 fails | 30 pictures/s; smaller VLM; else reported as the result (end of section 3) | 8 Jan |
 | After a loss the VIO begins again with another heading | step 2, the 10 minutes at its end | the program lands, which is safe; or the prepared correction (`ND_REANCHOR=1`) | 8 Jan |
-| The fly zone has too little to see | step 3 fails | posters, tape, light; flow sensor | 8 Jan |
-| Vibration spoils the VIO in flight | step 9 good, step 10 bad | softer camera mount; flow sensor | first hover |
+| The fly zone has too little to see | step 3 fails | posters, tape, light; else no flights there (end of section 3) | 8 Jan |
+| Vibration spoils the VIO in flight | step 9 good, step 10 bad | softer camera mount; else reported (end of section 3) | first hover |
 | The kit comes late | no delivery date by mid-January | table in section 4 | 12 / 26 Feb |
 | A part is missing or broken | day 0 | shop the same day; go on with writing | day 0 |
 | Crash | - | spare propellers, net, 0.5 m/s, 0.7-1.5 m height, logs copied after every session | - |
@@ -325,6 +333,8 @@ marked as not valid; after a change in the program or the settings a new series 
 
 (Before the evening of 27 Dec 2026: `docs/PLAN_HISTORY.md`.)
 
+- 27 Dec 2026 (evening): **no optical-flow sensor** (Essa: "if this doesnt work i will simply report as such in my thesis"). If the position from the camera is not good enough, that is a result. What can still be done in each case: table at
+  the end of section 3.
 - 27 Dec 2026 (evening): **rewritten for Essa** after his request for one plan with everything he has to do and needs: per step what you need, what you do, what is good, what to send. New: the rules for what counts are fixed for all
   remaining tests (section 7); tools for the start and end of a day, the two series, the evaluation of every remaining test and PX4's own logs; `docs/HANDOVER.md` for another assistant, `docs/DRONE_BUILD.md`,
   `docs/SECTIONS_TO_WRITE.md`. Stage 4b is optional now. The Wi-Fi is switched off by the flight program itself.

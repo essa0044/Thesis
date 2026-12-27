@@ -179,7 +179,8 @@ async def run(a):
         try:
             await asyncio.wait_for(drone.action.reboot(), 10)
         except Exception as e:  # noqa: BLE001  it is armed, or it was gone before it could answer
-            print(f"no clear answer: {e!r}. Is the drone armed? Did the Pixhawk's lights go out and on again?", flush=True)
+            print(f"PX4 refuses or did not answer ({' '.join(repr(e).split())[:120]}). Is it armed? Then disarm first. Another way: QGroundControl > Vehicle Setup > Parameters > Tools > "
+                  "Reboot Vehicle. (PX4's simulator always refuses.)", flush=True)
             return 1
         print("the Pixhawk restarts; wait 15 s", flush=True)
         return 0

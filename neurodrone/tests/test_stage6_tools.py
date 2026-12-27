@@ -135,3 +135,28 @@ def test_vio_check_gps_command(tmp_path):
     vc.main(["gps", "--duration", "0.5", "--note", "test", "--out", str(tmp_path)], pose=FakeGpsPose())
     s = json.load(open(tmp_path / "gps_summary.json"))
     assert s["n"] >= 2 and s["sats_median"] == 6 and s["note"] == "test" and s["gps_wander_max_m"] < 0.5
+
+
+@pytest.mark.parametrize("armed, code, word", [(False, 0, "restarts"), (True, 1, "refuses")])
+def test_restarting_the_pixhawk_without_a_plug(monkeypatch, capsys, armed, code, word):
+    """The drone's battery feeds Jetson and Pixhawk: pulling plugs would also end the VIO. PX4 refuses while armed (Commander.cpp), and in its simulator always."""
+    import neurodrone.vehicle as V
+
+    class Core:
+        async def connection_state(self):
+            yield type("S", (), {"is_connected": True})()
+
+    class Action:
+        async def reboot(self):
+            if armed:
+                raise RuntimeError("COMMAND_DENIED")
+
+    class System:
+        core, action = Core(), Action()
+
+        async def connect(self, system_address=None):
+            pass
+    monkeypatch.setattr(V, "_mavsdk", lambda: (System, None, None, None))
+    assert pp.main(["reboot"]) == code
+    out = capsys.readouterr().out
+    assert word in out and (code == 0 or "Reboot Vehicle" in out)

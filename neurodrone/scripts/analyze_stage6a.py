@@ -87,7 +87,7 @@ def decide(c) -> list:
     elif ok(half):
         out.append("Only 30 pictures per second pass: start the VIO with `nd_vslam.sh full 30`, and give every fly_mission.py and lab_series.py --min-hz 22")
     else:
-        out.append(f"They do NOT fit at 60 pictures per second ({why(full)}). " + ("30 per second neither: " + why(half) + ". Smaller VLM, then the optical-flow sensor" if half else "Next: step 4 with `full 30`"))
+        out.append(f"They do NOT fit at 60 pictures per second ({why(full)}). " + ("30 per second neither: " + why(half) + ". Then a smaller VLM (--model qwen3-vl:2b-instruct-q8_0). That neither: this is the result; what can still be done: docs/PLAN.md, end of section 3" if half else "Next: step 4 with `full 30`"))
     if ir and not ok(ir):
         out.append(f"Infrared only did not pass either: {why(ir)}")
     cut = [s["cut_check"]["frees_gpu"] for s in load.values() if (s.get("cut_check") or {}).get("frees_gpu") is not None]
@@ -103,7 +103,7 @@ def decide(c) -> list:
     else:
         off = [p for s in zone.values() for p in (s["before"]["drift_m"], s["load"]["drift_m"], s["after"]["drift_m"]) if p is not None]
         out.append(f"Fly zone: {'good' if ok(zone) else 'NOT good: ' + why(zone)}; back at the mark {f(min(off), 2)} to {f(max(off), 2)} m off ({len(off)} rounds)"
-                   + ("" if ok(zone) else ". Posters, tape on the floor, more light, again; still bad: order the optical-flow sensor (docs/PLAN.md, section 5)") if off else "Fly zone: no loop measured")
+                   + ("" if ok(zone) else ". Posters, tape on the floor, more light, again; still bad: this is the result, docs/PLAN.md, end of section 3") if off else "Fly zone: no loop measured")
     if c["loss"] is None:
         out.append("MISSING: what the VIO does after a loss (vio_frame_test.py, step 5b)")
     else:
@@ -116,7 +116,7 @@ def decide(c) -> list:
         d = [x for x in w["first_block_dist_m"] if x is not None]
         little = sum("measured" in r for r in w.get("block_reasons", []))
         out.append(f"Blank wall, projector off: {w['block_events']} stops" + (f" at {min(d):.2f} to {max(d):.2f} m" if d else "") + (f", {little} of them because too little was measured" if little else "")
-                   + f"; least share of the picture with a depth: {f(w.get('measured_share_min'), 2)}. " + ("Good" if w["block_events"] >= 5 else "NOT good: posters or tape on plain walls before anything flies"))
+                   + f"; least share of the picture with a depth: {f(w.get('measured_share_min'), 2)}. " + ("Good" if w["block_events"] >= 5 and min(d, default=9.9) >= 0.8 else "NOT good: posters or tape on plain walls before anything flies"))
     n = len(c["carry"])
     good = sum(r["outcome"].startswith("arrived") for r in c["carry"].values())
     out.append(f"The flight program in your hands: {good} of {n} arrived" if n else "MISSING: the flight program carried by hand (carry_1 to 3, step 8)")

@@ -84,6 +84,7 @@ D435i --USB 3--> [container: camera driver, Isaac ROS Visual SLAM 3.2 (VIO, 60 p
 | GPS and compass switched off in PX4 | indoors both are wrong, and PX4 would refuse to arm or jump |
 | barometer stays on | without VIO **and** barometer PX4 has no height and does not notice the ground (Report 18.7, point 12) |
 | no motion capture, no remote control, flights only in the lab's fly zone, Wi-Fi off in flight | Essa's decisions |
+| no optical-flow sensor or other second source of position | Essa, 27 Dec: if the VIO does not work, the thesis reports exactly that |
 | `mavsdk<4` and, on the Jetson, `numpy<2` | the newer ones have another interface / break JetPack's OpenCV |
 | the SNN and event-camera work is not part of the thesis | dropped on 5 Nov 2026; Report sections 4, 7-15 are only history |
 
@@ -121,7 +122,7 @@ The same seven steps every time. Do not skip the check of the numbers: subagents
 
 | Stage (step of the plan) | He sends | You run | Decides |
 |---|---|---|---|
-| 6a (2, 3) | `stage6a` | `python scripts/analyze_stage6a.py <folder>/stage6a --figure fig_stage6a.png` | does the VIO hold beside the VLM? Flow sensor yes or no |
+| 6a (2, 3) | `stage6a` | `python scripts/analyze_stage6a.py <folder>/stage6a --figure fig_stage6a.png` | does the VIO hold beside the VLM? What can be flown (plan, end of section 3) |
 | 4a carried missions (5) | `stage4a` | `python scripts/analyze_lab.py <folder>/stage4a --figure fig_carried.png --simulation results/series/20261207_1123_sweep/summary.json results/series/20261207_1202_active/summary.json` | does the complete system work in a real room? |
 | 4b recordings (5) | `nd_rec` without the pictures: `replay_*` folders, `meta.json`, `marks.csv` | `python scripts/analyze_replays.py <folder> --figure fig_replays.png` | how good is the distance on real pictures? |
 | 5 bench (8) | `stage5` with PX4's logs | `python scripts/analyze_ulog.py <folder>/stage5/px4`; `python scripts/analyze_flights.py <folder>/stage5` | did PX4 land every time, how fast (`Land came ... s after the last one`)? |
@@ -190,7 +191,7 @@ Ask for the exact text on the screen or a photo of it, and for the output of `ba
 |---|---|---|
 | tips over at take-off | motor order, turning direction or propellers wrong | propellers off; motor test (`docs/DRONE_BUILD.md`) |
 | circles that grow ("toilet bowl") | heading or the camera's place is wrong | turn it by hand on the spot in `carry`: the place must stay; `--cam` |
-| slow drift, logs look right | VIO runs away without saying so | less speed, more texture; compare with marks on the floor; flow sensor |
+| slow drift, logs look right | VIO runs away without saying so | less speed, more texture; compare with marks on the floor |
 | shakes, sounds rough | vibration, loose part, damaged propeller | `analyze_ulog.py`: vibration above 4.9 = look for the cause before the next flight |
 | loses the VIO at every turn | turning is the hardest movement | `--yaw-rate 15`; more light |
 | stops and stays where nothing is | guard sees propeller, landing gear, floor or stray points | `vlm/` pictures, `guard_dist` in the log; camera higher; `realsense_bench.py guard` |
@@ -203,7 +204,7 @@ Ask for the exact text on the screen or a photo of it, and for the output of `ba
 | VIO too slow beside the VLM | 30 pictures/s | `nd_vslam.sh full 30`, and `--min-hz 22` for `fly_mission.py`; for the series `lab_series.py ... --options "--min-hz 22"` |
 | memory too small | smaller VLM | `ollama pull qwen3-vl:2b-instruct-q8_0`, then `--model qwen3-vl:2b-instruct-q8_0` everywhere (same answer format). Its accuracy on drone pictures is in Ch. 4 |
 | after a loss the VIO begins again at zero (`vio_frame_test.py`: `BEGINS AGAIN`) | its new coordinates are laid onto the old ones (`bridge.Anchor`), tried in the simulator | start the VIO with `ND_REANCHOR=1 bash /ssd/Thesis/jetson/vio/nd_vslam.sh full`. Without it every loss ends in a landing, which is safe |
-| VIO not good enough for the hover | optical-flow sensor (Holybro H-Flow, `docs/PLAN.md` section 5) | section 9 |
+| the VIO is not good enough at all | nothing more is bought or built: it is a result. What can still be done in each case | `docs/PLAN.md`, table at the end of section 3 |
 | the guard does not see plain walls | rule "too little measured = stop" is on (`--min-measured 0.2`) | posters or tape on plain walls in the fly zone |
 | the kit comes after 26 Feb | thesis without flights | steps 2, 3, 5, 13 are the real-world part; frame in `docs/SECTIONS_TO_WRITE.md`, "If there are no flights" |
 

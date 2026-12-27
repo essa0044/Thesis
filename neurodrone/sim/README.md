@@ -1,4 +1,13 @@
-# Simulation kit: VLM goal + depth guard in PX4 SITL / Gazebo
+# The two simulators
+
+| | What for | Needs | Set-up from nothing |
+|---|---|---|---|
+| **PX4's own simulator** (SIH) | the program of the **real drone** (`scripts/fly_mission.py`) with failures on purpose: before every change of the flight program goes into the air | two processor cores, no graphics card; also runs in Claude's cloud workspace | `bash sim/setup_sih.sh` (5-20 min), then `bash sim/run_flight_tests.sh` |
+| **Gazebo** | the series of Chapter 5 and of stages 2a and 2c, with rendered pictures and the real VLM. Finished | graphics card, Ollama | `bash sim/setup_sim_ubuntu.sh` |
+
+A first try with PX4's simulator, one flight, about 2 minutes: `ONLY=mission/none/free N=1 JOBS=1 OUT=/tmp/first bash sim/run_flight_tests.sh`; it ends with `"ok": true`. More: "The real drone's flight program" below.
+
+# Gazebo: VLM goal + depth guard in PX4 SITL
 
 What runs: the Gazebo X500 with a depth camera (`gz_x500_depth`, the PX4 model closest to your drone) ->
 Qwen3-VL picks the target from the RGB image -> the depth image gives its distance -> a goal 1.5 m short of it ->
@@ -53,13 +62,14 @@ USB; the ground station has the radio's data rate; the GPS has no fix. 167 fligh
 what the drone did meanwhile, begin again at zero with another heading, and it can have been started on a table or tilted.
 
 - Some cases only: `ONLY="mission/kill@fly/free hover/none/free" N=3 OUT=/tmp/t bash sim/run_flight_tests.sh`. A case is mode/fault@phase/world; the lists are at the top of `scripts/sim_flight_tests.py`.
+- The link with a VIO that is laid onto its old coordinates after a loss: `ND_REANCHOR=1 ONLY=... bash sim/run_flight_tests.sh`.
 - More options for the flight program: `EXTRA="--extra --hold speed"`. More noise of the motion sensors: `NOISE=0.3` or `NOISE=1.0` (the simulator's own, very strong; without it 0.1).
 - PX4's simulator starts its noise from a fixed number, so without `sim/sih_noise.patch` all flights have the same noise. With it every flight has its own.
 - Pack and evaluate: `python scripts/analyze_flight_tests.py --pack /tmp/t results/sim_flight_program`.
 - Comparing the searches: the worlds `at0`, `at15` ... `at345` have the red box 4 m away in that direction (degrees), the fault `miss0.3` lets the VLM miss it in 3 of 10 pictures, and
   `EXTRA="--extra --search active|sweep|round"` chooses the search (one of the three; active is the default). Tables: `scripts/analyze_search.py`; results: `results/search_directions/README.md`.
   `FIRST=10` starts a second series beside the first.
-- Needs PX4 v1.17.0 built as for `sim/run_vio_gaps.sh`, and in its venv `mavsdk<4`, pymavlink, numpy, pillow. The name /dev/ttyACM.. for PX4's end of the cable needs root; without it the cable has
+- Needs what `bash sim/setup_sih.sh` sets up: PX4 v1.17.0 with our noise patch and airframe, and a venv with `mavsdk<4`, pymavlink, numpy, pillow. The name /dev/ttyACM.. for PX4's end of the cable needs root; without it the cable has
   another name and PX4 the same mode and data rate.
 
 Results: `results/sim_flight_program/README.md`.

@@ -1408,6 +1408,36 @@ All 78 flights in which something was gone for good in the air, or the VIO began
 
 **Limits.** One red box without rivals at one distance, an empty room, a stand-in that misses by pure chance and never invents anything. No real picture.
 
+### 18.10 Everything prepared for the remaining tests (27 Dec 2026)
+
+**Why.** Essa asked for all code of the remaining experiments on GitHub and for one plan that a simpler model can follow too. So every step of the plan was checked: is there a program for it, a list of the runs, an evaluation, and a rule for what counts as passed?
+
+**What was missing and is there now** (each with tests; nothing of it has run on the Jetson or the drone yet):
+
+| For | New |
+|---|---|
+| every day | `jetson/day.sh` (makes the Jetson ready and lists what is missing), `jetson/pack.sh` (packs results), `scripts/bridge_check.py` (what does the flight program see?) |
+| the two series (steps 5 and 12) | `scripts/lab_series.py`: says what to set up, starts the runs in the planned order, asks for the tape, keeps bad runs; `scripts/analyze_lab.py`: tables and figure |
+| stage 6a, recordings | `scripts/analyze_stage6a.py` (says in words what follows), `scripts/analyze_replays.py` |
+| PX4's own logs | `scripts/px4_logs.py`, `scripts/analyze_ulog.py` (vibration, visual position, hover, motors, battery); the profile `log` of `px4_params.py`: PX4 leaves the visual positions out of its log by default |
+| flights | the Wi-Fi goes off by itself when the drone is armed (`--wifi-off`), notes per run, a restart of the Pixhawk without pulling a plug |
+| plan and knowledge | `docs/PLAN.md` (rewritten), `docs/HANDOVER.md`, `docs/DRONE_BUILD.md`, `docs/SECTIONS_TO_WRITE.md` |
+
+**What counts as passed was fixed before the first of these runs** (`docs/PLAN.md`, section 7). A carried or flown mission is a success when the program says that it has arrived, it is the right object, the tape shows 0.5 to 2.5 m to it, and nothing was touched.
+
+**A VIO that begins again at zero.** Until now every such loss ended the flight. `neurodrone/bridge.py` can now lay the new coordinates onto the old ones (`ND_REANCHOR=1`). 24 flights in PX4's simulator, 27 Dec, weak noise: with the correction 12 of 12 missions reached the target
+(1.61 to 1.74 m from it), without it 4 of 4 landed. PX4's place was wrong by 0.05 m in the median afterwards (at most 0.10 m), its heading by 1.0 deg (at most 4.8 deg). Data: `neurodrone/results/sim_flight_program/reanchor/`. It stays off until `vio_frame_test.py` has shown what the real VIO does.
+
+**Found on the way.**
+
+1. With the USB cable in, PX4 v1.17.0 skips its power check: it can be armed without a battery, and the motors start when somebody plugs one in (`powerCheck.cpp`, `Commander.cpp`). Our Jetson needs this cable. The flight program now says NO when PX4 sees no battery, on the bench too.
+2. The power module sits between battery and power board, not between power board and Pixhawk: Figure "wiring" of Chapter 6 was wrong and is redrawn.
+3. The propellers reach 0.42 m from the drone's centre in the simulator (13 inch). The kit's 10-inch propellers reach 0.38 m. Chapters 3 and 5 now say so; the flights were judged with 0.42 m, on the safe side.
+4. The telemetry radios may send with at most 10 mW on 433 MHz in Germany (Bundesnetzagentur, Vfg. 91/2025); they are usually sold with 100 mW. The build guide says how to set it.
+5. One evaluation script used a way of writing that the Jetson's Python 3.10 does not understand. The test for this found it.
+
+**Decided by Essa:** no optical-flow sensor as a second source of position. If the VIO is not good enough, the thesis reports that. What can still be done in each case: `docs/PLAN.md`, end of section 3.
+
 ## 19. Open questions and sources
 
 **Open questions.**

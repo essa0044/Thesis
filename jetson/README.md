@@ -15,7 +15,6 @@ In the order in which it is used. What was done before (set-up from nothing, sta
 | [Flight day](#flight-day) checklist | 10-12 | fly zone |
 | [Stage 7](#stage-7-small-flights) small flights | 11 | foam block, soft pole |
 | [Stage 8](#stage-8-the-lab-series) the lab series | 12 | three objects |
-| [If the VIO is not good enough](#if-the-vio-is-not-good-enough) | 2, 3 or 10 | flow sensor |
 
 **Where a command is typed:** **[LAPTOP]** = Windows PowerShell on your laptop. **[JETSON]** = the same window after `ssh`. **[JETSON, in the container]** = after `run_dev.sh`; the prompt begins with `admin@`.
 **[WORKSTATION]** = the lab computer's Ubuntu side, until 14 Jan 2027. The simulator has its own manual, `neurodrone/sim/README.md`.
@@ -172,7 +171,7 @@ at a slow walking pace and lay it back exactly into the outline; then once turn 
 $PY $ND/vio_load_test.py --config full --phone --out ~/nd_results/stage6a/flyzone_1
 ```
 Three times (`flyzone_2`, `flyzone_3`), one of them close to the net and the walls. Good: tracking never lost, less than 0.2 m off at the mark. Bad: more texture on the floor and walls (posters, printed patterns, coloured tape), more light,
-then again; still bad = order the flow sensor the same day.
+then again; still bad = that is the result (`docs/PLAN.md`, end of section 3).
 
 **8. The whole flight program without a drone** (30 minutes, the VIO running as `full`; start it while the board lies level). You carry the board, the phone lies on it or hangs on you, the black box is about 4 m away, first in view, then behind your back:
 ```
@@ -196,9 +195,9 @@ Step 4 of the plan, done by **Thu 14 Jan 2027**. From then on the laptop does ev
 **1. Copy what is not on GitHub** onto the external disk. [WORKSTATION], the Jetson connected over USB-C; `DISK` = the disk's name, `ls /media/$USER` shows it:
 ```
 D=/media/$USER/DISK/thesis_backup && mkdir -p $D
-rsync -a --info=progress2 essa04@192.168.55.1:nd_results/ $D/jetson_nd_results/        # raw answers of stage 1, timing and depth of stage 3
-rsync -a --info=progress2 ~/stage3_vlm $D/                                             # with the seven pictures that are not on GitHub
-rsync -a --info=progress2 ~/nd-runs $D/ 2>/dev/null || true                            # logs of the simulated flights, if the folder is there
+ssh essa04@192.168.55.1 'du -sh /ssd/nd_results'                                       # how much is it?
+ssh essa04@192.168.55.1 'tar cf - -C /ssd nd_results' | tar xf - -C $D                 # the Jetson: raw answers of stage 1, timing and depth of stage 3, stage 6a
+cp -r ~/stage3_vlm ~/stage3_guard ~/stage2_series.tgz ~/stage2c.tgz $D/                # with the seven pictures of stage 3 that are not on GitHub
 du -sh $D/*
 ```
 The benchmark folder of Chapter 4 lies on the workstation's Windows side: copy it there with the Explorer onto the same disk.
@@ -506,8 +505,3 @@ $PY $ND/analyze_ulog.py ~/nd_results/stage8/px4
 $PY $ND/analyze_lab.py ~/nd_results/stage8
 bash jetson/pack.sh stage8
 ```
-
-## If the VIO is not good enough
-
-Only when step 2, 3 or 10 of the plan fails and light, posters and 30 pictures per second did not help. An optical-flow sensor (Holybro H-Flow) looks at the floor and gives the Pixhawk its speed without the Jetson.
-*This section is being written on 27 Dec 2026.*

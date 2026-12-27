@@ -219,6 +219,18 @@ Elsewhere, after stage 8: abstract (rewrite), Ch. 1 contributions, Ch. 3 hardwar
 
 ---
 
+## If the position from the camera is not good enough (steps 2, 3 or 10)
+
+Essa's decision of 27 Dec 2026: no second sensor, the thesis reports what came out. Which case it is and what was still done: the table at the end of section 3 of `docs/PLAN.md`. The finding belongs into the abstract, not only into the limitations:
+
+> On the Jetson Orin Nano (8 GB) the visual odometry {alone delivered <x> positions per second, beside the VLM <y> in the worst 5 s, below the 30 that PX4 needs | lost its track <n> times in <m> walks through the fly zone |
+> held in the hand but not in the air}. {Half the picture rate / a smaller VLM / more light and texture} did not change this. The two could therefore not be used together on this board <in this room>, and no mission was flown with the VLM.
+
+Chapter 7, RQ3: this is the answer to the question, with the numbers of step 2 ("by how much"). "Limitations": one camera, one room, one version of the software. "Future work": a position that does not share the Jetson (the optical-flow
+sensor of SINGER [@adang2025singer]), a board with more memory bandwidth, a VLM that is asked only while the drone stands on the ground. Do not write "impossible": it did not work with this set-up.
+
+---
+
 ## If there are no flights (the kit comes after 26 Feb, or the drone never hovers well enough)
 
 The thesis then says so in the abstract, in Section 1 (scope) and in Chapter 7 ("Limitations", first point), and does not promise flights any more:

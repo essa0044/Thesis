@@ -63,7 +63,7 @@ def _hover(amp=0.1, vlm=False):
 
 
 def test_the_hover_and_its_limit(tmp_path):
-    """docs/PLAN.md, step 10: within 0.3 m of its spot with the VLM answering -> small flights; not -> the optical-flow sensor."""
+    """docs/PLAN.md, step 10: within 0.3 m of its spot with the VLM answering -> small flights; not -> no missions in the air."""
     write(tmp_path / "h", _hover())
     (tmp_path / "h" / "link.log").write_text("1.0 [link] 60 positions/s to PX4, 0 too old so far, 0 bytes waiting\n2.0 [link] 47 positions/s to PX4, 3 too old so far, 0 bytes waiting\n")
     x = A.one(str(tmp_path / "h"))

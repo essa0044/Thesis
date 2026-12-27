@@ -152,8 +152,9 @@ def report(plan, rs, void, sim=()) -> str:
         for key, what in (("confirmed_s", "until the place is confirmed"), ("seconds", "of the whole flight"), ("answers", "VLM answers")):
             c = compare(pairs(there, key))
             unit = "" if key == "answers" else " s"
-            out.append(f"Sweep minus active search, {what}: " + (f"{c['mean']:.1f}{unit} (95 % interval {c['low']:.1f} to {c['high']:.1f}), p {'< 0.001' if c['p'] < 0.001 else f"= {c['p']:.3f}"}, {c['pairs']} pairs"
-                                                                 if c["mean"] is not None else f"only {c['pairs']} pairs, too few for a test"))
+            p = "" if c["mean"] is None else "p < 0.001" if c["p"] < 0.001 else f"p = {c['p']:.3f}"
+            out.append(f"Sweep minus active search, {what}: " + (f"only {c['pairs']} pairs, too few for a test" if c["mean"] is None else
+                                                                 f"{c['mean']:.1f}{unit} (95 % interval {c['low']:.1f} to {c['high']:.1f}), {p}, {c['pairs']} pairs"))
         out.append("")
     if sim:
         out += ["## Against the simulation", "", against_simulation(rs, sim), ""]

@@ -51,12 +51,13 @@ def test_a_good_day(tmp_path):
     (dict(full_1=_bad("only 120 MB RAM free (limit 500)")), ("MEMORY", "2b")),
     (dict(full_1=_bad("VIO rate fell to 22.0 Hz (needs 30)")), ("do NOT fit", "`full 30`")),
     (dict(full_1=_bad("VIO rate fell to 22.0 Hz (needs 30)"), full30_1=GOOD), ("Only 30", "--min-hz 22")),
-    (dict(full_1=_bad("VIO rate fell to 22.0 Hz"), full30_1=_bad("tracking lost in 3.0 % of the messages")), ("optical-flow sensor",)),
+    (dict(full_1=_bad("VIO rate fell to 22.0 Hz"), full30_1=_bad("tracking lost in 3.0 % of the messages")), ("smaller VLM", "this is the result")),
     (dict(full_1=dict(_bad("VIO rate fell"), before=dict(PH, rate_hz_worst_window=20.0))), ("weak even without the VLM",)),
     (dict(full_1=GOOD, flyzone_1=_bad("back on the mark the position was 0.60 m off", drift_m=0.6)), ("NOT good", "Posters")),
     (dict(full_1=dict(GOOD, cut_check=dict(frees_gpu=False))), ("does not free the GPU",)),
     (dict(full_1=_bad("x", vlm_cut_off=40, vlm_answers=3)), ("More VLM calls were cut off",)),
-    (dict(full_1=GOOD, wall_off=dict(WALL, block_events=2)), ("NOT good: posters or tape on plain walls",))])
+    (dict(full_1=GOOD, wall_off=dict(WALL, block_events=2)), ("NOT good: posters or tape on plain walls",)),
+    (dict(full_1=GOOD, wall_off=dict(WALL, first_block_dist_m=[1.2, 0.6, 1.1, 1.2, 1.1])), ("NOT good: posters or tape on plain walls",))])  # docs/PLAN.md, section 7: at 0.8 m or more
 def test_what_follows(tmp_path, tests, words):
     assert _has(_day(tmp_path, **tests), *words)
 
