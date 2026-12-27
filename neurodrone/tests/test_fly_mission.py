@@ -276,6 +276,22 @@ def test_landing_is_ordered_until_px4_does_it():
     assert fl.outcome == "done" and d.calls.count("land") >= 2 and not d.s.armed
 
 
+def test_motors_that_go_on_after_the_landing(monkeypatch):
+    """Without VIO and without barometer PX4 has no height, does not notice the ground and keeps the motors near hover thrust (its own simulator, 27 Dec 2026:
+    3 flights in which both were gone). Only a person can end that, so he has to be told soon and what to look for."""
+    monkeypatch.setattr(fm, "MOTORS_STILL_ON_S", 0.4)
+
+    def plan(fl, d, feed, t):
+        d.on_the_table = True
+        if "land" in d.calls and d.s.down_m >= d.floor:
+            seen = plan.__dict__.setdefault("t", t)
+            d.s.armed = t - seen < 1.0  # the person at the emergency stop
+    fl, d, _, said = _fly("hover", plan, seconds=0.5)
+    told = [x for x in said if "motors are still on" in x]
+    assert 2 <= len(told) <= 4 and all("on the ground" in x and "EMERGENCY STOP" in x for x in told) and not d.s.armed
+    assert fm.MOTORS_STILL_ON_S == 0.4
+
+
 def test_px4_taking_up_the_old_commands_again_is_landed_again():
     """PX4 v1.17: its own landing after a loss of the VIO ends as soon as the VIO is back, and it returns to OFFBOARD."""
     def plan(fl, d, feed, t):

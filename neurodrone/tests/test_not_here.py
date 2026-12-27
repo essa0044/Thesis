@@ -136,7 +136,9 @@ def test_round_turns_one_way_and_leaves_no_seam():
     assert twice.everywhere() and 690 < turned < 725
 
 
-def test_the_flight_program_knows_the_round_search():
+def test_the_flight_program_searches_actively_and_knows_the_others():
+    """27 Dec 2026, the box in 24 directions: found after 33 s on average (active), 40 s (round), 65 s (sweep)."""
+    assert fm.arguments(["mission", "--instruction", "the red box"]).search == "active" == fm.arguments(["carry", "--instruction", "the red box"]).search
     assert fm.arguments(["mission", "--instruction", "the red box", "--search", "round"]).search == "round"
     assert F.Pilot(_args(search="round", looks=2), DEPTH_CAM).searcher.offsets == M.ROUND
 
@@ -162,11 +164,12 @@ def test_a_new_search_begins_at_zero():
 
 
 # ---------------------------------------------------------------- the flight program
-def test_the_drone_lands_and_says_so(monkeypatch):
-    fl, d, rows, said = TF._fly("mission", answer=lambda: NOTHING, monkeypatch=monkeypatch, yaw_rate=60)
+@pytest.mark.parametrize("search, answers", [("active", range(10, 18)), ("sweep", range(12, 15))])
+def test_the_drone_lands_and_says_so(monkeypatch, search, answers):
+    fl, d, rows, said = TF._fly("mission", answer=lambda: NOTHING, monkeypatch=monkeypatch, yaw_rate=60, search=search)
     assert fl.outcome == "not found" and "the red box" in fl.why and not d.s.armed and "land" in d.calls
     assert any("the red box" in x and "LANDING" in x for x in said)
-    assert 12 <= [k for k, _ in rows].count("vlm") <= 14
+    assert [k for k, _ in rows].count("vlm") in answers
 
 
 def test_switched_off_it_searches_until_the_time_is_up(monkeypatch):
@@ -174,13 +177,14 @@ def test_switched_off_it_searches_until_the_time_is_up(monkeypatch):
     assert fl.outcome == "timeout"
 
 
-def test_an_object_in_the_last_direction_is_still_found(monkeypatch):
+@pytest.mark.parametrize("search, seen_within", [("active", 28), ("sweep", 10)])  # deg from the middle of the picture
+def test_an_object_in_the_last_direction_is_still_found(monkeypatch, search, seen_within):
     d = TF.Drone()
 
     def answer():
         off = abs((d.s.yaw_deg - 180 + 180) % 360 - 180)
-        return '{"found": true, "box": [450, 450, 550, 550]}' if off < 10 else NOTHING
-    fl, d, rows, said = TF._fly("mission", answer=answer, monkeypatch=monkeypatch, drone=d, yaw_rate=60, vmax=1.0)
+        return '{"found": true, "box": [450, 450, 550, 550]}' if off < seen_within else NOTHING
+    fl, d, rows, said = TF._fly("mission", answer=answer, monkeypatch=monkeypatch, drone=d, yaw_rate=60, vmax=1.0, search=search)
     assert fl.outcome == "arrived" and d.s.north_m < -5
 
 

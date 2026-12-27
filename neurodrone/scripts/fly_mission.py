@@ -50,6 +50,11 @@ IN_THE_AIR = ("OFFBOARD",)
 
 
 # ----------------------------------------------------------------------------- options
+# A landing from 1.2 m takes 2-4 s, then 4-6 s until PX4 switches the motors off (its own simulator). When it has no height any more - VIO gone and barometer gone - it does
+# not notice the ground and never does: the drone stands there with the motors near hover thrust until a person presses the emergency stop.
+MOTORS_STILL_ON_S = 12.0
+
+
 def arguments(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=["carry", "bench", "hover", "line", "square", "mission"])
@@ -67,8 +72,9 @@ def arguments(argv=None):
     ap.add_argument("--max-time", type=float, default=None, help="land after this many s in the air (default 180; carry: end after 300)")
     ap.add_argument("--hover-s", type=float, default=3.0, help="stay this long at the goal")
     ap.add_argument("--standoff", type=float, default=1.5, help="stop this far before the target (m)")
-    ap.add_argument("--search", choices=["sweep", "active", "round"], default="sweep",
-                    help="where to look while the object is not seen: from side to side (sweep), where the answers so far leave most (active), once around (round)")
+    ap.add_argument("--search", choices=["active", "sweep", "round"], default="active",
+                    help="where to look while the object is not seen: where the answers so far leave most, and towards a box that is cut off (active); from side to side (sweep); once around "
+                         "(round). With the box in 24 directions, PX4's own simulator, 27 Dec 2026: found after 33, 65 and 40 s on average (results/search_directions)")
     ap.add_argument("--looks", type=int, default=2,
                     help='every direction was in so many pictures and the VLM never saw the object: "not found", land (2 = once around, about 2 minutes; 0 = search until --max-time)')
     ap.add_argument("--vlm-when", choices=["search", "always"], default=None,
@@ -514,9 +520,9 @@ class Flight:
                     await asyncio.wait_for(self.veh.land(), 1.0)
                 except Exception as e:  # noqa: BLE001
                     self.event("landing refused", error=repr(e)[:200])
-            if now - told > 15:
+            if now - told > MOTORS_STILL_ON_S:
                 told = now
-                self.say("still not on the ground: EMERGENCY STOP in QGroundControl if something is wrong")
+                self.say(f"the motors are still on, {now - t0:.0f} s after the order to land. If the drone stands on the ground, or if something is wrong: EMERGENCY STOP in QGroundControl")
             await asyncio.sleep(0.05)
 
     async def bench(self) -> None:
