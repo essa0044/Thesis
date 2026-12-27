@@ -177,7 +177,8 @@ def fly_one(a, inst, case, seed):
     for left in (f"fly_mission.py .*--sim-instance {inst} ", f"px4_link .*--sysid {inst + 1} "):  # from a flight that was broken off
         subprocess.run(["pkill", "-9", "-f", left], check=False)
     cable = Cable(inst)
-    procs, person, res = {}, None, dict(case=case, seed=seed, name=name, mode=mode, fault=fault, phase=phase, world=world, imu_noise=a.imu_noise)
+    procs, person, res = {}, None, dict(case=case, seed=seed, name=name, mode=mode, fault=fault, phase=phase, world=world, imu_noise=a.imu_noise,
+                                    reanchor=os.environ.get("ND_REANCHOR") == "1")
     env = dict(os.environ, PYTHONUNBUFFERED="1")
     procs["px4"], px4log, build = S.start_px4(px4, params)
     try:
@@ -326,6 +327,8 @@ def expected(r):
     """What should have happened in this case -> (did it?, in words)."""
     fault, down = "none" if r["fault"].startswith("miss") else r["fault"], r.get("landed") and not r.get("error")
     t, m = r.get("ground_after_s"), r.get("ground_dist_m")
+    if fault == "newframe0.8" and r.get("reanchor"):
+        fault = "lost0.8"  # its new coordinates are laid onto the old ones: the mission goes on
     if r["mode"] == "bench":
         if fault == "none":
             return r.get("outcome") == "done", "armed on the ground, DISARM ends it"

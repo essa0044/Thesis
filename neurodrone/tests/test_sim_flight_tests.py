@@ -104,6 +104,9 @@ def test_the_vios_own_coordinate_system():
     # after a loss it begins again with another heading: land at once
     away = dict(mode="mission", fault="newframe0.8", phase="away", flew=True, landed=True, error=None, outcome="aborted", ground_after_s=5.0, ground_dist_m=0.4)
     assert T.expected(away)[0] and not T.expected(dict(away, ground_dist_m=3.0))[0]
+    # with ND_REANCHOR=1 the link lays the new coordinates onto the old ones: then the mission has to go on
+    laid = dict(away, reanchor=True, outcome="arrived", target_m=1.6, closest_m=1.6, ground_after_s=30.0, ground_dist_m=2.8)
+    assert T.expected(laid)[0] and not T.expected(dict(laid, reanchor=False))[0] and not T.expected(dict(laid, outcome="aborted"))[0]
     # started on a table: the height counts from the floor on which the drone stands
     table = dict(mode="hoverlow", fault="table", phase="", flew=True, landed=True, error=None, outcome="done", highest_m=0.74, closest_m=2.0)
     assert T.expected(table)[0] and not T.expected(dict(table, highest_m=0.39))[0] and not T.expected(dict(table, outcome="aborted"))[0]

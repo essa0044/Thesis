@@ -10,7 +10,7 @@ Per run (from the JSONL log and the world file the run used):
   standoff_m       final horizontal distance from the drone's centre to the target's surface (aim: 1.5 m)
   right_target     the object closest to the final position is the one named in the instruction
   pole_surface_m   closest horizontal distance from the drone's centre to any pole's surface during the flight
-  prop_clear_m     pole_surface_m - PROP_RADIUS_M (X500 V2: arm 0.25 m + half a 13" propeller = ~0.42 m);
+  prop_clear_m     pole_surface_m - PROP_RADIUS_M (the simulated X500: arm 0.25 m + half a 13" propeller = ~0.42 m; the real kit's 10" propellers reach 0.38 m);
                    < 0 means a propeller would have touched the pole
   blocked_s, avoid_s   time spent stopped by the guard / going around
   vlm_n, vlm_found, vlm_first_s, vlm_median_s, vlm_p90_s   VLM calls, share that found the target, latency of the

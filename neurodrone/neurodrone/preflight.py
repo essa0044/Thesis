@@ -47,7 +47,7 @@ def judge(f: dict, mode: str, vlm: bool, lim: dict = LIMITS) -> List[Check]:
         if f["askew"] is not None:
             turned, tilted = f["askew"]
             add("heading", turned <= lim["turned_deg"], f"PX4 and the VIO look {turned:.0f} deg apart (at most {lim['turned_deg']:.0f})" + (
-                "" if turned <= lim["turned_deg"] else ". The VIO was started again while PX4 went on: cut the Pixhawk's power (USB and battery), wait 5 s, on again"),
+                "" if turned <= lim["turned_deg"] else ". The VIO was started again while PX4 went on: restart the Pixhawk (px4_params.py reboot, wait 15 s)"),
                 "warn" if hand else "NO")
             add("level", tilted <= lim["tilted_deg"], f"what is level for the VIO is tilted by {tilted:.1f} deg (at most {lim['tilted_deg']:.0f})" + (
                 "" if tilted <= lim["tilted_deg"] else ". Start the VIO again while the drone stands level on the floor. The same again: the camera is not mounted level"),
@@ -61,8 +61,9 @@ def judge(f: dict, mode: str, vlm: bool, lim: dict = LIMITS) -> List[Check]:
         if f.get("px4_log") is not None:
             add("PX4's log", f["px4_log"], "keeps the visual positions" if f["px4_log"] else "would leave the visual positions out: px4_params.py apply --profile log --yes, then restart the Pixhawk", "warn")
         b = f["battery"]
-        add("battery", b is not None and b >= lim["battery"], "not known" if b is None else f"{100 * b:.0f} % (at least {100 * lim['battery']:.0f})",
-            "NO" if flies else "warn")
+        # with the USB cable in, PX4 v1.17.0 skips its power check (powerCheck.cpp): it arms without a battery, and the motors start when somebody plugs one in
+        add("battery", b is not None and b >= lim["battery"], "PX4 sees none: battery in first, then arm" if b is None else f"{100 * b:.0f} % (at least {100 * lim['battery']:.0f})",
+            "NO" if flies or (b is None and mode == "bench") else "warn")
     if vlm:
         add("VLM", f["vlm_s"] is not None, "no answer" if f["vlm_s"] is None else f"answered in {f['vlm_s']:.1f} s: {f['vlm_text'][:80]}")
         add("VLM's priority", bool(f["priority"]), "last in line for the processor" if f["priority"] else "not set: bash jetson/vio/nd_priority.sh on", "warn")

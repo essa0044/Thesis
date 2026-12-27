@@ -1,0 +1,251 @@
+# Jetson: how it was set up, and stages 1 to 3 (done)
+
+What was done between 3 and 11 December 2026, with every command. Needed again only when the Jetson has to be set up from nothing (dead SD card without an image), or when a finished stage is to be repeated.
+**Everything that is still to come stands in `jetson/README.md`.**
+
+## 0. Set-up from nothing
+
+**As set up on 3-4 Dec 2026** (SD-card route; the NVMe route with SDK Manager is the alternative):
+
+| Part | State |
+|---|---|
+| System | JetPack 6.2.1 (L4T R36.4.4) SD-card image on a 32 GB microSD; user `essa04`, host name `jetson` |
+| Work SSD | Lexar NM620 2 TB, one ext4 partition `work`, mounted at **`/ssd`** by `/etc/fstab` (UUID, `nofail`) |
+| Link | USB-C to the workstation: `ssh essa04@192.168.55.1` (the Jetson is 192.168.55.1, the PC .100) |
+| Internet | through the workstation (NAT) or a phone's hotspot; `jetson/README.md`, "Internet for the Jetson" |
+
+The SD card has ~7 GB free, so everything big goes on `/ssd`: `~/nd_venv`, `~/nd_data`, `~/nd_results` are links to
+`/ssd/...`, the repository is `/ssd/Thesis`, Ollama's models `/ssd/ollama` and Docker's storage `/ssd/docker`
+(both set by the set-up scripts when `/ssd` is mounted).
+
+**Internet** through the workstation or a phone's hotspot: `jetson/README.md`, "Internet for the Jetson".
+
+**Steps:**
+
+1. `sudo apt update && sudo apt upgrade -y && sudo reboot` (stays on JetPack 6.2.x), then
+   `sudo apt install -y git python3-venv python3-pip screen`.
+2. `mkdir -p /ssd/nd_venv /ssd/nd_data /ssd/nd_results && ln -s /ssd/nd_venv ~/nd_venv && ln -s /ssd/nd_data ~/nd_data && ln -s /ssd/nd_results ~/nd_results`
+3. `cd /ssd && git clone https://github.com/essa0044/Thesis.git && cd Thesis`
+4. `bash jetson/setup_tools.sh --check`, then `bash jetson/setup_tools.sh --ollama --model --data`
+   (venv, Python packages, Ollama with its models on `/ssd/ollama`, `qwen3-vl:4b-instruct`, 2.2 GB of benchmark
+   data, unit tests).
+5. No desktop: `sudo systemctl set-default multi-user.target && sudo reboot` - the desktop takes ~1 GB of the
+   8 GB the VLM needs (undo: `graphical.target`). The stage-1 report warns if it still runs.
+6. Power mode MAXN SUPER: `bash jetson/setup_vio.sh` sets it (step 2), or `sudo nvpmodel -m <id of MAXN_SUPER>`
+   (`grep MAXN_SUPER /etc/nvpmodel.conf`) and `sudo jetson_clocks`. Check: `nvpmodel -q`.
+7. Swap on the SSD instead of zram (zram swaps into compressed RAM - counterproductive when RAM is what runs out; the
+   GPU's memory, i.e. the VLM, is never swapped, so this is a safety net for the rest of the system, not more VLM memory):
+   `sudo fallocate -l 16G /ssd/swapfile && sudo chmod 600 /ssd/swapfile && sudo mkswap /ssd/swapfile`,
+   `echo '/ssd/swapfile none swap sw,nofail 0 0' | sudo tee -a /etc/fstab`, `sudo systemctl disable nvzramconfig`,
+   `sudo reboot`; check `swapon --show` (16G file, no zram).
+8. Check the tegrastats parser on the real board once:
+   `tegrastats --interval 1000 | head -1 | ~/nd_venv/bin/python -c "import sys; sys.path.insert(0,'neurodrone'); from neurodrone.jetson import parse_tegrastats as p; print(p(sys.stdin.readline()))"`
+   (RAM, GPU clock, temperatures and VDD_IN must all appear).
+
+**Ollama's prompt cache must be off** (`LLAMA_ARG_CACHE_RAM=0` in its service; `setup_tools.sh` sets it). Ollama
+0.40's llama-server keeps every prompt with its picture (~160 MB each) in a RAM cache of up to 8 GiB by default; with a
+new picture every answer this filled the 8 GB board after ~15 answers and froze it (4 Dec 2026; found with
+`bash jetson/memtest.sh`, see ollama/ollama#18264). The stage-1 report warns if the cache is still on.
+
+Long runs (stage 1 takes 4-5 h) go inside `screen -S stage1` on the Jetson, so a dropped ssh does not stop them
+(Ctrl+A D to leave it running, `screen -r stage1` to come back).
+
+Below, `PY=~/nd_venv/bin/python` and `ND=neurodrone/scripts`.
+
+## Stage 1: the VLM on the Jetson (no camera, no drone)
+
+```
+$PY $ND/jetson_vlm_bench.py all --data ~/nd_data --out ~/nd_results/stage1
+```
+
+About 4-5 hours, inside `screen -S stage1`; nothing else may run on the board. Phases: `info` (JetPack, power mode,
+Ollama version, model digest; it warns if the power mode is not MAXN SUPER, the desktop is running, or the digest is not
+the workstation's 84f7ed8042fa), `cold` (load time, first answer), `latency` (50 answers, a new picture each), `soak`
+(30 min non-stop with tegrastats), `sizes` (20 answers each at 448, 640, 896 and 1024 px: what a smaller picture saves
+on this board), `accuracy` (RefDrone test, all 1,304 queries, and gRefCOCO val seed 0, at 896 px through
+`bench_grounding.py --api ollama`), `report`. Each phase can be run alone.
+
+Result: `~/nd_results/stage1/report.md` with the pass checks - median answer <= 10 s, accuracy within 2 points of the
+workstation (RefDrone 0.683 at 896 px), >= 1 GB memory free, no throttling - the split of every answer into
+prefill (reading the prompt and the image) and decode (writing the answer), and the picture-size table.
+
+Fallback models (not part of `all`; about 5 GB more on `/ssd`):
+```
+ollama pull qwen3-vl:2b-instruct && ollama pull qwen3-vl:2b-instruct-q8_0 && ollama pull lfm3-vl:2b
+$PY $ND/jetson_vlm_bench.py models --out ~/nd_results/stage1 && $PY $ND/jetson_vlm_bench.py report --out ~/nd_results/stage1
+```
+Load time, share on the GPU, free memory and answer time of each, the main model loaded again at the end. If the 4B
+fails a check, run the whole bench with the fallback (`--model ...`, a new `--out`) or with smaller pictures
+(`--max-side 640`).
+
+`vlm_warmup.py` (used by the simulation series) now prints the same prefill/decode split.
+
+## Stage 2: the Jetson's VLM in the closed loop with Gazebo
+
+**2a (ready): only the VLM on the Jetson.** PX4, Gazebo and the mission program run on the workstation's Ubuntu side
+(its RTX 6000 renders Gazebo); every VLM answer comes from the Jetson over the USB link. The VLM is the part whose
+delay changes from the workstation (0.6 s) to the Jetson (stage 1), so this gives the closed-loop result with the
+real delay - the main measurement of stage 2.
+
+1. Jetson: `bash jetson/setup_tools.sh --listen` (Ollama on 0.0.0.0:11434). Check from the workstation:
+   `curl http://192.168.55.1:11434/api/version`.
+2. Workstation, once: `OLLAMA_URL=http://192.168.55.1:11434 bash neurodrone/sim/setup_sim_ubuntu.sh` (PX4, Gazebo,
+   `~/nd-venv`).
+3. Network share of the delay: `~/nd-venv/bin/python neurodrone/scripts/vlm_warmup.py --ollama http://192.168.55.1:11434 --calls 10`
+   on the workstation; compare with stage 1's latency (the same call on the Jetson itself).
+4. Jetson, before the series (inside `screen -S stage2`): `sudo nvpmodel -q` (MAXN_SUPER) and `sudo jetson_clocks`
+   (does not survive a reboot), then log its health for the whole series:
+   `$PY $ND/jetson_tegra_log.py --out ~/nd_results/stage2/tegra_$(date +%m%d_%H%M).jsonl` (Ctrl+C after the series:
+   peak memory, temperature, power, GPU busy share and whether the busy GPU clock fell, in `*_summary.json`).
+5. The series, workstation, inside `screen -S series` (nothing else may use the Jetson meanwhile): the same 60 runs
+   as Chapter 5's final series (3 targets x 2 worlds x 5 runs, sweep then active search), so the two tables compare
+   one to one and only the VLM's delay differs (laptop CPU ~50 s, Jetson ~5 s):
+   `cd neurodrone && OLLAMA=http://192.168.55.1:11434 HEADLESS=1 bash sim/run_series.sh && OLLAMA=http://192.168.55.1:11434 HEADLESS=1 SEARCH=active bash sim/run_series.sh`
+   (about 80 min on 7 Dec 2026 - passed, `results/jetson/stage2/`; `RUNS=2` for a quicker subset). The table (`summary.md`) also lists the control-loop rate per group
+   (slowest run's median Hz, and the largest share of steps later than 75 ms), the simulation speed (RTF; must stay
+   near 1, the VLM delay is real time) and the failed VLM calls (an HTTP error or reset from the Jetson's Ollama;
+   each costs an answer's time; `vlm_error` lines in the run logs carry Ollama's own reason).
+   Check on the first run that the warm-up line says `all of it on the GPU` and `server http://192.168.55.1:11434`,
+   and a median near 5 s (the workstation's own GPU answers in ~0.6 s, so the delay shows which machine answered).
+
+**2b (optional, untested): the mission program on the Jetson as well** ("20 Hz held on the Jetson"). The Jetson then
+needs Gazebo's transport library to receive the camera topics over the network: `python3-gz-transport13` (Gazebo
+Harmonic, arm64 packages from packages.osrfoundation.org), the same `GZ_PARTITION` on both machines and
+`GZ_IP=192.168.55.1` / `192.168.55.100`, and PX4's MAVLink sent to the Jetson
+(`sim_mission.py --connect udpin://0.0.0.0:14540` there; in the PX4 shell a second MAVLink instance
+`mavlink start -u 14581 -o 14540 -t 192.168.55.1 -m onboard -r 4000000`).
+The 20 Hz loop on the Jetson is also measured in stage 4 (replay) and stage 5 (bench), with the real camera.
+
+## Stage 3: the RealSense on a tripod (no drone)
+
+**Camera set-up (7 Dec 2026):** D435i, firmware 5.16.0.1 as delivered, on a blue USB-A port (USB 3.2). librealsense's
+udev rules: `sudo wget -O /etc/udev/rules.d/99-realsense-libusb.rules https://raw.githubusercontent.com/IntelRealSense/librealsense/master/config/99-realsense-libusb.rules && sudo udevadm control --reload-rules && sudo udevadm trigger`.
+The pip `pyrealsense2` (2.59.2) on the host gives colour + depth but **no IMU**: it reads the IMU through kernel
+HID-sensor drivers that JetPack does not ship (`modinfo hid_sensor_accel_3d`: not found), so no "Motion Module" appears.
+On a level tripod the tools can do without it (`--no-imu --roll 0 --pitch 0`).
+
+### Route 1 (decided 7 Dec, done before the stage-3 tests): the IMU through the Isaac ROS container
+
+NVIDIA's Isaac ROS 3.2 RealSense image (the VIO container of stage 6, Bernas's set-up) builds librealsense 2.55.1 from
+source with `-DFORCE_RSUSB_BACKEND=true` and the Python bindings (`isaac_ros_common` release-3.2,
+`docker/scripts/build-librealsense.sh`): RSUSB talks to the camera through libusb and needs no kernel drivers, so the IMU
+works inside the container. Doing it now also tests the stage-6 container early. Isaac ROS 3.2 is still NVIDIA's
+supported path for Orin on JetPack 6.2 (NVIDIA forum, July 2026; 4.x needs JetPack 7.2). It **requires D435i firmware
+5.13.0.50** with librealsense 2.55.1 ("any deviation from these versions will break Isaac ROS examples"; release notes:
+firmware 5.16.0.1 brought breaking changes), and our camera came with 5.16.0.1, so the firmware goes back first.
+**Not on the Jetson:** firmware updates on JetPack 6 with IMU cameras can hang in the update mode ("bad optional
+access", RealSense support forum) - use a PC.
+
+**A. [LAPTOP] Firmware 5.16.0.1 -> 5.13.0.50** (Windows, ~15 min; the viewer is a single program file, no installation)
+1. Download `Intel.RealSense.Viewer.exe` of SDK 2.55.1 (the container's version):
+   https://github.com/realsenseai/librealsense/releases/download/v2.55.1/Intel.RealSense.Viewer.exe
+2. Download firmware 5.13.0.50: https://dev.realsenseai.com/docs/firmware-releases-d400/ - the row "5.13.0.50"
+   (Sep 2022, download ID 19295); unzip it: you need `Signed_Image_UVC_5_13_0_50.bin`.
+3. Unplug the camera from the Jetson and plug it into the laptop (USB 3 port, the camera's own cable).
+4. Start `Intel.RealSense.Viewer.exe`. If it offers to update to the "recommended" firmware: **no** (that would go to
+   the newest). In the camera's panel open the menu **More (the ≡ button) -> Update Firmware...**, choose the `.bin`,
+   wait for 100 % (about a minute) without touching the cable. **Info** must then show firmware 5.13.0.50.
+5. Close the viewer, plug the camera back into the Jetson's blue USB-A port.
+   If the camera shows up as "recovery" after a failed update: same menu again, or
+   `Intel.RealSense.FW.Update.exe -r -f Signed_Image_UVC_5_13_0_50.bin` (same release page).
+
+**A' (instead of A, no laptop needed). [WORKSTATION] Firmware with `neurodrone/scripts/rs_fw_update.py`** (pip
+pyrealsense2, does what Intel's rs-fw-update does): firmware zip from the page in A.2 into ~/Downloads, camera on a
+blue USB port of the workstation, then `python3 -m venv ~/rs_venv && ~/rs_venv/bin/pip install pyrealsense2`, the udev
+rules (command under "Camera set-up" above) and `~/rs_venv/bin/python ~/Thesis/neurodrone/scripts/rs_fw_update.py ~/Downloads/<the zip>`.
+
+**B. [WORKSTATION] internet for the Jetson** (only if the workstation or the Jetson restarted since the last time): the
+two blocks under "Internet for the Jetson" in `jetson/README.md`. Check **[JETSON]** `ping -c 2 nvcr.io`.
+
+**C. [JETSON] host set-up** (normal ssh window, ~10 min + downloads)
+```
+cd /ssd/Thesis && git pull
+bash jetson/setup_vio.sh --check      # what is missing; changes nothing
+bash jetson/setup_vio.sh              # asks for the sudo password
+```
+It sets Docker's storage to `/ssd/docker` with the NVIDIA runtime, installs buildx if missing, raises the USB buffer for
+the camera (usbfs 1000 MB, service `nd-usbfs`), installs the udev rules, clones `isaac_ros_common` (release-3.2) and
+Bernas's VSLAM-UAV into `/ssd/workspaces/isaac_ros-dev`, writes the image key `ros2_humble.realsense`, and mounts
+`/ssd/Thesis` and `/ssd/nd_results` into the container (`~/.isaac_ros_dev-dockerargs`). Step 8 must report
+**firmware 5.13.0.50**. If it says "log out and in again (docker group)": `exit`, ssh in again, run it once more.
+Then `source ~/.bashrc`.
+
+**D. [JETSON] build and enter the container** (first time 30-90 min: NVIDIA's base image, then librealsense compiles)
+```
+screen -S ros                         # a dropped ssh must not stop the build
+cd $ISAAC_ROS_WS/src/isaac_ros_common && ./scripts/run_dev.sh -d $ISAAC_ROS_WS
+```
+The camera must be plugged in **before** the container starts. At the end the prompt is
+`admin@jetson:/workspaces/isaac_ros-dev$` = inside the container. A second shell in the same container: in `screen`
+Ctrl+A C, then the same `run_dev.sh` line (it attaches to the running container). `exit` leaves the container (it is
+deleted; the image stays, so the next start takes seconds).
+
+**E. [JETSON, in the container] IMU check** (camera on its tripod, level - phone spirit level on top of the camera)
+```
+bash /ssd/Thesis/jetson/vio/nd_py.sh scripts/imu_check.py --level --tilt-test
+```
+First lines: the camera with firmware 5.13.0.50, USB 3.2 and a sensor list that includes **Motion Module**. Then 20 s
+still, then it asks you to tilt the camera nose-down and right-side-down. Must end with `PASS` (rates, gravity
+9.81 +- 0.3 m/s^2, gyro bias < 0.05 rad/s, roll/pitch within 2 deg when level, tilt signs right). A FAIL on the level
+or tilt check means the axis convention in `neurodrone/realsense.py` (`attitude_from_accel`) is wrong for this camera:
+stop and fix it before the IMU levels the guard. The ROS driver as the VIO will use it (same container):
+```
+ros2 launch realsense2_camera rs_launch.py enable_gyro:=true enable_accel:=true unite_imu_method:=2 enable_color:=false enable_depth:=false
+# second shell in the container:
+ros2 topic list | grep imu && ros2 topic hz /camera/camera/imu      # about 200 Hz
+```
+Ctrl+C both. **F (optional, overnight): still IMU data for the Allan variance** (only needed if the VIO with IMU fusion
+is unstable on the default noise values, which NVIDIA advises to keep):
+`bash /ssd/Thesis/jetson/vio/nd_py.sh scripts/imu_check.py --seconds 10800 --csv --out ~/nd_results/stage6/imu_static`
+(camera on a firm table, nothing touching it, nothing else running).
+
+If route 1 fails (no Motion Module even in the container): (a) JetsonHacks' prebuilt RealSense kernel modules
+(github.com/jetsonhacks/jetson-orin-librealsense; built for L4T 36.4.3, kernel 5.15.148-tegra = ours, but we run 36.4.7),
+or (b) Intel's RSUSB build on the host (`scripts/libuvc_installation.sh` in librealsense, plus
+`-DBUILD_PYTHON_BINDINGS=true -DPYTHON_EXECUTABLE=$HOME/nd_venv/bin/python`). The drone itself flies on the Pixhawk 6C's
+own IMUs; the camera's IMU serves the VIO's IMU fusion (optional in Isaac ROS VSLAM) and the levelling of the guard.
+
+**Result 8 Dec 2026 (route 1 done):** firmware 5.13.0.50 flashed on the Windows laptop with the RealSense Viewer
+2.55.1; Docker 29 needed `"features": {"containerd-snapshotter": false}` (else the image filled the SD card; now in
+`setup_vio.sh`); container built in ~50 min. `rs-enumerate-devices`: Motion Module, accel 100/200 Hz, gyro 200/400 Hz.
+ROS driver: `/camera/imu` (not `/camera/camera/imu`) at 198-200 Hz; still: gyro ~0.005 rad/s; upright and level the
+accelerometer reads **(0.25, -9.70, -0.13) m/s^2** (|g| 9.70), lenses down z = -10.2: the "up" convention that
+`attitude_from_accel` assumes - confirmed. (On the lab's printed bracket the camera hangs upside down: y = +9.2.)
+**But** the container's librealsense build installs only `pyrsutils`, not the `pyrealsense2` module itself, so
+`nd_py.sh` / `imu_check.py` cannot run there; stage 3 runs on the host with `--no-imu` (level tripod). If our own
+tools need the IMU later (stage 4 recordings), either build the Python wrapper into `/ssd` or read `/camera/imu` via ROS.
+
+**Host or container?** Only one process can own the camera. The stage-3 tools run in either: in the container with
+`bash /ssd/Thesis/jetson/vio/nd_py.sh scripts/realsense_bench.py ...` (IMU levelling), or on the host with
+`$PY $ND/realsense_bench.py ... --no-imu` (level tripod). The host's Ollama serves both (the container uses the host
+network). If the host tools find no camera after the container used it, unplug and replug it.
+
+### The stage-3 tests
+
+How many, in which order and how to set them up: `docs/PLAN.md` at commit `0307ae8`, "Stage 3 measurement protocol". The commands
+(in the container put `bash /ssd/Thesis/jetson/vio/nd_py.sh` in front; on the host write `$PY $ND/realsense_bench.py`
+instead of `scripts/realsense_bench.py` and add `--no-imu`):
+
+```
+scripts/realsense_bench.py depth  --emitter both --surface "plain wall" --out ~/nd_results/stage3/depth
+scripts/realsense_bench.py vlm    --instructions "the red box" "the green box" "the blue barrel" --condition "distractors" --out ~/nd_results/stage3/vlm
+scripts/realsense_bench.py vlm-score ~/nd_results/stage3/vlm/review.csv
+scripts/realsense_bench.py guard  --duration 180 --out ~/nd_results/stage3/guard_box_on
+scripts/realsense_bench.py timing --duration 60 --out ~/nd_results/stage3/timing            # then again with --vlm-load
+```
+
+- `depth`: camera square on to a wall or board; type the distance measured with the tape **from the camera's front
+  glass** (0.5, 1, 1.5, 2, 3, 4, 5, 6 m); the script adds the 4.2 mm by which the depth origin lies behind the glass
+  (D400 datasheet). The same distance typed again = a repetition. Measures error, noise, spread and fill with the dot
+  projector on AND off (the visual odometry wants it off, so this decides what the guard loses - fill on plain walls!),
+  saves a depth-over-colour overlay per distance (RGB-depth alignment) and ends with the noise model sigma = a Z^2.
+- `vlm`: the three targets (+ distractors) in view; per target type its **forward** distance (along the floor line
+  straight ahead of the camera, front glass to the object's front face) or `absent`; 5 answers per position; one run
+  per arrangement, all into the same folder (positions keep counting). Then open `index.html`, fill `correct` (y/n)
+  in `review.csv` and run `vlm-score` (found rate, wrong-object rate, not-found when absent, per position whether most
+  answers were right - what the 2-of-3 consensus needs - and distance from box + depth against the truth).
+- `guard`: move an object towards the camera; it beeps at the first stop; compare with the tape (should be 1.2 m or
+  the 2 s time to contact at `--speed`). Pointed at an empty floor or wall it must not block (false stops).
+- `timing`: frame age, frames missed, the guard's time per frame and the gaps between frames, with and without the VLM
+  running: `loop_20hz_ok` must be true with `--vlm-load` (the 20 Hz check stage 2 left open). Also roll/pitch from the
+  IMU - **on a level tripod both near 0**.

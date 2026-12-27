@@ -128,3 +128,85 @@ def test_waiting_for_the_camera_says_what_is_missing(tmp_path):
     with pytest.raises(TimeoutError, match="nd_vslam.sh full"):
         cam.wait(timeout_s=0.2)
     assert time.monotonic() - t < 2
+
+
+# ---------------------------------------------------------------- the VIO begins again at zero after a loss
+def _q(deg):
+    import math
+    return (0.0, 0.0, math.sin(math.radians(deg) / 2), math.cos(math.radians(deg) / 2))
+
+
+def _heading(q):
+    import math
+    return math.degrees(math.atan2(2 * (q[3] * q[2] + q[0] * q[1]), 1 - 2 * (q[1] ** 2 + q[2] ** 2)))
+
+
+def _walk(anchor, *poses, t0=0.0):
+    return [anchor.pose(t0 + i / 60, p, q) for i, (p, q) in enumerate(poses)]
+
+
+def test_begun_again_at_zero_goes_on_where_it_was():
+    a = B.Anchor()
+    _walk(a, ((2.0, 1.0, 0.8), _q(90)))
+    a.status(False)
+    a.status(True)
+    p, q = a.pose(1.0, (0.02, 0.0, 0.01), _q(0))
+    assert p == pytest.approx((2.0, 1.0, 0.8), abs=1e-6) and _heading(q) == pytest.approx(90) and a.times == 1
+    p, q = a.pose(1.1, (1.02, 0.0, 0.01), _q(-30))  # 1 m forward in the new coordinates is 1 m to the left in the old ones; then a turn to the right
+    assert p == pytest.approx((2.0, 2.0, 0.8), abs=1e-6) and _heading(q) == pytest.approx(60)
+
+
+def test_a_second_loss_and_one_without_a_word():
+    """The second time only the positions stopped, no status told of a loss."""
+    a = B.Anchor()
+    _walk(a, ((2.0, 0.0, 1.0), _q(45)))
+    a.status(False)
+    a.status(True)
+    _walk(a, ((0.0, 0.0, 0.0), _q(0)), ((1.0, 0.0, 0.0), _q(0)), t0=1.0)
+    p, q = a.pose(3.0, (0.0, 0.0, 0.0), _q(0))
+    assert a.times == 2 and p == pytest.approx((2.7071, 0.7071, 1.0), abs=1e-3) and _heading(q) == pytest.approx(45)
+
+
+def test_a_vio_that_goes_on_is_left_alone():
+    a = B.Anchor()
+    _walk(a, ((2.0, 1.0, 0.8), _q(90)))
+    a.status(False)
+    a.status(True)
+    assert a.pose(1.0, (2.6, 1.0, 0.8), _q(100)) == ((2.6, 1.0, 0.8), _q(100)) and a.times == 0  # the way during the loss is not a new beginning
+    b = B.Anchor()  # still at the start: near zero is where it was
+    _walk(b, ((0.1, 0.0, 0.0), _q(2)))
+    assert b.pose(5.0, (0.12, 0.0, 0.0), _q(3)) == ((0.12, 0.0, 0.0), _q(3)) and b.times == 0
+
+
+def test_poses_of_a_lost_vio_are_no_new_beginning():
+    a = B.Anchor()
+    _walk(a, ((2.0, 1.0, 0.8), _q(90)))
+    a.status(False)
+    a.pose(0.5, (0.0, 0.0, 0.0), _q(0))
+    assert a.times == 0
+    a.status(True)
+    assert a.pose(0.6, (0.0, 0.0, 0.0), _q(0))[0] == pytest.approx((2.0, 1.0, 0.8)) and a.times == 1
+
+
+def test_it_is_off_unless_somebody_asks_for_it(monkeypatch):
+    monkeypatch.delenv("ND_REANCHOR", raising=False)
+    assert B.BridgeCore(shm_dir=None, ports=()).anchor is None
+    monkeypatch.setenv("ND_REANCHOR", "1")
+    assert B.BridgeCore(shm_dir=None, ports=()).anchor is not None
+
+
+def test_a_loss_in_the_middle_of_a_turn_or_on_the_way():
+    """20 degrees per second and 0.5 m/s, 0.8 s without a word: it has gone on turning and flying until the program stopped it."""
+    a = B.Anchor()
+    _walk(a, *[((2.0 + 0.5 * i / 60, 0.0, 1.0), _q(90 - 20 * i / 60)) for i in range(60)])
+    p, q = a.pose(59 / 60 + 0.8, (0.0, 0.0, 0.0), _q(0))
+    assert _heading(q) == pytest.approx(90 - 20 * (59 / 60 + 0.7), abs=0.3) and p[0] == pytest.approx(2.0 + 0.5 * (59 / 60 + 0.7), abs=0.02) and p[2] == pytest.approx(1.0)
+
+
+def test_after_a_loss_the_speed_is_measured_anew():
+    a = B.Anchor()
+    _walk(a, *[((2.0 + 0.5 * i / 60, 0.0, 1.0), _q(0)) for i in range(30)])
+    a.pose(1.4, (0.0, 0.0, 0.0), _q(0))  # begins again
+    p1 = a.pose(1.45, (0.0, 0.0, 0.0), _q(0))[0]  # and stands
+    p2 = a.pose(9.0, (0.0, 0.0, 0.0), _q(0))[0]
+    assert p2 == pytest.approx(p1, abs=1e-6)

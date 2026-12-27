@@ -171,6 +171,7 @@ class Px4Vehicle(Vehicle):
         self._mods = None
         self._deadman = None
         self._told_dead = False
+        self._battery_known = False
 
     def _start_deadman(self) -> None:
         server = getattr(self._sys, "_server_process", None)
@@ -289,10 +290,10 @@ class Px4Vehicle(Vehicle):
         self._st.rot_rate_deg_s = math.degrees(math.sqrt(w.roll_rad_s ** 2 + w.pitch_rad_s ** 2 + w.yaw_rad_s ** 2))
 
     def _on_batt(self, b):
-        r = b.remaining_percent
-        if r is None or (isinstance(r, float) and math.isnan(r)):
-            return  # unknown: leave the previous value (default 1.0)
-        self._st.battery_frac = r / 100.0 if r > 1.5 else float(r)  # API versions differ: 0..1 or 0..100
+        r = b.remaining_percent  # 0 to 100 (MAVSDK 2 and 3); -1: PX4 sees no battery
+        self._battery_known = r is not None and not math.isnan(r) and r >= 0
+        if self._battery_known:
+            self._st.battery_frac = r / 100.0
 
     def _on_pos(self, pv):
         self._last_pos = time.monotonic()
@@ -304,6 +305,10 @@ class Px4Vehicle(Vehicle):
         self._st.north_m, self._st.east_m, self._st.down_m = float(n), float(e), float(d)
         v = pv.velocity
         self._st.vn, self._st.ve, self._st.vd = float(v.north_m_s), float(v.east_m_s), float(v.down_m_s)
+
+    def battery(self) -> Optional[float]:
+        """Share that is left (0 to 1), None: PX4 has not said anything yet, or sees none."""
+        return self._st.battery_frac if self._battery_known else None
 
     # interface ----------------------------------------------------------------
     async def get_state(self) -> VehicleState:

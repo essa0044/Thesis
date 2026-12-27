@@ -714,7 +714,7 @@ async def facts(a, veh, cams, feed, say) -> dict:
         rows = [r for prof in ("vio", "failsafe") for r in compare(prof, cur) if r[0] not in ("EKF2_EV_DELAY", "MAV_USEHILGPS", "EKF2_REQ_NSATS")]
         f.update(px4=s.pos_age_s < 2.0, mode=s.mode, apart=None if apart is None else float(apart),
                  askew=None if turned is None else (float(turned), float(tilted)), params=rows, ev_delay=num.get("EKF2_EV_DELAY"),
-                 cam_offset=a.cam_offset, fence=num.get("GF_ACTION") == 5 and (num.get("GF_MAX_HOR_DIST") or 0) > 0, battery=s.battery_frac,
+                 cam_offset=a.cam_offset, fence=num.get("GF_ACTION") == 5 and (num.get("GF_MAX_HOR_DIST") or 0) > 0, battery=veh.battery(),
                  px4_log=None if "SDLOG_PROFILE" not in num else bool(int(num["SDLOG_PROFILE"]) & 128))
     f.update(vlm_s=None, vlm_text="")
     if a.instruction:

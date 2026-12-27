@@ -1,13 +1,13 @@
 # Plan to the end of the thesis
 
-State of **27 Dec 2026**. This is the single plan from now to the submitted thesis: what happens when, how far the drone is
-built at each point, what is needed for it and what decides whether a step passed. Update it whenever something changes and note the
-change at the bottom. Operating manuals with every command: `jetson/README.md` (Jetson, camera, all stages on the real hardware),
-`neurodrone/sim/README.md` (simulation). Running record: `docs/Report_for_Thesis.md`. The older version with the detailed protocol of
-stages 1-3 (all done): this file at commit `0307ae8`.
+State of **27 Dec 2026**. For Essa: what to do, in which order, what you need for it, and how you see whether it worked. Do one step at a time and send me the results after each.
 
-**Two dates decide the order:** the lab workstation is there until **Thu 14 Jan 2027**; the drone kit has not arrived ("day 0" = the day it
-does). Submission: proposed Fri 9 Apr 2027, latest Fri 30 Apr (no fixed deadline; to be agreed with the supervisor).
+- **Commands:** `jetson/README.md` (everything on the Jetson and the drone), `docs/DRONE_BUILD.md` (building the drone). This plan says *what* and *why*, those two say *how*.
+- **New chat or another model?** Say: *"Read CLAUDE.md and docs/HANDOVER.md in github essa0044/Thesis. I am at step ..."* That is all it needs.
+- **Two dates decide the order:** the lab workstation is there until **Thu 14 Jan 2027**, and the drone kit has not arrived ("day 0" = the day it does).
+  Submission: proposed Fri 9 Apr 2027, latest Fri 30 Apr (no fixed deadline; the supervisor has to agree).
+
+**What is next: step 2** (7-8 January, or earlier if you can get to the Jetson). Until then: the email to the supervisor, the question to the shop, and the things in section 5.
 
 ## 0. Where we are
 
@@ -19,101 +19,142 @@ does). Submission: proposed Fri 9 Apr 2027, latest Fri 30 Apr (no fixed deadline
 | 2c The VLM on a fast graphics card, as on a ground computer; two new flight rules; objects that are not there | 120 of 120; 15 s per mission instead of 29 s with the Jetson (without a radio link); 12 of 12 flights with a missing object flew to nothing | Ch. 6, Report 18.8 |
 | 3 The real camera on a tripod | passed with limits: right object 99 of 105, guard stopped 5 of 5 for box, pole and person | Ch. 6, Report 18.5 |
 | VIO late, lost or gone, in PX4's own simulator | balance never affected; seven traps found, all closed | section 3, Report 18.6 |
-| The flight program of the real drone, in PX4's own simulator | written, 334 flights with failures on purpose: 328 as expected; five of the others met a pole with ten times the sensor noise, in one the motors did not stop. Not yet run on the Jetson | step 6, Report 18.7 |
-| Which search, when the object can be anywhere | the active search finds it in half the time of the sweep (33 s instead of 65 s; 360 simulated flights); it is now the default of the flight program | Ch. 6, Report 18.9 |
-| Not done | 4 (cart), 6a (VIO + VLM on the Jetson); 5-8 need the drone | below |
+| The flight program of the real drone, in PX4's own simulator | 334 flights with failures on purpose: 328 as expected | Report 18.7 |
+| Which search, when the object can be anywhere | the active search needs half the time of the sweep (33 s instead of 65 s; 360 simulated flights) | Ch. 6, Report 18.9 |
+| **Not done** | the VIO beside the VLM on the Jetson (6a), carried missions (4a), everything with the drone (5-8) | below |
+
+All code for the remaining steps is on GitHub since 27 Dec, each part with tests and as far as possible tried in a simulator. **It has not run on the Jetson yet**, so expect small faults at every first time, and send me
+what the screen says.
 
 ## 1. The steps
 
+Every day with the Jetson begins with the same command and ends with the same command:
+
+| | [JETSON] |
+|---|---|
+| begin | `cd /ssd/Thesis && git pull && bash jetson/day.sh` - makes everything ready and lists what is missing. Every line must say `ok` or `note` |
+| end | `bash jetson/pack.sh stage6a` (the name of the stage) - packs the results and shows the line that brings them to the laptop. Then drop the file into the chat |
+
 ### Now, without the drone
 
-**Step 1. Stage 2c** - done on 27 Dec, nothing left to do.
-132 simulated missions on the workstation, all evaluated (`neurodrone/results/stage2c/`). *Computer on the ground against computer on board (RQ3):* the answer comes 12 times faster (0.42 s
-instead of 5.1 s), the mission takes 15 s instead of 29 s, success is the same (60 of 60). So the Jetson costs about 14 s per mission, and the drone needs no Wi-Fi. *The rules of 22 December:* as
-successful and as fast; the drone stops about 2.0 m from the target instead of 1.6 m. *Objects that are not there:* 12 of 12 flights right, but the scenes were simple. **No job needs the
-workstation's graphics card any more, and `git pull` there is fine again.**
+**Step 1. Simulation with the VLM on the workstation** - done on 27 Dec. No job needs the workstation's graphics card any more.
 
-**The set-up for steps 2, 3 and 5:** camera and Jetson fixed on **one board** (wood or a stiff box lid, about 40 x 30 cm; camera at the front edge). Its 30 cm cable is then long enough, you carry the
-board like a tray, and no tripod, cart or helper is needed. Power: the Jetson's own supply on an extension lead. Commands from the laptop over the phone's hotspot. The phone shows in big letters what to
-do and reads it aloud (`--phone`). All of it is described at the beginning of stage 6a in `jetson/README.md`.
+**Step 2. The VIO and the VLM together on the Jetson** - about 2 h at a table, **7-8 Jan at the latest**
+*Why:* the VIO is the program that works out from the camera's pictures where the drone is. It is the drone's legs. Do its positions still come in time while the VLM computes on the same chip? This is the biggest open
+question of the thesis, and nobody has published an answer.
 
-**Step 2. VIO and VLM together on the Jetson** - on a table, 1-2 h, any day now, at the latest 7-8 Jan.
-The VIO is the program on the Jetson that works out from the camera's pictures how the camera has moved. This step answers the main open question: do its positions still come in time while the VLM
-computes on the same chip? Start the VIO, start `vio_load_test.py`, take the board, move it in a loop and lay it back into its outline (tape on the table), once with infrared only and once with
-everything the flight needs. It measures positions per second, the longest pause, how old they are and how far off at the mark, without and with the VLM.
-*Good:* at least 30 per second, no pause over 0.2 s, less than 0.2 m off. *Not good:* 30 pictures per second instead of 60, then a smaller VLM.
-Then 10 minutes on the table, a small program says what to do: does the VIO go on where it was after a loss, or does it begin again at zero? If it begins again, every loss ends the
-flight (with a landing) until I have added a correction.
-Commands: `jetson/README.md`, stage 6a, steps 0-5b.
+| | |
+|---|---|
+| **You need** | Jetson with its power supply, camera with its 30 cm cable, **one board** (wood or a stiff box lid, about 40 x 30 cm), cable ties or tape, extension lead, laptop, phone (hotspot and "loudspeaker"), one thick book. The first time internet for the Jetson |
+| **You do** | Fix camera (front edge, level, looking forward) and Jetson on the board. Tape the board's outline on the table. Start the VIO, start the test, press START on the phone. Then do what the phone says: move the board in a slow loop, lay it back into its outline. 5 minutes per run, 3 runs: infrared only; everything the flight needs (`full`); the same without the rule "VIO first". Then 10 minutes "what does the VIO do after a loss": it tells you when to cover the lenses and when to turn |
+| **Commands** | `jetson/README.md`, stage 6a, steps 0-5b |
+| **Good** | `RESULT: PASS`: at least 30 positions per second in the worst 5 s, no pause over 0.2 s, less than 0.2 m off at the mark, never lost |
+| **Not good** | the program says what is wrong. First way out: 30 pictures per second instead of 60 (same page). Then a smaller VLM. Then the flow sensor (section 5) |
+| **Send me** | `bash jetson/pack.sh stage6a` |
 
-**Step 3. A plain surface, a walk through the fly zone, and the flight program in your hands** - same day, ~1.5 h.
-Walk 5 times with the board towards something smooth and plain (white wall, door, cupboard, whiteboard), the camera's dot projector off: the guard must say `BLOCKED` at about 1.2 m. A cardboard box does
-not count, it has edges and texture. (Found on 26 Dec: where the camera measures nothing, the guard believed that there is nothing.) Then carry the board through the fly zone, three times round a 3 x 3 m
-square and once half a turn on the spot, back into its outline. *Good:* less than 0.2 m off, tracking never lost. *Not good:* posters or coloured tape on the floor and
-walls, more light, again; still not good: order the optical-flow sensor the same day (section 5), it then arrives before the first hover.
-Last, the whole flight program without a drone: the phone says what the drone would do ("turn right slowly", "walk forward slowly, 2.3 m to go", "STOP"), and you do
-it until it says `ARRIVED`. Three times. That is the first run of the new program on the Jetson: expect small faults, and send me what it prints.
-Commands: stage 6a, steps 6-8.
+**Step 3. A plain wall, a walk through the fly zone, and the flight program in your hands** - about 2 h, same day or the next
+*Why:* (a) where the camera measures nothing, the guard once believed that there is nothing; a rule against it is in the program and has to be seen working. (b) Is there enough to see in the fly zone for the VIO?
+(c) The first run of the whole flight program on the Jetson.
 
-**Step 4. Leave the workstation** - half a day, done by **Thu 14 Jan**.
-Everything of the workstation's Ubuntu side that the thesis needs is on GitHub since 27 Dec (logs and pictures of stages 2, 2c and 3). Not on GitHub: seven pictures of stage 3 with other people in them
-(`~/stage3_vlm/frames`, the repository is public), the benchmark folder on its Windows side, and on the Jetson `~/nd_results` (raw answers of stage 1, timing and depth logs of stage 3): copy these onto an external disk and make the image of the Jetson's SD card. Then connect the Jetson to the Windows laptop instead: `ssh` over USB-C, internet over
-the phone's hotspot, QGroundControl installed. From then on the laptop does everything the workstation did, and nothing on the drone needs either of
-them in flight. Commands: `jetson/README.md`, "Without the workstation".
+| | |
+|---|---|
+| **You need** | the board of step 2, a long extension lead that reaches the middle of the fly zone, something plain and smooth at least 1.5 m wide (white wall, door, cupboard, whiteboard), the black box, tape. In reserve: posters, printed patterns or coloured tape for floor and walls |
+| **You do** | (a) Walk 5 times slowly towards the plain surface, projector off, and 5 times with it on. (b) Walk three times round a square of 3 x 3 m, once turn half round on the spot, lay the board back into its outline. (c) Box about 4 m away: the phone says what the drone would do (`turn right slowly`, `walk forward slowly`, `STOP`), you do it until it says `ARRIVED`. Three times; once cover the lens for 2 s, once hold a hand in front |
+| **Commands** | `jetson/README.md`, stage 6a, steps 6-8 |
+| **Good** | (a) `BLOCKED` at about 1.2 m every time. (b) less than 0.2 m off, never lost. (c) it ends 1.5-2 m in front of the box |
+| **Not good** | (a) tell me before anything else. (b) posters and tape, more light, again; still not good: order the flow sensor **the same day**. (c) send me what it printed |
+| **Send me** | `bash jetson/pack.sh stage6a` |
 
-**Step 5. Carried missions and cart recordings** - laptop + Jetson + camera, 1-2 days, any time in January after step 3.
-*Carried missions (new, the more important half):* the program of step 3, with you in place of the motors: black box, cardboard box and wooden chair, each with a free path and with a pole
-in the way, 3 times each = 18 runs of about 3 minutes (first with the camera towards the object, then with the object at your side, then with your back to it: only there the search has something to do), and 3 runs with an object that is not there. At the end you type in the distance to the object by tape. This is the complete system on the real computer with the real
-camera, VLM, position and guard: does it find the right thing, where does it stop, does it stop or go round at the pole, how often is the position lost? **If the drone comes too late, this is the
-real-world part of the thesis.** *Cart recordings:* the same 6 cases once each, plus two half turns, recorded and replayed (half a day). Commands: stages 4a and 4b.
+**Step 4. Leave the workstation** - half a day, done by **Thu 14 Jan**
 
-**Step 6. The flight program for the real drone** - written on 26 Dec (`neurodrone/scripts/fly_mission.py`), nothing for Essa to do.
-One program with the modes carry, bench, hover, square, line and mission. It takes pictures and positions from the VIO's camera node, checks everything before the
-take-off (GO / NO GO), and lets a person arm. A second small program owns the USB cable to the Pixhawk and lands the drone when the first one hangs. Everything goes over
-this one cable: **the USB-to-serial adapter and MAVROS are no longer needed.** The final version has flown 334 times in PX4's own simulator, most of them with something broken on
-purpose. Still open: its first run on the Jetson (step 3). How it is used: `jetson/README.md`, "The flight program".
+| | |
+|---|---|
+| **You need** | external disk (100 GB free), a microSD card reader, the laptop |
+| **You do** | (1) Copy the Jetson's `~/nd_results` and the benchmark folder of the workstation's Windows side onto the disk, also `~/stage3_vlm/frames` (seven pictures of stage 3 that are not on GitHub). (2) Make an image of the Jetson's SD card: if the card dies, you are back in an hour. (3) Try the laptop as the only computer: `ssh` over USB-C, internet over the phone's hotspot, `git pull` on the Jetson. (4) Install QGroundControl on the laptop |
+| **Commands** | `jetson/README.md`, "Leaving the workstation" |
+| **Good** | the Jetson starts, `day.sh` is all `ok`, and nothing of the workstation is switched on |
+
+**Step 5. 21 missions carried by hand** - 1 day in **January**, after step 3
+*Why:* the complete system (camera, position, VLM, search, guard, way round an obstacle) on the real computer in a real room, with you in place of the motors. **If the drone comes too late, this is the real-world part of the thesis.**
+
+| | |
+|---|---|
+| **You need** | the board, laptop, phone, extension lead; black box, cardboard box, wooden chair; a thin pole (coat stand, lamp stand); tape measure; tape for the start mark. Nobody else has to be there. One room, 6 x 5 m or more |
+| **You do** | start `lab_series.py carried`. It says before every run what to set up and which way to look, the phone says where to go, and afterwards it asks: right object? distance by tape? touched anything? 3 minutes per run. Stop with `q` at any time, the same command goes on later |
+| **Commands** | `jetson/README.md`, stage 4a |
+| **What counts** | fixed beforehand, section 7. Every run counts, bad ones too; only a wrong set-up is repeated |
+| **Send me** | `bash jetson/pack.sh stage4a` |
+
+*Optional, half a day more:* the same ways recorded on a cart and replayed (stage 4b). It shows how exact the distance to the object is at 6, 4, 2.5 and 1.5 m. Leave it out if time is short.
+
+**Step 6. The flight program** - done. Nothing for you to do.
 
 ### When the kit arrives (day 0)
 
-**Step 7. Build it completely, the propellers stay in the bag** - days 1-3.
-Assemble frame, motors, Pixhawk, GPS, radio; Jetson on the plate; camera at the front, level, on something soft (vibration is the known enemy of the
-VIO). Everything is powered over USB at first: PX4 v1.17.0, calibration, our settings. Measure with a ruler how far the camera sits from the centre
-and give it to PX4 (`--cam`), otherwise every turn on the spot looks like a sideways movement. Only then the battery, and before the Jetson's plug goes in:
-measure its voltage and polarity with a multimeter.
+**Step 7. Build it completely; the propellers stay in the bag** - days 1-3
 
-**Step 8. Take something away, propellers OFF** - days 4-6.
-The drone is tied to the table, the motors turn without propellers. Then the VIO is stopped, the camera pulled, the program killed, the cable between Jetson
-and Pixhawk pulled, QGroundControl closed. Each time PX4 must go to Land by itself within a few seconds, and `Disarm` in QGroundControl must stop the motors.
-Every line of the list must have worked twice. Commands and list: `jetson/README.md`, stage 5 (`fly_mission.py bench --propellers-off`).
+| | |
+|---|---|
+| **You need** | the kit and the parts of section 5, hex keys, multimeter, scales, a table; `docs/DRONE_BUILD.md` open beside you |
+| **You do** | On day 0 unpack and compare with the list; missing parts: write to the shop the same day. Then build frame, motors, Pixhawk, GPS, radio, Jetson plate, camera (front, level, on something soft). Firmware **PX4 v1.17.0**, calibration, our settings. Measure with a ruler how far the camera sits from the drone's centre. The battery comes last, and before the Jetson's plug goes in: voltage and **polarity** with the multimeter |
+| **Commands** | `docs/DRONE_BUILD.md`, then `jetson/README.md`, stage 5, points 0-2; once `bash jetson/setup_flight.sh` |
+| **Good** | `px4_params.py show`: every line `ok`; `carry` says `PX4 follows the VIO: ok`; motor test: every motor turns the right way at the right place |
+| **Send me** | photos from four sides **before** the battery goes in, the weight, the output of the three checks |
 
-**Step 9. Carry the finished drone through the fly zone, propellers OFF** - days 7-8.
-The same walk as in step 3, now with the whole drone, on its battery, with all programs running and the VLM answering (`fly_mission.py carry`). Back on the mark less
-than 0.2 m off, three times; on the spot half a turn: a few centimetres; 3 m straight ahead: the height may not change by more than 10 cm (else the camera is not level).
+**Step 8. Take something away; propellers OFF** - days 4-6
+
+| | |
+|---|---|
+| **You need** | the finished drone tied to a table (two straps over the arms), battery, laptop with QGroundControl over the 433 MHz radio, a LiPo bag or metal box for charging |
+| **You do** | `fly_mission.py bench --propellers-off`, arm in QGroundControl, motors turn. Then take one thing away: the VIO, the camera's cable, the program, the link, the USB cable, the Jetson's power, QGroundControl. Each time PX4 must go to `Land` by itself within a few seconds; end with `Disarm` |
+| **Commands** | `jetson/README.md`, stage 5, point 4 |
+| **Good** | every line of the list worked **twice** |
+| **Not good** | one line that does not work = no propellers. Send me the logs |
+| **Send me** | `bash jetson/pack.sh stage5` |
+
+**Step 9. Carry the finished drone; propellers OFF** - days 7-8
+
+| | |
+|---|---|
+| **You need** | the drone on its battery, the fly zone, floor mark, tape measure |
+| **You do** | first 5 minutes of GPS standing still, at a window and in the middle (why the drone flies on the camera). Then `fly_mission.py carry` with everything running: round the zone and back to the mark, three times; half a turn on the spot; 3 m straight ahead at the same height |
+| **Good** | less than 0.2 m off at the mark, three times; on the spot a few centimetres; height within 10 cm over the 3 m |
+| **Not good** | turn on the spot wrong: the camera's place (`--cam`) is wrong. Height wrong: the camera is not level. Mark wrong: see step 3(b) |
+| **Commands** | `jetson/README.md`, stage 6 |
+
 This is the last check that can break nothing. **Only after it do the propellers go on.**
 
-**Step 10. First hover, propellers ON** - fly zone only, week 2-3.
-Fly zone closed, nobody inside, QGroundControl open at the emergency stop, Wi-Fi off. You arm in QGroundControl; the program takes off to 0.7 m, holds 10 s, lands
-(`fly_mission.py hover --alt 0.7 --seconds 10`); three times, then 1.0 m for 2 minutes, then with the VLM answering. Once the VIO is stopped on purpose at 0.7 m: it must
-land by itself. Propellers off again after every session. **Decision:** the drone stays within 0.3 m of its spot with the VLM answering -> step 11; it does not -> the
-optical-flow sensor. (Why 0.3 m: in the simulator the drone passed a pole safely in 60 of 60 flights when it wandered by up to 0.2 m in the hover, but not in all when it wandered by 0.4-0.8 m.)
+**Step 10. First hover; propellers ON** - weeks 2-3, in the fly zone only
 
-**Step 11. Small flights** - week 3-4, at most 0.5 m/s.
-One new thing at a time: a square of 1 m sides (`square`), then flying towards a foam block (`line`: the guard must stop), then around a soft pole (`line --avoid`), then
-the first whole mission with the VLM's goal (`mission`). Each one first in the simulator with the same settings, then once slowly, then three times. Everything is logged on the
-Jetson and filmed with a phone.
+| | |
+|---|---|
+| **You need** | permission for the fly zone, a second person who watches, safety glasses, charged battery, spare propellers, phone on a stand that films, the checklist "Flight day" in `jetson/README.md` |
+| **You do** | everybody out, zone closed, laptop open at the emergency stop. You arm in QGroundControl, hands off: the program takes off to 0.7 m, holds 10 s, lands. Three times. Then 1.0 m for 2 minutes. Then the same with the VLM answering. Then once with the VIO stopped on purpose at 0.7 m: it must land by itself. After the **first** flight stop and look at PX4's log (`px4_logs.py`, `analyze_ulog.py`: vibration, battery, motors) |
+| **Good** | within 0.3 m of its spot with the VLM answering; the evaluation shows no `LOOK` line |
+| **Not good** | tips over: motor order or propellers. Circles: `--cam`. Shakes: vibration. All in `docs/HANDOVER.md`, section 7. Still not within 0.3 m: flow sensor |
+| **Send me** | `bash jetson/pack.sh stage6`, the videos |
 
-**Step 12. The lab series** - week 4-5.
-3 targets x {free path, pole in the way} x {sweep, active search} x 3 = **36 flights**, or 24 with 2 each if time is short. The three flights of a case begin with the object in front of the drone, at its side and behind it: with objects in front the two searches hardly differ (found on 27 Dec in 144 simulated flights). Counted as in the simulation: target
-reached, time, distance to the target, closest pass; plus the drift of the VIO. About 5 flights per battery, so 2-3 days. Wi-Fi off in every flight: that
-is the proof that nothing on the ground takes part.
+**Step 11. Small flights** - weeks 3-4, at most 0.5 m/s
+One new thing at a time, each first once and then three times: a square of 1 m sides (`square`); towards a foam block, the guard must stop (`line`); around a soft pole (`line --avoid`); the first whole missions (`mission`).
+*You need:* foam block at least 1 x 1 m, soft pole (pool noodle on a stand, cardboard tube), the black box. *Good:* it stops about 1.2 m before the block, passes the pole at 0.6 m or more, touches nothing.
+*Not good:* back to the last thing that worked. Commands: `jetson/README.md`, stage 7. Send me `stage7`.
 
-**Step 13 (optional). Outdoors, carried by hand** - half a day, dry weather.
-Carry the drone (propellers OFF) along a marked path on the campus and compare the end point with the mark, with the VLM looking for a real object. It shows
-that the method does not depend on the lab, without needing a permission to fly outdoors.
+**Step 12. The lab series** - weeks 4-5, 2-3 days. **The main result.**
 
-**Step 14. Writing** - alongside, and the last 4 weeks full time.
-After every step its results go into Chapter 6 the same week. The corrections in section 6 first, they need no new data. Complete draft to the supervisor, one
-week for corrections, submission.
+| | |
+|---|---|
+| **You need** | as step 10, plus black box, cardboard box, wooden chair, soft pole, tape measure. With one battery about 5 flights per charge, so a second battery saves a day |
+| **You do** | `lab_series.py flights` inside `screen`: 36 flights (3 objects x free way or pole x object in front, at the side, behind x sweep and active search), or 24 with `--repeats 2` if time is short. It says what to set up, switches the Wi-Fi off during each flight, asks afterwards for the tape. All flights with the same settings |
+| **What counts** | fixed beforehand, section 7 |
+| **Commands** | `jetson/README.md`, stage 8 |
+| **Send me** | `bash jetson/pack.sh stage8` |
+
+**Step 13 (optional). Outdoors, carried by hand; propellers OFF** - half a day, dry weather
+Carry the drone along a marked path on the campus (`fly_mission.py carry`), the VLM looks for a real object. It shows that the method does not depend on the lab, and needs no permission to fly outdoors.
+
+**Step 14. Writing** - alongside, and the last 4 weeks full time
+After every step I write its results into the report and Chapter 6 (the frames are ready: `docs/SECTIONS_TO_WRITE.md`), and **you read them the same week**: you have to be able to explain every sentence. Then the
+complete draft to the supervisor, one week for corrections, submission.
 
 ## 2. How far the drone is built, and the propellers
 
@@ -156,7 +197,7 @@ says *where* the drone is. Measured in PX4 v1.17.0's own simulator (26-27 Dec, 1
    heading and level with the Pixhawk's before the take-off (at most 5 and 3 degrees apart) and all the time in flight (15 and 6 degrees, else it lands), and it counts the height from
    the floor on which the drone stands. Without this the simulated drone flew off with 3 m/s after a loss, sank by 0.35 m on 3 m of way, or did not take off.
 9. What has left the camera's view counts for 10 s more. The camera looks forward only, so a pole that the drone flies around leaves the picture while it is still beside the drone.
-   Before this rule the simulated drone cut the corner, with strong sensor noise, and passed the pole at 0.2 m; its propellers reach 0.42 m.
+   Before this rule the simulated drone cut the corner, with strong sensor noise, and passed the pole at 0.2 m; the propellers reach 0.38 m (10 inch, our kit) to 0.42 m (13 inch, the simulator).
 
 What nobody on board notices is a VIO that slowly runs away without saying so (seen by others when it loses motion-sensor data): the drone then drifts
 while every number looks right. Against that: the drift test in step 2, slow speed, low height, a closed fly zone, and a hand at the emergency stop. (The fence does not help here: it
@@ -164,16 +205,15 @@ uses the same wrong position.)
 
 **What others did** (`docs/related_work/onboard_vio_and_vlm.md`): we found nobody who measured VIO and VLM together on one Jetson in flight. SINGER flies on
 our board and takes its position from a small optical-flow sensor; GRaD-Nav++, also on it, does not say where its speed comes from; the others use LiDAR or motion capture.
-The optical-flow sensor is our fallback, and step 2 is a result for the thesis whatever comes out.
 
 ## 4. Dates
 
 | When | What |
 |---|---|
-| done on 27 Dec | step 1 |
-| **7-8 Jan** (earlier if possible) | steps 2 and 3 -> decision about the optical-flow sensor |
+| until 6 Jan | email to the supervisor, delivery date from the shop, things of section 5 together; look through the 140 answers of stage 3 (section 6) |
+| **7-8 Jan** (earlier if possible) | steps 2 and 3 -> decision about the flow sensor |
 | **until Thu 14 Jan** | step 4: last day the workstation is needed |
-| 15-29 Jan | step 5 (carried missions first), writing Chapter 6 (stages 4, 6a) |
+| 15-29 Jan | step 5, reading Chapter 6 with the new results |
 | day 0 to day 8 | steps 7-9 (propellers off) |
 | weeks 2-3 after day 0 | step 10 |
 | weeks 3-4 | step 11 |
@@ -186,21 +226,37 @@ The optical-flow sensor is our fallback, and step 2 is a result for the thesis w
 | Fri 26 Feb | hover and a few demonstration flights (3 weeks), no series |
 | later | no flights: steps 2, 3, 5 and 13 are the real-world part, and the thesis says so. The supervisor should agree to this **now** |
 
-## 5. To order or to ask now
+## 5. What you need: ask, buy, borrow
+
+**Ask this week**
 
 1. **The shop:** when does the kit come? The answer decides between the three lines above.
-2. **The supervisor (email this week):** the dates, the fallback without flights, the fly zone and its rules, the rules for using AI tools in the text, page limit,
-   German abstract, declaration.
-3. Small things: an extension lead and a board for camera and Jetson (steps 2, 3, 5), a short USB-A to USB-C cable for the Pixhawk, fixed with tape or a cable tie (it carries positions **and** commands: if it slips out, the drone lands), vibration-damping
-   foam or rubber dampers for the camera, foam mats or a foam block, a LiPo bag, a multimeter (the lab has one?). The USB-to-serial adapter is **no longer needed**.
-4. **Optical-flow sensor** (Holybro H-Flow, ~230 EUR): only if step 2 or 3 fails, then the same day. It gives the Pixhawk its speed over the ground without the Jetson.
-5. Not needed: a remote control (QGroundControl's emergency stop over the 433 MHz radio instead; PX4's own take-off, hold and landing work on the VIO alone in the simulator). A USB gamepad on
-   the laptop is a cheap extra for a hand landing.
+2. **The supervisor (email):** the dates; the fallback without flights; who allows the fly zone, its rules and what insurance it needs; the rules for using AI tools in the text; page limit; German abstract; declaration.
+
+**Ordered with the kit** (`Beschaffung_VLM_Drone.xlsx`; compare on day 0): Holybro X500 V2 kit with Pixhawk 6C, GPS and 433 MHz radio; one battery 4S 5000 mAh with XT90 and the adapter to XT60; charger iSDT K1 Duo; Holybro camera
+mount; barrel plug 5.5 x 2.5 mm with screw terminals; XT30 lead; USB-A to USB-C cable 1 m (Jetson to Pixhawk: positions **and** commands go over it, so fix both ends).
+
+**Still to buy** (small, but they stop a day when they are missing)
+
+| What | For | Must it be? |
+|---|---|---|
+| LiPo bag or a metal box for charging | from step 8 | yes |
+| spare propellers of the kit's size, 2 sets | step 10 | yes |
+| second battery of the same type | step 12 | saves a day of waiting |
+| soft foam or rubber dampers for the camera | step 7 | yes |
+| foam block 1 x 1 m, soft pole (pool noodle), foam mats | step 11 | yes |
+| posters, printed patterns or coloured tape for floor and walls | step 3 | if the walk through the fly zone fails |
+| a USB gamepad for the laptop | step 10 | no; a cheap extra for a hand landing |
+| **flow sensor Holybro H-Flow** (about 230 EUR) | instead of the VIO | **only** if step 2, 3 or 10 fails, then the same day. Everything for it is prepared: `jetson/README.md`, "If the VIO is not good enough" |
+
+**Borrow or have:** board 40 x 30 cm, cable ties, wide tape, extension lead (10 m), tape measure (5 m), one thick book, a pole (coat or lamp stand), black box, cardboard box, wooden chair, external disk, microSD card reader,
+multimeter, hex keys, kitchen scales, two straps, safety glasses, a stand for the phone.
+
+**Not needed:** a remote control (arming and the emergency stop go through QGroundControl over the 433 MHz radio), a USB-to-serial adapter, a tripod or a long camera cable.
 
 ## 6. Writing: what is left
 
-The whole text was checked against the raw files on 26 Dec by a checker that had not written it: the main numbers were right, several explanations were not. **All 26 points are
-corrected in the text** (list: `docs/TEXT_CORRECTIONS.md`); one of them still waits: your own look at the 140 answers (below).
+The text was checked against the raw files on 26 Dec by a checker that had not written it; all 26 points are corrected (`docs/TEXT_CORRECTIONS.md`).
 What changed most, because the supervisor may ask:
 
 1. The "2 of 3 answers" rule does **not** filter invented objects (same picture, same mistake): 49 % accepted against 51 % with one answer.
@@ -208,7 +264,7 @@ What changed most, because the supervisor may ask:
 3. With the targets in front of the drone the active search has no proven advantage beyond about one answer. With the object anywhere around the drone it needs half the time of the sweep, mostly because of the
    order of its views (27 Dec, Report 18.9).
 4. "Same code, same request as in the benchmark" is not true (system prompt, picture size).
-5. "Nobody flies on the 8 GB Orin Nano" is not true (SINGER, GRaD-Nav++, and since 18 Dec SARA-3D with the text half of our own model): the claim becomes "no VLM of this size on it that looks
+5. "Nobody flies on the 8 GB Orin Nano" is not true (SINGER, GRaD-Nav++, and since 18 Dec SARA-3D with the text half of our own model): the claim is "no VLM of this size on it that looks
    through the drone's camera, and nobody measured VIO and VLM together".
 
 | Chapter | State | Remaining | When |
@@ -219,141 +275,56 @@ What changed most, because the supervisor may ask:
 | 3 System design | done | hardware table as built | after step 7 |
 | 4 VLM evaluation | done | - | - |
 | 5 Simulation | done | - | - |
-| 6 Deployment | up to stage 3 (with 2c), the failure tests and the flight program of 26 Dec | stages 4, 6a, then 5-8 as they finish | continuous |
+| 6 Deployment | up to stage 3, the failure tests and the flight program | stages 6a, 4a, then 5-8 as they finish: frames in `docs/SECTIONS_TO_WRITE.md` | continuous |
 | 7 Discussion, 8 Conclusion | drafts | answers to RQ1-3, limits, simulation against reality | last 4 weeks |
 
-Essa has to look through the 140 answers of stage 3 (`review.csv`, column `correct`): so far only Claude has judged them.
+**Yours alone:** look through the 140 answers of stage 3 (`results/jetson/stage3/vlm_20261210/index.html`, then the column `correct` in `review.csv`): so far only Claude has judged them.
+Read the paper that has the most in common with ours before you talk to the supervisor: SkySearcher (Padua, arXiv 2611.34485).
 
-## 7. Protocols of the remaining tests
+## 7. Protocols of the remaining tests: what counts as passed
 
-- **Stage 4 (step 5):** `jetson/README.md`, stages 4a (carried missions) and 4b (cart). Pass: the run ends 1-2 m before the right object (tape); accepted goals within ~0.5 m of the target; the guard blocks or
-  goes round at the pole and does nothing on the free paths.
-- **Stage 6a (steps 2, 3):** `jetson/README.md`, stage 6a.
-- **Stage 5 (steps 7, 8):** `jetson/README.md`, stage 5. QGroundControl: airframe Holybro X500 V2, calibration (accelerometer, gyro, compass, level), battery 4S. Jetson power:
-  XT30 from the power board to the 5.5 x 2.5 mm barrel plug, 13-16.8 V, polarity measured first. Clocks: PX4 takes a position for as old as `EKF2_EV_DELAY` says when it arrives; the check
-  "VIO's age" compares this with the true age before every flight (others flew with 554 ms without knowing).
-- **Stage 6 (steps 9, 10):** `jetson/README.md`, stage 6. Before the VIO settings go in: 5 minutes of GPS standing still indoors (why the drone flies on the VIO).
-- **Stage 7 (step 11):** (a) square, 1 m sides; (b) guard towards the foam block, stop distance by tape and video; (c) around a soft pole; (d) the whole mission.
-- **Stage 8 (step 12):** the simulation's test list, 3 runs per case (simulation: 5).
+Fixed on 27 Dec 2026, before the first of these runs. **Not to be changed after a run has been seen.**
+
+| Stage (step) | Passed when | Evaluated by |
+|---|---|---|
+| 6a VIO beside the VLM (2) | worst 5 s at least 30 positions/s, no pause over 0.2 s, tracking never lost, at most 0.2 m off at the mark, at least 500 MB of memory free | `analyze_stage6a.py` |
+| 6a plain surface (3a) | guard stops 5 of 5 at 0.8 m or more, projector off | the same |
+| 6a fly zone (3b) | 3 of 3 walks at most 0.2 m off, tracking never lost | the same |
+| 4a carried missions (5), 8 lab series (12) | a run is a **success** when the program says it has arrived, it is the right object, the tape shows 0.5-2.5 m to it and nothing was touched. Object not in the room: success when nothing is "found". No limit for the whole series: whatever comes out is the result | `analyze_lab.py` |
+| 4b recordings (5, optional) | distance within 0.5 m of the tape; guard blocks at the pole from 1.2 m on and nowhere on the free ways | `analyze_replays.py` |
+| 5 bench (8) | every line of the "take away" list ends in Land (or in motors off), twice | `analyze_ulog.py`, `analyze_flights.py` |
+| 6 carried drone (9) | at most 0.2 m off at the mark, three times | `analyze_flights.py` |
+| 6 hover (10) | at most 0.3 m from the spot with the VLM answering, vibration below 4.9 m/s2 | `analyze_flights.py`, `analyze_ulog.py` |
+| 7 small flights (11) | stops before the block without touching it, passes the pole at 0.6 m or more, nothing touched | the same, tape, video |
+
+Why 0.3 m in the hover: in the simulator the drone passed a pole safely in 60 of 60 flights when it wandered by up to 0.2 m, but not in all when it wandered by 0.4-0.8 m.
+
+**In every series:** all runs with the same settings and the same version of the program (it is written into each run); a run is repeated only when the **set-up** was wrong, never because the result is bad, and it stays in the folder
+marked as not valid; after a change in the program or the settings a new series begins.
 
 ## 8. Risks
 
 | Risk | Early sign | What then | Decided by |
 |---|---|---|---|
-| VIO and VLM do not fit together | step 2 fails | 30 pictures/s; VLM only while hovering; smaller VLM; optical-flow sensor | 8 Jan |
-| After a loss the VIO begins again with another heading | step 2, the test on the table | the program lands (tried in the simulator); a correction in the link to PX4, half a day | 8 Jan |
-| The fly zone has too little to see | step 3 fails | posters, tape, light; optical-flow sensor | 8 Jan |
-| Vibration spoils the VIO in flight | step 9 good, step 10 bad | softer camera mount; optical-flow sensor | first hover |
+| VIO and VLM do not fit together | step 2 fails | 30 pictures/s; smaller VLM; flow sensor | 8 Jan |
+| After a loss the VIO begins again with another heading | step 2, the 10 minutes at its end | the program lands, which is safe; or the prepared correction (`ND_REANCHOR=1`) | 8 Jan |
+| The fly zone has too little to see | step 3 fails | posters, tape, light; flow sensor | 8 Jan |
+| Vibration spoils the VIO in flight | step 9 good, step 10 bad | softer camera mount; flow sensor | first hover |
 | The kit comes late | no delivery date by mid-January | table in section 4 | 12 / 26 Feb |
+| A part is missing or broken | day 0 | shop the same day; go on with writing | day 0 |
 | Crash | - | spare propellers, net, 0.5 m/s, 0.7-1.5 m height, logs copied after every session | - |
-| Time slips | a step more than a week late | 24 instead of 36 flights; no step 13 | each step |
+| Time slips | a step more than a week late | 24 instead of 36 flights; no step 13, no stage 4b | each step |
 
 ## 9. Working rules
 
-- One step at a time; its check before the next. Every step keeps its raw logs (`~/nd_results/<stage>/` on the Jetson) and a summary in
-  `results/jetson/<stage>/` on GitHub.
-- Write-ups: a low-effort subagent drafts from the summary files; the orchestrator checks every number against the raw files before it is pushed.
-- Instructions to Essa: every command labelled **[WORKSTATION]**, **[JETSON]**, **[JETSON, in the container]** or **[LAPTOP]**, with which window to use and
-  whether to stop something first; long runs inside `screen`.
-- GitHub (`essa0044/Thesis`) is where all changes are made.
+- One step at a time; its check before the next. Every step keeps its raw logs (`~/nd_results/<stage>/` on the Jetson) and a summary in `results/jetson/<stage>/` on GitHub.
+- If something behaves differently from what this plan says: stop, photo of the screen, ask. Nothing in this plan is urgent enough to skip a check.
+- For the assistant: `docs/HANDOVER.md`.
 
 ## Changes to this plan
 
-- 27 Dec 2026 (afternoon): **the active search is now the default of the flight program.** With the object anywhere around the drone it needs half the time of the sweep (33 s instead of 65 s, 360 simulated flights,
-  Report 18.9). With the object in front only, the two hardly differ. So the carried missions (step 5) and the lab flights (step 12) begin with the object in front, at the side and behind.
-  The whole list of failures was flown a second time, with the active search: 334 flights together, 328 as expected (Report 18.7). New: in one flight the motors did not stop after the landing. PX4 had
-  neither a position nor a barometer (the simulated one had failed by itself) and did not notice the ground. On the real drone this needs two failures at once, and only a person can then stop the motors.
-  After 12 s the program now says that the motors are still on, and that the emergency stop in QGroundControl is to be used if the drone stands on the ground.
-- 27 Dec 2026 (noon): **"not found" is in the flight program, and every view of the search costs one answer again.** When every direction was in two pictures without the object, the drone says so and lands (`--looks 2`).
-  Flying it on the workstation showed an older fault: PX4 turns on a little after a turn, to 5 degrees past the wanted heading, just more than the tolerance, so every view cost two VLM answers instead of one. Corrected.
-  Steps 2, 3 and 5 need no tripod, no cart and no helper any more: one board, laptop over the hotspot, and the phone reads the orders aloud (Essa's camera cable is 30 cm long).
-- 27 Dec 2026: **stage 2c is flown and evaluated (step 1 done)**, correction 17 is closed: Chapter 6 has a new section and the numbers in the table of the two pipelines, Chapters 0, 1, 5, 7 and 8 one
-  sentence each. New: `neurodrone/scripts/compare_series.py`, `neurodrone/results/stage2c/` (Report 18.8). Seen on the way: the program has no rule for "the object is not here". In the 12 flights
-  with a missing object the drone had looked everywhere after 64 s and went on turning until its time was up (180 s). A small change, not made yet: once around without a box -> land and say so.
-- 26-27 Dec 2026 (night): **the flight program for the real drone is written (step 6) and the 26 corrections are in the thesis text**, after Essa's "do whatever you can". Everything goes over the
-  one USB cable to the Pixhawk: no adapter, no MAVROS, one order less. New in step 3: the whole program carried by hand, without a drone, in January. "Kill button" is now called what
-  QGroundControl calls it: `Disarm` on the ground, `Emergency Stop` in the air. Hovering means "back to the spot" again, with limits (section 3, rule 6). Behind it: 160 flights in PX4's own
-  simulator with the unchanged program, most with something broken on purpose (Report 18.7, `neurodrone/results/sim_flight_program/`).
-  **A checker who had not written the program read it before anything flies.** It found twelve points that 105 flights had not shown, because the simulated VIO was too good: after a loss the
-  real one may begin again with another heading (the simulated drone then flew off with 3 m/s), it may be started tilted (the drone sinks) or on a table (it does not take off). All are corrected
-  and flown again. New in step 2: 10 minutes that show what the real VIO does after a loss.
-  **One of the next 129 flights came within 0.24 m of a pole** (ten times the sensor noise; the propellers reach 0.42 m): the pole had left the camera's view while it was still beside the drone. The guard
-  now remembers for 10 s what has left the view (section 3, rule 9). On the way it turned out that PX4's simulator gives every flight the same sensor noise; now every flight has its own,
-  and the 36 flights with strong noise behind the tables of 26 Dec were flown again (section 3 has the new numbers: PX4's own settings are less bad than they looked, ours better). With little and
-  medium noise the pole was passed at 0.8 m or more in 20 of 20 flights, with ten times the noise one of 10 still came too near: the hover test in step 10 therefore decides whether the drone may fly near
-  anything.
-  **Chapter 2 has a more precise gap statement:** a paper of 18 Dec 2026 (SARA-3D, arXiv 2612.30970) runs the text part of our model on our Jetson on an indoor drone, but with a map made
-  beforehand on a server and with motion capture. "The first with a model of this size on the Orin Nano" can no longer be said; "the first whose VLM looks through the drone's camera on this board,
-  with the position from the same camera" still can (search of 26 Dec, `docs/related_work/onboard_vio_and_vlm.md`). **The paper with the most in common is SkySearcher** (Padua, arXiv 2611.34485, Nov 2026):
-  our VLM, our frame, our camera, an active search; but a Jetson with twice the memory, GPS, and a person who flies the drone. The supervisor may know it: read it before you talk to him.
+(Before the evening of 27 Dec 2026: `docs/PLAN_HISTORY.md`.)
 
-- 26 Dec 2026 (afternoon): **plan rewritten** after Essa's question how the VIO and the VLM share the Jetson and what a late VIO does. New: the steps in 3-4 sentences each, the
-  build states with the propellers, the dates counted from the day the kit arrives, the VIO/VLM rules. Behind it: 125 flights in PX4's own simulator (Report 18.6,
-  `neurodrone/results/sim_vio_gaps/`), a check of the whole thesis text against the raw files (`docs/TEXT_CORRECTIONS.md`), a look at what others fly with
-  (`docs/related_work/onboard_vio_and_vlm.md`). Code: dead-man's switch and indoor origin in `vehicle.py`; `px4_params.py` with `--profile failsafe`, `--cam`, `--fence`; the VIO at 60 instead of
-  90 pictures/s, without map, with a longer motion-sensor queue (untested on the Jetson); `vio_load_test.py` measures lag and drift; the guard bench writes how much of the picture was measured.
-  Corrected: the first hover does **not** need a gamepad or remote control (said on 26 Dec at noon): PX4's own take-off, hold and landing worked on the VIO alone in the simulator.
-  The milestones M1-M7 of 7 Dec are replaced by section 4.
-
-- 26 Dec 2026 (later): **the flights run without Wi-Fi** (Essa): everything needed is on board; a link is only for
-  starting and for fetching logs, and the Wi-Fi is switched off before take-off as evidence. Only the telemetry radio for
-  the kill button stays on. Stage 2c is one command now: `neurodrone/sim/stage2c.sh start` (A: 60 runs with a fast GPU,
-  same settings as 7 Dec; B: 60 runs with the flight code of 22 Dec; C: 12 runs with absent targets).
-  First try 26 Dec 12:41: another job of Essa's was using the workstation's GPU, Ollama put 3 % of the model on it (16.6 s
-  per answer); nothing flown. The script now waits until the GPU has been free for 10 minutes.
-
-- 26 Dec 2026: **no access to the lab workstation from 15 Jan 2027.** Nothing on the drone needs it: the Windows laptop
-  takes over as the Jetson's screen, as ground station (QGroundControl + telemetry radio) and, if needed, for the
-  simulator (it flew the 15 Nov series; with the VLM on the Jetson its small GPU only draws Gazebo). The Jetson gets its
-  internet over Wi-Fi (jetson/README.md, "Without the workstation").
-  **To do on the workstation while it is there (lab days 7-14 Jan), in this order:**
-  1. stage 2c, pipeline B in simulation: the only job that needs its fast GPU (RQ3); unattended, can run beside the
-     Jetson tests;
-  2. simulation with the changed guard (`--guard-confirm 2`), with `--vlm-when search`, and with an absent target;
-  3. copy what exists only there to an external disk: `~/ssd_backup`, `~/stage3_vlm`, `~/stage3_guard`, the VLM
-     pictures of stage 2 (not on GitHub), and the Windows side's benchmark folder;
-  4. the image of the Jetson's SD card (item 9), onto the external disk, not the workstation;
-  5. test the laptop link, the Jetson's Wi-Fi, and QGroundControl with the radio on the laptop.
-
-- 22 Dec 2026 (rule, Essa): **the VIO has priority; the VLM may answer later but never at the VIO's cost.** Kept in three
-  layers: processor cores and memory (`jetson/vio/nd_priority.sh`), GPU (`neurodrone/vio_gate.py`: no VLM call while the
-  VIO is weak, a running call is cut off), flight (`--vlm-when search`: no VLM call once the goal is confirmed). A Jetson
-  has no GPU priority setting (NVIDIA forum; the default driver gives equal ~1 ms slices, arXiv 2406.05221), so only the
-  third layer is a full guarantee in flight: **the first flights use `--vlm-when search`**, whatever stage 6a shows.
-  The flight program takes the gate already; it gets the VIO's poses from the ROS 2 camera class still to be written.
-
-- 22 Dec 2026 (later): **no motion capture** (Essa's decision), neither for flying nor as a reference. The drone's own
-  movement comes from the VIO; fallback if the VIO fails: the H-Flow optical-flow sensor. Accuracy is measured with floor
-  marks and a tape (`vio_check.py drift`, `vio_load_test.py`).
-
-- 22 Dec 2026: **stage 6a added and moved to the first lab day in January, before the assembly:** VIO + VLM non-stop on
-  the Jetson with only the camera (`vio_load_test.py`, jetson/README.md "Stage 6a"). If the VIO slows down, the VLM
-  takes turns (`sim_mission.py --vlm-when search`: no calls once the goal is confirmed). `GuardConfirm` was so far only
-  in the bench and replay tools; it is now in the flight program too (`--guard-confirm 2`). The simulation series of
-  15 Nov and 7 Dec flew without it: repeat a short series in the simulator before the first flight.
-  `nd_vslam_realsense.py`: the colour profile had a parameter name the 4.51.1 driver ignores; fixed.
-  Still to write: a camera class reading colour and depth from the ROS 2 topics (the VIO owns the camera).
-  Status: no recordings (stage 4) or assembly in the repository since 11 Dec; M1 (18 Dec) is open.
-
-- 11 Dec 2026: stage 3 done, passed with limits (Chapter 6 @sec:stage3, Report 18.5, results/jetson/stage3/report.md).
-  Guard: 2-pictures-in-a-row confirmation added (GuardConfirm). Edge test dropped from the write-up (set-up flawed;
-  the blind spot is shown by geometry); TTC test at 1 m/s run 11 Dec evening. For stage 5: align depth only for VLM frames and run the guard on raw depth (87 deg, removes the
-  side blind spot below 1.14 m); goal distance from a near percentile in the box; unique target names.
-
-- 10 Dec 2026 (later): flights in the lab's dedicated fly zone; no RC transmitter planned (Essa: control from the PC).
-  Stop path independent of the Jetson: QGroundControl on the PC over a telemetry radio pair (Pixhawk TELEM1),
-  its Kill button (decided 10 Dec; the lab has no RC requirement). The X500 V2 kit ordered (item 1) includes a SiK
-  Telemetry Radio V3, 433 MHz (EU-legal): nothing extra to buy. Propellers stay off through stage 5; fitted for the first hover (stage 6). Camera mount ordered, screws available.
-  Stage 3.2 done (7 of 12 set-ups, enough: every object at every distance and lane). Code still to write for stage 5:
-  RealSense camera option in the mission program, a bench mode (OFFBOARD without take-off), failsafe test logging.
-
-- 10 Dec 2026: stage 3.1 depth accuracy ends with the 9 Dec data (0.5-2 m usable after the 6 cm floor-mark offset).
-  No far-range (3-6 m) depth test: the guard stops at 1.2 m (time-to-contact 2 s), so the range it acts on is
-  covered; beyond 2 m the thesis cites the D400 datasheet. Stage 3.2 uses the lab objects (black box, cardboard box,
-  chair; "the yellow ball" absent) in 12 arrangements, distances read from the floor marks.
-
-- 8 Dec 2026: route 1 done (firmware 5.13.0.50, container built, IMU at 200 Hz, axis convention confirmed). The
-  container has no pyrealsense2 module, so stage 3 runs on the host with `--no-imu`; IMU for our own tools later via ROS.
-
-- 7 Dec 2026: first version (after stage 2a).
-- 7 Dec 2026: USB-to-serial adapter moved from "arrange now" to "only if the free ways fail" (stage 6).
+- 27 Dec 2026 (evening): **rewritten for Essa** after his request for one plan with everything he has to do and needs: per step what you need, what you do, what is good, what to send. New: the rules for what counts are fixed for all
+  remaining tests (section 7); tools for the start and end of a day, the two series, the evaluation of every remaining test and PX4's own logs; `docs/HANDOVER.md` for another assistant, `docs/DRONE_BUILD.md`,
+  `docs/SECTIONS_TO_WRITE.md`. Stage 4b is optional now. The Wi-Fi is switched off by the flight program itself.

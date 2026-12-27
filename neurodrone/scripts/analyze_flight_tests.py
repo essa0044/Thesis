@@ -61,7 +61,8 @@ def line_of(r) -> str:
     name = next(n for n, fits in LINES if fits(r))
     mode = "line" if r["fault"] == "fence" else MODES.get(r["mode"], r["mode"])
     at = where(r["world"]) if r["world"].startswith("at") else ""
-    return name.format(fault=WORDS.get(r["fault"], r["fault"]), phase=PHASES.get(r["phase"], r["phase"]), mode=mode, where=at) + NOISE.get(r.get("imu_noise"), "")
+    laid = "" if not r.get("reanchor") else ", laid onto the old coordinates (ND_REANCHOR=1)" if r["fault"] == "newframe0.8" else ", ND_REANCHOR=1"
+    return name.format(fault=WORDS.get(r["fault"], r["fault"]), phase=PHASES.get(r["phase"], r["phase"]), mode=mode, where=at) + laid + NOISE.get(r.get("imu_noise"), "")
 
 
 def summary(rows):

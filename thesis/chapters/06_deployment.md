@@ -31,7 +31,7 @@ Figure @fig:wiring shows how the parts are to be connected. The drone is not bui
 - **Battery.** A 4S 5000 mAh LiPo powers motors, flight controller and Jetson.
 - **Stop path.** There is no remote control. The telemetry radio of the kit (433 MHz) connects the Pixhawk with the ground station program QGroundControl on a laptop. There a person arms the drone before every flight and can stop the motors: with "Disarm" on the ground and "Emergency Stop" in the air. This path does not run through the Jetson. The Wi-Fi is switched off before take-off.
 
-![Connections on the quadrotor as planned: power (red), data (blue) and what runs on each computer. There is no remote control; the laptop on the ground arms the drone and can stop its motors over the telemetry radio.](figures/fig_wiring.png){#fig:wiring width=95%}
+![Connections on the quadrotor as planned: power (red), data (blue) and what runs on each computer. There is no remote control; the laptop on the ground arms the drone and can stop its motors over the telemetry radio.](figures/fig_wiring.png){#fig:wiring width=100%}
 
 ## Software on the Jetson
 

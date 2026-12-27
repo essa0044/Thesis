@@ -102,8 +102,8 @@ def after_a_loss(feed, ask, say, times: int = 3, cover_s: float = 2.0, wait_s: f
     elif max(abs(x["heading_change_deg"]) for x in seen) <= 15 and max(x["moved_m"] for x in seen) <= 0.3:
         v = "it GOES ON where it was. A mission can go on after a loss (the goal is measured again)"
     elif any(abs(x["heading_change_deg"]) > 15 for x in seen):
-        v = ("it BEGINS AGAIN with another heading. The drone would land after every loss once it has turned by more than 15 degrees: "
-             "send me this file, then the link to PX4 has to turn the new coordinates back")
+        v = ("it BEGINS AGAIN with another heading. The drone would land after every loss once it has turned by more than 15 degrees. The way out is prepared: start the VIO with "
+             "`ND_REANCHOR=1 bash /ssd/Thesis/jetson/vio/nd_vslam.sh full` (its new coordinates are laid onto the old ones) and run this test again: it must then say GOES ON")
     else:
         v = "the heading stays, but the position jumps. The drone flies on, and the goal is measured again"
     out["verdict"] = v

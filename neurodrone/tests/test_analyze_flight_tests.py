@@ -28,6 +28,12 @@ def test_every_flight_belongs_to_one_line():
     assert "medium" in A.line_of(r("mission", "none", noise=0.3))
 
 
+def test_new_coordinates_laid_onto_the_old_ones_are_another_case():
+    a, b = r("mission", "newframe0.8", "away"), r("mission", "newframe0.8", "away", reanchor=True)
+    assert A.line_of(a) != A.line_of(b) and "laid onto the old" in A.line_of(b)
+    assert A.line_of(r("mission", "lost0.8", "fly", reanchor=True)) == A.line_of(r("mission", "lost0.8", "fly")) + ", ND_REANCHOR=1"
+
+
 def test_flights_with_nothing_there_have_lines_of_their_own():
     a, b = A.line_of(r("mission", "none", world="notthere")), A.line_of(r("mission", "lost0.8", "search", "notthere"))
     assert a == "mission, the object is not there" and b.startswith(a) and "VIO silent" in b

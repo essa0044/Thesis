@@ -48,11 +48,29 @@ def test_each_fault_keeps_the_drone_on_the_ground(name, kw):
 
 
 def test_what_does_not_matter_everywhere():
-    assert _bad("bench", battery=None) == set() and _bad("carry", vio_still_m=0.3, battery=None, apart=0.1) == set()  # carried by hand
+    assert _bad("carry", vio_still_m=0.3, battery=None, apart=0.1) == set()  # carried by hand
+    assert _bad("bench", battery=0.3) == set()  # nothing flies
     assert _bad("carry", px4=None, apart=None, askew=None, params=None, ev_delay=None, battery=None) == set()  # without a Pixhawk
     assert not {c.name for c in P.judge({**GOOD, "vlm_s": None}, "hover", vlm=False) if c.level == "NO"}  # hover without the VLM
     warn = {c.name for c in P.judge({**GOOD, "wifi": True, "fence": False, "measured": 0.1, "priority": False}, "mission", vlm=True) if c.level == "warn"}
     assert warn == {"Wi-Fi", "fence", "depth", "VLM's priority"}
+
+
+def test_nobody_arms_without_a_battery():
+    """With the USB cable in, PX4 v1.17.0 skips its power check and arms without a battery; whoever plugs one in then has turning motors (powerCheck.cpp, found on 27 Dec 2026)."""
+    assert _bad("bench", battery=None) == {"battery"} == _bad("hover", battery=None)
+    text = next(c.text for c in P.judge({**GOOD, "battery": None}, "bench", vlm=False) if c.name == "battery")
+    assert "battery" in text and "first" in text
+
+
+def test_what_px4_says_about_the_battery():
+    """PX4 reports -1 when none is connected, and nothing at all in the first second: both are not 100 %."""
+    from neurodrone.vehicle import Px4Vehicle
+    v = Px4Vehicle()
+    assert v.battery() is None
+    for said, want in ((-1.0, None), (float("nan"), None), (87.0, 0.87), (0.0, 0.0), (-1.0, None)):
+        v._on_batt(type("B", (), {"remaining_percent": said})())
+        assert v.battery() == (want if want is None else pytest.approx(want))
 
 
 def test_30_pictures_per_second_may_fly():

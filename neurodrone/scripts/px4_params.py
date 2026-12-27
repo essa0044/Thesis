@@ -2,12 +2,13 @@
 """PX4 parameters for indoor flight on visual-inertial odometry (stage 6, thesis Chapter 6), read and set over MAVLink.
 
     python scripts/px4_params.py show  --profile vio      # read and compare, change nothing
-    python scripts/px4_params.py apply --profile vio --cam 0.15 0 0.05 --yes   # set what differs, read back, REBOOT the Pixhawk
-    python scripts/px4_params.py apply --profile vio --cam 0.15 0 0.05 --lag 62 --yes   # the measured age of the positions (ms)
+    python scripts/px4_params.py apply --profile vio --cam 0.15 -0.02 0.05 --yes   # set what differs, read back, REBOOT the Pixhawk
+    python scripts/px4_params.py apply --profile vio --cam 0.15 -0.02 0.05 --lag 62 --yes   # the measured age of the positions (ms)
     python scripts/px4_params.py apply --profile failsafe --fence 3 2 --yes    # what PX4 does when something is lost
     python scripts/px4_params.py apply --profile log --yes     # PX4's own log also keeps the visual positions (needed by scripts/analyze_ulog.py)
     python scripts/px4_params.py show  --profile safety     # values to know before the first flight (read only)
     python scripts/px4_params.py nsh   --profile vio        # the same as `param set` lines for QGC's MAVLink console
+    python scripts/px4_params.py reboot     # restart the Pixhawk without touching a plug (the drone's battery feeds the Jetson too). Only while disarmed
 
 The vio profile is the set Bernas used on the same hardware (Orin Nano + D435i + Isaac ROS VSLAM, PX4 v1.15.4), plus
 EKF2_EV_CTRL, which the PX4 VIO guide requires and his list does not show. Differences since 26 Dec 2026: the barometer
@@ -174,6 +175,14 @@ async def run(a):
     async for s in drone.core.connection_state():
         if s.is_connected:
             break
+    if a.cmd == "reboot":
+        try:
+            await asyncio.wait_for(drone.action.reboot(), 10)
+        except Exception as e:  # noqa: BLE001  it is armed, or it was gone before it could answer
+            print(f"no clear answer: {e!r}. Is the drone armed? Did the Pixhawk's lights go out and on again?", flush=True)
+            return 1
+        print("the Pixhawk restarts; wait 15 s", flush=True)
+        return 0
     cur = await read_all(drone.param)
     rows = compare(a.profile, cur)
     print_rows(rows)
@@ -198,14 +207,14 @@ async def run(a):
     print("\nafter setting:", flush=True)
     print_rows(rows)
     if any(r[0] in REBOOT_NEEDED for r in todo):
-        print("\nRESTART the Pixhawk now (unplug USB, wait, plug in): " + ", ".join(r[0] for r in todo if r[0] in REBOOT_NEEDED)
+        print("\nRESTART the Pixhawk now (px4_params.py reboot, then wait 15 s): " + ", ".join(r[0] for r in todo if r[0] in REBOOT_NEEDED)
               + " take effect only then.", flush=True)
     return 0 if all(r[3] in ("ok", "missing in this PX4") for r in rows) else 1
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["show", "apply", "nsh"])
+    ap.add_argument("cmd", choices=["show", "apply", "nsh", "reboot"])
     ap.add_argument("--profile", choices=list(PROFILES), default="vio")
     ap.add_argument("--cam", type=float, nargs=3, metavar=("X", "Y", "Z"), default=None,
                     help="camera in front of / right of / below the drone's centre (m)")
