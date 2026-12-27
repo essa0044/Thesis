@@ -66,7 +66,9 @@ echo "$(wc -l < "$LIST") flights, $JOBS at a time"
 one() {  # slot, line
   set -- "$1" $2; local slot=$1 name=$2; shift 2
   [ -f "$OUT/$name.json" ] && { echo "$name: already done"; return; }
-  "$VENV/bin/python" scripts/sim_vio_gaps.py --name "$name" --instance "$slot" --px4 "$PX4_DIR" --out "$OUT" "$@" 2>/dev/null | tail -n 1
+  # every flight has a noise of its own (the flights of 26 Dec 2026 all had PX4's: 1234)
+  "$VENV/bin/python" scripts/sim_vio_gaps.py --name "$name" --noise-seed "$(( $(cksum <<< "$name" | cut -d' ' -f1) % 2147483647 ))" \
+    --instance "$slot" --px4 "$PX4_DIR" --out "$OUT" "$@" 2>/dev/null | tail -n 1
 }
 export -f one; export OUT VENV PX4_DIR
 # every slot takes the lines whose number belongs to it: two flights never share a PX4 instance

@@ -4,6 +4,9 @@ flowchart TB
     DEP["Depth image"]
     IRI["IR images + IMU"]
   end
+  subgraph GS["Ground station — pipeline B"]
+    VLMB["VLM server<br/>larger model"]
+  end
   subgraph CC["Companion computer — Jetson Orin Nano (laptop WSL in simulation)"]
     VW["VLM worker<br/>picture → prompt → JSON box"]
     VLMA["VLM server, pipeline A<br/>Qwen3-VL-4B q4"]
@@ -13,9 +16,7 @@ flowchart TB
     CL["Control loop, 20 Hz<br/>steer · hold altitude"]
     GD["Depth guard + go-around<br/>stale / frozen depth check"]
     VIO["Visual-inertial odometry"]
-  end
-  subgraph GS["Ground station — pipeline B"]
-    VLMB["VLM server<br/>larger model"]
+    LK["Link to PX4 (drone only)<br/>lands if the program is silent"]
   end
   subgraph FC["Pixhawk 6C — PX4 (SITL in simulation)"]
     EKF["EKF2 estimator"]
@@ -23,14 +24,16 @@ flowchart TB
   end
   RGB --> VW
   VW <-->|"A: HTTP on board"| VLMA
-  VW <-.->|"B: video stream down, goals up"| VLMB
+  VW --> SR
   VW --> G3
+  VW <-.->|"B: video stream down, goals up"| VLMB
   DEP --> G3
   G3 --> CON --> CL
   SR --> CL
-  VW --> SR
   DEP --> GD
   CL -->|"commanded velocity"| GD
-  GD -->|"MAVLink OFFBOARD velocity setpoints"| CTRL
+  GD -->|"velocity setpoints"| LK
+  LK -->|"MAVLink OFFBOARD"| CTRL
   EKF -->|"pose, velocity, attitude"| CL
-  IRI --> VIO -->|"MAVLink odometry"| EKF
+  IRI --> VIO -->|"positions, 60 per second"| LK
+  LK -->|"MAVLink external vision"| EKF

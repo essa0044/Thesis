@@ -1,4 +1,4 @@
-# Jetson day one: stages 1-4 and 6
+# Jetson: every stage, with every command
 
 Tools to start the deployment plan (thesis Chapter 6, Table 6.2) the day the hardware arrives. Everything is tested
 on fakes (camera, Ollama, PX4) in `neurodrone/tests/`; check every first result on the real board for plausibility.
@@ -48,7 +48,7 @@ since the last start, restart the Jetson first (they send all traffic to the wor
 is only used on the ground, to start the mission (inside `screen`, so it goes on when the link ends) and to fetch the
 logs: over USB-C before the propellers turn, or over Wi-Fi (`hostname -I` shows the address). For the thesis the Wi-Fi
 is switched off before take-off (`nmcli radio wifi off`), so the flights show that nothing on the ground takes part. The
-kill button uses the telemetry radio (433 MHz), which is separate from the Wi-Fi and stays on for safety.
+emergency stop uses the telemetry radio (433 MHz), which is separate from the Wi-Fi and stays on for safety.
 
 **Steps:**
 
@@ -280,7 +280,41 @@ scripts/realsense_bench.py timing --duration 60 --out ~/nd_results/stage3/timing
   running: `loop_20hz_ok` must be true with `--vlm-load` (the 20 Hz check stage 2 left open). Also roll/pitch from the
   IMU - **on a level tripod both near 0**.
 
-## Stage 4: record and replay (camera + Jetson on a cart)
+## Stage 4a: missions carried by hand (camera + Jetson, no drone)
+
+The complete system of the flight - camera, VIO, VLM, search, goal, guard, go-around - on the real computer, with you in place of the motors. First step 8 of stage 6a
+must have worked once. About 3 minutes per run, 21 runs. If the drone comes too late, this is the real-world part of the thesis.
+
+**Set-up.** Camera level at about 1.2 m, looking forward: on the tripod on the cart of stage 4b (push and turn the cart), or in your hands while a second person carries the
+Jetson. A tape mark on the floor = start, always the same place and direction. The object 4-5 m ahead and about 1.5 m to one side. For the pole runs a thin pole on the
+straight line from the start to the object, 2.5 m from the start.
+
+**One run.** Window 1: the VIO as in "The flight program" below (`nd_vslam.sh full`); start it while the camera stands level on the start mark (tripod, or on a box on the floor), because it takes this
+moment for "level"; leave it running for all runs. Window 2 [JETSON], camera standing still on the start mark:
+```
+$PY $ND/fly_mission.py carry --no-px4 --instruction "the black box" --out ~/nd_results/stage4a/black_free_1
+```
+Do only what it says: `turn right slowly` (on the spot, about 20 degrees per second), `hold still` (the VLM is looking, about 5 s per answer), `walk forward slowly`, `walk forward and to the right`
+(keep looking at the object, step sideways), `STOP`. When it says `ARRIVED`, stand still, measure from the camera to the nearest face of the object with the tape and type the number in (`1.62`).
+
+| Runs | `--instruction` | `--out .../stage4a/` |
+|---|---|---|
+| 3 with a free path, 3 with the pole | `"the black box"` | `black_free_1` ... `black_pole_3` |
+| 3 + 3 | `"the cardboard box"` | `cardboard_free_1` ... |
+| 3 + 3 | `"the wooden chair"` | `chair_free_1` ... |
+| 3 with something that is **not there** | `"the yellow ball"`, and add `--max-time 120` | `absent_1` ... `absent_3` |
+
+Write down what the log cannot know: if it stopped at the wrong object, if you touched the pole. In the last three it should find nothing until the time is up; if it "arrives" somewhere, note
+where: that is the invented-object problem of Chapter 4 in the real world.
+
+**Afterwards** [JETSON]:
+```
+$PY $ND/analyze_flights.py ~/nd_results/stage4a
+cd ~/nd_results && tar czf ~/stage4a.tgz stage4a
+```
+The first line shows one line per run. Send me `~/stage4a.tgz` (about 1 MB per run, with the VLM's pictures).
+
+## Stage 4b: record and replay (camera + Jetson on a cart)
 
 Plan: `docs/PLAN.md`, step 5; pass check: its section 7. The camera and the Jetson ride on a cart at flight height; the Jetson
 records colour, aligned depth **and the raw depth** (the depth camera's own 87-degree picture, for the stage-5 guard)
@@ -374,10 +408,92 @@ box -> edge rule -> depth -> goal -> 2-of-3 consensus every `--vlm-period` s (2 
 position is unknown, so compare at the marks (cart standing on the line). With stage 6 running, `--pose` takes the
 VIO track. Recordings are plain files (JPEG, 16-bit PNG, CSV) and also replay on the laptop.
 
+## The flight program: how everything is started
+
+One picture of what runs on the drone. Everything is on the Jetson; the only cable to the Pixhawk is USB.
+
+```
+[container]  camera + VIO + nd_bridge.py
+                 | pictures (/dev/shm)          | positions (60 per second)
+                 v                              v
+[Jetson]     fly_mission.py  --commands-->  px4_link.py  ==USB==>  Pixhawk (PX4)
+                 | asks                         ^
+                 v                              '-- "I am alive", 20 per second, from fly_mission.py
+             Ollama (VLM)
+```
+
+`px4_link.py` is started by `fly_mission.py`. It gives PX4 every position of the VIO at once, and it orders the landing when `fly_mission.py`
+is silent for 0.5 s. No MAVROS, no second container, no USB-serial adapter. Tried in PX4's own simulator with the whole program and with
+failures on purpose (`neurodrone/results/sim_flight_program/README.md`); **not yet tried on the Jetson**.
+
+**Before every session**, two windows on the Jetson, each inside `screen` (so that nothing stops when the connection is gone):
+
+Window 1 [JETSON]: `screen -S vio`, then
+```
+cd $ISAAC_ROS_WS/src/isaac_ros_common && ./scripts/run_dev.sh -d $ISAAC_ROS_WS
+```
+[JETSON, in the container]
+```
+bash /ssd/Thesis/jetson/vio/nd_vslam.sh full
+```
+Every 10 s it must say about `per second: 60 positions, 6 colour pictures, 60 depth pictures`. Leave it running. Out of `screen`: Ctrl+A, then D.
+
+**Start it only while the drone (or the camera) stands level on the floor, nose into the fly zone.** The VIO takes this moment for its zero and for "level". Started
+with the nose down by 8 degrees, the simulated drone sank from 1.07 m to 0.7 m on 2.9 m of "level" flight. `fly_mission.py` compares both with the Pixhawk before every
+take-off (`level`, `heading`) and says `NO` when they do not fit. Where on the floor does not matter, and the height does not either: it is measured before the take-off.
+
+**Whenever the VIO was started again, restart the Pixhawk too** (USB and battery off, 5 s, on again): it keeps the old heading otherwise.
+
+Window 2 [JETSON]: `screen -S flight`, then
+```
+cd /ssd/Thesis && PY=~/nd_venv/bin/python; ND=neurodrone/scripts
+sudo jetson_clocks && bash jetson/vio/nd_priority.sh on
+```
+
+**The modes, in the order in which they are used:**
+
+| Command (window 2) | What happens | Propellers |
+|---|---|---|
+| `$PY $ND/fly_mission.py carry --no-px4 --instruction "the black box"` | camera and Jetson in your hands: it says what the drone would do (`turn right slowly`, `walk forward slowly, 2.3 m to go`, `STOP: ...`). Needs no drone | - |
+| `$PY $ND/fly_mission.py carry --instruction "the black box"` | the same with the finished drone; PX4 gets the positions, nothing is armed | OFF |
+| `$PY $ND/fly_mission.py bench --propellers-off` | motors turn on the bench at zero speed, for the "take away" list below | **OFF** |
+| `$PY $ND/fly_mission.py hover --alt 0.7 --seconds 10` | PX4's own take-off, holds, lands. With `--instruction "..."` the VLM answers meanwhile | on |
+| `$PY $ND/fly_mission.py square --side 1` | four corners, back to the start | on |
+| `$PY $ND/fly_mission.py line --dist 3` | straight ahead; the guard must stop it before an obstacle. `--avoid`: it goes around | on |
+| `$PY $ND/fly_mission.py mission --instruction "the black box"` | search, fly there, land | on |
+
+**What you see.** First a list of checks, each `ok`, `WARN` or `NO`. One `NO` = it does not fly and says why. Then:
+```
+GO. Everybody out of the fly zone. In QGroundControl leave the panel behind the status word (top left) open: EMERGENCY STOP is there while the drone flies.
+>>> Now ARM in QGroundControl: the drone takes off 2 s later. Ctrl+C: no flight. <<<
+```
+**The three buttons** are in QGroundControl on the laptop, in one place: click on the status word at the top left (`Ready To Fly`, `Armed`, `Flying`), a
+panel opens. It has **Arm**; once armed on the ground **Disarm**; and while the drone flies, in its place, **Emergency Stop** (press and hold; older versions: a slider).
+Leave the panel open during the flight, then the emergency stop is one movement away. *Look for the three once on the bench before the first flight.*
+
+- **You start every flight with Arm.** It goes over the same radio as the emergency stop: if arming works, the emergency stop works too. Then hands off.
+- **Ctrl+C in window 2 = land.** The normal way to break off.
+- **Emergency Stop = motors off at once, the drone falls.** Only when landing does not help (it flies at somebody or into the net).
+
+The program ends when the motors are off. The logs are in `~/nd_results/flights/<date>_<mode>/`.
+
+If you switch PX4 to another mode in QGroundControl (Hold, Land), the program lets go and only passes the positions on: the drone is yours.
+
+**Without internet.** Once, while window 1 runs and the internet is there [JETSON, window 2]:
+```
+bash jetson/vio/nd_save_container.sh
+```
+From then on window 1 starts without internet (undo: the same line with `undo`).
+
+**Only one program can use the USB cable to the Pixhawk.** `px4_params.py` and `vio_check.py` need it for themselves: first end `fly_mission.py`
+(and check with `pgrep -af px4_link` that nothing is left).
+
 ## Stage 5: Pixhawk on the bench, propellers OFF
 
 What has to be true before a propeller goes on. The settings and the numbers come from PX4 v1.17.0's own simulator
-(26 Dec 2026, `neurodrone/results/sim_vio_gaps/README.md`); here they are checked on the real Pixhawk.
+(26 Dec 2026, `neurodrone/results/sim_vio_gaps/README.md` and `neurodrone/results/sim_flight_program/README.md`); here they are checked on the real Pixhawk.
+
+**0. Once** [JETSON]: `sudo systemctl mask --now ModemManager` (Linux otherwise takes the Pixhawk for a modem and talks to it after every plugging in).
 
 **1. Settings** [JETSON], Pixhawk on USB, no battery. X = how far the camera sits in front of the drone's centre in metres, Y to the right,
 Z below (measured with a ruler on the built drone):
@@ -386,32 +502,47 @@ $PY $ND/px4_params.py apply --profile vio --cam 0.15 0 0.05 --yes
 $PY $ND/px4_params.py apply --profile failsafe --fence 3 2 --yes
 ```
 `--fence R H`: PX4 lands when the drone is more than R m from its take-off point or higher than H m; R = half the width of the fly zone less 1.5 m.
-Then restart the Pixhawk (unplug USB, wait, plug in) and run the same two lines with `show` instead of `apply` (without `--yes`): every line must say `ok`.
+Then restart the Pixhawk (unplug USB, wait, plug in; many of these settings work only after that) and run the same two lines with `show` instead of `apply`
+(without `--yes`): every line must say `ok`. The compass is switched off with them (`SYS_HAS_MAG 0`): it is not used, and near steel PX4 would refuse to arm because of it.
+So is the GPS (`SYS_HAS_GPS 0`): with a good fix near a window PX4 could take the middle of its fence from it. The GPS module stays on the drone all the same.
 `failsafe` means: whatever is lost, the drone lands at once. PX4's own defaults do not: they wait 5 s and then
 switch to modes that need sticks or GPS.
 
-**2. The position reaches PX4:** VIO and MAVROS running (stage 6, steps 3-4). In QGroundControl (Analyze > MAVLink Inspector)
+**2. The position reaches PX4.** Both windows as above, then `carry`:
+```
+$PY $ND/fly_mission.py carry
+```
+The check "PX4 follows the VIO" must be `ok`, and "VIO's age" tells how old a position is when it arrives, in ms. If it says `NO`, it also shows the line that
+tells PX4 the right number (`px4_params.py apply --profile vio --cam ... --lag ... --yes`; end `fly_mission.py` first). In QGroundControl (Analyze > MAVLink Inspector)
 `LOCAL_POSITION_NED` follows when the drone is pushed by hand: forward = x up, right = y up, up = z down.
 
-**3. Arming on VIO only.** The flight program gives PX4 a made-up place on the map first (`Px4Vehicle.set_indoor_origin`), otherwise PX4
+**3. Arming on VIO only.** The flight program gives PX4 a made-up place on the map first, otherwise PX4
 answers "Resolve system health failures first". Its altitude is 0 on purpose: with the real 370 m PX4's height jumps by 370 m after a
-pause of the VIO. The GPS module has a safety button: press it before arming.
+pause of the VIO. If PX4 still refuses, QGroundControl shows the reason in the panel behind the status word. The GPS module's safety button is not needed with
+this PX4 version (`CBRK_IO_SAFETY`); if QGroundControl does ask for it, press it for a second.
 
-**4. Take something away, one thing at a time.** Drone tied to the table, battery on, propellers OFF, motors turning in OFFBOARD at zero
-speed (the program's bench mode, still to be written). PX4 switches the motors off by itself 10 s after arming if the drone has not taken off: for these tests only,
-`COM_DISARM_PRFLT` = -1, afterwards back to 10. PX4 must go to Land by itself each time (QGroundControl shows the mode); write down the seconds. The motors go
-on turning slowly then, because PX4 knows that it never took off: end every try with the Kill button. (Tried in the simulator on 26 Dec: Land after 1.9 s without the VIO, after
-1.3 s without the Jetson.)
+**4. Take something away, one thing at a time.** Drone tied to the table, battery on, propellers OFF:
+```
+$PY $ND/fly_mission.py bench --propellers-off --seconds 60
+```
+Arm in QGroundControl: the motors turn slowly. Take one thing away; the program writes each change with its time, and the link writes its own
+in `link.log`. PX4 must go to Land by itself each time. The motors go on turning then, because PX4 knows that it never took off: end every try with
+**Disarm** in QGroundControl. (The program switches PX4's "motors off after 10 s on the ground" off for the bench and on again afterwards; if it was killed, its next
+start does that.) A program that hangs stays in the memory: end it before the next try with `pkill -9 -f fly_mission`.
 
-| take away | expected |
-|---|---|
-| the VIO (Ctrl+C in its window; the program keeps running) | Land after about 2-2.5 s |
-| the camera's cable | the same |
-| the flight program: `kill -9` in a second window, and once `kill -STOP` (it hangs) | the dead-man's switch ends MAVSDK after 0.5 s, Land after about 1.5-2.5 s |
-| the cable between Jetson and Pixhawk | Land after about 1-1.5 s |
-| the Jetson's power | the same |
-| QGroundControl (close it; the program keeps running) | Land after about 10 s |
-| the Kill button in QGroundControl | the motors stop at once |
+| take away | expected | in the simulator |
+|---|---|---|
+| the VIO (Ctrl+C in window 1) | Land | after 1.0 s |
+| the camera's cable | the same | the same |
+| the flight program: `pkill -9 -f fly_mission` in a third window, and once `pkill -STOP -f fly_mission` (it hangs) | the link orders Land after 0.5 s | in Land after 1.0 s (killed), 1.1 s (hangs) |
+| the link: `pkill -9 -f px4_link` | PX4 lands by itself | after 1.0 s |
+| the USB cable between Jetson and Pixhawk | the same | the same |
+| the Jetson's power | the same | after 1.1 s |
+| QGroundControl (close it; the program keeps running) | Land after 10-15 s | after 13 s |
+| Disarm in QGroundControl | the motors stop at once | they stop |
+
+The emergency stop itself cannot be tried on the bench: QGroundControl shows it only in the air. It takes the same way as Disarm (radio, same command, with
+"by force" added); in the simulator the drone was on the ground 0.6 s after the press, from 1.2 m (2 of 2). Look at the first hover whether the button is there; do not press it for a test.
 
 Only when every line has worked twice does the drone get its propellers.
 
@@ -442,8 +573,7 @@ bash jetson/vio/nd_priority.sh on
 bash jetson/setup_vio.sh --check
 ```
 The `drop_caches` line empties the file cache (it can block the GPU's memory, 11 Dec). `nd_priority.sh on` also
-restarts Ollama and should show `cores 4,5, nice 15` for it; it stays on until `nd_priority.sh off`. `--check` may still list the MAVROS
-image, the USB-serial adapter and `nd_vslam_realsense.py`: not needed today.
+restarts Ollama and should show `cores 4,5, nice 15` for it; it stays on until `nd_priority.sh off`.
 
 **2. Same window: start the container and the VIO, infrared only** (the easy case, exactly Bernas's set-up):
 ```
@@ -476,7 +606,7 @@ $PY $ND/vio_load_test.py --config full --out ~/nd_results/stage6a/full_1
 ```
 Repeat each test once more if the result was close to a limit (`ir_2`, `full_2`). If `full` fails on rate, gaps or drift, try
 half the pictures: window 1 `bash /ssd/Thesis/jetson/vio/nd_vslam.sh full 30`, window 2 the same line with
-`--min-hz 25 --gate-hz 22 --out ~/nd_results/stage6a/full30_1`.
+`--min-hz 25 --gate-hz 22 --out ~/nd_results/stage6a/full30_1`. If only that passes, every `fly_mission.py` line needs `--min-hz 22` as well.
 
 **5. For the thesis, the same without the rule** (shows what the rule is worth): window 1 stays as it is; window 2:
 ```
@@ -496,8 +626,20 @@ bash jetson/vio/nd_priority.sh on
 | "cutting does NOT help" | - | the GPU layer does not work with this Ollama version: then only `--vlm-when search` protects the VIO |
 | fails in `before` | - | the VIO itself has a problem (camera, USB, lighting): nothing to do with the VLM |
 
-What it does not cover: the flight program and MAVROS running beside it, and the vibration of a flying drone. A pass is
+What it does not cover: the flight program running beside it (step 8), and the vibration of a flying drone. A pass is
 necessary, not sufficient.
+
+**5b. What does the VIO do after a loss?** (10 minutes, camera on the table, `full` still running in window 1.) After a loss of the tracking NVIDIA promises nothing about
+the coordinates. In PX4's simulator a VIO that began again with another heading made the drone fly off with 3 m/s; now the flight program lands in this case. Here we
+find out what the real one does. Window 2, and do what it says (it tells you when to turn the camera and when to cover its lenses):
+```
+$PY $ND/vio_frame_test.py
+```
+`GOES ON where it was` = a mission can go on after a loss. `BEGINS AGAIN` = every loss ends the flight (safely): tell me, then the link gets a correction. Then the second question,
+what it takes for "level" (needs a book; it says when to start window 1 again):
+```
+$PY $ND/vio_frame_test.py --tilted
+```
 
 **6. Can the guard see a blank wall?** (10 minutes; the VIO off: Ctrl+C in window 1, then `exit`.) The VIO needs the dot projector
 off. Without the dots a plain white wall can come back without any depth, and the guard takes "nothing measured" for "nothing
@@ -520,43 +662,39 @@ Do it three times (`flyzone_2`, `flyzone_3`), one of them close to the net and t
 at the mark. Bad: more texture on the floor and walls (posters, printed patterns, coloured tape), more light, then again; still bad = order
 the optical-flow sensor now (docs/PLAN.md).
 
+**8. The whole flight program without a drone** (30 minutes, same day, the VIO running as `full`). Camera and Jetson carried or on a cart, battery or extension lead,
+the black box about 4 m away, first in view, then behind your back:
+```
+$PY $ND/fly_mission.py carry --no-px4 --instruction "the black box" --out ~/nd_results/stage6a/carry_1
+```
+Do what it says: turn when it says turn, stand still when it says hold still (then the VLM looks, about 5 s per answer), walk when it says walk. Cover the lens for
+two seconds once while walking: it must say that the VIO is not to be trusted and start to search again. Hold a hand or a board in front of the camera: `STOP`.
+It ends with `ARRIVED` about 1.5-2 m before the box. Three times. This tests everything of the flight program except the Pixhawk.
+
 **--vlm-when search, what it costs** (from the 60 logged flights of stage 2, perfect depth): the goal at the first
 confirmation and the goal at the end differ by 0.26 m in the median, 0.69 m at the 90th percentile, 1.34 m at most.
 With the real camera's depth error at 5-6 m it will be more: stage 4's recordings show how much.
 
 ## Stage 6: indoor position by visual-inertial odometry
 
-The set-up of Andrew Bernas (Hackster.io, June 2025; github.com/bandofpv/VSLAM-UAV) on the same Orin Nano + D435i:
-Isaac ROS Visual SLAM 3.2 in Docker on the infrared images + IMU; the pose goes through MAVROS and a USB-to-serial
-adapter into the Pixhawk's TELEM2 (921600 baud). The mission program keeps its own MAVSDK link over USB.
+The VIO is the one of Andrew Bernas (Hackster.io, June 2025; github.com/bandofpv/VSLAM-UAV) on the same Orin Nano + D435i:
+Isaac ROS Visual SLAM 3.2 in Docker on the infrared images + IMU. He sends the pose through MAVROS and a USB-to-serial
+adapter into the Pixhawk's TELEM2; since 26 Dec 2026 ours goes over the USB cable instead (`px4_link.py`, see "The flight program").
+His way stays possible as plan B: `bash jetson/setup_vio.sh --build-mavros`, `px4_params.py apply --profile telem2`, `bash jetson/vio/run_mavros_vio.sh`.
 
-1. Host and workspace: `bash jetson/setup_vio.sh --check`, then `bash jetson/setup_vio.sh` and
-   `bash jetson/setup_vio.sh --build-mavros`. It sets MAXN SUPER, the Docker NVIDIA runtime and GPU CDI spec, the
-   RealSense udev rules, clones isaac_ros_common (release-3.2) and VSLAM-UAV (pinned commit 037198f), writes
-   `CONFIG_IMAGE_KEY=ros2_humble.realsense`, builds Bernas's MAVROS image. By hand: D435i firmware 5.13.0.50
-   (`rs-fw-update -l`).
-2. PX4 (Pixhawk on USB): the two `apply` lines of stage 5, then reboot. Bernas's values plus `EKF2_EV_CTRL = 15`, the barometer on
-   and the camera's place; `nsh` prints them as `param set` lines for QGC's MAVLink console instead.
-3. Start the VIO: `cd $ISAAC_ROS_WS/src/isaac_ros_common && ./scripts/run_dev.sh -d $ISAAC_ROS_WS`, inside
-   `cd /workspaces/isaac_ros-dev/VSLAM-UAV/vslam && ./vslam_launch.sh` (Bernas's: infrared + IMU only).
-4. Start MAVROS + the pose relay **only**: `bash jetson/vio/run_mavros_vio.sh`. Do not use Bernas's
-   `mavrospy.launch.py` here: it also starts a node that flies OFFBOARD patterns.
-5. Optional, better: IMU noise by Allan variance (>= 3 h of the D435i lying still, `allan_ros2`), values into the
-   VSLAM launch file.
-6. Before step 2 (still on PX4's default GPS parameters): **GPS indoors, measured.** Drone standing still on a
+1. Host and workspace: `bash jetson/setup_vio.sh --check`, then `bash jetson/setup_vio.sh`. It sets MAXN SUPER, the Docker NVIDIA runtime and GPU CDI
+   spec, the RealSense udev rules, clones isaac_ros_common (release-3.2) and VSLAM-UAV (pinned commit 037198f), writes
+   `CONFIG_IMAGE_KEY=ros2_humble.realsense`. By hand: D435i firmware 5.13.0.50 (`rs-fw-update -l`).
+2. PX4: the two `apply` lines of stage 5, then restart it.
+3. Optional, better: IMU noise by Allan variance (>= 3 h of the D435i lying still, `allan_ros2`), values into the VSLAM launch file.
+4. **GPS indoors, measured** (works with our settings too: PX4 passes the GPS on without using it). Drone standing still on a
    table, GPS connected, 5 minutes, once near a window and once in the middle of the lab:
    `$PY $ND/vio_check.py gps --note "middle of the lab" --out ~/nd_results/stage6/gps_middle`.
    Nothing moves, so every metre the position wanders (and every jump) is GPS error: the evidence in Chapter 6 for
    why the drone flies on visual odometry. QGroundControl shows the satellites and HDOP live meanwhile.
-7. Checks (propellers off first): `$PY $ND/vio_check.py drift --laps 3` (carry the drone around the room and back onto
-   the floor mark). **Turn it on the spot** by half a turn: the position may move by a few centimetres only, else the camera's place
-   (`--cam`) is wrong. Then in the fly zone, hovering at 0.5-1 m by PX4's own take-off and hold (no remote control needed, the Kill
-   button in QGroundControl under the mouse): `$PY $ND/vio_check.py log --duration 120`;
-   then the same with `--vlm-load --ros-hz-container isaac_ros_dev-aarch64-container` - the pass check is
-   VIO >= 30 Hz and stable hold while the VLM answers non-stop.
-
-**Camera sharing (for stage 6b/7).** Only one process can own the D435i. Once the VIO runs, the mission cannot open
-the camera with pyrealsense2 any more; it must take colour and depth from the RealSense ROS 2 node. 
-`jetson/vio/nd_vslam_realsense.py` is Bernas's launch file with colour and depth switched on for that (untested:
-check that VSLAM stays at >= 30 Hz). The mission side - a camera class reading those ROS 2 topics with the interface
-of `GzCameras` / `RealSenseCameras` - is the next piece of code to write.
+5. Carried by hand, propellers off: `$PY $ND/fly_mission.py carry --instruction "the black box" --max-time 600`. Walk round the room and put the drone back onto
+   its floor mark: the last line says how far it believes to be from the start. **Turn it on the spot** by half a turn: the position may move by a few
+   centimetres only, else the camera's place (`--cam`) is wrong. **Carry it 3 m straight ahead at the same height:** its height may change by 10 cm at most, else the camera
+   is not mounted level (2 degrees = 10 cm). Three times.
+6. First hover: `$PY $ND/fly_mission.py hover --alt 0.7 --seconds 10`, three times; then `--alt 1.0 --seconds 120`; then the same with
+   `--instruction "the black box"`: the VLM is asked again and again during the whole hover (`--vlm-when always` is the default here). Pass: within 0.3 m of the spot, the VIO at 45 per second or more.

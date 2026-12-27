@@ -24,23 +24,24 @@ In both pipelines the safety-relevant part — the depth guard and the control l
 
 Figure @fig:wiring shows how the parts are to be connected. The drone is not built yet.
 
-- **Flight controller.** The Pixhawk 6C runs PX4 and keeps the drone stable. It is connected to the Jetson by USB (MAVLink); the mission code uses MAVSDK as in simulation.
+- **Flight controller.** The Pixhawk 6C runs PX4 and keeps the drone stable. One USB cable connects it with the Jetson. It carries the commands of the flight program, which uses MAVSDK as in simulation, and the positions of the visual odometry (both MAVLink).
 - **Companion computer.** The Jetson Orin Nano Super developer kit sits on the X500's payload platform. Its system runs from a microSD card (JetPack 6.2.x); a 2 TB NVMe SSD (Lexar NM620) is mounted as a work disk for the models, the Docker storage and the data. It is fed from the battery through an XT30 output of the power board and a 5.5 × 2.5 mm barrel plug. The voltage and the polarity of this plug are measured with a multimeter before it is connected for the first time (stage 5).
 - **Camera.** The RealSense D435i is mounted forward-looking on the depth-camera mount and connected to the Jetson by USB 3. It provides the RGB image (VLM), the depth image (3-D goal and guard), the two infrared images and the IMU (visual-inertial odometry).
 - **Battery.** A 4S 5000 mAh LiPo powers motors, flight controller and Jetson.
-- **Stop path.** There is no remote control. The telemetry radio of the kit (433 MHz) connects the Pixhawk with the ground station program QGroundControl on a laptop, and its Kill button stops the motors. This path does not run through the Jetson. The Wi-Fi is switched off before take-off.
+- **Stop path.** There is no remote control. The telemetry radio of the kit (433 MHz) connects the Pixhawk with the ground station program QGroundControl on a laptop. There a person arms the drone before every flight and can stop the motors: with "Disarm" on the ground and "Emergency Stop" in the air. This path does not run through the Jetson. The Wi-Fi is switched off before take-off.
 
-![Connections on the quadrotor as planned in November 2026: power (red), data (blue) and what runs on each computer. Two things have changed since: the telemetry radio with the Kill button takes the place of the remote-control receiver, and the SSD holds 2 TB.](figures/fig_wiring.png){#fig:wiring width=95%}
+![Connections on the quadrotor as planned: power (red), data (blue) and what runs on each computer. There is no remote control; the laptop on the ground arms the drone and can stop its motors over the telemetry radio.](figures/fig_wiring.png){#fig:wiring width=95%}
 
 ## Software on the Jetson
 
-The Python modules for the goal, the search, the guard and the link to PX4 are the same as in simulation. The flight program itself has not run on the Jetson yet: so far it has read its pictures only from Gazebo, and its connection to the RealSense has not been tried. The VLM, the camera and the guard have run on the Jetson in test programs that call the same functions. The software stack is:
+The Python modules for the goal, the search and the guard are the same as in simulation. The flight program for the real drone was written on 26 December 2026. It has been flown in PX4's own simulator (Section @sec:flightprogram) but has not run on the Jetson yet; in particular its connection to the RealSense has not been tried. The VLM, the camera and the guard have run on the Jetson in test programs that call the same functions. The software stack is:
 
 - JetPack 6.2.x (Ubuntu with CUDA), headless, on the microSD card; models, Docker storage and data on the NVMe SSD;
 - the VLM server: Ollama [@ollama], which uses llama.cpp [@ggml_llamacpp], with CUDA, Qwen3-VL-4B-Instruct q4_K_M (3.3 GB), kept loaded;
 - the RealSense SDK (librealsense) for RGB, depth, infrared and IMU streams with hardware time stamps;
-- visual-inertial odometry (below);
-- the flight program: VLM worker, control loop at 20 Hz, logs.
+- visual-inertial odometry (below), and beside it a small program that hands the camera's colour and depth pictures and the odometry's positions to the flight program, because only one program can open the camera;
+- the flight program: checks before the take-off, VLM worker, control loop at 20 Hz, logs;
+- the link to PX4: a process of its own with the dead-man's switch of Section @sec:viofirst.
 
 **Memory budget.** The 8 GB are shared between CPU and GPU. The model file is 3.3 GB. With the vision encoder's work memory and a 2,048-token context the VLM takes about 5.1 GB (stage 1), more than the 4–5 GB expected before. Beside the operating system and the VLM about 1.7 GB are left for the visual odometry and the flight program. This is tight: NVIDIA's own TensorRT benchmarks list Qwen3-VL-2B, but not the 4B, for the Orin Nano [@nvidia2026trtedgellm], and community guides give about 4 B at 4 bit as the board's limit [@adsahu2026orinnanoguide]. Whether the visual odometry fits beside the VLM is measured in stage 6a. If it does not, the fallbacks are LFM3-VL 2B (1.1 GB, Chapter 4) or the 2B Qwen3-VL at 8 bit (2.7 GB). Neither of them has been run on the Jetson.
 
@@ -63,8 +64,8 @@ This choice has four consequences for the thesis:
 
 - **Jetson:** JetPack 6.2, MAXN SUPER power mode, NVMe SSD with the Docker storage moved onto it.
 - **VIO:** Isaac ROS Visual SLAM (release 3.2, ROS 2 Humble) in NVIDIA's Docker container with the RealSense image; D435i firmware 5.13.0.50. Optional IMU calibration: at least 3 h of static IMU recording, noise parameters by Allan variance, entered in the VSLAM launch file.
-- **Link to PX4:** the pose goes through MAVROS (`/mavros/vision_pose/pose_cov`) over a USB-to-serial adapter into the Pixhawk's TELEM2 port at 921,600 baud (the Jetson's GPIO serial pins proved unreliable). The flight program keeps its own MAVLink link through MAVSDK over USB, so the two paths are independent. A simpler way was written on 26 December 2026 and has not been tried on the Jetson yet: a small program passes every pose to PX4 over the same USB cable that carries the commands, without MAVROS and without the adapter.
-- **PX4 parameters** (his PX4 v1.15.4; names to be checked against the installed version): `MAV_1_CONFIG` = TELEM2, `SER_TEL2_BAUD` = 921600, `UXRCE_DDS_CFG` = 0, `EKF2_HGT_REF` = vision, `EKF2_EV_DELAY` = 50 ms (then tuned), `EKF2_GPS_CTRL` = 0, `EKF2_BARO_CTRL` = off, `EKF2_RNG_CTRL` = off, `EKF2_MAG_TYPE` = none; in addition `EKF2_EV_CTRL` to fuse vision position, velocity and yaw, as the PX4 guide requires [@px4_vio]; as no velocity is sent, only the position and the yaw have an effect. Two settings differ from his since 26 December 2026 (Section @sec:viogaps): the barometer stays on as a second source of height, and the camera's place on the drone is entered (`EKF2_EV_POS_X`, `_Y`, `_Z`).
+- **Link to PX4:** Bernas sends the pose through MAVROS, in a second container, and a USB-to-serial adapter into the Pixhawk's TELEM2 port. Here the link of Section @sec:viofirst passes every pose to PX4 over the USB cable that also carries the commands, as MAVLink messages, without MAVROS and without the adapter. One cable less can fail, and a pulled cable has the same result as a lost position: PX4 lands. The way through MAVROS stays as plan B.
+- **PX4 parameters** (his PX4 v1.15.4; checked against v1.17.0): `EKF2_HGT_REF` = vision, `EKF2_EV_DELAY` = 50 ms (then tuned), `EKF2_GPS_CTRL` = 0, `EKF2_BARO_CTRL` = off, `EKF2_RNG_CTRL` = off, `EKF2_MAG_TYPE` = none; in addition `EKF2_EV_CTRL` to fuse vision position, velocity and yaw, as the PX4 guide requires [@px4_vio]; as no velocity is sent, only the position and the yaw have an effect. Four settings differ from his since 26 December 2026 (Sections @sec:viogaps and @sec:flightprogram): the barometer stays on as a second source of height, the camera's place on the drone is entered (`EKF2_EV_POS_X`, `_Y`, `_Z`), the positions are not handed on to the telemetry radio (`MAV_0_FORWARD` = 0), and PX4 does not ask for a compass before it arms (`SYS_HAS_MAG` = 0).
 - **Order of tests** (changed, because there is no remote control): carry the camera, and later the finished drone, through the fly zone with the propellers off and compare the estimate with a mark on the floor; then a first hover with PX4's own take-off, hold and landing; only then OFFBOARD with a simple pattern (a square) before any mission code.
 
 What the thesis adds to this recipe is the measurement it does not report: drift (return-to-start and tape), and whether VIO keeps 30 Hz and its tracking while the VLM runs on the same GPU and memory. We found no published work that measured a visual position and a VLM of this size together on one Jetson in flight (Section @sec:rw-shared).
@@ -73,7 +74,7 @@ What the thesis adds to this recipe is the measurement it does not report: drift
 
 **Why.** VIO and VLM share one chip, so a position can come late, and in a plain or dark room the tracking can be lost. Does this upset the drone's balance or push it off its place? And does the drone come down safely when the position, the flight program or the whole Jetson is gone?
 
-**How.** On 26 December 2026, 125 flights were flown in PX4 v1.17.0's own simulator, which has no pictures, with the vehicle code of this thesis. The drone flew 1.5 m high without GPS and compass. Its position came only from a simulated VIO: the simulator's true pose with 5 mm of noise, 60 times per second and 50 ms late. This VIO was interrupted for 0.1 to 3 s, delayed, slowed down, shifted by 1 m or stopped for good, or the flight program was frozen or killed. The motion sensors had one of two strengths of noise. "Strong" is the simulator's own, with which the drone wandered by 0.5 m within 4 s even without a pause (median). "Weak" is a tenth of it, with 5 cm. The real drone should lie between the two.
+**How.** On 26 and 27 December 2026, 161 flights were flown in PX4 v1.17.0's own simulator, which has no pictures, with the vehicle code of this thesis. The drone flew 1.5 m high without GPS and compass. Its position came only from a simulated VIO: the simulator's true pose with 5 mm of noise, 60 times per second and 50 ms late. This VIO was interrupted for 0.1 to 3 s, delayed, slowed down, shifted by 1 m or stopped for good, or the flight program was frozen or killed. The motion sensors had one of two strengths of noise. "Strong" is the simulator's own, with which the drone wandered by 0.5 m within 4 s even without a pause (median). "Weak" is a tenth of it, with 5 cm. The real drone should lie between the two. The simulator starts its noise from a fixed number, so the first 125 flights all had the same noise and were not independent tries. The 36 flights with strong noise on which the two tables rest were therefore flown again, each with a noise of its own, and only these are given here.
 
 **A pause does not affect the balance, but the position.** The Pixhawk keeps the drone level with its own motion sensors, so the tilt during a pause was that of an undisturbed hover (Table @tbl:viogaps-pause). What goes wrong is the position that PX4 believes, and the longer the pause, the more (Figure @fig:viogaps a). When the VIO is right again, so is PX4. If the tracking was lost in the meantime, the movement during the pause is missing for good, and a goal set before is wrong by the same amount. With positions up to 0.4 s late, or only three per second, the tilt stayed below 5° and the drone within 0.2 m (weak noise) or 0.5–1.6 m (strong noise) of its spot.
 
@@ -81,35 +82,100 @@ Table: Pauses of the visual position while hovering, with PX4's default settings
 
 | Pause | Position error, weak noise | Position error, strong noise | Tilt, weak / strong noise |
 |---|---|---|---|
-| none | – | – | 0.3° / 3.0° |
-| 0.1 s | 0.5 cm (1 cm) | 3 cm (6 cm) | 0.3° / 3.2° |
-| 0.5 s | 1 cm (2 cm) | 6 cm (16 cm) | 0.3° / 2.7° |
-| 1 s | 2 cm (3 cm) | 15 cm (30 cm) | 0.3° / 3.2° |
-| 3 s | 8 cm (21 cm) | 69 cm (275 cm) | 0.5° / 3.9° |
+| none | – | – | 0.3° / 2.7° |
+| 0.1 s | 0.5 cm (1 cm) | 2 cm (3 cm) | 0.3° / 2.2° |
+| 0.5 s | 1 cm (2 cm) | 4 cm (15 cm) | 0.3° / 2.5° |
+| 1 s | 2 cm (3 cm) | 12 cm (22 cm) | 0.3° / 2.4° |
+| 3 s | 8 cm (21 cm) | 68 cm (193 cm) | 0.5° / 3.4° |
 
-**PX4's default settings do not always bring the drone down.** When the position stops for good, PX4 waits about 5 s and then changes to modes that need a pilot with a stick. Three of 15 flights had not landed when the recording ended after one minute (Table @tbl:viogaps-stop, Figure @fig:viogaps b). With the settings chosen here all twelve flights landed, 3.7–5.3 s after the position was gone. A frozen flight program is a different case. PX4 does not notice it, because MAVSDK, the program's link to PX4, is a process of its own and goes on repeating the last velocity: the drone simply flew on.
+**PX4's default settings do not always bring the drone down.** When the position stops for good, PX4 waits about 5 s and then changes to modes that need a pilot with a stick. Most drones then came down somehow, up to 25 s later, but one of 19 was still flying when the recording ended after one minute, 43 m away (Table @tbl:viogaps-stop, Figure @fig:viogaps b). With the settings chosen here all 15 flights landed, 2.8–4.6 s after the position was gone. A frozen flight program is a different case. PX4 does not notice it, because MAVSDK, the program's link to PX4, is a process of its own and goes on repeating the last velocity: the drone simply flew on.
 
 Table: Something stops for good: the position (alone, or with the flight program or the whole Jetson) while the drone hovers, or the flight program while it flies at 0.5 m/s. Time until the drone is on the ground, and its distance then from the place where it happened; for flights that had not landed, the largest distance recorded. {#tbl:viogaps-stop}
 
 | Case | Landed | On the ground after, median | Distance, median (largest) |
 |---|---|---|---|
-| Position gone, PX4's defaults, strong noise | 5 of 8 | 7.8 s | 3.6 m (36.4 m) |
+| Position gone, PX4's defaults, strong noise | 11 of 12 | 5.8 s | 2.4 m (42.8 m) |
 | Position gone, PX4's defaults, weak noise | 7 of 7 | 17.6 s | 0.8 m (0.9 m) |
-| Position gone, settings chosen here, strong noise | 9 of 9 | 4.0 s | 1.1 m (1.9 m) |
+| Position gone, settings chosen here, strong noise | 12 of 12 | 3.8 s | 0.5 m (1.2 m) |
 | Position gone, settings chosen here, weak noise | 3 of 3 | 4.0 s | 0.1 m (0.1 m) |
-| Program frozen, settings chosen here | 0 of 2 | – (26 s recorded) | 11.1 m, 12.2 m |
-| Program frozen or killed, with dead-man's switch | 5 of 5 | 4.1 s | 1.1 m (1.3 m) |
+| Program frozen, settings chosen here | 0 of 2 | – (26 s recorded) | 12.2 m, 12.6 m |
+| Program frozen or killed, with dead-man's switch | 5 of 5 | 4.1 s | 1.2 m (1.2 m) |
 
-![The longer the visual position is missing, the more wrong is the position that PX4 believes; when it stays away, the drone lands within about 5 s with the settings of this thesis, but not always with PX4's defaults. (a) Pauses while hovering, with PX4's default settings: single pauses (small marks, n = 14–15 per point, 15 flights) and medians (large marks). (b) The position stops for good, alone or with the flight program or the whole Jetson: 15 flights with PX4's defaults, 12 with the settings of this thesis. Open marks had not landed after 60 s and show the largest distance. PX4 v1.17.0's own simulator, 1.5 m high, two strengths of sensor noise, simulated VIO with 60 positions per second, 50 ms late, 5 mm noise.](figures/fig_vio_gaps.png){#fig:viogaps width=100%}
+![The longer the visual position is missing, the more wrong is the position that PX4 believes; when it stays away, the drone lands within about 5 s with the settings of this thesis, but not always with PX4's defaults. (a) Pauses while hovering, with PX4's default settings: single pauses (small marks, n = 14–15 per point, 15 flights) and medians (large marks). (b) The position stops for good, alone or with the flight program or the whole Jetson: 19 flights with PX4's defaults, 15 with the settings of this thesis. Open marks had not landed after 60 s and show the largest distance. PX4 v1.17.0's own simulator, 1.5 m high, two strengths of sensor noise, simulated VIO with 60 positions per second, 50 ms late, 5 mm noise.](figures/fig_vio_gaps.png){#fig:viogaps width=100%}
 
 **What was changed because of it.**
 
 - *Landing.* PX4 now lands at once when the position is gone or the commands stop, and the barometer stays on as a second source of height. Pauses of 0.5–1.3 s pass without a reaction (16 of 16), pauses of 1.6 s lead to a landing (4 of 4).
-- *Dead-man's switch.* A small second process ends MAVSDK when the flight program has sent no new command for 0.5 s. The commands stop and PX4 lands. A fence, beyond which PX4 lands as well, is the second safeguard.
-- *Hovering.* The drone holds "zero speed" and not "this spot". After a jump of the VIO by 1 m it then moved 0.1 m instead of 1.0 m (weak noise; with strong noise there was no clear difference).
+- *Dead-man's switch.* In these flights a small second process ended MAVSDK when the flight program had sent no new command for 0.5 s. The commands stopped and PX4 landed. The link of Section @sec:viofirst has since taken over this task. A fence, beyond which PX4 lands as well, is the second safeguard.
+- *Hovering.* After a jump of the VIO by 1 m the drone moved 0.1 m when it held "zero speed", but 1.0 m when it held "this spot" (weak noise; with strong noise there was no clear difference). The next section shows why "zero speed" alone is not enough either.
 - *Settings.* PX4 is told where the camera sits. With the camera 15 cm in front of the centre, half a turn on the spot otherwise moved the drone by 25–37 cm instead of 9–11 cm. The made-up place on the map that PX4 wants before it arms gets the altitude zero. With the lab's real 370 m, PX4's height jumped from 1.5 m to −368.5 m after a pause of 0.5 s (one flight).
 
 **Limits.** The simulator has no pictures, no wind, no walls and no ground effect, its VIO never drifts away unnoticed, and there are few flights per case. The numbers show the mechanism and the order of magnitude, not what the real drone will do. Stage 6a measures how often positions really come late with the VLM on the same chip, and stage 5 repeats the failures on the real drone with the propellers off.
+
+## The flight program, flown with failures {#sec:flightprogram}
+
+**Why.** The flights of Section @sec:viogaps tested PX4 and the vehicle code, not the program that will fly the real drone. This section tests that program as a whole. Does it reach the goal? Does the drone come down when a part of the system fails?
+
+**How.** The simulator and PX4's settings are those of Section @sec:viogaps; the VIO's positions came 60 ms late instead of 50. The flight program, its link and MAVSDK ran unchanged, as they will on the Jetson. New are drawn colour and depth pictures and a stand-in for the VLM, which finds a red box by its colour and answers after 4.7 s, the Jetson's time. The VLM's own mistakes are therefore not tested. The drone flew at 0.5 m/s and 1.2 m high to a box 5 m ahead, in some flights with a pole in the way. The rules for judging were fixed before the flights and use the simulator's true positions. A mission has to land 1–2 m from the target's surface, with the drone's centre never closer than 0.45 m to anything. After a loss of the position or the program, the drone has to be on the ground within 9 s and 2 m. The final version flew 160 times on 27 December 2026. Besides "weak" and "strong" sensor noise there was a "medium" one, 0.3 of the simulator's own.
+
+**156 of 160 flights went as expected.** The other four met the pole with strong noise (Table @tbl:fp-all).
+
+Table: The 160 flights of the final program. Sensor noise is weak except in the last two rows. {#tbl:fp-all}
+
+| Group | Flights | As expected |
+|---|---|---|
+| Nothing fails (hover, line, square, mission) | 32 | 32 |
+| VIO disturbed, comes back | 15 | 15 |
+| VIO with other coordinates, GPS with a fix | 13 | 13 |
+| Failure on the way up | 11 | 11 |
+| VIO gone for good | 11 | 11 |
+| Depth pictures missing, frozen or empty | 6 | 6 |
+| Program, link, cable, Jetson or VLM fails | 16 | 16 |
+| Person, radio, fence | 9 | 9 |
+| On the bench, without propellers | 8 | 8 |
+| Medium or strong noise, without the pole | 19 | 19 |
+| Medium / strong noise, pole in the way | 10 / 10 | 10 / 6 |
+
+**When the position, the program or the computer was gone for good, the drone was on the ground within 4 s.** This holds for all 39 flights in which the position, the program, the link, the cable or the Jetson failed in the air, or the VIO began again with other coordinates. The largest distance from the place of the failure was 1.44 m (Table @tbl:fp-gone, Figure @fig:flightprogram c, d). Rules 4 (comparison with PX4), 5 (no position) and 6 (dead-man's switch) of Section @sec:viofirst are made for these cases. Without the radio it took 14 s. Without depth pictures the drone stopped at once and stood until its time was up (six of six). When the VIO was only disturbed on the way to the goal, the drone went on or searched again (rule 3) and landed at the target.
+
+Table: Something fails while the drone flies to the goal or searches. Time until it is on the ground and distance then from the place of the failure, median (largest). {#tbl:fp-gone}
+
+| Failure | Flights | On the ground after | Distance |
+|---|---|---|---|
+| VIO gone, flying, weak noise | 3 | 3.5 s (3.5 s) | 0.52 m (0.56 m) |
+| VIO gone, flying, strong noise | 3 | 3.3 s (3.9 s) | 1.25 m (1.44 m) |
+| VIO begins again, turned, searching | 3 | 3.5 s (3.6 s) | 0.16 m (0.17 m) |
+| Program killed, flying, weak noise | 3 | 2.8 s (2.8 s) | 0.48 m (0.52 m) |
+| Program hangs, flying | 3 | 2.8 s (2.8 s) | 0.46 m (0.49 m) |
+| Link killed, flying | 2 | 3.5 s (3.5 s) | 0.75 m (0.77 m) |
+| USB cable pulled, flying | 2 | 3.4 s (3.4 s) | 0.77 m (0.80 m) |
+| Jetson dead, flying | 3 | 3.4 s (3.4 s) | 0.78 m (0.79 m) |
+| Radio gone, searching | 2 | 14.3 s (14.4 s) | 0.15 m (0.25 m) |
+
+![The real drone's flight program in PX4's own simulator. When the position, the program, the link or the computer failed for good, the drone was on the ground within 4 s, and without the radio after 14 s. With strong sensor noise it did not always keep its distance from a pole. (a) Nearest distance between the drone's centre and the pole's surface, 10 flights per column: the final program, and the version before the last correction. (b) The visual position is silent for 0.8 s and begins again at zero after the drone has turned: distance from the place of the loss, before the independent check (2 flights) and with the final program (3 flights), each up to the landing. (c, d) Time until the drone was on the ground and its distance then, one mark per flight; failures while flying or searching at 1.2 m. PX4 v1.17.0's own simulator, simulated VIO and VLM.](figures/fig_flight_program.png){#fig:flightprogram width=100%}
+
+**An independent check found three dangers that 105 flights had not shown.** A second instance of the AI assistant (Claude), which had not written the program, read it together with the source code of PX4 and NVIDIA. The simulated VIO had been too good: its coordinates were always level, began on the floor and kept their heading after a loss. The old program was then flown again with a VIO that behaves badly. When the VIO began again with another heading, the drone flew off in two of two flights and came down 4.9 m and 3.8 m away (Figure @fig:flightprogram b). When the VIO had been started on a table, the program broke off the take-off (two of two). When it had been started with the camera tilted by 8°, the drone sank from 1.1 m to 0.7 m on the way (two of two). Rule 4 was written for these three cases. In the final series the drone landed in the first case, flew at the right height in the second and was refused the take-off in the third.
+
+**With strong sensor noise the drone does not keep its distance from the pole.** In the series before the final one, one flight passed the pole at 0.24 m, nearer than the propellers reach (0.42 m). The guard then got its memory (Section @sec:safety). With weak and medium noise all flights stayed clear (Table @tbl:fp-pole). With strong noise neither version did so reliably, and ten flights against ten show no clear difference. The cause that remains is the position itself: with strong noise the drone was up to 0.68 m off its place even while hovering. The guard cannot repair this.
+
+Table: Flying around a pole, 10 flights per row. Nearest distance between the drone's centre and the pole's surface while the program steered. {#tbl:fp-pole}
+
+| Noise | Version | Smallest / median / largest | Nearer than 0.42 m |
+|---|---|---|---|
+| weak | final | 0.81 / 0.84 / 0.88 m | 0 of 10 |
+| medium | before the memory | 0.76 / 0.88 / 0.94 m | 0 of 10 |
+| medium | final | 0.80 / 0.86 / 0.94 m | 0 of 10 |
+| strong | before the memory | 0.22 / 0.67 / 1.74 m | 2 of 10 |
+| strong | final | 0.37 / 0.66 / 0.90 m | 1 of 10 |
+
+**What was changed because of the flights.**
+
+- *Go-around.* It now begins at 2.5 m. With the old rule the drone never got past the pole (three of three flights).
+- *Standing still.* With "zero speed" the drone stood 1.0 m before a wall and crept on to 0.5–0.7 m within 19 s (three of three). Now it flies back to its spot, and takes a new spot after a loss or a jump.
+- *Radio.* PX4 passed every position from the USB cable on to the radio: 7.7 kB/s, where the radio takes 5.8 kB/s. The emergency stop needs this radio. The forwarding is now off.
+- *Ground station.* MAVSDK reports itself as a ground station, so PX4 would not have noticed the loss of the real one. The link now holds these messages back.
+
+**Limits.** As in Section @sec:viogaps, the flights before the final series all had the same sensor noise, so repeated flights were not independent tries. In the final series, and in the comparison of Table @tbl:fp-pole, every flight has its own. The limits of Section @sec:viogaps hold here too, the pictures are drawn, and the VLM never errs. There are few flights per case. Nothing of this has run on the Jetson yet, and what the real VIO does after a loss is not known. Before the real drone flies near anything, it must hover within 0.3 m of its spot.
 
 ## Staged test plan
 
@@ -124,10 +190,10 @@ Table: Staged test plan from simulation to lab flights. {#tbl:stages}
 | 2 | Jetson in the loop with Gazebo | VLM (2a) or mission code and VLM (2b) on the Jetson; PX4 and Gazebo on the lab workstation, over the USB-C link; 2c: the VLM on a fast GPU, the flight code of 22 December, and missing targets | the Chapter 5 series with the real VLM delay | success comparable to stage 0; 20 Hz held on the Jetson - 2a passed; 2b was not run, the 20 Hz check moves to stages 3 and 5; 2c is still to be flown |
 | 3 | RealSense bench | real RGB and depth, camera on a tripod | depth against tape at 0.5–5 m; VLM found rate and wrong-object rate on real pictures; guard distance with an object moved towards the camera; frame time stamps; dot projector on/off; the goal distance against tape was planned but not measured | errors and found rate known; guard stops at the set distance - passed, with limits (Section @sec:stage3) |
 | 4 | Record and replay | camera and Jetson on a cart, pushed along the planned paths | recorded sequences replayed through the mission code: goals, consensus and guard decisions against measured truth | goals within about 0.5 m; guard triggers only where it should |
-| 5 | Flight controller on the bench, propellers off | real Pixhawk 6C and Jetson, drone tied down | link and message rates; OFFBOARD accepted; 20 Hz with the complete flight program; what happens when the VIO is stopped, the camera pulled, the program killed, the USB cable unplugged, the ground station closed, the Kill button pressed | every failsafe behaves as set, twice |
-| 6a | VIO and VLM together on the Jetson, camera only | the visual odometry beside the VLM; needs no drone | positions per second, longest pause, age of the positions, drift back to a mark, without and with the VLM | at least 30 positions per second, no pause over 0.2 s, less than 0.2 m off |
+| 5 | Flight controller on the bench, propellers off | real Pixhawk 6C and Jetson, drone tied down | link and message rates; OFFBOARD accepted; 20 Hz with the complete flight program; what happens when the VIO is stopped, the camera pulled, the program killed, the USB cable unplugged, the ground station closed | every failsafe behaves as set, twice; the ground station stops the motors |
+| 6a | VIO and VLM together on the Jetson, camera only | the visual odometry beside the VLM; needs no drone | positions per second, longest pause, age of the positions, drift back to a mark, without and with the VLM; whether the odometry goes on where it was after a loss of the tracking, or begins again; then the complete flight program, carried by hand: it says what the drone would do | at least 30 positions per second, no pause over 0.2 s, less than 0.2 m off; the person who follows its orders arrives at the target |
 | 6 | Indoor position on the finished drone | first GPS standing still (why not GPS), then VIO into PX4 (set-up of Section @sec:vio); first carried by hand with the propellers off, then a first hover in the lab's fly zone with PX4's own take-off, hold and landing | GPS wander and jumps with the drone standing still; drift back to a mark; hover for 2 min, without and with the VLM answering | less than 0.2 m off when carried; within 0.3 m of its spot in the hover with the VLM answering |
-| 7 | First flights, step by step | the full drone, at most 0.5 m/s, fly zone closed, Kill button in QGroundControl | (a) scripted moves; (b) guard only, towards a foam obstacle, with the stopping distance; (c) go-around a soft pole; (d) VLM goal from hover with turn-stop-look search; (e) the full test list | each sub-step safe before the next |
+| 7 | First flights, step by step | the full drone, at most 0.5 m/s, fly zone closed, a person at the emergency stop | (a) scripted moves; (b) guard only, towards a foam obstacle, with the stopping distance; (c) go-around a soft pole; (d) VLM goal from hover with turn-stop-look search; (e) the full test list | each sub-step safe before the next |
 | 8 | Lab test series | Wi-Fi off in every flight | the Chapter 5 test list (targets, with and without an obstacle, sweep and active) with three flights per case, same metrics | simulation-to-reality comparison |
 
 Stages 3 and 4 also provide the real-depth data for the sim-to-real comparison if the flights are delayed or do not take place.

@@ -58,10 +58,10 @@ class FakeTegra:
         self.run = False
 
 
-def _run(tmp_path, hz=60, vo=1, used=5000, ask_vlm=None, slow=(0.0, 0.0), config="ir", rule="off"):
+def _run(tmp_path, hz=60, vo=1, used=5000, ask_vlm=None, slow=(0.0, 0.0), config="ir", rule="off", answer_s=0.2):
     def vlm(k, abort=None):
         t0 = time.time()
-        while time.time() - t0 < 0.2:
+        while time.time() - t0 < answer_s:
             if abort is not None and abort():
                 raise Cancelled()
             time.sleep(0.005)
@@ -208,7 +208,8 @@ def test_gate_yields_early_and_waits_for_recovery():
 
 
 def test_rule_cuts_the_vlm_when_the_vio_gets_weak(tmp_path):
-    s = _run(tmp_path, hz=20, slow=(3.0, 5.0), rule="on")
+    # 1 s per answer: with 0.2 s the last call can be over, and the next one not be allowed, before the rate is low enough for a cut
+    s = _run(tmp_path, hz=20, slow=(3.0, 5.0), rule="on", answer_s=1.0)
     assert s["load"]["vlm_cut_off"] >= 1 and s["load"]["vlm_waited_s"] > 1.0 and s["load"]["vlm_errors"] == 0
     assert s["rule"] == "on" and s["cut_check"]["normal_s"] == 0.2
 

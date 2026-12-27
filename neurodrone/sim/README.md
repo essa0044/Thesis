@@ -49,10 +49,12 @@ program. Needs PX4 v1.17.0 built once (`sim/run_sih.sh`) and `pip install pymavl
 `bash sim/run_flight_tests.sh` flies `scripts/fly_mission.py` - the program of the real drone, unchanged, with its link to PX4 - in PX4's own simulator and breaks things while it flies: the VIO, the
 depth camera, the VLM, the program itself, the link, the USB cable, the radio. `scripts/sih_world.py` plays the world around the drone: the VIO, drawn camera pictures, and a stand-in for the VLM that
 finds the red box by its colour after 4.7 s. A person at the ground station arms, and in some cases presses Hold, Land or Emergency Stop. PX4 and the link are joined by a serial cable that PX4 takes for
-USB; the ground station has the radio's data rate; the GPS has no fix. 105 flights, about 70 min with `JOBS=2` on two processor cores, no graphics card.
+USB; the ground station has the radio's data rate; the GPS has no fix. 160 flights, about 80 min with `JOBS=2` on two processor cores, no graphics card. The simulated VIO can be interrupted, jump, lose
+what the drone did meanwhile, begin again at zero with another heading, and it can have been started on a table or tilted.
 
 - Some cases only: `ONLY="mission/kill@fly/free hover/none/free" N=3 OUT=/tmp/t bash sim/run_flight_tests.sh`. A case is mode/fault@phase/world; the lists are at the top of `scripts/sim_flight_tests.py`.
-- More options for the flight program: `EXTRA="--extra --hold speed"`.
+- More options for the flight program: `EXTRA="--extra --hold speed"`. More noise of the motion sensors: `NOISE=0.3` or `NOISE=1.0` (the simulator's own, very strong; without it 0.1).
+- PX4's simulator starts its noise from a fixed number, so without `sim/sih_noise.patch` all flights have the same noise. With it every flight has its own.
 - Pack and evaluate: `python scripts/analyze_flight_tests.py --pack /tmp/t results/sim_flight_program`.
 - Needs PX4 v1.17.0 built as for `sim/run_vio_gaps.sh`, and in its venv `mavsdk<4`, pymavlink, numpy, pillow. The name /dev/ttyACM.. for PX4's end of the cable needs root; without it the cable has
   another name and PX4 the same mode and data rate.

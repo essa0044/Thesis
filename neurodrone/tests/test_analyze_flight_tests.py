@@ -1,7 +1,9 @@
 """scripts/analyze_flight_tests.py: the flights of sim/run_flight_tests.sh -> one small folder and the tables of its README."""
+import gzip
 import json
 import os
 import sys
+import tarfile
 
 import numpy as np
 import pytest
@@ -23,6 +25,7 @@ def test_every_flight_belongs_to_one_line():
     names = [A.line_of(x) for x in rows]
     assert all(names) and len(set(names)) == len(rows)
     assert "strong" in A.line_of(r("mission", "none", noise=1.0)) and "strong" not in names[0]
+    assert "medium" in A.line_of(r("mission", "none", noise=0.3))
 
 
 def test_numbers_of_a_line():
@@ -51,6 +54,8 @@ def test_packed_and_read_again(tmp_path):
         T[:, 1] = i
         np.savez_compressed(d / "truth.npz", truth=T, events=np.zeros((0, 2)), world="free")
         (d / "link.log").write_text("hello\n")
+        with gzip.open(d / "flight.jsonl.gz", "wt") as f:
+            f.write('{"kind": "ctl"}\n' * 50)
         (d / "px4_px4.log").write_text("x" * 100)
     A.pack(str(src), str(dst))
     rows = A.load(str(dst))
@@ -58,7 +63,9 @@ def test_packed_and_read_again(tmp_path):
     z = np.load(dst / "truth_10hz.npz")
     a = z["mission_none_free_2"]
     assert a.shape == (20, 7) and a.dtype == np.float32 and a[0, 0] == 0 and a[-1, 0] == pytest.approx(1.9) and a[0, 1] == 2
-    assert os.path.getsize(dst / "logs.tar.xz") > 0
+    with tarfile.open(dst / "logs.tar.xz") as t:
+        assert "mission_none_free_1/link.log" in t.getnames()
+        assert t.extractfile("mission_none_free_2/flight.jsonl").read() == b'{"kind": "ctl"}\n' * 50  # unpacked first: xz then finds far more to save
 
 
 def test_every_flight_is_judged_by_the_rule_of_today(tmp_path):
@@ -74,3 +81,22 @@ def test_every_flight_is_judged_by_the_rule_of_today(tmp_path):
     a, b = rows["mission_gone_takeoff_free_1"], rows["mission_gone_fly_free_1"]
     assert a["ok"] is True and a["ok_as_flown"] is False
     assert b["ok"] is False and "ok_as_flown" not in b
+
+
+def test_wander_and_nearest_pass_for_every_strength_of_the_noise():
+    t = np.arange(0, 20, 0.1)
+    place = np.zeros((len(t), 7), np.float32)
+    place[:, 0], place[:, 3] = t, -1.0
+    hover = place.copy()
+    hover[t > 15, 1] = 0.3  # 0.3 m off its place for a while
+    hover[t > 18, 1] = 5.0  # after the landing began: does not count
+    past = place.copy()
+    past[:, 1], past[:, 2] = np.interp(t, [5, 15], [0, 5]), -0.68  # passes the pole 0.58 m beside its middle
+    past[t > 18, 1:3] = 2.7, -0.1  # landed on it: does not count
+    def one(name, mode, world, noise=0.3, fault="none"):  # noqa: E306
+        return dict(name=name, mode=mode, world=world, fault=fault, imu_noise=noise, truth_t0_wall=100.0, events=[["offboard", 105.0], ["landing", 118.0], ["landing", 119.0]])
+    rows = [one("a", "hover", "free"), one("b", "mission", "pole"), one("c", "mission", "free"), one("d", "mission", "pole", fault="gone"), one("e", "hover", "free", noise=1.0)]
+    q = A.by_noise(rows, dict(a=hover, b=past, c=past, d=place, e=place))
+    assert [x["noise"] for x in q] == [0.3, 1.0] and q[0]["hovers"] == 1 and q[1]["near_m"] == [] and q[1]["farthest_m"] == [0.0]
+    assert q[0]["farthest_m"][0] == pytest.approx(0.3, abs=0.001) and 0.1 < q[0]["wander_m"][0] < 0.2
+    assert q[0]["near_m"] == [pytest.approx(0.5, abs=0.01)]

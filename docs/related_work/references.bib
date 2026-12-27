@@ -7,15 +7,17 @@
 %% A / I  VLM- and LLM-based UAV navigation, object-goal search
 %% ---------------------------------------------------------------------------
 
-@misc{tayar2026vln,
+@inproceedings{tayar2026vln,
   title         = {{VLN} on the Fly: An Onboard Vision-Language Navigation Stack for Aerial Robots},
   author        = {Tayar, Marco S. and Tommaselli, Felipe and Capezutto, Gianluca and Saraiva, Pedro Antonio Rabelo and de Freitas, Pedro H. V. and Kido, Lucas and Sonego, Guilherme and Godoy, Ricardo V. and Becker, Marcelo},
+  booktitle     = {17th International Micro Air Vehicle Conference and Competition (IMAV)},
+  address       = {Strasbourg, France},
+  pages         = {32--38},
   year          = {2026},
   eprint        = {2609.20191},
   archivePrefix = {arXiv},
-  primaryClass  = {cs.RO},
-  url           = {https://arxiv.org/abs/2609.20191},
-  note          = {University of S{\~a}o Paulo. Year inferred from the arXiv identifier (the PDF does not state a date).}
+  url           = {https://www.imavs.org/pdf/imav.2026.3},
+  note          = {Paper IMAV2026-3; also arXiv 2609.20191.}
 }
 
 @misc{zheng2026onfly,
@@ -771,6 +773,14 @@
   howpublished = {Isaac ROS documentation (latest, updated 2026-09-21)},
   url          = {https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_visual_slam/index.html},
   note         = {Accessed 2026-11-16.}
+}
+
+@misc{nvidia_cuvslam_h,
+  title        = {cuvslam.h: programming interface of the {cuVSLAM} library},
+  author       = {{NVIDIA}},
+  howpublished = {Source code, isaac\_ros\_nitros, release 3.2},
+  url          = {https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_nitros/blob/release-3.2/isaac_ros_nitros/lib/cuvslam/include/cuvslam.h},
+  note         = {Accessed 2026-12-26. Comment at CUVSLAM\_Track: the poses stay in the same coordinate system ``until a loss of tracking''.}
 }
 
 @misc{px4_extpos,

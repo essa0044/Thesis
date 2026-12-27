@@ -81,9 +81,9 @@ The three failures and the two close passes have two kinds of cause: a depth tha
 
 Over all obstacle runs, the median propeller clearance was 0.53 m (sweep) and 0.59 m (active). The difference between the searches here is chance: it depends on the go-around, not on the search.
 
-The go-around has no memory of an obstacle that has left the camera's view. This stays a weakness of the design, but no flight showed it: in 57 of the 60 runs with poles (this chapter and stage 2) the closest point lay inside the go-around, not after it, and the other three are the failed runs above. A short memory (keep the side-step until the obstacle is behind the drone according to its own position estimate) would remove it. For the real drone the late pictures matter more: a picture has to be judged by the time at which the camera took it, not by when it arrived.
+The go-around has no memory of an obstacle that has left the camera's view. This is a weakness of the design, but no flight of the simulated series showed it: in 57 of the 60 runs with poles (this chapter and stage 2) the closest point lay inside the go-around, not after it, and the other three are the failed runs above. A short memory of what has left the view would remove it. The flight program of the real drone has one (Section @sec:safety), because in PX4's own simulator the corner was cut (Section @sec:flightprogram). For the real drone the late pictures matter as well: a picture has to be judged by the time at which the camera took it, not by when it arrived.
 
-![Two weaknesses of the design, drawn from above. (a) The pole inside the VLM's box gives a goal in front of the pole; this happened in two runs. (b) After the side-step the pole is outside the camera's view and the drone could cut the corner; this did not happen in the flights.](figures/fig_failures.png){#fig:failures width=90%}
+![Two weaknesses of the design, drawn from above. (a) The pole inside the VLM's box gives a goal in front of the pole; this happened in two runs. (b) After the side-step the pole is outside the camera's view and the drone could cut the corner; this did not happen in the flights of this chapter.](figures/fig_failures.png){#fig:failures width=90%}
 
 ## Threats to validity
 

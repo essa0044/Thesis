@@ -1,0 +1,5580 @@
+{
+"deadman_safe_rough_1": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'deadman_safe_rough_1', 'instance': 1, 'seed': 1, 'noise_seed': 701, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'program', 'deadman': True, 'watch': 30.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 36.438,
+"note": "the program stops"
+}
+],
+"modes": [
+[
+0.76,
+"AUTO:HOLD",
+false
+],
+[
+11.93,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.02,
+"AUTO:HOLD",
+true
+],
+[
+22.08,
+"OFFBOARD",
+true
+],
+[
+38.33,
+"AUTO:LAND",
+true
+],
+[
+44.44,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.18,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.23,
+"[logger] ./log/2026-12-27/01_09_43.ulg"
+],
+[
+2.28,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.4,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.45,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.45,
+"t"
+],
+[
+8.43,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.43,
+"t"
+],
+[
+9.44,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.49,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.49,
+"t"
+],
+[
+10.47,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.47,
+"t"
+],
+[
+11.49,
+"Armed by external command"
+],
+[
+11.54,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.02,
+"Takeoff detected"
+],
+[
+37.95,
+"Failsafe activated"
+],
+[
+41.8,
+"Landing detected"
+],
+[
+43.84,
+"Disarmed by landing"
+]
+]
+},
+"deadman_safe_rough_2": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'deadman_safe_rough_2', 'instance': 0, 'seed': 2, 'noise_seed': 702, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'program', 'deadman': True, 'watch': 30.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 36.904,
+"note": "the program stops"
+}
+],
+"modes": [
+[
+0.73,
+"AUTO:HOLD",
+false
+],
+[
+11.88,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.96,
+"AUTO:HOLD",
+true
+],
+[
+22.02,
+"OFFBOARD",
+true
+],
+[
+39.27,
+"AUTO:LAND",
+true
+],
+[
+44.36,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.16,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.21,
+"[logger] ./log/2026-12-27/01_06_05.ulg"
+],
+[
+2.26,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.25,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.3,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.3,
+"t"
+],
+[
+8.28,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.28,
+"t"
+],
+[
+9.31,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.36,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.36,
+"t"
+],
+[
+10.33,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.33,
+"t"
+],
+[
+11.35,
+"Armed by external command"
+],
+[
+11.4,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.09,
+"Takeoff detected"
+],
+[
+38.42,
+"Failsafe activated"
+],
+[
+42.11,
+"Landing detected"
+],
+[
+44.15,
+"Disarmed by landing"
+]
+]
+},
+"deadman_safe_rough_3": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'deadman_safe_rough_3', 'instance': 1, 'seed': 3, 'noise_seed': 703, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'program', 'deadman': True, 'watch': 30.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 36.941,
+"note": "the program stops"
+}
+],
+"modes": [
+[
+0.74,
+"AUTO:HOLD",
+false
+],
+[
+11.91,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.0,
+"AUTO:HOLD",
+true
+],
+[
+22.14,
+"OFFBOARD",
+true
+],
+[
+38.41,
+"AUTO:LAND",
+true
+],
+[
+44.5,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.16,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.21,
+"[logger] ./log/2026-12-27/01_10_30.ulg"
+],
+[
+2.26,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.27,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.33,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.33,
+"t"
+],
+[
+8.31,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.31,
+"t"
+],
+[
+9.33,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.38,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.38,
+"t"
+],
+[
+10.35,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.35,
+"t"
+],
+[
+11.38,
+"Armed by external command"
+],
+[
+11.43,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.19,
+"Takeoff detected"
+],
+[
+38.4,
+"Failsafe activated"
+],
+[
+42.03,
+"Landing detected"
+],
+[
+44.06,
+"Disarmed by landing"
+]
+]
+},
+"default_dies_rough_1": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'default_dies_rough_1', 'instance': 0, 'seed': 1, 'noise_seed': 201, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio+program', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 32.056,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.61,
+"AUTO:HOLD",
+false
+],
+[
+11.8,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.89,
+"AUTO:HOLD",
+true
+],
+[
+20.94,
+"OFFBOARD",
+true
+],
+[
+37.19,
+"ALTCTL",
+true
+],
+[
+38.2,
+"STABILIZED",
+true
+]
+],
+"messages": [
+[
+2.05,
+"[logger] ./log/2026-12-27/00_53_55.ulg"
+],
+[
+7.47,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.53,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.53,
+"t"
+],
+[
+8.5,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.5,
+"t"
+],
+[
+9.52,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.57,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.57,
+"t"
+],
+[
+10.54,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.54,
+"t"
+],
+[
+11.57,
+"Armed by external command"
+],
+[
+11.62,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.52,
+"Takeoff detected"
+],
+[
+36.75,
+"Failsafe activated"
+],
+[
+37.38,
+"Failsafe activated"
+]
+]
+},
+"default_dies_rough_2": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'default_dies_rough_2', 'instance': 0, 'seed': 2, 'noise_seed': 202, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio+program', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 31.922,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.71,
+"AUTO:HOLD",
+false
+],
+[
+11.86,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.94,
+"AUTO:HOLD",
+true
+],
+[
+19.98,
+"OFFBOARD",
+true
+],
+[
+37.24,
+"STABILIZED",
+true
+]
+],
+"messages": [
+[
+2.14,
+"[logger] ./log/2026-12-27/00_56_57.ulg"
+],
+[
+7.3,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.35,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.35,
+"t"
+],
+[
+8.33,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.33,
+"t"
+],
+[
+9.36,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.41,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.41,
+"t"
+],
+[
+10.38,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.38,
+"t"
+],
+[
+11.4,
+"Armed by external command"
+],
+[
+11.46,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.27,
+"Takeoff detected"
+],
+[
+36.57,
+"Failsafe activated"
+],
+[
+37.2,
+"Failsafe activated"
+]
+]
+},
+"default_dies_rough_3": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'default_dies_rough_3', 'instance': 0, 'seed': 3, 'noise_seed': 203, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio+program', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 31.75,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.71,
+"AUTO:HOLD",
+false
+],
+[
+11.86,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.95,
+"AUTO:HOLD",
+true
+],
+[
+19.98,
+"OFFBOARD",
+true
+],
+[
+37.21,
+"STABILIZED",
+true
+]
+],
+"messages": [
+[
+2.14,
+"[logger] ./log/2026-12-27/01_00_00.ulg"
+],
+[
+7.38,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.43,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.43,
+"t"
+],
+[
+8.41,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.41,
+"t"
+],
+[
+9.43,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.48,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.48,
+"t"
+],
+[
+10.45,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.45,
+"t"
+],
+[
+11.46,
+"Armed by external command"
+],
+[
+11.52,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.33,
+"Takeoff detected"
+],
+[
+36.4,
+"Failsafe activated"
+],
+[
+37.03,
+"Failsafe activated"
+]
+]
+},
+"default_dies_rough_4": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'default_dies_rough_4', 'instance': 0, 'seed': 4, 'noise_seed': 204, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio+program', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 31.692,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.71,
+"AUTO:HOLD",
+false
+],
+[
+11.85,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.92,
+"AUTO:HOLD",
+true
+],
+[
+19.95,
+"OFFBOARD",
+true
+],
+[
+37.19,
+"STABILIZED",
+true
+]
+],
+"messages": [
+[
+2.13,
+"[logger] ./log/2026-12-27/01_03_05.ulg"
+],
+[
+7.49,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.54,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.54,
+"t"
+],
+[
+8.52,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.52,
+"t"
+],
+[
+9.55,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.61,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.61,
+"t"
+],
+[
+10.57,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.57,
+"t"
+],
+[
+11.59,
+"Armed by external command"
+],
+[
+11.65,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.39,
+"Takeoff detected"
+],
+[
+36.34,
+"Failsafe activated"
+],
+[
+36.97,
+"Failsafe activated"
+]
+]
+},
+"end_rough_1": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'end_rough_1', 'instance': 1, 'seed': 1, 'noise_seed': 101, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 31.253,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.64,
+"AUTO:HOLD",
+false
+],
+[
+11.82,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.91,
+"AUTO:HOLD",
+true
+],
+[
+19.94,
+"OFFBOARD",
+true
+],
+[
+36.19,
+"ALTCTL",
+true
+],
+[
+37.21,
+"STABILIZED",
+true
+]
+],
+"messages": [
+[
+2.08,
+"[logger] ./log/2026-12-27/00_53_55.ulg"
+],
+[
+7.47,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.53,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.53,
+"t"
+],
+[
+8.48,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.48,
+"t"
+],
+[
+9.51,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.56,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.56,
+"t"
+],
+[
+10.55,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.55,
+"t"
+],
+[
+11.55,
+"Armed by external command"
+],
+[
+11.61,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.32,
+"Takeoff detected"
+],
+[
+35.92,
+"Failsafe activated"
+],
+[
+36.5,
+"Failsafe activated"
+]
+]
+},
+"end_rough_2": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'end_rough_2', 'instance': 1, 'seed': 2, 'noise_seed': 102, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 32.495,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.73,
+"AUTO:HOLD",
+false
+],
+[
+11.91,
+"AUTO:TAKEOFF",
+true
+],
+[
+16.99,
+"AUTO:HOLD",
+true
+],
+[
+21.05,
+"OFFBOARD",
+true
+],
+[
+37.26,
+"ALTCTL",
+true
+],
+[
+38.28,
+"STABILIZED",
+true
+]
+],
+"messages": [
+[
+2.15,
+"[logger] ./log/2026-12-27/00_57_49.ulg"
+],
+[
+7.53,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.58,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.58,
+"t"
+],
+[
+8.54,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.54,
+"t"
+],
+[
+9.57,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.62,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.62,
+"t"
+],
+[
+10.59,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.59,
+"t"
+],
+[
+11.6,
+"Armed by external command"
+],
+[
+11.65,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.47,
+"Takeoff detected"
+],
+[
+37.14,
+"Failsafe activated"
+],
+[
+37.74,
+"Failsafe activated"
+]
+]
+},
+"end_rough_3": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'end_rough_3', 'instance': 1, 'seed': 3, 'noise_seed': 103, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 31.848,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.71,
+"AUTO:HOLD",
+false
+],
+[
+11.86,
+"AUTO:TAKEOFF",
+true
+],
+[
+16.92,
+"AUTO:HOLD",
+true
+],
+[
+19.97,
+"OFFBOARD",
+true
+],
+[
+37.2,
+"STABILIZED",
+true
+]
+],
+"messages": [
+[
+2.13,
+"[logger] ./log/2026-12-27/01_01_45.ulg"
+],
+[
+7.26,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.32,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.32,
+"t"
+],
+[
+8.3,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.3,
+"t"
+],
+[
+9.32,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.37,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.37,
+"t"
+],
+[
+10.34,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.34,
+"t"
+],
+[
+11.36,
+"Armed by external command"
+],
+[
+11.41,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.16,
+"Takeoff detected"
+],
+[
+36.5,
+"Failsafe activated"
+],
+[
+37.11,
+"Failsafe activated"
+]
+]
+},
+"end_rough_4": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'end_rough_4', 'instance': 1, 'seed': 4, 'noise_seed': 104, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 32.281,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.71,
+"AUTO:HOLD",
+false
+],
+[
+11.87,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.95,
+"AUTO:HOLD",
+true
+],
+[
+21.0,
+"OFFBOARD",
+true
+],
+[
+37.21,
+"ALTCTL",
+true
+],
+[
+38.23,
+"STABILIZED",
+true
+]
+],
+"messages": [
+[
+2.13,
+"[logger] ./log/2026-12-27/01_05_50.ulg"
+],
+[
+7.49,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.54,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.54,
+"t"
+],
+[
+8.51,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.51,
+"t"
+],
+[
+9.54,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.59,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.59,
+"t"
+],
+[
+10.56,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.56,
+"t"
+],
+[
+11.59,
+"Armed by external command"
+],
+[
+11.64,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.47,
+"Takeoff detected"
+],
+[
+36.92,
+"Failsafe activated"
+],
+[
+37.53,
+"Failsafe activated"
+]
+]
+},
+"hover_late_pos_rough_1": {
+"case": "hover_late",
+"args": "{'case': 'hover_late', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'hover_late_pos_rough_1', 'instance': 1, 'seed': 1, 'noise_seed': 121, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'pos', 'fail': 'vio', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 32.022,
+"note": "control window"
+},
+{
+"t": 36.032,
+"gap": 1.0,
+"kind": "late"
+},
+{
+"t": 37.046,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 47.052,
+"note": "control window"
+},
+{
+"t": 51.059,
+"gap": 3.0,
+"kind": "late"
+},
+{
+"t": 54.062,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 64.102,
+"note": "control window"
+},
+{
+"t": 68.11,
+"gap": 0.1,
+"kind": "late"
+},
+{
+"t": 68.212,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 78.258,
+"note": "control window"
+},
+{
+"t": 82.264,
+"gap": 2.0,
+"kind": "late"
+},
+{
+"t": 84.279,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 94.29,
+"note": "control window"
+},
+{
+"t": 98.302,
+"gap": 0.5,
+"kind": "late"
+},
+{
+"t": 98.813,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 108.823,
+"note": "control window"
+},
+{
+"t": 112.826,
+"gap": 1.0,
+"kind": "late"
+},
+{
+"t": 113.829,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 123.836,
+"note": "control window"
+},
+{
+"t": 127.839,
+"gap": 0.2,
+"kind": "late"
+},
+{
+"t": 128.045,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 138.084,
+"note": "control window"
+},
+{
+"t": 142.096,
+"gap": 3.0,
+"kind": "late"
+},
+{
+"t": 145.114,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 155.109,
+"note": "control window"
+},
+{
+"t": 159.121,
+"gap": 0.5,
+"kind": "late"
+},
+{
+"t": 159.629,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 169.648,
+"note": "control window"
+},
+{
+"t": 173.664,
+"gap": 0.1,
+"kind": "late"
+},
+{
+"t": 173.78,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 183.77,
+"note": "control window"
+},
+{
+"t": 187.778,
+"gap": 2.0,
+"kind": "late"
+},
+{
+"t": 189.778,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 199.804,
+"note": "control window"
+},
+{
+"t": 203.808,
+"gap": 0.2,
+"kind": "late"
+},
+{
+"t": 204.013,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+}
+],
+"modes": [
+[
+0.69,
+"AUTO:HOLD",
+false
+],
+[
+11.88,
+"AUTO:TAKEOFF",
+true
+],
+[
+16.95,
+"AUTO:HOLD",
+true
+],
+[
+21.0,
+"OFFBOARD",
+true
+]
+],
+"messages": [
+[
+2.12,
+"[logger] ./log/2026-12-27/01_15_58.ulg"
+],
+[
+7.41,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.46,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.46,
+"t"
+],
+[
+8.46,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.46,
+"t"
+],
+[
+9.47,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.52,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.52,
+"t"
+],
+[
+10.49,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.49,
+"t"
+],
+[
+11.51,
+"Armed by external command"
+],
+[
+11.57,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.28,
+"Takeoff detected"
+]
+]
+},
+"hover_late_pos_rough_2": {
+"case": "hover_late",
+"args": "{'case': 'hover_late', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'hover_late_pos_rough_2', 'instance': 0, 'seed': 2, 'noise_seed': 122, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'pos', 'fail': 'vio', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 35.9,
+"note": "control window"
+},
+{
+"t": 39.905,
+"gap": 2.0,
+"kind": "late"
+},
+{
+"t": 41.917,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 51.944,
+"note": "control window"
+},
+{
+"t": 55.96,
+"gap": 3.0,
+"kind": "late"
+},
+{
+"t": 58.966,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 68.968,
+"note": "control window"
+},
+{
+"t": 72.977,
+"gap": 0.2,
+"kind": "late"
+},
+{
+"t": 73.182,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 83.224,
+"note": "control window"
+},
+{
+"t": 87.231,
+"gap": 0.5,
+"kind": "late"
+},
+{
+"t": 87.733,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 97.741,
+"note": "control window"
+},
+{
+"t": 101.747,
+"gap": 1.0,
+"kind": "late"
+},
+{
+"t": 102.75,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 112.761,
+"note": "control window"
+},
+{
+"t": 116.77,
+"gap": 1.0,
+"kind": "late"
+},
+{
+"t": 117.783,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 127.787,
+"note": "control window"
+},
+{
+"t": 131.791,
+"gap": 2.0,
+"kind": "late"
+},
+{
+"t": 133.799,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 143.806,
+"note": "control window"
+},
+{
+"t": 147.819,
+"gap": 0.2,
+"kind": "late"
+},
+{
+"t": 148.033,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 158.053,
+"note": "control window"
+},
+{
+"t": 162.066,
+"gap": 0.5,
+"kind": "late"
+},
+{
+"t": 162.566,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 172.571,
+"note": "control window"
+},
+{
+"t": 176.579,
+"gap": 3.0,
+"kind": "late"
+},
+{
+"t": 179.584,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 189.621,
+"note": "control window"
+},
+{
+"t": 193.627,
+"gap": 0.1,
+"kind": "late"
+},
+{
+"t": 193.734,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 203.768,
+"note": "control window"
+},
+{
+"t": 207.776,
+"gap": 0.1,
+"kind": "late"
+},
+{
+"t": 207.884,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+}
+],
+"modes": [
+[
+0.72,
+"AUTO:HOLD",
+false
+],
+[
+11.88,
+"AUTO:TAKEOFF",
+true
+],
+[
+16.95,
+"AUTO:HOLD",
+true
+],
+[
+24.05,
+"OFFBOARD",
+true
+]
+],
+"messages": [
+[
+2.14,
+"[logger] ./log/2026-12-27/01_14_51.ulg"
+],
+[
+7.48,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.53,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.53,
+"t"
+],
+[
+8.52,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.52,
+"t"
+],
+[
+9.53,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.58,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.58,
+"t"
+],
+[
+10.55,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.55,
+"t"
+],
+[
+11.58,
+"Armed by external command"
+],
+[
+11.63,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.32,
+"Takeoff detected"
+]
+]
+},
+"hover_late_vel_rough_1": {
+"case": "hover_late",
+"args": "{'case': 'hover_late', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'hover_late_vel_rough_1', 'instance': 0, 'seed': 1, 'noise_seed': 111, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 31.869,
+"note": "control window"
+},
+{
+"t": 35.891,
+"gap": 1.0,
+"kind": "late"
+},
+{
+"t": 36.902,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 46.926,
+"note": "control window"
+},
+{
+"t": 50.947,
+"gap": 3.0,
+"kind": "late"
+},
+{
+"t": 53.95,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 63.951,
+"note": "control window"
+},
+{
+"t": 67.968,
+"gap": 0.1,
+"kind": "late"
+},
+{
+"t": 68.069,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 78.092,
+"note": "control window"
+},
+{
+"t": 82.108,
+"gap": 2.0,
+"kind": "late"
+},
+{
+"t": 84.117,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 94.154,
+"note": "control window"
+},
+{
+"t": 98.174,
+"gap": 0.5,
+"kind": "late"
+},
+{
+"t": 98.684,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 108.698,
+"note": "control window"
+},
+{
+"t": 112.724,
+"gap": 1.0,
+"kind": "late"
+},
+{
+"t": 113.733,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 123.76,
+"note": "control window"
+},
+{
+"t": 127.777,
+"gap": 0.2,
+"kind": "late"
+},
+{
+"t": 127.986,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 137.983,
+"note": "control window"
+},
+{
+"t": 141.994,
+"gap": 3.0,
+"kind": "late"
+},
+{
+"t": 145.002,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 154.995,
+"note": "control window"
+},
+{
+"t": 159.007,
+"gap": 0.5,
+"kind": "late"
+},
+{
+"t": 159.519,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 169.535,
+"note": "control window"
+},
+{
+"t": 173.558,
+"gap": 0.1,
+"kind": "late"
+},
+{
+"t": 173.667,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 183.676,
+"note": "control window"
+},
+{
+"t": 187.684,
+"gap": 2.0,
+"kind": "late"
+},
+{
+"t": 189.7,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 199.695,
+"note": "control window"
+},
+{
+"t": 203.707,
+"gap": 0.2,
+"kind": "late"
+},
+{
+"t": 203.919,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+}
+],
+"modes": [
+[
+0.73,
+"AUTO:HOLD",
+false
+],
+[
+11.91,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.03,
+"AUTO:HOLD",
+true
+],
+[
+20.07,
+"OFFBOARD",
+true
+]
+],
+"messages": [
+[
+2.15,
+"[logger] ./log/2026-12-27/01_07_40.ulg"
+],
+[
+7.3,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.35,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.35,
+"t"
+],
+[
+8.32,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.32,
+"t"
+],
+[
+9.34,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.4,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.4,
+"t"
+],
+[
+10.37,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.37,
+"t"
+],
+[
+11.39,
+"Armed by external command"
+],
+[
+11.44,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.27,
+"Takeoff detected"
+]
+]
+},
+"hover_late_vel_rough_2": {
+"case": "hover_late",
+"args": "{'case': 'hover_late', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'hover_late_vel_rough_2', 'instance': 1, 'seed': 2, 'noise_seed': 112, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 33.129,
+"note": "control window"
+},
+{
+"t": 37.138,
+"gap": 2.0,
+"kind": "late"
+},
+{
+"t": 39.148,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 49.182,
+"note": "control window"
+},
+{
+"t": 53.187,
+"gap": 3.0,
+"kind": "late"
+},
+{
+"t": 56.197,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 66.191,
+"note": "control window"
+},
+{
+"t": 70.201,
+"gap": 0.2,
+"kind": "late"
+},
+{
+"t": 70.415,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 80.411,
+"note": "control window"
+},
+{
+"t": 84.419,
+"gap": 0.5,
+"kind": "late"
+},
+{
+"t": 84.931,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 94.932,
+"note": "control window"
+},
+{
+"t": 98.948,
+"gap": 1.0,
+"kind": "late"
+},
+{
+"t": 99.963,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 109.966,
+"note": "control window"
+},
+{
+"t": 113.971,
+"gap": 1.0,
+"kind": "late"
+},
+{
+"t": 114.979,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 124.996,
+"note": "control window"
+},
+{
+"t": 129.01,
+"gap": 2.0,
+"kind": "late"
+},
+{
+"t": 131.014,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 141.044,
+"note": "control window"
+},
+{
+"t": 145.052,
+"gap": 0.2,
+"kind": "late"
+},
+{
+"t": 145.265,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 155.254,
+"note": "control window"
+},
+{
+"t": 159.269,
+"gap": 0.5,
+"kind": "late"
+},
+{
+"t": 159.781,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 169.78,
+"note": "control window"
+},
+{
+"t": 173.788,
+"gap": 3.0,
+"kind": "late"
+},
+{
+"t": 176.797,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 186.834,
+"note": "control window"
+},
+{
+"t": 190.851,
+"gap": 0.1,
+"kind": "late"
+},
+{
+"t": 190.965,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 200.958,
+"note": "control window"
+},
+{
+"t": 204.977,
+"gap": 0.1,
+"kind": "late"
+},
+{
+"t": 205.08,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+}
+],
+"modes": [
+[
+0.71,
+"AUTO:HOLD",
+false
+],
+[
+11.89,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.98,
+"AUTO:HOLD",
+true
+],
+[
+22.04,
+"OFFBOARD",
+true
+]
+],
+"messages": [
+[
+2.14,
+"[logger] ./log/2026-12-27/01_12_21.ulg"
+],
+[
+7.51,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.56,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.56,
+"t"
+],
+[
+8.55,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.55,
+"t"
+],
+[
+9.56,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.62,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.62,
+"t"
+],
+[
+10.59,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.59,
+"t"
+],
+[
+11.62,
+"Armed by external command"
+],
+[
+11.67,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.49,
+"Takeoff detected"
+]
+]
+},
+"hover_late_vel_rough_3": {
+"case": "hover_late",
+"args": "{'case': 'hover_late', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'hover_late_vel_rough_3', 'instance': 0, 'seed': 3, 'noise_seed': 113, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 32.721,
+"note": "control window"
+},
+{
+"t": 36.726,
+"gap": 0.1,
+"kind": "late"
+},
+{
+"t": 36.842,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 46.87,
+"note": "control window"
+},
+{
+"t": 50.879,
+"gap": 1.0,
+"kind": "late"
+},
+{
+"t": 51.893,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 61.887,
+"note": "control window"
+},
+{
+"t": 65.899,
+"gap": 3.0,
+"kind": "late"
+},
+{
+"t": 68.91,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 78.909,
+"note": "control window"
+},
+{
+"t": 82.919,
+"gap": 0.1,
+"kind": "late"
+},
+{
+"t": 83.027,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 93.029,
+"note": "control window"
+},
+{
+"t": 97.043,
+"gap": 1.0,
+"kind": "late"
+},
+{
+"t": 98.043,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 108.066,
+"note": "control window"
+},
+{
+"t": 112.081,
+"gap": 3.0,
+"kind": "late"
+},
+{
+"t": 115.093,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 125.084,
+"note": "control window"
+},
+{
+"t": 129.098,
+"gap": 0.5,
+"kind": "late"
+},
+{
+"t": 129.609,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 139.613,
+"note": "control window"
+},
+{
+"t": 143.625,
+"gap": 0.5,
+"kind": "late"
+},
+{
+"t": 144.126,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 154.138,
+"note": "control window"
+},
+{
+"t": 158.151,
+"gap": 0.2,
+"kind": "late"
+},
+{
+"t": 158.36,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 168.354,
+"note": "control window"
+},
+{
+"t": 172.364,
+"gap": 2.0,
+"kind": "late"
+},
+{
+"t": 174.376,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 184.395,
+"note": "control window"
+},
+{
+"t": 188.415,
+"gap": 2.0,
+"kind": "late"
+},
+{
+"t": 190.426,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+},
+{
+"t": 200.447,
+"note": "control window"
+},
+{
+"t": 204.458,
+"gap": 0.2,
+"kind": "late"
+},
+{
+"t": 204.658,
+"gap_end": true,
+"offset": [
+0.0,
+0.0,
+0.0
+]
+}
+],
+"modes": [
+[
+0.7,
+"AUTO:HOLD",
+false
+],
+[
+11.85,
+"AUTO:TAKEOFF",
+true
+],
+[
+16.92,
+"AUTO:HOLD",
+true
+],
+[
+20.98,
+"OFFBOARD",
+true
+]
+],
+"messages": [
+[
+2.12,
+"[logger] ./log/2026-12-27/01_11_15.ulg"
+],
+[
+7.3,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.36,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.36,
+"t"
+],
+[
+8.33,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.33,
+"t"
+],
+[
+9.36,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.41,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.41,
+"t"
+],
+[
+10.38,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.38,
+"t"
+],
+[
+11.39,
+"Armed by external command"
+],
+[
+11.45,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.15,
+"Takeoff detected"
+]
+]
+},
+"hover_lost_pos_rough_1": {
+"case": "hover_lost",
+"args": "{'case': 'hover_lost', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'hover_lost_pos_rough_1', 'instance': 1, 'seed': 1, 'noise_seed': 131, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'pos', 'fail': 'vio', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 32.998,
+"note": "control window"
+},
+{
+"t": 37.017,
+"gap": 1.0,
+"kind": "lost"
+},
+{
+"t": 38.028,
+"gap_end": true,
+"offset": [
+0.0,
+0.12042943996111688,
+-0.2649999999999999
+]
+},
+{
+"t": 48.057,
+"note": "control window"
+},
+{
+"t": 52.086,
+"gap": 3.0,
+"kind": "lost"
+},
+{
+"t": 55.095,
+"gap_end": true,
+"offset": [
+-0.5670941429999998,
+0.8806402797156673,
+0.016000000000000014
+]
+},
+{
+"t": 65.122,
+"note": "control window"
+},
+{
+"t": 69.135,
+"gap": 0.1,
+"kind": "lost"
+},
+{
+"t": 69.246,
+"gap_end": true,
+"offset": [
+-0.5670941429999998,
+0.8580597597229579,
+0.01200000000000001
+]
+},
+{
+"t": 79.263,
+"note": "control window"
+},
+{
+"t": 83.282,
+"gap": 2.0,
+"kind": "lost"
+},
+{
+"t": 85.296,
+"gap_end": true,
+"offset": [
+-0.5337356639999998,
+1.16666019962332,
+0.006000000000000005
+]
+},
+{
+"t": 95.302,
+"note": "control window"
+},
+{
+"t": 99.318,
+"gap": 0.5,
+"kind": "lost"
+},
+{
+"t": 99.829,
+"gap_end": true,
+"offset": [
+-0.5670941429999998,
+1.1214991596379014,
+0.04200000000000004
+]
+},
+{
+"t": 109.852,
+"note": "control window"
+},
+{
+"t": 113.867,
+"gap": 1.0,
+"kind": "lost"
+},
+{
+"t": 114.88,
+"gap_end": true,
+"offset": [
+-0.6226916079999998,
+1.1741870396208902,
+0.11099999999999999
+]
+},
+{
+"t": 124.907,
+"note": "control window"
+},
+{
+"t": 128.92,
+"gap": 0.2,
+"kind": "lost"
+},
+{
+"t": 129.128,
+"gap_end": true,
+"offset": [
+-0.6115721149999999,
+1.1666601996233206,
+0.121
+]
+},
+{
+"t": 139.155,
+"note": "control window"
+},
+{
+"t": 143.174,
+"gap": 3.0,
+"kind": "lost"
+},
+{
+"t": 146.179,
+"gap_end": true,
+"offset": [
+-1.2009052439999999,
+1.4827874795212523,
+0.11099999999999999
+]
+},
+{
+"t": 156.208,
+"note": "control window"
+},
+{
+"t": 160.227,
+"gap": 0.5,
+"kind": "lost"
+},
+{
+"t": 160.73,
+"gap_end": true,
+"offset": [
+-1.167546765,
+1.4150459195431242,
+0.11399999999999988
+]
+},
+{
+"t": 170.76,
+"note": "control window"
+},
+{
+"t": 174.774,
+"gap": 0.1,
+"kind": "lost"
+},
+{
+"t": 174.88,
+"gap_end": true,
+"offset": [
+-1.189785751,
+1.399992239547985,
+0.11999999999999988
+]
+},
+{
+"t": 184.899,
+"note": "control window"
+},
+{
+"t": 188.914,
+"gap": 2.0,
+"kind": "lost"
+},
+{
+"t": 190.929,
+"gap_end": true,
+"offset": [
+-1.2565027090000003,
+1.3623580395601358,
+0.34299999999999975
+]
+},
+{
+"t": 200.918,
+"note": "control window"
+},
+{
+"t": 204.932,
+"gap": 0.2,
+"kind": "lost"
+},
+{
+"t": 205.146,
+"gap_end": true,
+"offset": [
+-1.2787416950000006,
+1.4075190795455546,
+0.36599999999999966
+]
+}
+],
+"modes": [
+[
+0.72,
+"AUTO:HOLD",
+false
+],
+[
+11.91,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.01,
+"AUTO:HOLD",
+true
+],
+[
+21.06,
+"OFFBOARD",
+true
+]
+],
+"messages": [
+[
+2.14,
+"[logger] ./log/2026-12-27/01_19_33.ulg"
+],
+[
+7.36,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.42,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.42,
+"t"
+],
+[
+8.4,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.4,
+"t"
+],
+[
+9.42,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.48,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.48,
+"t"
+],
+[
+10.45,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.45,
+"t"
+],
+[
+11.46,
+"Armed by external command"
+],
+[
+11.52,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.14,
+"Takeoff detected"
+]
+]
+},
+"hover_lost_pos_rough_2": {
+"case": "hover_lost",
+"args": "{'case': 'hover_lost', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'hover_lost_pos_rough_2', 'instance': 0, 'seed': 2, 'noise_seed': 132, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'pos', 'fail': 'vio', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 32.728,
+"note": "control window"
+},
+{
+"t": 36.738,
+"gap": 2.0,
+"kind": "lost"
+},
+{
+"t": 38.749,
+"gap_end": true,
+"offset": [
+-0.40030174799999996,
+-1.008596559674354,
+0.20500000000000007
+]
+},
+{
+"t": 48.771,
+"note": "control window"
+},
+{
+"t": 52.777,
+"gap": 3.0,
+"kind": "lost"
+},
+{
+"t": 55.783,
+"gap_end": true,
+"offset": [
+-0.17791188799999996,
+-0.46666407984932784,
+0.5780000000000001
+]
+},
+{
+"t": 65.789,
+"note": "control window"
+},
+{
+"t": 69.801,
+"gap": 0.2,
+"kind": "lost"
+},
+{
+"t": 70.015,
+"gap_end": true,
+"offset": [
+-0.144553409,
+-0.4139761998663392,
+0.5960000000000003
+]
+},
+{
+"t": 80.03,
+"note": "control window"
+},
+{
+"t": 84.045,
+"gap": 0.5,
+"kind": "lost"
+},
+{
+"t": 84.548,
+"gap_end": true,
+"offset": [
+-0.11119493000000001,
+-0.27849307991008276,
+0.6570000000000007
+]
+},
+{
+"t": 94.566,
+"note": "control window"
+},
+{
+"t": 98.587,
+"gap": 1.0,
+"kind": "lost"
+},
+{
+"t": 99.599,
+"gap_end": true,
+"offset": [
+-0.10007543700000002,
+-0.07526839997569792,
+0.8150000000000006
+]
+},
+{
+"t": 109.622,
+"note": "control window"
+},
+{
+"t": 113.65,
+"gap": 1.0,
+"kind": "lost"
+},
+{
+"t": 114.666,
+"gap_end": true,
+"offset": [
+-0.11119493000000003,
+-0.15806363994896577,
+0.8560000000000005
+]
+},
+{
+"t": 124.699,
+"note": "control window"
+},
+{
+"t": 128.721,
+"gap": 2.0,
+"kind": "lost"
+},
+{
+"t": 130.733,
+"gap_end": true,
+"offset": [
+-0.02223898600000003,
+-0.16559047994653558,
+0.8910000000000007
+]
+},
+{
+"t": 140.734,
+"note": "control window"
+},
+{
+"t": 144.753,
+"gap": 0.2,
+"kind": "lost"
+},
+{
+"t": 144.966,
+"gap_end": true,
+"offset": [
+-0.044477972000000005,
+-0.15053679995139596,
+0.8820000000000003
+]
+},
+{
+"t": 154.989,
+"note": "control window"
+},
+{
+"t": 159.006,
+"gap": 0.5,
+"kind": "lost"
+},
+{
+"t": 159.515,
+"gap_end": true,
+"offset": [
+-0.022238986000000016,
+-0.12795627995868653,
+0.813
+]
+},
+{
+"t": 169.544,
+"note": "control window"
+},
+{
+"t": 173.565,
+"gap": 3.0,
+"kind": "lost"
+},
+{
+"t": 176.583,
+"gap_end": true,
+"offset": [
+0.4558992129999999,
+-1.3322506795698554,
+1.09
+]
+},
+{
+"t": 186.588,
+"note": "control window"
+},
+{
+"t": 190.6,
+"gap": 0.1,
+"kind": "lost"
+},
+{
+"t": 190.7,
+"gap_end": true,
+"offset": [
+0.44477972,
+-1.3397775195674253,
+1.0960000000000003
+]
+},
+{
+"t": 200.729,
+"note": "control window"
+},
+{
+"t": 204.746,
+"gap": 0.1,
+"kind": "lost"
+},
+{
+"t": 204.85,
+"gap_end": true,
+"offset": [
+0.4558992129999999,
+-1.3473043595649952,
+1.0960000000000003
+]
+}
+],
+"modes": [
+[
+0.71,
+"AUTO:HOLD",
+false
+],
+[
+11.89,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.0,
+"AUTO:HOLD",
+true
+],
+[
+21.05,
+"OFFBOARD",
+true
+]
+],
+"messages": [
+[
+2.15,
+"[logger] ./log/2026-12-27/01_18_30.ulg"
+],
+[
+7.33,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.38,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.38,
+"t"
+],
+[
+8.36,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.36,
+"t"
+],
+[
+9.38,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.43,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.43,
+"t"
+],
+[
+10.41,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.41,
+"t"
+],
+[
+11.43,
+"Armed by external command"
+],
+[
+11.48,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.13,
+"Takeoff detected"
+]
+]
+},
+"jetson2_rough_1": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'jetson2_rough_1', 'instance': 0, 'seed': 1, 'noise_seed': 601, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'jetson', 'deadman': False, 'watch': 30.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 34.399,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.69,
+"AUTO:HOLD",
+false
+],
+[
+11.77,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.82,
+"AUTO:HOLD",
+true
+],
+[
+22.88,
+"OFFBOARD",
+true
+],
+[
+36.07,
+"AUTO:LAND",
+true
+],
+[
+41.14,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.11,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.16,
+"[logger] ./log/2026-12-27/00_56_13.ulg"
+],
+[
+2.21,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.39,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.44,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.44,
+"t"
+],
+[
+8.43,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.43,
+"t"
+],
+[
+9.44,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.5,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.5,
+"t"
+],
+[
+10.46,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.46,
+"t"
+],
+[
+11.47,
+"Armed by external command"
+],
+[
+11.53,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.1,
+"Takeoff detected"
+],
+[
+35.43,
+"Failsafe activated"
+],
+[
+35.99,
+"Failsafe activated"
+],
+[
+38.82,
+"Landing detected"
+],
+[
+40.85,
+"Disarmed by landing"
+]
+]
+},
+"jetson2_rough_2": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'jetson2_rough_2', 'instance': 0, 'seed': 2, 'noise_seed': 602, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'jetson', 'deadman': False, 'watch': 30.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 34.196,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.71,
+"AUTO:HOLD",
+false
+],
+[
+11.86,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.96,
+"AUTO:HOLD",
+true
+],
+[
+23.02,
+"OFFBOARD",
+true
+],
+[
+36.19,
+"AUTO:LAND",
+true
+],
+[
+42.27,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.14,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.19,
+"[logger] ./log/2026-12-27/00_59_15.ulg"
+],
+[
+2.24,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.38,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.44,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.44,
+"t"
+],
+[
+8.42,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.42,
+"t"
+],
+[
+9.44,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.49,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.49,
+"t"
+],
+[
+10.46,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.46,
+"t"
+],
+[
+11.48,
+"Armed by external command"
+],
+[
+11.53,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.23,
+"Takeoff detected"
+],
+[
+35.22,
+"Failsafe activated"
+],
+[
+35.78,
+"Failsafe activated"
+],
+[
+39.56,
+"Landing detected"
+],
+[
+41.59,
+"Disarmed by landing"
+]
+]
+},
+"jetson2_rough_3": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'jetson2_rough_3', 'instance': 0, 'seed': 3, 'noise_seed': 603, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'jetson', 'deadman': False, 'watch': 30.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 35.715,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.73,
+"AUTO:HOLD",
+false
+],
+[
+11.9,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.99,
+"AUTO:HOLD",
+true
+],
+[
+24.06,
+"OFFBOARD",
+true
+],
+[
+37.22,
+"AUTO:LAND",
+true
+],
+[
+43.3,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.16,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.21,
+"[logger] ./log/2026-12-27/01_02_20.ulg"
+],
+[
+2.26,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.35,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.4,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.4,
+"t"
+],
+[
+8.37,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.37,
+"t"
+],
+[
+9.39,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.44,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.44,
+"t"
+],
+[
+10.41,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.41,
+"t"
+],
+[
+11.42,
+"Armed by external command"
+],
+[
+11.48,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.22,
+"Takeoff detected"
+],
+[
+36.74,
+"Failsafe activated"
+],
+[
+37.29,
+"Failsafe activated"
+],
+[
+40.4,
+"Landing detected"
+],
+[
+42.43,
+"Disarmed by landing"
+]
+]
+},
+"jetson2_rough_4": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'jetson2_rough_4', 'instance': 0, 'seed': 4, 'noise_seed': 604, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'jetson', 'deadman': False, 'watch': 30.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 33.951,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.73,
+"AUTO:HOLD",
+false
+],
+[
+11.89,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.98,
+"AUTO:HOLD",
+true
+],
+[
+22.03,
+"OFFBOARD",
+true
+],
+[
+35.22,
+"AUTO:LAND",
+true
+],
+[
+42.33,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.16,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.21,
+"[logger] ./log/2026-12-27/01_05_21.ulg"
+],
+[
+2.26,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.15,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.2,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.2,
+"t"
+],
+[
+8.17,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.17,
+"t"
+],
+[
+9.18,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.23,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.23,
+"t"
+],
+[
+10.2,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.2,
+"t"
+],
+[
+11.23,
+"Armed by external command"
+],
+[
+11.28,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.89,
+"Takeoff detected"
+],
+[
+34.98,
+"Failsafe activated"
+],
+[
+35.54,
+"Failsafe activated"
+],
+[
+39.59,
+"Landing detected"
+],
+[
+41.63,
+"Disarmed by landing"
+]
+]
+},
+"jetson_default_rough_1": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'jetson_default_rough_1', 'instance': 1, 'seed': 1, 'noise_seed': 301, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'jetson', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 31.862,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.69,
+"AUTO:HOLD",
+false
+],
+[
+11.85,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.9,
+"AUTO:HOLD",
+true
+],
+[
+19.91,
+"OFFBOARD",
+true
+],
+[
+33.01,
+"AUTO:RTL",
+true
+],
+[
+37.03,
+"ALTCTL",
+true
+],
+[
+38.04,
+"STABILIZED",
+true
+]
+],
+"messages": [
+[
+2.13,
+"[logger] ./log/2026-12-27/00_55_29.ulg"
+],
+[
+7.25,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.31,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.31,
+"t"
+],
+[
+8.27,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.27,
+"t"
+],
+[
+9.3,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.35,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.35,
+"t"
+],
+[
+10.32,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.32,
+"t"
+],
+[
+11.36,
+"Armed by external command"
+],
+[
+11.41,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.34,
+"Takeoff detected"
+],
+[
+32.94,
+"Failsafe activated"
+],
+[
+32.99,
+"RTL: start return at 2 m (2 m above destination)"
+],
+[
+33.15,
+"RTL: land at destination"
+],
+[
+37.09,
+"Failsafe activated"
+]
+]
+},
+"jetson_default_rough_2": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'jetson_default_rough_2', 'instance': 1, 'seed': 2, 'noise_seed': 302, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'jetson', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 32.321,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.71,
+"AUTO:HOLD",
+false
+],
+[
+11.86,
+"AUTO:TAKEOFF",
+true
+],
+[
+16.94,
+"AUTO:HOLD",
+true
+],
+[
+20.99,
+"OFFBOARD",
+true
+],
+[
+34.16,
+"AUTO:RTL",
+true
+],
+[
+37.2,
+"ALTCTL",
+true
+],
+[
+38.22,
+"STABILIZED",
+true
+]
+],
+"messages": [
+[
+2.13,
+"[logger] ./log/2026-12-27/00_59_24.ulg"
+],
+[
+7.14,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.19,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.19,
+"t"
+],
+[
+8.18,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.18,
+"t"
+],
+[
+9.2,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.25,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.25,
+"t"
+],
+[
+10.22,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.22,
+"t"
+],
+[
+11.24,
+"Armed by external command"
+],
+[
+11.3,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+12.97,
+"Takeoff detected"
+],
+[
+33.35,
+"Failsafe activated"
+],
+[
+33.4,
+"RTL: start return at 2 m (2 m above destination)"
+],
+[
+33.45,
+"RTL: land at destination"
+],
+[
+37.64,
+"Failsafe activated"
+]
+]
+},
+"jetson_default_rough_3": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'jetson_default_rough_3', 'instance': 1, 'seed': 3, 'noise_seed': 303, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'jetson', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 33.662,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.7,
+"AUTO:HOLD",
+false
+],
+[
+11.85,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.93,
+"AUTO:HOLD",
+true
+],
+[
+21.99,
+"OFFBOARD",
+true
+],
+[
+35.17,
+"AUTO:RTL",
+true
+],
+[
+39.22,
+"STABILIZED",
+true
+]
+],
+"messages": [
+[
+2.13,
+"[logger] ./log/2026-12-27/01_03_19.ulg"
+],
+[
+7.43,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.49,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.49,
+"t"
+],
+[
+8.47,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.47,
+"t"
+],
+[
+9.49,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.54,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.54,
+"t"
+],
+[
+10.51,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.51,
+"t"
+],
+[
+11.54,
+"Armed by external command"
+],
+[
+11.6,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.29,
+"Takeoff detected"
+],
+[
+34.69,
+"Failsafe activated"
+],
+[
+34.74,
+"RTL: start return at 3 m (3 m above destination)"
+],
+[
+34.9,
+"RTL: land at destination"
+],
+[
+38.98,
+"Failsafe activated"
+]
+]
+},
+"jetson_default_rough_4": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'jetson_default_rough_4', 'instance': 1, 'seed': 4, 'noise_seed': 304, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'jetson', 'deadman': False, 'watch': 60.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': [], 'baro': False, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 0, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '0', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '5000000', 'COM_OBL_RC_ACT': '0', 'NAV_RCL_ACT': '2', 'NAV_DLL_ACT': '0', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '5.0000'}",
+"events": [
+{
+"t": 31.894,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.68,
+"AUTO:HOLD",
+false
+],
+[
+11.84,
+"AUTO:TAKEOFF",
+true
+],
+[
+16.92,
+"AUTO:HOLD",
+true
+],
+[
+19.96,
+"OFFBOARD",
+true
+],
+[
+33.19,
+"AUTO:RTL",
+true
+],
+[
+37.27,
+"STABILIZED",
+true
+]
+],
+"messages": [
+[
+2.11,
+"[logger] ./log/2026-12-27/01_07_24.ulg"
+],
+[
+7.13,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.19,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.19,
+"t"
+],
+[
+8.17,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.17,
+"t"
+],
+[
+9.19,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.24,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.24,
+"t"
+],
+[
+10.2,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.2,
+"t"
+],
+[
+11.22,
+"Armed by external command"
+],
+[
+11.28,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.11,
+"Takeoff detected"
+],
+[
+32.89,
+"Failsafe activated"
+],
+[
+32.94,
+"RTL: start return at 2 m (2 m above destination)"
+],
+[
+32.99,
+"RTL: land at destination"
+],
+[
+37.21,
+"Failsafe activated"
+]
+]
+},
+"killed_safe_rough_1": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'killed_safe_rough_1', 'instance': 0, 'seed': 1, 'noise_seed': 801, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'killed', 'deadman': True, 'watch': 30.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 38.114,
+"note": "the program stops"
+}
+],
+"modes": [
+[
+0.72,
+"AUTO:HOLD",
+false
+],
+[
+11.89,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.98,
+"AUTO:HOLD",
+true
+],
+[
+23.06,
+"OFFBOARD",
+true
+],
+[
+39.3,
+"AUTO:LAND",
+true
+],
+[
+45.39,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.15,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.2,
+"[logger] ./log/2026-12-27/01_06_52.ulg"
+],
+[
+2.25,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.42,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.47,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.47,
+"t"
+],
+[
+8.47,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.47,
+"t"
+],
+[
+9.49,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.54,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.54,
+"t"
+],
+[
+10.51,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.51,
+"t"
+],
+[
+11.54,
+"Armed by external command"
+],
+[
+11.59,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.34,
+"Takeoff detected"
+],
+[
+39.18,
+"Failsafe activated"
+],
+[
+43.29,
+"Landing detected"
+],
+[
+45.32,
+"Disarmed by landing"
+]
+]
+},
+"nodeadman_safe_rough_1": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'nodeadman_safe_rough_1', 'instance': 1, 'seed': 1, 'noise_seed': 901, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'program', 'deadman': False, 'watch': 25.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 37.381,
+"note": "the program stops"
+}
+],
+"modes": [
+[
+0.72,
+"AUTO:HOLD",
+false
+],
+[
+11.88,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.98,
+"AUTO:HOLD",
+true
+],
+[
+23.04,
+"OFFBOARD",
+true
+]
+],
+"messages": [
+[
+2.15,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.21,
+"[logger] ./log/2026-12-27/01_11_17.ulg"
+],
+[
+2.25,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.33,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.38,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.38,
+"t"
+],
+[
+8.37,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.37,
+"t"
+],
+[
+9.39,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.44,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.44,
+"t"
+],
+[
+10.41,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.41,
+"t"
+],
+[
+11.45,
+"Armed by external command"
+],
+[
+11.5,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.15,
+"Takeoff detected"
+]
+]
+},
+"program2_rough_1": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'program2_rough_1', 'instance': 1, 'seed': 1, 'noise_seed': 501, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 30.0, 'jump': 1.0, 'land_after': 1.0, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 32.721,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.74,
+"AUTO:HOLD",
+false
+],
+[
+11.9,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.0,
+"AUTO:HOLD",
+true
+],
+[
+21.04,
+"OFFBOARD",
+true
+],
+[
+34.22,
+"AUTO:LAND",
+true
+],
+[
+43.37,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.17,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.23,
+"[logger] ./log/2026-12-27/00_57_03.ulg"
+],
+[
+2.28,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.11,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.17,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.17,
+"t"
+],
+[
+8.14,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.14,
+"t"
+],
+[
+9.17,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.22,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.22,
+"t"
+],
+[
+10.19,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.19,
+"t"
+],
+[
+11.21,
+"Armed by external command"
+],
+[
+11.26,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.03,
+"Takeoff detected"
+],
+[
+33.75,
+"Landing at current position"
+],
+[
+34.32,
+"Failsafe activated"
+],
+[
+40.83,
+"Landing detected"
+],
+[
+42.87,
+"Disarmed by landing"
+]
+]
+},
+"program2_rough_2": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'program2_rough_2', 'instance': 1, 'seed': 2, 'noise_seed': 502, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 30.0, 'jump': 1.0, 'land_after': 1.0, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 33.476,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.73,
+"AUTO:HOLD",
+false
+],
+[
+11.9,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.99,
+"AUTO:HOLD",
+true
+],
+[
+22.05,
+"OFFBOARD",
+true
+],
+[
+35.24,
+"AUTO:LAND",
+true
+],
+[
+44.38,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.16,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.21,
+"[logger] ./log/2026-12-27/01_00_58.ulg"
+],
+[
+2.26,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.27,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.32,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.32,
+"t"
+],
+[
+8.29,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.29,
+"t"
+],
+[
+9.31,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.37,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.37,
+"t"
+],
+[
+10.34,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.34,
+"t"
+],
+[
+11.36,
+"Armed by external command"
+],
+[
+11.42,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.04,
+"Takeoff detected"
+],
+[
+34.5,
+"Landing at current position"
+],
+[
+35.07,
+"Failsafe activated"
+],
+[
+42.1,
+"Landing detected"
+],
+[
+44.14,
+"Disarmed by landing"
+]
+]
+},
+"program2_rough_3": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'program2_rough_3', 'instance': 1, 'seed': 3, 'noise_seed': 503, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 30.0, 'jump': 1.0, 'land_after': 1.0, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 32.394,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.72,
+"AUTO:HOLD",
+false
+],
+[
+11.86,
+"AUTO:TAKEOFF",
+true
+],
+[
+17.95,
+"AUTO:HOLD",
+true
+],
+[
+20.99,
+"OFFBOARD",
+true
+],
+[
+34.17,
+"AUTO:LAND",
+true
+],
+[
+52.42,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.14,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.2,
+"[logger] ./log/2026-12-27/01_04_55.ulg"
+],
+[
+2.25,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.21,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.27,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.27,
+"t"
+],
+[
+8.24,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.24,
+"t"
+],
+[
+9.26,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.31,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.31,
+"t"
+],
+[
+10.28,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.28,
+"t"
+],
+[
+11.3,
+"Armed by external command"
+],
+[
+11.35,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.12,
+"Takeoff detected"
+],
+[
+33.43,
+"Landing at current position"
+],
+[
+34.0,
+"Failsafe activated"
+],
+[
+49.64,
+"Landing detected"
+],
+[
+51.68,
+"Disarmed by landing"
+]
+]
+},
+"program2_rough_4": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'program2_rough_4', 'instance': 1, 'seed': 4, 'noise_seed': 504, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 30.0, 'jump': 1.0, 'land_after': 1.0, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 33.41,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.76,
+"AUTO:HOLD",
+false
+],
+[
+11.95,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.06,
+"AUTO:HOLD",
+true
+],
+[
+22.12,
+"OFFBOARD",
+true
+],
+[
+35.34,
+"AUTO:LAND",
+true
+],
+[
+42.46,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.18,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.24,
+"[logger] ./log/2026-12-27/01_08_58.ulg"
+],
+[
+2.28,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.25,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.3,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.3,
+"t"
+],
+[
+8.28,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.28,
+"t"
+],
+[
+9.3,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.35,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.35,
+"t"
+],
+[
+10.31,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.31,
+"t"
+],
+[
+11.34,
+"Armed by external command"
+],
+[
+11.39,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+13.86,
+"Takeoff detected"
+],
+[
+34.44,
+"Landing at current position"
+],
+[
+35.01,
+"Failsafe activated"
+],
+[
+39.87,
+"Landing detected"
+],
+[
+41.91,
+"Disarmed by landing"
+]
+]
+},
+"vio2_rough_1": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'vio2_rough_1', 'instance': 0, 'seed': 1, 'noise_seed': 401, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 30.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 33.41,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.74,
+"AUTO:HOLD",
+false
+],
+[
+11.89,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.95,
+"AUTO:HOLD",
+true
+],
+[
+21.97,
+"OFFBOARD",
+true
+],
+[
+35.07,
+"AUTO:LAND",
+true
+],
+[
+41.11,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.17,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.22,
+"[logger] ./log/2026-12-27/00_55_30.ulg"
+],
+[
+2.27,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.45,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.5,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.5,
+"t"
+],
+[
+8.47,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.47,
+"t"
+],
+[
+9.49,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.54,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.54,
+"t"
+],
+[
+10.51,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.51,
+"t"
+],
+[
+11.52,
+"Armed by external command"
+],
+[
+11.57,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.32,
+"Takeoff detected"
+],
+[
+35.03,
+"Failsafe activated"
+],
+[
+38.16,
+"Landing detected"
+],
+[
+40.18,
+"Disarmed by landing"
+]
+]
+},
+"vio2_rough_2": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'vio2_rough_2', 'instance': 0, 'seed': 2, 'noise_seed': 402, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 30.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 34.628,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.71,
+"AUTO:HOLD",
+false
+],
+[
+11.86,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.96,
+"AUTO:HOLD",
+true
+],
+[
+23.01,
+"OFFBOARD",
+true
+],
+[
+37.19,
+"AUTO:LAND",
+true
+],
+[
+42.26,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.14,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.19,
+"[logger] ./log/2026-12-27/00_58_31.ulg"
+],
+[
+2.24,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.45,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.5,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.5,
+"t"
+],
+[
+8.47,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.47,
+"t"
+],
+[
+9.5,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.55,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.55,
+"t"
+],
+[
+10.51,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.51,
+"t"
+],
+[
+11.53,
+"Armed by external command"
+],
+[
+11.58,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.6,
+"Takeoff detected"
+],
+[
+36.32,
+"Failsafe activated"
+],
+[
+40.13,
+"Landing detected"
+],
+[
+42.16,
+"Disarmed by landing"
+]
+]
+},
+"vio2_rough_3": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'vio2_rough_3', 'instance': 0, 'seed': 3, 'noise_seed': 403, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 30.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 34.337,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.75,
+"AUTO:HOLD",
+false
+],
+[
+11.91,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.0,
+"AUTO:HOLD",
+true
+],
+[
+23.07,
+"OFFBOARD",
+true
+],
+[
+36.24,
+"AUTO:LAND",
+true
+],
+[
+43.33,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.17,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.22,
+"[logger] ./log/2026-12-27/01_01_34.ulg"
+],
+[
+2.27,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.14,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.19,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.19,
+"t"
+],
+[
+8.18,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.18,
+"t"
+],
+[
+9.19,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.24,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.24,
+"t"
+],
+[
+10.21,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.21,
+"t"
+],
+[
+11.23,
+"Armed by external command"
+],
+[
+11.28,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.1,
+"Takeoff detected"
+],
+[
+36.02,
+"Failsafe activated"
+],
+[
+40.69,
+"Landing detected"
+],
+[
+42.72,
+"Disarmed by landing"
+]
+]
+},
+"vio2_rough_4": {
+"case": "end",
+"args": "{'case': 'end', 'px4': '/root/px4-sih', 'out': '/root/sih_work/gaps_own', 'name': 'vio2_rough_4', 'instance': 0, 'seed': 4, 'noise_seed': 404, 'alt': 1.5, 'gaps': [0.1, 0.2, 0.5, 1.0, 2.0, 3.0], 'repeats': 2, 'levels': [50, 100, 150, 200, 300], 'vio_hz': 60.0, 'vio_delay_ms': 50.0, 'noise_m': 0.005, 'noise_deg': 0.2, 'imu_noise': 1.0, 'hold': 'vel', 'fail': 'vio', 'deadman': False, 'watch': 30.0, 'jump': 1.0, 'land_after': None, 'origin_alt': 0.0, 'cam': [0.0, 0.0, 0.0], 'profile': ['failsafe'], 'baro': True, 'param': []}",
+"params": "{'EKF2_EV_CTRL': 15, 'EKF2_HGT_REF': 3, 'EKF2_EV_DELAY': 50.0, 'EKF2_GPS_CTRL': 0, 'SYS_HAS_GPS': 0, 'EKF2_BARO_CTRL': 1, 'EKF2_RNG_CTRL': 0, 'EKF2_MAG_TYPE': 5, 'SYS_HAS_MAG': 0, 'COM_OBL_RC_ACT': 4, 'COM_FAIL_ACT_T': 0.0, 'COM_DISARM_PRFLT': 10.0, 'EKF2_NOAID_TOUT': 2000000, 'NAV_DLL_ACT': 3, 'NAV_RCL_ACT': 3, 'COM_LOW_BAT_ACT': 2, 'MPC_XY_VEL_MAX': 1.5, 'MPC_Z_VEL_MAX_UP': 1.0, 'MPC_TILTMAX_AIR': 20.0}",
+"px4_params": "{'EKF2_EV_CTRL': '15', 'EKF2_HGT_REF': '3', 'EKF2_EV_DELAY': '50.0000', 'EKF2_GPS_CTRL': '0', 'EKF2_BARO_CTRL': '1', 'EKF2_MAG_TYPE': '5', 'EKF2_NOAID_TOUT': '2000000', 'COM_OBL_RC_ACT': '4', 'NAV_RCL_ACT': '3', 'NAV_DLL_ACT': '3', 'COM_OF_LOSS_T': '1.0000', 'COM_FAIL_ACT_T': '0.0000'}",
+"events": [
+{
+"t": 32.237,
+"gap": null,
+"kind": "late"
+}
+],
+"modes": [
+[
+0.72,
+"AUTO:HOLD",
+false
+],
+[
+11.88,
+"AUTO:TAKEOFF",
+true
+],
+[
+18.97,
+"AUTO:HOLD",
+true
+],
+[
+21.0,
+"OFFBOARD",
+true
+],
+[
+34.18,
+"AUTO:LAND",
+true
+],
+[
+39.25,
+"OFFBOARD",
+false
+]
+],
+"messages": [
+[
+2.16,
+"Ascent speed has been constrained by max speed"
+],
+[
+2.21,
+"[logger] ./log/2026-12-27/01_04_39.ulg"
+],
+[
+2.26,
+"Preflight Fail: No connection to the GCS"
+],
+[
+7.21,
+"Preflight Fail: horizontal position unstable"
+],
+[
+7.26,
+"Arming denied: Resolve system health failures firs"
+],
+[
+7.26,
+"t"
+],
+[
+8.25,
+"Arming denied: Resolve system health failures firs"
+],
+[
+8.25,
+"t"
+],
+[
+9.28,
+"Preflight Fail: horizontal position unstable"
+],
+[
+9.33,
+"Arming denied: Resolve system health failures firs"
+],
+[
+9.33,
+"t"
+],
+[
+10.3,
+"Arming denied: Resolve system health failures firs"
+],
+[
+10.3,
+"t"
+],
+[
+11.32,
+"Armed by external command"
+],
+[
+11.38,
+"Using default takeoff altitude: 1.5 m"
+],
+[
+14.04,
+"Takeoff detected"
+],
+[
+33.81,
+"Failsafe activated"
+],
+[
+37.05,
+"Landing detected"
+],
+[
+39.08,
+"Disarmed by landing"
+]
+]
+}
+}

@@ -135,15 +135,15 @@ def failures():
     a2.add_patch(Circle((6, 0), 0.15, color="#eda100", ec=INK2, lw=0.6))
     path_x = [0, 3.5, 4.6, 5.6, 6.3, 7.4, 9.5]
     path_y = [0, 0, -0.5, -0.95, -0.62, -0.2, 0]
-    a2.plot(path_x, path_y, color=BLUE, lw=2, label="flown path")
+    a2.plot(path_x, path_y, color=BLUE, lw=2)
     a2.plot([0, 9.5], [0, 0], ls=":", color=GREY, lw=0.8)
     a2.add_patch(Wedge((6.3, -0.62), 3.5, 5 - 36.5, 5 + 36.5, color=BLUE, alpha=0.10))
     a2.text(8.2, -2.4, "camera view", color=BLUE, fontsize=7.5)
     a2.add_patch(Circle((6.3, -0.62), 0.42, fill=False, ec=ORANGE, lw=1))
     a2.annotate("side-step", (4.6, -0.5), xytext=(2.0, -2.2), fontsize=7.5, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6))
-    a2.annotate("pole out of view;\npropellers pass close", (6.3, -0.2), xytext=(5.8, 1.4), fontsize=7.5,
+    a2.annotate("pole out of the view:\nthe corner could be cut", (6.3, -0.2), xytext=(5.8, 1.4), fontsize=7.5,
                 arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6))
-    a2.set_title("(b) no memory after the side-step", fontsize=9, loc="left")
+    a2.set_title("(b) the pole leaves the camera's view", fontsize=9, loc="left")
     for a in (a1, a2):
         a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([]); a.grid(False)
         for s in a.spines.values():

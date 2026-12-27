@@ -23,9 +23,9 @@ mostly **explanations** and claims that go further than the data.
    of the three failures also followed a simulator upset (accelerometer timeout in PX4's log). New: "Two of three failures came from the pole's depth inside the box;
    the third followed a simulator upset, and both close passes coincided with timing faults of the simulator on the overloaded laptop."
    Consequence for the real drone: judge a picture by the time it was taken, not by when it arrived.
-    **-> partly done.** 05 rewritten (section "Failure analysis", caption, Threats), 00, 07; 03 and 05 say that a picture is judged by the time it was taken. The
-    text says 1.8 s late (fit: 1.75-1.80 s). Missing: panel (b) of `fig_failures.png` still has the title "no memory after the side-step"
-    (`thesis/figures/make_figures.py`); its caption now says that this did not happen in the flights.
+    **-> done.** 05 rewritten (section "Failure analysis", caption, Threats), 00, 07; 03 and 05 say that a picture is judged by the time it was taken. The
+    text says 1.8 s late (fit: 1.75-1.80 s). 27 Dec: panel (b) of `fig_failures.png` has a new title. The same night the missing memory did show, in one flight of the real drone's
+    program in PX4's simulator with strong sensor noise; that program has a memory of 10 s now (03, 05, 06, 07).
 3. **Active search** (05:58, 05:68, 06:149, 07:36, 00:7, 08:7). "46 s less" has p = 0.11 (only the number of answers has p = 0.04, and with four tests that becomes 0.13); "10 s slower because it first turns"
    is wrong (both make one turn); a turn costs 2-3.4 s, an answer 4.6-5.2 s; on the Jetson both searches needed 3.9 answers for the barrel. New: "The active search saved about one
    answer for the barrel in the empty world on both computers; in the world with the pole the result depended on the 2 % edge rule, and over all Jetson flights there was no advantage."
@@ -78,8 +78,7 @@ mostly **explanations** and claims that go further than the data.
 ## C. Outdated or missing
 
 19. Outdated: 00:3, 00:7, 01:37-38, 03:28, 03:34 (Kingston SSD), 03:87, 06:3, 06:44, 06:59, 06:67, 06:85-86, 07:28, 07:32, 07:40, 07:47, 08:9, `metadata.yaml`:5 ("on order", safety pilot, remote control, expected memory).
-    **-> partly done.** All text places. Missing: `fig_wiring.png` still shows the RC receiver and the 500 GB SSD (`figures/src/fig_wiring.mmd`); its caption names
-    both changes.
+    **-> done.** All text places, and on 27 Dec the two drawings (`fig_wiring.png`: no RC receiver, the radio and the laptop with the emergency stop, 2 TB; `fig_architecture.png`: the link to PX4).
 20. Missing decisions of 22-26 Dec: the VIO goes first; no VLM call once the goal is confirmed (contradicts 03:66, 06:147); landing when the position is gone; the dead-man's switch and the fence; optical flow as fallback.
     **-> done.** 03 new section "Rules for the visual position", 06 (stage 2, VIO section, new section on the 125 flights), 02.
 21. Guard description (03:15, 03:79): two pictures in a row, about 320 samples across, not "one control step" and "every second row".

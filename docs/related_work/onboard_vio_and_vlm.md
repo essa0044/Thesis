@@ -56,8 +56,14 @@ model does to SLAM on the same Jetson), Lacuna (onboard VLM + VIO + real flight)
 | **SARA-3D**, Chen et al., arXiv 2612.30970, 18 Dec 2026 | text part of Qwen3-VL-4B (4 bit, llama.cpp) plans a whole indoor flight from a 3-D map scanned before; asks back when unsure; 41 flights, 73.2 % | **Orin Nano Super 8 GB** (perception off board, features on an H100) | Vicon | Sections 3.1-3.3, 5, 5.5, 6, App. I. 6.2 of 7.6 GB; 22 tokens in 5.9 s, 42 tokens in 11 s; median plan in the flights 17.7 s |
 | **AeroVLA+**, Xu et al., arXiv 2612.03001, 2 Dec 2026 | end-to-end model on Qwen3-VL-2B (8 bit, llama.cpp) on **X500 V2 + Pixhawk 6C**; 9 of 16 outdoor trials | Orin NX 16 GB, 0.85 s per inference | GNSS | platform and result sections |
 | **VLN-AR**, Wu et al., IEEE T-RO, accepted 9 Nov 2026 (arXiv 2611.23930) | VLM + action network, RealSense D435/D455 | Orin NX, 4.1 s -> 0.49 s per inference | not found in the parts read | platform and deployment sections |
+| **SkySearcher**, Vianello et al. (Padua, Zaragoza), arXiv 2611.34485, Nov 2026 | **our VLM (Qwen3-VL-4B), our frame (X500) and our camera (D435i, tilted down by 60 degrees)**: search from above with a map of probabilities; next view from coverage, hints and looking again. Simulation: 81.3 % of 107 searches (coverage alone 29.6 %, best other method 22.5 %). One real mission described (22 x 20 m, 5 m high), **a person flew the drone** to the proposed views | Jetson NX 16 GB, Pixhawk 4; time per answer not reported | RTK-GPS | abstract, method, experiments, ablation, real test (through a fetch tool's account of the full text) |
 | OpenFlyV2, arXiv 2610.39287 | known; 48 % of 100 real trials on a DJI M30T | Orin NX, 10 Hz | the DJI's own | platform section |
+
+Two more web searches at 22:40 ("quadrotor onboard Qwen3-VL Jetson Orin visual-inertial odometry indoor object search real flight 2026"; "vision-language model drone "Orin Nano" onboard "visual-inertial" GPS-denied
+language-guided flight arXiv 2026") brought no further work of this kind; VLN on the Fly has meanwhile also appeared at IMAV 2026 (paper 3).
 
 **Result.** Still no work found that measures a camera-based position and a VLM together on one Jetson in flight. The older sentence "no published drone runs a generative model of billions of parameters
 on the 8 GB Orin Nano" is **no longer true** (SARA-3D); Chapter 2 now says what is still open: a VLM that looks at the camera images on this board, with the position from the same camera.
-A master's thesis with a similar title (G. Vianello, "Spatial Intelligence with Vision Language Models Onboard Drones", University of Padua, 2025, thesis.unipd.it) could not be opened from here: worth a look by hand.
+SkySearcher was found last, by the name of its first author: his master's thesis (G. Vianello, "Spatial Intelligence with Vision Language Models Onboard Drones", University of Padua, 2025, thesis.unipd.it)
+could not be opened from here and is worth a look by hand. It is the work with the most in common with this thesis; what differs: twice the memory, GPS instead of the camera for the position, a person at the sticks, no
+obstacles. The sentences of the gap still hold.

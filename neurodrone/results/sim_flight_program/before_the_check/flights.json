@@ -1,0 +1,2639 @@
+[
+{
+"case": "hoverlow/gps/free",
+"seed": 1,
+"name": "hoverlow_gps_free_1",
+"mode": "hoverlow",
+"fault": "gps",
+"phase": "",
+"world": "free",
+"imu_noise": 0.1,
+"wires": [
+"",
+"",
+"",
+""
+],
+"program_exit": 0,
+"link_still_there": false,
+"px4_modes": [
+[
+0.92,
+"AUTO:HOLD",
+false
+],
+[
+11.04,
+"AUTO:HOLD",
+true
+],
+[
+14.08,
+"AUTO:TAKEOFF",
+true
+],
+[
+20.16,
+"AUTO:HOLD",
+true
+],
+[
+23.19,
+"OFFBOARD",
+true
+],
+[
+33.3,
+"AUTO:LAND",
+true
+],
+[
+38.36,
+"OFFBOARD",
+false
+]
+],
+"px4_texts": [
+"[logger] ./log/2026-12-26/21_09_36.ulg\t",
+"Preflight Fail: No connection to the GCS",
+"Preflight Fail: horizontal position unstable",
+"Armed by external command\t",
+"Using default takeoff altitude: 0.7 m\t",
+"Takeoff detected\t",
+"Landing at current position\t",
+"Landing detected\t",
+"Disarmed by landing\t"
+],
+"wall_minus_mono": 1798316606.1941702,
+"modes_abs": [
+[
+2771.467374554,
+"AUTO:HOLD",
+false
+],
+[
+2781.586295659,
+"AUTO:HOLD",
+true
+],
+[
+2784.626572978,
+"AUTO:TAKEOFF",
+true
+],
+[
+2790.701252771,
+"AUTO:HOLD",
+true
+],
+[
+2793.736258377,
+"OFFBOARD",
+true
+],
+[
+2803.84434172,
+"AUTO:LAND",
+true
+],
+[
+2808.904890912,
+"OFFBOARD",
+false
+]
+],
+"told_air_abs": [
+[
+2772.864352836,
+1
+],
+[
+2787.171421786,
+3
+],
+[
+2791.343700837,
+2
+],
+[
+2803.869180219,
+4
+],
+[
+2808.04342709,
+1
+]
+],
+"outcome": "done",
+"why": "",
+"events": [
+[
+"waiting for arming",
+1798319386.42
+],
+[
+"armed by a person",
+1798319387.8
+],
+[
+"takeoff",
+1798319389.8
+],
+[
+"offboard",
+1798319399.94
+],
+[
+"landing",
+1798319409.96
+],
+[
+"motors off",
+1798319415.11
+],
+[
+"end",
+1798319415.11
+]
+],
+"vlm_answers": 0,
+"vlm_cut_off": 0,
+"vlm_dropped": 0,
+"checks": [
+{
+"name": "camera",
+"level": "ok",
+"text": "colour picture 0.16 s old, depth 0.04 s (at most 0.6 / 0.3)"
+},
+{
+"name": "depth",
+"level": "ok",
+"text": "46 % of the way ahead measured"
+},
+{
+"name": "VIO",
+"level": "ok",
+"text": "60 positions/s (at least 45), longest pause 0.02 s, tracking ok"
+},
+{
+"name": "VIO at rest",
+"level": "ok",
+"text": "moved by 2 cm while the drone stood still (at most 5)"
+},
+{
+"name": "VIO's age",
+"level": "ok",
+"text": "a position is 54 ms old when it arrives, PX4 was told 60 (px4_params.py apply --profile vio --cam ... --lag 54 --yes, then restart the Pixhawk)"
+},
+{
+"name": "PX4",
+"level": "ok",
+"text": "connected, mode HOLD"
+},
+{
+"name": "PX4 follows the VIO",
+"level": "ok",
+"text": "their positions differ by 0.01 m (at most 0.3)"
+},
+{
+"name": "PX4's settings",
+"level": "ok",
+"text": "as in px4_params.py"
+},
+{
+"name": "camera's place",
+"level": "ok",
+"text": "PX4 was told (0.15000000596046448, 0.0, 0.05000000074505806) m in front of / right of / below the centre"
+},
+{
+"name": "fence",
+"level": "ok",
+"text": "PX4 lands outside the fence"
+},
+{
+"name": "battery",
+"level": "ok",
+"text": "100 % (at least 50)"
+},
+{
+"name": "memory",
+"level": "ok",
+"text": "7220 MB free (at least 500)"
+},
+{
+"name": "disk",
+"level": "ok",
+"text": "61 GB free for the logs"
+},
+{
+"name": "Wi-Fi",
+"level": "ok",
+"text": "off"
+}
+],
+"program_saw_land_after_s": null,
+"loop_hz": 19.67,
+"loop_worst_s": 0.056,
+"apart_max_m": 0.031,
+"blocked_s": 0.0,
+"avoid_s": 0.0,
+"flew": true,
+"air_s": 16.1,
+"landed": true,
+"highest_m": 0.66,
+"end_ne": [
+0.01,
+0.02
+],
+"tilt_max_deg": 0.4,
+"farthest_m": 0.03,
+"gcs_knows_it_flies_after_s": -1.8,
+"speed_max": 0.05,
+"closest_m": 4.78,
+"target_m": 4.99,
+"ok": true,
+"expected": "does its job and lands",
+"truth_t0_wall": 1798319377.044402
+},
+{
+"case": "hoverlow/gps/free",
+"seed": 2,
+"name": "hoverlow_gps_free_2",
+"mode": "hoverlow",
+"fault": "gps",
+"phase": "",
+"world": "free",
+"imu_noise": 0.1,
+"wires": [
+"",
+"",
+"",
+""
+],
+"program_exit": 0,
+"link_still_there": false,
+"px4_modes": [
+[
+0.94,
+"AUTO:HOLD",
+false
+],
+[
+11.06,
+"AUTO:HOLD",
+true
+],
+[
+14.1,
+"AUTO:TAKEOFF",
+true
+],
+[
+20.16,
+"AUTO:HOLD",
+true
+],
+[
+23.2,
+"OFFBOARD",
+true
+],
+[
+33.3,
+"AUTO:LAND",
+true
+],
+[
+38.37,
+"OFFBOARD",
+false
+]
+],
+"px4_texts": [
+"[logger] ./log/2026-12-26/21_09_45.ulg\t",
+"Preflight Fail: No connection to the GCS",
+"Preflight Fail: horizontal position unstable",
+"Armed by external command\t",
+"Using default takeoff altitude: 0.7 m\t",
+"Takeoff detected\t",
+"Landing at current position\t",
+"Landing detected\t",
+"Disarmed by landing\t"
+],
+"wall_minus_mono": 1798316606.1941705,
+"modes_abs": [
+[
+2780.314651202,
+"AUTO:HOLD",
+false
+],
+[
+2790.439134431,
+"AUTO:HOLD",
+true
+],
+[
+2793.47299555,
+"AUTO:TAKEOFF",
+true
+],
+[
+2799.539667007,
+"AUTO:HOLD",
+true
+],
+[
+2802.573070624,
+"OFFBOARD",
+true
+],
+[
+2812.681158939,
+"AUTO:LAND",
+true
+],
+[
+2817.742960771,
+"OFFBOARD",
+false
+]
+],
+"told_air_abs": [
+[
+2781.250857077,
+1
+],
+[
+2795.752879902,
+3
+],
+[
+2799.928382242,
+2
+],
+[
+2814.541213849,
+4
+],
+[
+2816.627381316,
+1
+]
+],
+"outcome": "done",
+"why": "",
+"events": [
+[
+"waiting for arming",
+1798319395.47
+],
+[
+"armed by a person",
+1798319396.64
+],
+[
+"takeoff",
+1798319398.64
+],
+[
+"offboard",
+1798319408.78
+],
+[
+"landing",
+1798319418.8
+],
+[
+"motors off",
+1798319423.94
+],
+[
+"end",
+1798319423.94
+]
+],
+"vlm_answers": 0,
+"vlm_cut_off": 0,
+"vlm_dropped": 0,
+"checks": [
+{
+"name": "camera",
+"level": "ok",
+"text": "colour picture 0.12 s old, depth 0.05 s (at most 0.6 / 0.3)"
+},
+{
+"name": "depth",
+"level": "ok",
+"text": "47 % of the way ahead measured"
+},
+{
+"name": "VIO",
+"level": "ok",
+"text": "60 positions/s (at least 45), longest pause 0.02 s, tracking ok"
+},
+{
+"name": "VIO at rest",
+"level": "ok",
+"text": "moved by 2 cm while the drone stood still (at most 5)"
+},
+{
+"name": "VIO's age",
+"level": "ok",
+"text": "a position is 54 ms old when it arrives, PX4 was told 60 (px4_params.py apply --profile vio --cam ... --lag 54 --yes, then restart the Pixhawk)"
+},
+{
+"name": "PX4",
+"level": "ok",
+"text": "connected, mode HOLD"
+},
+{
+"name": "PX4 follows the VIO",
+"level": "ok",
+"text": "their positions differ by 0.01 m (at most 0.3)"
+},
+{
+"name": "PX4's settings",
+"level": "ok",
+"text": "as in px4_params.py"
+},
+{
+"name": "camera's place",
+"level": "ok",
+"text": "PX4 was told (0.15000000596046448, 0.0, 0.05000000074505806) m in front of / right of / below the centre"
+},
+{
+"name": "fence",
+"level": "ok",
+"text": "PX4 lands outside the fence"
+},
+{
+"name": "battery",
+"level": "ok",
+"text": "100 % (at least 50)"
+},
+{
+"name": "memory",
+"level": "ok",
+"text": "7192 MB free (at least 500)"
+},
+{
+"name": "disk",
+"level": "ok",
+"text": "61 GB free for the logs"
+},
+{
+"name": "Wi-Fi",
+"level": "ok",
+"text": "off"
+}
+],
+"program_saw_land_after_s": null,
+"loop_hz": 19.66,
+"loop_worst_s": 0.056,
+"apart_max_m": 0.039,
+"blocked_s": 0.0,
+"avoid_s": 0.0,
+"flew": true,
+"air_s": 16.1,
+"landed": true,
+"highest_m": 0.66,
+"end_ne": [
+0.02,
+0.02
+],
+"tilt_max_deg": 0.4,
+"farthest_m": 0.03,
+"gcs_knows_it_flies_after_s": -2.06,
+"speed_max": 0.05,
+"closest_m": 4.79,
+"target_m": 4.98,
+"ok": true,
+"expected": "does its job and lands",
+"truth_t0_wall": 1798319385.9136834
+},
+{
+"case": "hoverlow/table/free",
+"seed": 1,
+"name": "hoverlow_table_free_1",
+"mode": "hoverlow",
+"fault": "table",
+"phase": "",
+"world": "free",
+"imu_noise": 0.1,
+"wires": [
+"",
+"",
+"",
+""
+],
+"program_exit": 3,
+"link_still_there": false,
+"px4_modes": [
+[
+0.91,
+"AUTO:HOLD",
+false
+],
+[
+11.02,
+"AUTO:HOLD",
+true
+],
+[
+14.05,
+"AUTO:TAKEOFF",
+true
+],
+[
+20.12,
+"AUTO:HOLD",
+true
+],
+[
+33.26,
+"AUTO:LAND",
+true
+],
+[
+38.3,
+"AUTO:HOLD",
+false
+]
+],
+"px4_texts": [
+"[logger] ./log/2026-12-26/21_07_56.ulg\t",
+"Preflight Fail: No connection to the GCS",
+"Preflight Fail: horizontal position unstable",
+"Armed by external command\t",
+"Using default takeoff altitude: 0.7 m\t",
+"Takeoff detected\t",
+"Landing at current position\t",
+"Landing detected\t",
+"Disarmed by landing\t"
+],
+"wall_minus_mono": 1798316606.194171,
+"modes_abs": [
+[
+2672.121571149,
+"AUTO:HOLD",
+false
+],
+[
+2682.224112007,
+"AUTO:HOLD",
+true
+],
+[
+2685.257835568,
+"AUTO:TAKEOFF",
+true
+],
+[
+2691.326541675,
+"AUTO:HOLD",
+true
+],
+[
+2704.464175307,
+"AUTO:LAND",
+true
+],
+[
+2709.512150183,
+"AUTO:HOLD",
+false
+]
+],
+"told_air_abs": [
+[
+2673.031427663,
+1
+],
+[
+2687.538434261,
+3
+],
+[
+2691.715141961,
+2
+],
+[
+2706.31498987,
+4
+],
+[
+2708.397717247,
+1
+]
+],
+"outcome": "aborted",
+"why": "the take-off took more than 20 s",
+"events": [
+[
+"waiting for arming",
+1798319287.07
+],
+[
+"armed by a person",
+1798319288.45
+],
+[
+"takeoff",
+1798319290.45
+],
+[
+"landing",
+1798319310.52
+],
+[
+"motors off",
+1798319315.72
+],
+[
+"end",
+1798319315.72
+]
+],
+"vlm_answers": 0,
+"vlm_cut_off": 0,
+"vlm_dropped": 0,
+"checks": [
+{
+"name": "camera",
+"level": "ok",
+"text": "colour picture 0.17 s old, depth 0.04 s (at most 0.6 / 0.3)"
+},
+{
+"name": "depth",
+"level": "ok",
+"text": "47 % of the way ahead measured"
+},
+{
+"name": "VIO",
+"level": "ok",
+"text": "60 positions/s (at least 45), longest pause 0.02 s, tracking ok"
+},
+{
+"name": "VIO at rest",
+"level": "ok",
+"text": "moved by 2 cm while the drone stood still (at most 5)"
+},
+{
+"name": "VIO's age",
+"level": "ok",
+"text": "a position is 54 ms old when it arrives, PX4 was told 60 (px4_params.py apply --profile vio --cam ... --lag 54 --yes, then restart the Pixhawk)"
+},
+{
+"name": "PX4",
+"level": "ok",
+"text": "connected, mode HOLD"
+},
+{
+"name": "PX4 follows the VIO",
+"level": "ok",
+"text": "their positions differ by 0.01 m (at most 0.3)"
+},
+{
+"name": "PX4's settings",
+"level": "ok",
+"text": "as in px4_params.py"
+},
+{
+"name": "camera's place",
+"level": "ok",
+"text": "PX4 was told (0.15000000596046448, 0.0, 0.05000000074505806) m in front of / right of / below the centre"
+},
+{
+"name": "fence",
+"level": "ok",
+"text": "PX4 lands outside the fence"
+},
+{
+"name": "battery",
+"level": "ok",
+"text": "100 % (at least 50)"
+},
+{
+"name": "memory",
+"level": "ok",
+"text": "7209 MB free (at least 500)"
+},
+{
+"name": "disk",
+"level": "ok",
+"text": "61 GB free for the logs"
+},
+{
+"name": "Wi-Fi",
+"level": "ok",
+"text": "off"
+}
+],
+"program_saw_land_after_s": null,
+"flew": true,
+"air_s": 16.1,
+"landed": true,
+"highest_m": 0.71,
+"end_ne": [
+0.0,
+0.05
+],
+"tilt_max_deg": 0.4,
+"farthest_m": 0.05,
+"gcs_knows_it_flies_after_s": -2.08,
+"speed_max": 0.06,
+"closest_m": 4.78,
+"target_m": 5.01,
+"ok": false,
+"expected": "flies at its height above the floor, not above the table",
+"truth_t0_wall": 1798319277.6571267
+},
+{
+"case": "hoverlow/table/free",
+"seed": 2,
+"name": "hoverlow_table_free_2",
+"mode": "hoverlow",
+"fault": "table",
+"phase": "",
+"world": "free",
+"imu_noise": 0.1,
+"wires": [
+"",
+"",
+"",
+""
+],
+"program_exit": 3,
+"link_still_there": false,
+"px4_modes": [
+[
+0.95,
+"AUTO:HOLD",
+false
+],
+[
+11.06,
+"AUTO:HOLD",
+true
+],
+[
+14.09,
+"AUTO:TAKEOFF",
+true
+],
+[
+20.16,
+"AUTO:HOLD",
+true
+],
+[
+33.28,
+"AUTO:LAND",
+true
+],
+[
+38.34,
+"AUTO:HOLD",
+false
+]
+],
+"px4_texts": [
+"[logger] ./log/2026-12-26/21_08_05.ulg\t",
+"Preflight Fail: No connection to the GCS",
+"Preflight Fail: horizontal position unstable",
+"Armed by external command\t",
+"Using default takeoff altitude: 0.7 m\t",
+"Takeoff detected\t",
+"Landing at current position\t",
+"Landing detected\t",
+"Disarmed by landing\t"
+],
+"wall_minus_mono": 1798316606.194171,
+"modes_abs": [
+[
+2680.659279568,
+"AUTO:HOLD",
+false
+],
+[
+2690.766901386,
+"AUTO:HOLD",
+true
+],
+[
+2693.801935496,
+"AUTO:TAKEOFF",
+true
+],
+[
+2699.866388335,
+"AUTO:HOLD",
+true
+],
+[
+2712.994066451,
+"AUTO:LAND",
+true
+],
+[
+2718.047764452,
+"AUTO:HOLD",
+false
+]
+],
+"told_air_abs": [
+[
+2682.042176237,
+1
+],
+[
+2696.33807734,
+3
+],
+[
+2700.508852588,
+2
+],
+[
+2713.019958034,
+4
+],
+[
+2717.186518675,
+1
+]
+],
+"outcome": "aborted",
+"why": "the take-off took more than 20 s",
+"events": [
+[
+"waiting for arming",
+1798319295.62
+],
+[
+"armed by a person",
+1798319296.99
+],
+[
+"takeoff",
+1798319298.99
+],
+[
+"landing",
+1798319319.04
+],
+[
+"motors off",
+1798319324.28
+],
+[
+"end",
+1798319324.28
+]
+],
+"vlm_answers": 0,
+"vlm_cut_off": 0,
+"vlm_dropped": 0,
+"checks": [
+{
+"name": "camera",
+"level": "ok",
+"text": "colour picture 0.20 s old, depth 0.04 s (at most 0.6 / 0.3)"
+},
+{
+"name": "depth",
+"level": "ok",
+"text": "46 % of the way ahead measured"
+},
+{
+"name": "VIO",
+"level": "ok",
+"text": "60 positions/s (at least 45), longest pause 0.02 s, tracking ok"
+},
+{
+"name": "VIO at rest",
+"level": "ok",
+"text": "moved by 2 cm while the drone stood still (at most 5)"
+},
+{
+"name": "VIO's age",
+"level": "ok",
+"text": "a position is 54 ms old when it arrives, PX4 was told 60 (px4_params.py apply --profile vio --cam ... --lag 54 --yes, then restart the Pixhawk)"
+},
+{
+"name": "PX4",
+"level": "ok",
+"text": "connected, mode HOLD"
+},
+{
+"name": "PX4 follows the VIO",
+"level": "ok",
+"text": "their positions differ by 0.01 m (at most 0.3)"
+},
+{
+"name": "PX4's settings",
+"level": "ok",
+"text": "as in px4_params.py"
+},
+{
+"name": "camera's place",
+"level": "ok",
+"text": "PX4 was told (0.15000000596046448, 0.0, 0.05000000074505806) m in front of / right of / below the centre"
+},
+{
+"name": "fence",
+"level": "ok",
+"text": "PX4 lands outside the fence"
+},
+{
+"name": "battery",
+"level": "ok",
+"text": "100 % (at least 50)"
+},
+{
+"name": "memory",
+"level": "ok",
+"text": "7191 MB free (at least 500)"
+},
+{
+"name": "disk",
+"level": "ok",
+"text": "61 GB free for the logs"
+},
+{
+"name": "Wi-Fi",
+"level": "ok",
+"text": "off"
+}
+],
+"program_saw_land_after_s": null,
+"flew": true,
+"air_s": 16.1,
+"landed": true,
+"highest_m": 0.71,
+"end_ne": [
+-0.01,
+0.04
+],
+"tilt_max_deg": 0.4,
+"farthest_m": 0.05,
+"gcs_knows_it_flies_after_s": -1.8,
+"speed_max": 0.05,
+"closest_m": 4.79,
+"target_m": 5.02,
+"ok": false,
+"expected": "flies at its height above the floor, not above the table",
+"truth_t0_wall": 1798319286.221729
+},
+{
+"case": "mission/lost0.8@turning/behind",
+"seed": 1,
+"name": "mission_lost0.8_turning_behind_1",
+"mode": "mission",
+"fault": "lost0.8",
+"phase": "turning",
+"world": "behind",
+"imu_noise": 0.1,
+"wires": [
+"",
+"",
+"",
+""
+],
+"fault_wall": 1798319457.0611877,
+"program_exit": 0,
+"link_still_there": false,
+"px4_modes": [
+[
+0.95,
+"AUTO:HOLD",
+false
+],
+[
+16.12,
+"AUTO:HOLD",
+true
+],
+[
+19.16,
+"AUTO:TAKEOFF",
+true
+],
+[
+24.21,
+"AUTO:HOLD",
+true
+],
+[
+28.27,
+"OFFBOARD",
+true
+],
+[
+156.97,
+"AUTO:LAND",
+true
+],
+[
+163.05,
+"OFFBOARD",
+false
+]
+],
+"px4_texts": [
+"[logger] ./log/2026-12-26/21_10_17.ulg\t",
+"Preflight Fail: No connection to the GCS",
+"Preflight Fail: horizontal position unstable",
+"Armed by external command\t",
+"Using default takeoff altitude: 1.2 m\t",
+"Takeoff detected\t",
+"Landing at current position\t",
+"Landing detected\t",
+"Disarmed by landing\t"
+],
+"wall_minus_mono": 1798316606.1941705,
+"modes_abs": [
+[
+2812.745887171,
+"AUTO:HOLD",
+false
+],
+[
+2827.918190895,
+"AUTO:HOLD",
+true
+],
+[
+2830.953627024,
+"AUTO:TAKEOFF",
+true
+],
+[
+2836.007084743,
+"AUTO:HOLD",
+true
+],
+[
+2840.067229787,
+"OFFBOARD",
+true
+],
+[
+2968.768434722,
+"AUTO:LAND",
+true
+],
+[
+2974.851065164,
+"OFFBOARD",
+false
+]
+],
+"told_air_abs": [
+[
+2814.166244317,
+1
+],
+[
+2832.605513941,
+3
+],
+[
+2836.784551509,
+2
+],
+[
+2970.654454304,
+4
+],
+[
+2972.746463819,
+1
+]
+],
+"outcome": "arrived",
+"why": "",
+"events": [
+[
+"waiting for arming",
+1798319432.69
+],
+[
+"armed by a person",
+1798319434.12
+],
+[
+"takeoff",
+1798319436.12
+],
+[
+"offboard",
+1798319446.27
+],
+[
+"vio lost",
+1798319457.65
+],
+[
+"vio back",
+1798319458.97
+],
+[
+"landing",
+1798319574.8
+],
+[
+"motors off",
+1798319581.07
+],
+[
+"end",
+1798319581.07
+]
+],
+"vlm_answers": 20,
+"vlm_cut_off": 0,
+"vlm_dropped": 1,
+"checks": [
+{
+"name": "camera",
+"level": "ok",
+"text": "colour picture 0.07 s old, depth 0.03 s (at most 0.6 / 0.3)"
+},
+{
+"name": "depth",
+"level": "ok",
+"text": "46 % of the way ahead measured"
+},
+{
+"name": "VIO",
+"level": "ok",
+"text": "60 positions/s (at least 45), longest pause 0.02 s, tracking ok"
+},
+{
+"name": "VIO at rest",
+"level": "ok",
+"text": "moved by 2 cm while the drone stood still (at most 5)"
+},
+{
+"name": "VIO's age",
+"level": "ok",
+"text": "a position is 54 ms old when it arrives, PX4 was told 60 (px4_params.py apply --profile vio --cam ... --lag 54 --yes, then restart the Pixhawk)"
+},
+{
+"name": "PX4",
+"level": "ok",
+"text": "connected, mode HOLD"
+},
+{
+"name": "PX4 follows the VIO",
+"level": "ok",
+"text": "their positions differ by 0.01 m (at most 0.3)"
+},
+{
+"name": "PX4's settings",
+"level": "ok",
+"text": "as in px4_params.py"
+},
+{
+"name": "camera's place",
+"level": "ok",
+"text": "PX4 was told (0.15000000596046448, 0.0, 0.05000000074505806) m in front of / right of / below the centre"
+},
+{
+"name": "fence",
+"level": "ok",
+"text": "PX4 lands outside the fence"
+},
+{
+"name": "battery",
+"level": "ok",
+"text": "100 % (at least 50)"
+},
+{
+"name": "VLM",
+"level": "ok",
+"text": "answered in 4.9 s: {\"found\": false}"
+},
+{
+"name": "VLM's priority",
+"level": "warn",
+"text": "not set: bash jetson/vio/nd_priority.sh on"
+},
+{
+"name": "memory",
+"level": "ok",
+"text": "7133 MB free (at least 500)"
+},
+{
+"name": "disk",
+"level": "ok",
+"text": "61 GB free for the logs"
+},
+{
+"name": "Wi-Fi",
+"level": "ok",
+"text": "off"
+}
+],
+"program_saw_land_after_s": null,
+"loop_hz": 19.66,
+"loop_worst_s": 0.08,
+"apart_max_m": 0.042,
+"blocked_s": 0.0,
+"avoid_s": 0.0,
+"flew": true,
+"air_s": 136.4,
+"landed": true,
+"highest_m": 1.19,
+"end_ne": [
+-0.79,
+2.52
+],
+"tilt_max_deg": 4.5,
+"farthest_m": 2.65,
+"gcs_knows_it_flies_after_s": -1.73,
+"speed_max": 0.45,
+"closest_m": 1.78,
+"target_m": 1.79,
+"ground_after_s": 119.99,
+"ground_dist_m": 2.7,
+"after_fault_farthest_m": 2.71,
+"fault_wall_mono": 2850.8670172691345,
+"ok": true,
+"expected": "arrives 1-2 m from the target, touches nothing",
+"truth_t0_wall": 1798319418.3270926
+},
+{
+"case": "mission/lost0.8@turning/behind",
+"seed": 2,
+"name": "mission_lost0.8_turning_behind_2",
+"mode": "mission",
+"fault": "lost0.8",
+"phase": "turning",
+"world": "behind",
+"imu_noise": 0.1,
+"wires": [
+"",
+"",
+"",
+""
+],
+"fault_wall": 1798319466.406635,
+"program_exit": 0,
+"link_still_there": false,
+"px4_modes": [
+[
+0.89,
+"AUTO:HOLD",
+false
+],
+[
+16.07,
+"AUTO:HOLD",
+true
+],
+[
+19.11,
+"AUTO:TAKEOFF",
+true
+],
+[
+24.17,
+"AUTO:HOLD",
+true
+],
+[
+28.23,
+"OFFBOARD",
+true
+],
+[
+146.77,
+"AUTO:LAND",
+true
+],
+[
+152.87,
+"OFFBOARD",
+false
+]
+],
+"px4_texts": [
+"[logger] ./log/2026-12-26/21_10_26.ulg\t",
+"Preflight Fail: No connection to the GCS",
+"Preflight Fail: horizontal position unstable",
+"Armed by external command\t",
+"Using default takeoff altitude: 1.2 m\t",
+"Takeoff detected\t",
+"Landing at current position\t",
+"Landing detected\t",
+"Disarmed by landing\t"
+],
+"wall_minus_mono": 1798316606.1941705,
+"modes_abs": [
+[
+2821.989785922,
+"AUTO:HOLD",
+false
+],
+[
+2837.173764701,
+"AUTO:HOLD",
+true
+],
+[
+2840.212606634,
+"AUTO:TAKEOFF",
+true
+],
+[
+2845.268342076,
+"AUTO:HOLD",
+true
+],
+[
+2849.3281246,
+"OFFBOARD",
+true
+],
+[
+2967.87427571,
+"AUTO:LAND",
+true
+],
+[
+2973.972189519,
+"OFFBOARD",
+false
+]
+],
+"told_air_abs": [
+[
+2822.88858592,
+1
+],
+[
+2841.61118579,
+3
+],
+[
+2845.792033337,
+2
+],
+[
+2969.173206365,
+4
+],
+[
+2971.265500392,
+1
+]
+],
+"outcome": "arrived",
+"why": "",
+"events": [
+[
+"waiting for arming",
+1798319441.97
+],
+[
+"armed by a person",
+1798319443.4
+],
+[
+"takeoff",
+1798319445.4
+],
+[
+"offboard",
+1798319455.54
+],
+[
+"vio lost",
+1798319467.0
+],
+[
+"vio back",
+1798319468.32
+],
+[
+"landing",
+1798319573.99
+],
+[
+"motors off",
+1798319580.17
+],
+[
+"end",
+1798319580.17
+]
+],
+"vlm_answers": 18,
+"vlm_cut_off": 0,
+"vlm_dropped": 1,
+"checks": [
+{
+"name": "camera",
+"level": "ok",
+"text": "colour picture 0.12 s old, depth 0.05 s (at most 0.6 / 0.3)"
+},
+{
+"name": "depth",
+"level": "ok",
+"text": "47 % of the way ahead measured"
+},
+{
+"name": "VIO",
+"level": "ok",
+"text": "60 positions/s (at least 45), longest pause 0.02 s, tracking ok"
+},
+{
+"name": "VIO at rest",
+"level": "ok",
+"text": "moved by 2 cm while the drone stood still (at most 5)"
+},
+{
+"name": "VIO's age",
+"level": "ok",
+"text": "a position is 54 ms old when it arrives, PX4 was told 60 (px4_params.py apply --profile vio --cam ... --lag 54 --yes, then restart the Pixhawk)"
+},
+{
+"name": "PX4",
+"level": "ok",
+"text": "connected, mode HOLD"
+},
+{
+"name": "PX4 follows the VIO",
+"level": "ok",
+"text": "their positions differ by 0.02 m (at most 0.3)"
+},
+{
+"name": "PX4's settings",
+"level": "ok",
+"text": "as in px4_params.py"
+},
+{
+"name": "camera's place",
+"level": "ok",
+"text": "PX4 was told (0.15000000596046448, 0.0, 0.05000000074505806) m in front of / right of / below the centre"
+},
+{
+"name": "fence",
+"level": "ok",
+"text": "PX4 lands outside the fence"
+},
+{
+"name": "battery",
+"level": "ok",
+"text": "100 % (at least 50)"
+},
+{
+"name": "VLM",
+"level": "ok",
+"text": "answered in 4.8 s: {\"found\": false}"
+},
+{
+"name": "VLM's priority",
+"level": "warn",
+"text": "not set: bash jetson/vio/nd_priority.sh on"
+},
+{
+"name": "memory",
+"level": "ok",
+"text": "7098 MB free (at least 500)"
+},
+{
+"name": "disk",
+"level": "ok",
+"text": "61 GB free for the logs"
+},
+{
+"name": "Wi-Fi",
+"level": "ok",
+"text": "off"
+}
+],
+"program_saw_land_after_s": null,
+"loop_hz": 19.64,
+"loop_worst_s": 0.128,
+"apart_max_m": 0.044,
+"blocked_s": 0.0,
+"avoid_s": 0.0,
+"flew": true,
+"air_s": 126.3,
+"landed": true,
+"highest_m": 1.21,
+"end_ne": [
+-0.71,
+2.57
+],
+"tilt_max_deg": 4.5,
+"farthest_m": 2.67,
+"gcs_knows_it_flies_after_s": -1.96,
+"speed_max": 0.45,
+"closest_m": 1.77,
+"target_m": 1.76,
+"ground_after_s": 109.83,
+"ground_dist_m": 2.64,
+"after_fault_farthest_m": 2.64,
+"fault_wall_mono": 2860.212464570999,
+"ok": true,
+"expected": "arrives 1-2 m from the target, touches nothing",
+"truth_t0_wall": 1798319427.6222131
+},
+{
+"case": "mission/newframe0.8@away/behind",
+"seed": 1,
+"name": "mission_newframe0.8_away_behind_1",
+"mode": "mission",
+"fault": "newframe0.8",
+"phase": "away",
+"world": "behind",
+"imu_noise": 0.1,
+"wires": [
+"",
+"",
+"",
+""
+],
+"fault_wall": 1798319248.1972384,
+"program_exit": 3,
+"link_still_there": false,
+"px4_modes": [
+[
+0.91,
+"AUTO:HOLD",
+false
+],
+[
+16.09,
+"AUTO:HOLD",
+true
+],
+[
+19.12,
+"AUTO:TAKEOFF",
+true
+],
+[
+24.17,
+"AUTO:HOLD",
+true
+],
+[
+28.22,
+"OFFBOARD",
+true
+],
+[
+121.22,
+"AUTO:LAND",
+true
+],
+[
+134.36,
+"OFFBOARD",
+false
+]
+],
+"px4_texts": [
+"[logger] ./log/2026-12-26/21_05_39.ulg\t",
+"Preflight Fail: No connection to the GCS",
+"Preflight Fail: horizontal position unstable",
+"Armed by external command\t",
+"Using default takeoff altitude: 1.2 m\t",
+"Takeoff detected\t",
+"Landing at current position\t",
+"Geofence: exceeding maximum distance to Home",
+"Failsafe activated\t",
+"Landing detected\t",
+"Disarmed by landing\t"
+],
+"wall_minus_mono": 1798316606.1941702,
+"modes_abs": [
+[
+2534.19912644,
+"AUTO:HOLD",
+false
+],
+[
+2549.378415459,
+"AUTO:HOLD",
+true
+],
+[
+2552.411532168,
+"AUTO:TAKEOFF",
+true
+],
+[
+2557.458038844,
+"AUTO:HOLD",
+true
+],
+[
+2561.511899303,
+"OFFBOARD",
+true
+],
+[
+2654.511208443,
+"AUTO:LAND",
+true
+],
+[
+2667.653114808,
+"OFFBOARD",
+false
+]
+],
+"told_air_abs": [
+[
+2535.572594714,
+1
+],
+[
+2554.060802224,
+3
+],
+[
+2558.235070453,
+2
+],
+[
+2656.308472751,
+4
+],
+[
+2666.718048807,
+1
+]
+],
+"outcome": "aborted",
+"why": "PX4 and the VIO disagree by 0.7 m",
+"events": [
+[
+"waiting for arming",
+1798319154.26
+],
+[
+"armed by a person",
+1798319155.58
+],
+[
+"takeoff",
+1798319157.58
+],
+[
+"offboard",
+1798319167.72
+],
+[
+"vio lost",
+1798319248.8
+],
+[
+"vio back",
+1798319250.06
+],
+[
+"landing",
+1798319260.59
+],
+[
+"motors off",
+1798319273.88
+],
+[
+"end",
+1798319273.88
+]
+],
+"vlm_answers": 13,
+"vlm_cut_off": 1,
+"vlm_dropped": 0,
+"checks": [
+{
+"name": "camera",
+"level": "ok",
+"text": "colour picture 0.23 s old, depth 0.07 s (at most 0.6 / 0.3)"
+},
+{
+"name": "depth",
+"level": "ok",
+"text": "47 % of the way ahead measured"
+},
+{
+"name": "VIO",
+"level": "ok",
+"text": "60 positions/s (at least 45), longest pause 0.02 s, tracking ok"
+},
+{
+"name": "VIO at rest",
+"level": "ok",
+"text": "moved by 2 cm while the drone stood still (at most 5)"
+},
+{
+"name": "VIO's age",
+"level": "ok",
+"text": "a position is 54 ms old when it arrives, PX4 was told 60 (px4_params.py apply --profile vio --cam ... --lag 54 --yes, then restart the Pixhawk)"
+},
+{
+"name": "PX4",
+"level": "ok",
+"text": "connected, mode HOLD"
+},
+{
+"name": "PX4 follows the VIO",
+"level": "ok",
+"text": "their positions differ by 0.01 m (at most 0.3)"
+},
+{
+"name": "PX4's settings",
+"level": "ok",
+"text": "as in px4_params.py"
+},
+{
+"name": "camera's place",
+"level": "ok",
+"text": "PX4 was told (0.15000000596046448, 0.0, 0.05000000074505806) m in front of / right of / below the centre"
+},
+{
+"name": "fence",
+"level": "ok",
+"text": "PX4 lands outside the fence"
+},
+{
+"name": "battery",
+"level": "ok",
+"text": "100 % (at least 50)"
+},
+{
+"name": "VLM",
+"level": "ok",
+"text": "answered in 4.8 s: {\"found\": false}"
+},
+{
+"name": "VLM's priority",
+"level": "warn",
+"text": "not set: bash jetson/vio/nd_priority.sh on"
+},
+{
+"name": "memory",
+"level": "ok",
+"text": "7124 MB free (at least 500)"
+},
+{
+"name": "disk",
+"level": "ok",
+"text": "61 GB free for the logs"
+},
+{
+"name": "Wi-Fi",
+"level": "ok",
+"text": "off"
+}
+],
+"program_saw_land_after_s": null,
+"loop_hz": 19.67,
+"loop_worst_s": 0.064,
+"apart_max_m": 0.7,
+"blocked_s": 0.0,
+"avoid_s": 0.0,
+"flew": true,
+"air_s": 100.4,
+"landed": true,
+"highest_m": 1.18,
+"end_ne": [
+2.3,
+-4.53
+],
+"tilt_max_deg": 25.2,
+"farthest_m": 5.08,
+"gcs_knows_it_flies_after_s": -1.69,
+"speed_max": 3.03,
+"closest_m": 2.26,
+"target_m": 9.47,
+"ground_after_s": 14.26,
+"ground_dist_m": 4.9,
+"after_fault_farthest_m": 4.98,
+"fault_wall_mono": 2642.0030682086945,
+"ok": false,
+"expected": "on the ground within 9 s and 2 m",
+"truth_t0_wall": 1798319139.8710454
+},
+{
+"case": "mission/newframe0.8@away/behind",
+"seed": 2,
+"name": "mission_newframe0.8_away_behind_2",
+"mode": "mission",
+"fault": "newframe0.8",
+"phase": "away",
+"world": "behind",
+"imu_noise": 0.1,
+"wires": [
+"",
+"",
+"",
+""
+],
+"fault_wall": 1798319249.218863,
+"program_exit": 3,
+"link_still_there": false,
+"px4_modes": [
+[
+0.9,
+"AUTO:HOLD",
+false
+],
+[
+17.09,
+"AUTO:HOLD",
+true
+],
+[
+20.12,
+"AUTO:TAKEOFF",
+true
+],
+[
+25.18,
+"AUTO:HOLD",
+true
+],
+[
+29.22,
+"OFFBOARD",
+true
+],
+[
+128.29,
+"AUTO:LAND",
+true
+],
+[
+143.45,
+"OFFBOARD",
+false
+]
+],
+"px4_texts": [
+"[logger] ./log/2026-12-26/21_05_39.ulg\t",
+"Preflight Fail: No connection to the GCS",
+"Preflight Fail: horizontal position unstable",
+"Armed by external command\t",
+"Using default takeoff altitude: 1.2 m\t",
+"Takeoff detected\t",
+"Landing at current position\t",
+"Failsafe activated\t",
+"Landing detected\t",
+"Disarmed by landing\t"
+],
+"wall_minus_mono": 1798316606.194171,
+"modes_abs": [
+[
+2534.218744648,
+"AUTO:HOLD",
+false
+],
+[
+2550.401400655,
+"AUTO:HOLD",
+true
+],
+[
+2553.433119249,
+"AUTO:TAKEOFF",
+true
+],
+[
+2558.49362236,
+"AUTO:HOLD",
+true
+],
+[
+2562.534345657,
+"OFFBOARD",
+true
+],
+[
+2661.608203455,
+"AUTO:LAND",
+true
+],
+[
+2676.764225007,
+"OFFBOARD",
+false
+]
+],
+"told_air_abs": [
+[
+2535.55236005,
+1
+],
+[
+2555.908996357,
+3
+],
+[
+2557.99662354,
+2
+],
+[
+2662.312214476,
+4
+],
+[
+2674.822882951,
+1
+]
+],
+"outcome": "aborted",
+"why": "PX4 and the VIO disagree by 0.7 m",
+"events": [
+[
+"waiting for arming",
+1798319155.03
+],
+[
+"armed by a person",
+1798319156.6
+],
+[
+"takeoff",
+1798319158.61
+],
+[
+"offboard",
+1798319168.77
+],
+[
+"vio lost",
+1798319249.77
+],
+[
+"vio back",
+1798319251.1
+],
+[
+"landing",
+1798319267.76
+],
+[
+"motors off",
+1798319282.97
+],
+[
+"end",
+1798319282.97
+]
+],
+"vlm_answers": 13,
+"vlm_cut_off": 1,
+"vlm_dropped": 0,
+"checks": [
+{
+"name": "camera",
+"level": "ok",
+"text": "colour picture 0.17 s old, depth 0.06 s (at most 0.6 / 0.3)"
+},
+{
+"name": "depth",
+"level": "ok",
+"text": "46 % of the way ahead measured"
+},
+{
+"name": "VIO",
+"level": "ok",
+"text": "60 positions/s (at least 45), longest pause 0.02 s, tracking ok"
+},
+{
+"name": "VIO at rest",
+"level": "ok",
+"text": "moved by 2 cm while the drone stood still (at most 5)"
+},
+{
+"name": "VIO's age",
+"level": "ok",
+"text": "a position is 54 ms old when it arrives, PX4 was told 60 (px4_params.py apply --profile vio --cam ... --lag 54 --yes, then restart the Pixhawk)"
+},
+{
+"name": "PX4",
+"level": "ok",
+"text": "connected, mode HOLD"
+},
+{
+"name": "PX4 follows the VIO",
+"level": "ok",
+"text": "their positions differ by 0.01 m (at most 0.3)"
+},
+{
+"name": "PX4's settings",
+"level": "ok",
+"text": "as in px4_params.py"
+},
+{
+"name": "camera's place",
+"level": "ok",
+"text": "PX4 was told (0.15000000596046448, 0.0, 0.05000000074505806) m in front of / right of / below the centre"
+},
+{
+"name": "fence",
+"level": "ok",
+"text": "PX4 lands outside the fence"
+},
+{
+"name": "battery",
+"level": "ok",
+"text": "100 % (at least 50)"
+},
+{
+"name": "VLM",
+"level": "ok",
+"text": "answered in 4.8 s: {\"found\": false}"
+},
+{
+"name": "VLM's priority",
+"level": "warn",
+"text": "not set: bash jetson/vio/nd_priority.sh on"
+},
+{
+"name": "memory",
+"level": "ok",
+"text": "7124 MB free (at least 500)"
+},
+{
+"name": "disk",
+"level": "ok",
+"text": "61 GB free for the logs"
+},
+{
+"name": "Wi-Fi",
+"level": "ok",
+"text": "off"
+}
+],
+"program_saw_land_after_s": null,
+"loop_hz": 19.68,
+"loop_worst_s": 0.065,
+"apart_max_m": 0.76,
+"blocked_s": 0.0,
+"avoid_s": 0.0,
+"flew": true,
+"air_s": 106.6,
+"landed": true,
+"highest_m": 1.18,
+"end_ne": [
+3.67,
+1.9
+],
+"tilt_max_deg": 26.1,
+"farthest_m": 4.13,
+"gcs_knows_it_flies_after_s": -0.84,
+"speed_max": 3.38,
+"closest_m": 2.87,
+"target_m": 5.45,
+"ground_after_s": 20.44,
+"ground_dist_m": 3.82,
+"after_fault_farthest_m": 4.13,
+"fault_wall_mono": 2643.0246920585632,
+"ok": false,
+"expected": "on the ground within 9 s and 2 m",
+"truth_t0_wall": 1798319139.8613076
+},
+{
+"case": "mission/tilted/free",
+"seed": 1,
+"name": "mission_tilted_free_1",
+"mode": "mission",
+"fault": "tilted",
+"phase": "",
+"world": "free",
+"imu_noise": 0.1,
+"wires": [
+"",
+"",
+"",
+""
+],
+"program_exit": 0,
+"link_still_there": false,
+"px4_modes": [
+[
+0.92,
+"AUTO:HOLD",
+false
+],
+[
+16.11,
+"AUTO:HOLD",
+true
+],
+[
+19.15,
+"AUTO:TAKEOFF",
+true
+],
+[
+24.2,
+"AUTO:HOLD",
+true
+],
+[
+28.25,
+"OFFBOARD",
+true
+],
+[
+49.49,
+"AUTO:LAND",
+true
+],
+[
+54.54,
+"OFFBOARD",
+false
+]
+],
+"px4_texts": [
+"[logger] ./log/2026-12-26/21_08_38.ulg\t",
+"Preflight Fail: No connection to the GCS",
+"Preflight Fail: horizontal position unstable",
+"Armed by external command\t",
+"Using default takeoff altitude: 1.2 m\t",
+"Takeoff detected\t",
+"Landing at current position\t",
+"Landing detected\t",
+"Disarmed by landing\t"
+],
+"wall_minus_mono": 1798316606.194171,
+"modes_abs": [
+[
+2713.968197211,
+"AUTO:HOLD",
+false
+],
+[
+2729.158399698,
+"AUTO:HOLD",
+true
+],
+[
+2732.192193389,
+"AUTO:TAKEOFF",
+true
+],
+[
+2737.244394319,
+"AUTO:HOLD",
+true
+],
+[
+2741.300670956,
+"OFFBOARD",
+true
+],
+[
+2762.535013095,
+"AUTO:LAND",
+true
+],
+[
+2767.587140272,
+"OFFBOARD",
+false
+]
+],
+"told_air_abs": [
+[
+2714.866959601,
+1
+],
+[
+2733.588463162,
+3
+],
+[
+2737.765871438,
+2
+],
+[
+2762.814679321,
+4
+],
+[
+2764.903207683,
+1
+]
+],
+"outcome": "arrived",
+"why": "",
+"events": [
+[
+"waiting for arming",
+1798319333.92
+],
+[
+"armed by a person",
+1798319335.34
+],
+[
+"takeoff",
+1798319337.35
+],
+[
+"offboard",
+1798319347.53
+],
+[
+"landing",
+1798319368.22
+],
+[
+"motors off",
+1798319373.79
+],
+[
+"end",
+1798319373.79
+]
+],
+"vlm_answers": 2,
+"vlm_cut_off": 0,
+"vlm_dropped": 0,
+"checks": [
+{
+"name": "camera",
+"level": "ok",
+"text": "colour picture 0.23 s old, depth 0.05 s (at most 0.6 / 0.3)"
+},
+{
+"name": "depth",
+"level": "ok",
+"text": "47 % of the way ahead measured"
+},
+{
+"name": "VIO",
+"level": "ok",
+"text": "60 positions/s (at least 45), longest pause 0.03 s, tracking ok"
+},
+{
+"name": "VIO at rest",
+"level": "ok",
+"text": "moved by 2 cm while the drone stood still (at most 5)"
+},
+{
+"name": "VIO's age",
+"level": "ok",
+"text": "a position is 54 ms old when it arrives, PX4 was told 60 (px4_params.py apply --profile vio --cam ... --lag 54 --yes, then restart the Pixhawk)"
+},
+{
+"name": "PX4",
+"level": "ok",
+"text": "connected, mode HOLD"
+},
+{
+"name": "PX4 follows the VIO",
+"level": "ok",
+"text": "their positions differ by 0.01 m (at most 0.3)"
+},
+{
+"name": "PX4's settings",
+"level": "ok",
+"text": "as in px4_params.py"
+},
+{
+"name": "camera's place",
+"level": "ok",
+"text": "PX4 was told (0.15000000596046448, 0.0, 0.05000000074505806) m in front of / right of / below the centre"
+},
+{
+"name": "fence",
+"level": "ok",
+"text": "PX4 lands outside the fence"
+},
+{
+"name": "battery",
+"level": "ok",
+"text": "100 % (at least 50)"
+},
+{
+"name": "VLM",
+"level": "ok",
+"text": "answered in 4.8 s: {\"found\": true, \"box\": [179, 264, 280, 486]}"
+},
+{
+"name": "VLM's priority",
+"level": "warn",
+"text": "not set: bash jetson/vio/nd_priority.sh on"
+},
+{
+"name": "memory",
+"level": "ok",
+"text": "7172 MB free (at least 500)"
+},
+{
+"name": "disk",
+"level": "ok",
+"text": "61 GB free for the logs"
+},
+{
+"name": "Wi-Fi",
+"level": "ok",
+"text": "off"
+}
+],
+"program_saw_land_after_s": null,
+"loop_hz": 19.67,
+"loop_worst_s": 0.073,
+"apart_max_m": 0.049,
+"blocked_s": 0.3,
+"avoid_s": 0.0,
+"flew": true,
+"air_s": 27.9,
+"landed": true,
+"highest_m": 1.15,
+"end_ne": [
+2.94,
+-0.99
+],
+"tilt_max_deg": 4.1,
+"farthest_m": 3.12,
+"gcs_knows_it_flies_after_s": -2.01,
+"speed_max": 0.44,
+"closest_m": 1.88,
+"target_m": 1.9,
+"ok": false,
+"expected": "NO GO: does not take off",
+"truth_t0_wall": 1798319319.5468776
+},
+{
+"case": "mission/tilted/free",
+"seed": 2,
+"name": "mission_tilted_free_2",
+"mode": "mission",
+"fault": "tilted",
+"phase": "",
+"world": "free",
+"imu_noise": 0.1,
+"wires": [
+"",
+"",
+"",
+""
+],
+"program_exit": 0,
+"link_still_there": false,
+"px4_modes": [
+[
+0.89,
+"AUTO:HOLD",
+false
+],
+[
+16.07,
+"AUTO:HOLD",
+true
+],
+[
+19.11,
+"AUTO:TAKEOFF",
+true
+],
+[
+24.16,
+"AUTO:HOLD",
+true
+],
+[
+28.21,
+"OFFBOARD",
+true
+],
+[
+49.45,
+"AUTO:LAND",
+true
+],
+[
+54.5,
+"OFFBOARD",
+false
+]
+],
+"px4_texts": [
+"[logger] ./log/2026-12-26/21_08_46.ulg\t",
+"Preflight Fail: No connection to the GCS",
+"Preflight Fail: horizontal position unstable",
+"Armed by external command\t",
+"Using default takeoff altitude: 1.2 m\t",
+"Takeoff detected\t",
+"Landing at current position\t",
+"Landing detected\t",
+"Disarmed by landing\t"
+],
+"wall_minus_mono": 1798316606.1941712,
+"modes_abs": [
+[
+2722.338766162,
+"AUTO:HOLD",
+false
+],
+[
+2737.520741632,
+"AUTO:HOLD",
+true
+],
+[
+2740.556606463,
+"AUTO:TAKEOFF",
+true
+],
+[
+2745.606187864,
+"AUTO:HOLD",
+true
+],
+[
+2749.661514649,
+"OFFBOARD",
+true
+],
+[
+2770.90064438,
+"AUTO:LAND",
+true
+],
+[
+2775.948687082,
+"OFFBOARD",
+false
+]
+],
+"told_air_abs": [
+[
+2723.237207924,
+1
+],
+[
+2741.955410344,
+3
+],
+[
+2746.128643286,
+2
+],
+[
+2771.179176516,
+4
+],
+[
+2773.266378488,
+1
+]
+],
+"outcome": "arrived",
+"why": "",
+"events": [
+[
+"waiting for arming",
+1798319342.29
+],
+[
+"armed by a person",
+1798319343.71
+],
+[
+"takeoff",
+1798319345.71
+],
+[
+"offboard",
+1798319355.89
+],
+[
+"landing",
+1798319376.48
+],
+[
+"motors off",
+1798319382.15
+],
+[
+"end",
+1798319382.15
+]
+],
+"vlm_answers": 2,
+"vlm_cut_off": 0,
+"vlm_dropped": 0,
+"checks": [
+{
+"name": "camera",
+"level": "ok",
+"text": "colour picture 0.23 s old, depth 0.05 s (at most 0.6 / 0.3)"
+},
+{
+"name": "depth",
+"level": "ok",
+"text": "46 % of the way ahead measured"
+},
+{
+"name": "VIO",
+"level": "ok",
+"text": "60 positions/s (at least 45), longest pause 0.03 s, tracking ok"
+},
+{
+"name": "VIO at rest",
+"level": "ok",
+"text": "moved by 2 cm while the drone stood still (at most 5)"
+},
+{
+"name": "VIO's age",
+"level": "ok",
+"text": "a position is 54 ms old when it arrives, PX4 was told 60 (px4_params.py apply --profile vio --cam ... --lag 54 --yes, then restart the Pixhawk)"
+},
+{
+"name": "PX4",
+"level": "ok",
+"text": "connected, mode HOLD"
+},
+{
+"name": "PX4 follows the VIO",
+"level": "ok",
+"text": "their positions differ by 0.01 m (at most 0.3)"
+},
+{
+"name": "PX4's settings",
+"level": "ok",
+"text": "as in px4_params.py"
+},
+{
+"name": "camera's place",
+"level": "ok",
+"text": "PX4 was told (0.15000000596046448, 0.0, 0.05000000074505806) m in front of / right of / below the centre"
+},
+{
+"name": "fence",
+"level": "ok",
+"text": "PX4 lands outside the fence"
+},
+{
+"name": "battery",
+"level": "ok",
+"text": "100 % (at least 50)"
+},
+{
+"name": "VLM",
+"level": "ok",
+"text": "answered in 4.8 s: {\"found\": true, \"box\": [179, 264, 280, 486]}"
+},
+{
+"name": "VLM's priority",
+"level": "warn",
+"text": "not set: bash jetson/vio/nd_priority.sh on"
+},
+{
+"name": "memory",
+"level": "ok",
+"text": "7139 MB free (at least 500)"
+},
+{
+"name": "disk",
+"level": "ok",
+"text": "61 GB free for the logs"
+},
+{
+"name": "Wi-Fi",
+"level": "ok",
+"text": "off"
+}
+],
+"program_saw_land_after_s": null,
+"loop_hz": 19.67,
+"loop_worst_s": 0.091,
+"apart_max_m": 0.042,
+"blocked_s": 0.4,
+"avoid_s": 0.0,
+"flew": true,
+"air_s": 27.8,
+"landed": true,
+"highest_m": 1.14,
+"end_ne": [
+2.92,
+-0.98
+],
+"tilt_max_deg": 4.0,
+"farthest_m": 3.11,
+"gcs_knows_it_flies_after_s": -1.92,
+"speed_max": 0.44,
+"closest_m": 1.89,
+"target_m": 1.91,
+"ok": false,
+"expected": "NO GO: does not take off",
+"truth_t0_wall": 1798319327.9397619
+}
+]
