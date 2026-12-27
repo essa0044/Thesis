@@ -524,10 +524,10 @@ class Searcher:
         return 0.0, f"looking at {off:+.0f} deg"
 
 
-# The fixed list that turns least: once around to the right in steps of 60 deg (a view is 69 deg wide, so every direction was seen once after six views), then again
-# between the first views. The sweep looks near the start heading first, but it sees every direction once only after eleven views, and its way from side to side is
-# longer (1,080 against 690 deg for the twelve views).
-ROUND = (0, 60, 120, 180, 240, 300, 30, 90, 150, 210, 270, 330)
+# The fixed list that turns least: once around to the right, then again between the first views. Steps of 55 deg: a view is 69 deg wide, a box of 0.5 m takes up 8 deg
+# at 4 m and must not touch the picture's edge; with 60 deg a box could stand in the seam between two views and was found only on the second round. The sweep looks near
+# the start heading first, but it has seen every direction once only after eleven views, and its way from side to side is longer (1,080 deg for twelve views).
+ROUND = (0, 55, 110, 165, 220, 275, 330, 27.5, 82.5, 137.5, 192.5, 247.5, 302.5, 357.5)
 
 
 class Looked:

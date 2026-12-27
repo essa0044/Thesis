@@ -95,7 +95,7 @@ def _search(search, bearing=None, answer_s=3.9, start=17.0, limit_s=300.0, creep
     return "time is up", looks, t
 
 
-@pytest.mark.parametrize("search, most", [("sweep", 12), ("active", 15), ("round", 12)])
+@pytest.mark.parametrize("search, most", [("sweep", 12), ("active", 15), ("round", 14)])
 def test_nothing_there(search, most):
     how, looks, t = _search(search)
     assert how == "not here" and looks <= most and t < 120  # with the Jetson's 3.9 s per look; the mission has 180 s
@@ -106,7 +106,7 @@ def test_never_gives_up_before_it_has_looked_there(search):
     assert {_search(search, b)[0] for b in range(0, 360, 5)} == {"found"}
 
 
-@pytest.mark.parametrize("search, most", [("sweep", 13), ("active", 16), ("round", 13)])
+@pytest.mark.parametrize("search, most", [("sweep", 13), ("active", 16), ("round", 15)])
 def test_every_view_costs_one_answer(search, most):
     """PX4 turns on a little after the order to stop: about 6 degrees at 20 degrees per second (its own simulator, 27 Dec 2026). That was just more than the
     tolerance of 3 degrees, so the search corrected the view while the VLM was looking and threw the answer away: 22 answers for 12 views."""
@@ -115,10 +115,11 @@ def test_every_view_costs_one_answer(search, most):
     assert {_search(search, b, creeps=True)[0] for b in range(0, 360, 15)} == {"found"}
 
 
-def test_round_turns_one_way_and_sees_every_direction_once_in_six_views():
+def test_round_turns_one_way_and_leaves_no_seam():
     """The fixed list that turns least: a fair opponent for the active search."""
-    s, looks, yaw, turned = M.Searcher(offsets=M.ROUND), M.Looked(hfov_deg=69.0, times=1), 40.0, 0.0
-    for i in range(12):
+    s, once, twice, yaw, turned = M.Searcher(offsets=M.ROUND), M.Looked(hfov_deg=69.0, times=1), M.Looked(hfov_deg=69.0, times=2), 40.0, 0.0
+    whole = np.zeros(360, bool)  # directions in which a box of 8 deg (0.5 m, 4 m away) was in a picture without touching its edge
+    for i in range(14):
         t = 1000.0 * i
         while True:
             rate, note = s.step(yaw, t, None)
@@ -126,10 +127,13 @@ def test_round_turns_one_way_and_sees_every_direction_once_in_six_views():
                 break
             assert rate > 0  # to the right, always
             yaw, turned, t = yaw + rate * 0.05, turned + rate * 0.05, t + 0.05
-        looks.answer(_answer(yaw, t + 1))
-        assert looks.everywhere() == (i >= 5)
+        for x in (once, twice):
+            x.answer(_answer(yaw, t + 1))
+        whole |= np.abs((np.arange(360) - yaw + 180) % 360 - 180) <= 69.0 / 2 - 4.0 - 1.2
+        if i == 6:
+            assert once.everywhere() and whole.all()  # seven views: everything once
         s.step(yaw, t + 2, _answer(yaw, t + 1))  # nothing: next view
-    assert 670 < turned < 700
+    assert twice.everywhere() and 690 < turned < 725
 
 
 def test_the_flight_program_knows_the_round_search():
